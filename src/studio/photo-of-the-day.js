@@ -62,7 +62,17 @@ export const IDEAS = {
   ],
   glass: ['Turn water to glass', () => 'Hold the shutter open until the waves disappear.', ['6 seconds or longer', x => x.r.Tv >= 5.9]],
   river: ['Draw with headlights', () => 'Let the cars paint their way through the street.', ['8 seconds or longer', x => x.r.Tv >= 7.9]],
-  stars: ['Lamps into stars', () => 'Close the aperture until every street lamp grows rays.', ['f/16 or smaller', x => x.r.N >= 24]]
+  stars: ['Lamps into stars', () => 'Close the aperture until every street lamp grows rays.', ['f/16 or smaller', x => x.r.N >= 24]],
+  points: [
+    'Points, not lines',
+    () => 'Take the Milky Way before the sky turns too far: every star a point.',
+    ['Stars are points', GOALS.points]
+  ],
+  trails: [
+    'Let the sky turn',
+    () => 'Zoom in and hold the shutter open until every star draws a short line.',
+    ['Stars are lines', x => x.b.trail * 1080 > 2.4]
+  ]
 };
 /* Where a scene has better words for an idea than the general ones: scene: {idea: [title, what to do]} */
 const OWN_WORDS = {
@@ -100,7 +110,8 @@ export const DAILY_PLAN = {
   snow: 'third-hand look-man deep-clean warm-hand melt-clean',
   bike: 'pan-hand freeze-clean warm-fast pan-man freeze-kit',
   harbour: 'glass-wide stars-clean dark-hand third-man close-clean',
-  market: 'look-hand deep-fast third-hand melt-fast close-hand warm-man'
+  market: 'look-hand deep-fast third-hand melt-fast close-hand warm-man',
+  stars: 'points-wide trails-man points-kit points-man trails-night'
 };
 /* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.
    That is why a new scene gets its first day here, a little after the day it goes online. Every day before that keeps the photo it always had. */
@@ -110,7 +121,8 @@ export const DAILY_FROM = {
   snow: '2027-01-01',
   bike: '2027-01-01',
   harbour: '2027-01-01',
-  market: '2027-01-01'
+  market: '2027-01-01',
+  stars: '2027-01-01'
 };
 export const dailyList = day => {
   const L = Object.entries(DAILY_PLAN)
@@ -141,7 +153,7 @@ export function dailyPhoto(d = dayKey()) {
   const S0 = Sim.scenes[s];
   const I = IDEAS[i];
   const K = DAILY_LIMITS[l];
-  const k = [I[2], K[1], [`Sharp ${S0.subj.of || 'subject'}`, x => x.at('main') < 3], ['No camera shake', GOALS.steady]];
+  const k = [I[2], K[1], [`Sharp ${S0.subj.of || 'subject'}`, GOALS.sharp], ['No camera shake', GOALS.steady]];
   if (!I[3]) {
     k.push(['Correct brightness', GOALS.bright]);
   }

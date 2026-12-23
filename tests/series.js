@@ -213,7 +213,12 @@ await go({ n: `series ${w}x${h}`, w, h, touch, hash: '#studio' }, async (p, errs
     s = await state();
   }
   ok('the frame goes along', Math.max(...xs) - Math.min(...xs) > 3, xs);
-  ok('and Tracking ends where Kana leaves the photo', /left the frame/.test(s.said) && s.s === 'Tracking lost', [s, xs.length, xs.slice(-60).join(' '), await p.evaluate(() => [Sim.isLoaded('market'), Sim.pending(), document.hidden, Sim.frameTime()])]);
+  ok('and Tracking ends where Kana leaves the photo', /left the frame/.test(s.said) && s.s === 'Tracking lost', [
+    s,
+    xs.length,
+    xs.slice(-60).join(' '),
+    await p.evaluate(() => [Sim.isLoaded('market'), Sim.pending(), document.hidden, Sim.frameTime()])
+  ]);
   await p.click('.stu .chip:has-text("AF-S")');
   await wait(100);
   ok(

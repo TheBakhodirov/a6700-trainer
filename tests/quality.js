@@ -37,6 +37,8 @@ const HINT = {
   b33: { f: 18, T: 24 },
   b34: { f: 16, N: 18, auto: false, S: 0, ec: -2, tripod: true },
   b35: { f: 16, N: 21, auto: false, S: 0, tripod: true },
+  b40: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
+  b41: { N: 6, T: -13, mf: 0.475 },
   b44: { drive: 'hi', mode: 'S', T: 33, af: 'C' },
   b45: { area: 'track', track: 'main', tx: 0.6614, ty: 0.424, af: 'C', f: 70, N: 6, mode: 'M', auto: true, T: 27 }
 };
@@ -68,7 +70,7 @@ go({ n: 'quality' }, async p => {
     out.push(`quiz: ${qs.length} questions, right answer longest in ${L} (${pc(L)}%), shortest in ${Sh} (${pc(Sh)}%)`);
     const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
     const P = a => a[R(0, a.length - 1)];
-    const KEYS = ['Brightness', 'Focus', 'Motion', 'Steadiness'];
+    const KEYS = ['Brightness', 'Focus', 'Motion', 'Steadiness', 'Stars'];
     const rnd = (c0, s, d, o) => {
       const c = Object.assign({}, c0);
       const g = o.groups;
@@ -153,6 +155,20 @@ go({ n: 'quality' }, async p => {
         if (c.area === 'track') {
           Sim.startTracking(c, c.fx, c.fy);
         }
+      }
+      if (g && s.sky && Math.random() < 0.95) {
+        // starlight asks for all of this at once, and chance alone almost never finds it
+        Object.assign(c, {
+          mode: 'M',
+          auto: false,
+          T: R(-15, -9),
+          N: R(3, 12),
+          S: R(9, 22),
+          tripod: true,
+          nd: 0,
+          af: 'M',
+          mf: R(0, 40) / 40
+        });
       }
       return c;
     };

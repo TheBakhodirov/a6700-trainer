@@ -505,6 +505,38 @@ export const BRIEFS = [
     h: 'Zoom out to 16 mm. So little light is left that you need no filter: on the tripod, ISO 100 and f/11 take about six seconds. In that time every ripple evens out.'
   },
   {
+    id: 'b40',
+    t: 'A sky full of points',
+    s: 'stars',
+    d: 'A friend wants the Milky Way above the hill, printed large. On a print this size, everyone sees when a star is a disc or a line.',
+    cam: { mode: 'A', N: 9, f: 24 },
+    k: [
+      ['Hill in the photo', x => x.seen('hill')],
+      ['Stars in focus', GOALS.at('main', 1.5)],
+      ['Stars are points, not lines', GOALS.points],
+      ['ISO 3200 or lower', GOALS.clean],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Use a tripod and M mode with a fixed ISO. Zoom out to 16 mm, open to f/1.4, and focus by hand at ∞. 15 seconds and ISO 3200 are enough.'
+  },
+  {
+    id: 'b41',
+    t: 'The tree and the stars',
+    s: 'stars',
+    d: 'A travel magazine wants the quiver tree, two metres away, and the stars behind it. Both sharp, in one photo.',
+    cam: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
+    k: [
+      ['Quiver tree in the photo', x => x.seen('tree')],
+      ['Quiver tree sharp', GOALS.at('tree', 2)],
+      ['Stars in focus', GOALS.at('main', 1.5)],
+      ['Stars are points, not lines', GOALS.points],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Close the aperture to f/2 and focus by hand between the two, at about 5 m. 20 seconds win back some of the light, and at 16 mm the stars are still points.'
+  },
+  {
     id: 'b44',
     t: 'Wings up',
     s: 'fox',

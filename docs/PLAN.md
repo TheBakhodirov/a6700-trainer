@@ -26,7 +26,7 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 
 ## Phase 4: new behaviour of light
 
-- [ ] Milky Way: stars turn into trails with time and focal length, autofocus fails in the dark. `rogland_clear_night`
+- [x] Milky Way: stars turn into trails with time and focal length, autofocus fails in the dark. `rogland_clear_night`
 - [ ] Waterfall in daylight: ND filter, a smear that runs downwards. `crystal_falls`
 - [ ] Speaker under a spotlight: stage. Needs Spot metering from phase 3. `theater_01` or `theater_02` and a figure by ddd
 
@@ -46,7 +46,6 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 - [ ] Comments on a photo that are longer than their box at 390 px
 - [ ] "Not yet: …" after a photo writes its checks in small letters: "iso 200"
 - [ ] The quality check takes three times as long since the metering modes. If one look at a photo became slower, phones feel it
-- [ ] `pack.py`: packing `snow` or `bike` again would lower the quality of the close tiles; they need `detail=90` and `detail=86`
 - [ ] `DAILY_FROM`: one date for all new scenes, a little after the day this goes online
 
 ## For every new scene

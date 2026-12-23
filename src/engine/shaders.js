@@ -15,12 +15,16 @@ uniform vec2 wc0,wc1,wt;uniform vec4 wm0,wm1;
 vec2 roll(vec2 p,vec2 c,vec4 m,float a){mat2 M=mat2(m.xy,m.zw);vec2 d=inverse(M)*(p-c);return dot(d,d)<1.08?c+M*(mat2(cos(a),sin(a),-sin(a),cos(a))*d):p;}
 vec4 wheels(vec2 u,float t){vec2 q=K.xy+(u-.5)/K.z,p=KT.xy+(q-.5)/KT.z;float a=wt.x+wt.y*t;q=.5+(roll(roll(p,wc0,wm0,a),wc1,wm1,a)-KT.xy)*KT.z;
   if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return vec4(0);vec4 r=textureGrad(C,q,dFdx(v)/K.z,dFdy(v)/K.z);return vec4(dec(r.rgb)*r.a,r.a);}
-vec4 s(vec2 u){vec2 q=K.xy+(u-.5)/K.z;vec4 t=texture(C,A>.5?q:vec2(1.)-abs(vec2(1.)-abs(q)));   // sampled before the edge test: next to a branch the chip would guess a much too coarse mip level
+/* The sky turns around the pole: sk is its direction (right, up, ahead) and the angle during the photo, fr how wide and how high the whole picture is at a distance of 1. */
+uniform vec4 sk;uniform vec2 fr;
+vec2 sky(vec2 q,float t){vec2 p=KT.xy+(q-.5)/KT.z;vec3 d=vec3((p-.5)*fr,1.);float a=sk.w*t;d=d*cos(a)+cross(sk.xyz,d)*sin(a)+sk.xyz*dot(sk.xyz,d)*(1.-cos(a));
+  return .5+(.5+d.xy/d.z/fr-KT.xy)*KT.z;}
+vec4 s(vec2 u,float m){vec2 q=K.xy+(u-.5)/K.z;if(sk.w>0.)q=sky(q,m);vec4 t=texture(C,A>.5?q:vec2(1.)-abs(vec2(1.)-abs(q)));   // sampled before the edge test: next to a branch the chip would guess a much too coarse mip level
   if(A>.5&&(q.x<0.||q.x>1.||q.y<0.||q.y>1.))return vec4(0);
   q=A>.5?q:vec2(1.)-abs(vec2(1.)-abs(q));vec3 c=dec(t.rgb);
   if(W.x<.999)c=c*W.x+dec(texture(C2,q).rgb)*W.y+dec(texture(C3,q).rgb)*W.z;
   if(TG>0.)c+=pow(texture(TR,KT.xy+(q-.5)/KT.z).rgb,vec3(2.2))*TG;float a=A>.5?t.a:1.;return vec4(c*a,a)*O;}
-void main(){if(n<2){o=wn>0?wheels(v,0.):s(v);return;}vec4 r=vec4(0);float j=h21(gl_FragCoord.xy);for(int i=0;i<n;i++){float t=(float(i)+j)/float(n)-.5;r+=wn>0?wheels(v-V*t,t):s(v-V*t);}o=r/float(n);}`;
+void main(){if(n<2){o=wn>0?wheels(v,0.):s(v,0.);return;}vec4 r=vec4(0);float j=h21(gl_FragCoord.xy);for(int i=0;i<n;i++){float t=(float(i)+j)/float(n)-.5;r+=wn>0?wheels(v-V*t,t):s(v-V*t,t);}o=r/float(n);}`;
 export const DEPTH_SHADER =
   SHADER_HEAD +
   `

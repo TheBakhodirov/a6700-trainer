@@ -5,7 +5,8 @@ export const GOALS = {
   bright: x => Math.abs(x.r.off) <= 2,
   frozen: x => x.b.motion * 1080 < 5,
   steady: x => x.b.shake * 1080 < 1.6,
-  sharp: x => x.b.defocus * 1080 < 3,
+  sharp: x => x.b.defocus * 1080 < (x.sub.points ? 1.5 : 3),
+  points: x => x.b.trail * 1080 < 1.2,
   clean: x => x.r.S <= 15,
   tracks: x => x.c.area === 'track' && x.c.af === 'C' && x.c.track === 'main',
   at: (k, px) => x => x.at(k) < (px || 3)

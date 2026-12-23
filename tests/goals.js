@@ -108,6 +108,10 @@ go({ n: 'goals' }, async p => {
             Sim.startTracking(c, c.fx, c.fy);
           }
         }
+        if (o.groups && s.sky && n % 10) {
+          // starlight asks for all of this at once, and chance alone almost never finds it
+          Object.assign(c, { mode: 'M', auto: false, T: R(-15, -9), tripod: true, nd: 0, af: 'M', mf: R(0, 40) / 40 });
+        }
         if (checks.every(k => k[1](X(c)))) {
           sol = [X(c).r.fN, X(c).r.fT, X(c).r.fS, c.mode, c.f, c.ec];
         }

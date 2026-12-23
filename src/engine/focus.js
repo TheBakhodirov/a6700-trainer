@@ -4,6 +4,7 @@ import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { resolveExposure } from './exposure.js';
 import { clampToView, cropOf, depthAt, inFrame, isGone, layerAt, mainSubject, moves, viewToPicture } from './framing.js';
+import { beyondReach } from './night.js';
 
 const LOCK_TIME = 0.43; // seconds between the moment AF-S locks and the photo
 
@@ -57,7 +58,7 @@ function aimAutofocus(c) {
 function trackedPlace(c) {
   const s = SCENES[c.scene];
   const other = (s.subs || {})[c.track];
-  if (c.area !== 'track' || c.af !== 'C' || !(other || c.track === 'main')) {
+  if (c.area !== 'track' || c.af !== 'C' || !(other || c.track === 'main') || beyondReach(c)) {
     return null;
   }
   if (other) {
@@ -85,6 +86,9 @@ export function startTracking(c, x, y) {
   const at = (u, v) => layerAt(c.scene, u, v, c.pose, move);
   const su = mainSubject(c);
   const own = at(su.x, su.y);
+  if (beyondReach(c)) {
+    return false;
+  }
   const near = 0.03 / cropOf(c).z; // a finger on something that moves lands a little beside it
   const on = (u, v, exact) => {
     const l = at(u, v);
@@ -127,7 +131,7 @@ const whenLocked = c => {
   return Object.assign({}, c, { mx, my, ms, pose, locked: null });
 };
 export function focusOf(c) {
-  // returns {q: inverse distance, x,y in picture, eye, k, moved}
+  // returns {q: inverse distance, x,y in picture, eye, k, moved, lost}
   const s = SCENES[c.scene];
   if (c.af === 'M') {
     const m = c.mf == null ? 0.5 : c.mf;
@@ -138,6 +142,9 @@ export function focusOf(c) {
   }
   const then = whenLocked(c);
   const a = aimAutofocus(then);
+  if (beyondReach(c)) {
+    return { x: a.x, y: a.y, q: 1, lost: true };
+  } // too dark: it searches from far to near and gives up at the near end
   const on = a.eye || a.k ? null : layerAt(c.scene, a.x, a.y, then.pose, [then.mx, then.my, then.ms]);
   const was = mainSubject(then);
   if (s.move && c.af === 'S' && (a.eye || (!a.k && (on ? moves(c.scene, on.n) : Math.abs(a.q - s.zmin / was.z) < 0.01)))) {

@@ -88,6 +88,12 @@ const NEXT_TRIES = {
     'Slow the shutter to 1/15 and let Kana blur through a sharp street.',
     'Zoom to 85 mm at f/1.4 and wait until Kana stops and looks at you.',
     'Go back to 16 mm and let Kana be small. The street is a photo too.'
+  ],
+  stars: [
+    'Under Focus, switch to manual, turn the magnifier on and see what the ring does to a star.',
+    'Go to 35 mm and 30 seconds. The stars become short lines.',
+    'Under Lens, choose the f/2.8 zoom and go to 10 mm. More of the Milky Way fits.',
+    'At 16 mm and f/2, find the focus that keeps both the tree and the stars sharp.'
   ]
 };
 const nextTryAt = {};
@@ -122,6 +128,9 @@ export function reviewWords(x, sh) {
   }
   if (by('Star rays')) {
     W.push(`The lamps became stars with ${x.b.rays} rays.`);
+  }
+  if (by('Stars') && by('Stars').v === 1 && sharp) {
+    W.push('Every star is a point.');
   }
   if (s.water && x.r.Tv > 5) {
     W.push(s.water === 1 ? 'The waves have melted into mist.' : 'The ripples have gone. The harbour lies still.');

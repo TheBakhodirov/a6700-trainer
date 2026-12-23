@@ -15,7 +15,7 @@ OUT = S + '/packs/'
 # id: layers (a list inside = poses of one layer), mid: brightness of the scene (log average) or (layer, median)
 # grain: a little noise in smooth places, or an even sky shows the steps of 8 bits as lines
 # wide: how many pixels wide the first tile of a layer may be (1620)
-# q: quality of the place (76), detail: of its close tiles (76), close: quality of the close tiles of the things in front (80)
+# q: quality of the place (76), detail: of its close tiles (as q), close: quality of the close tiles of the things in front (80), far: of their first view (80)
 P = {
     'cafe': dict(l=['bg', 'table', 'flowers', 'camera', 'cup'], mid=0.10),
     'portrait': dict(l=['bg', 'table', ['dog', 'dogb', 'dogc']], mid=0.20),
@@ -36,11 +36,13 @@ P = {
     'harbour': dict(l=['bg', ['water', 'waterb'], 'rail'], mid=0.12, wide={'bg': 3240, 'water': 2700}, grain=1.1, detail=88),
     # white houses stand behind Kana, so a meter makes the face 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
     'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0, q=80, detail=80, wide={n: 1170 for n in ['near', 'kana'] + ['kana' + x for x in 'bcdefghi']}),
+    'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {
     'market': {n: (1.1, 1.15, (1.27, 1.2, 1.12)) for n in ['kana'] + ['kana' + x for x in 'bcdefghi']},
     'pet': {'dog': (1.18, 1.05, (1, 1, 1))},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
+    'stars': {'bg': (1.7, 1.2, (0.95, 1, 1.07)), 'tree': (1, 1, (1.05, 1, 0.92))},
     'lookout': {
         'bg': (1.42, 1.22, (1.03, 1, 0.93)),
         'owl': (1.35, 1.15, (1.05, 1, 0.86)),
@@ -250,7 +252,7 @@ def pack(name):
                 e = np.clip(e + 0.5, 0, 255).astype('u1')
                 im = Image.fromarray(e if solid else np.dstack([e, (a * 255 + 0.5).astype('u1')]))
                 im = im if im.size == sz else im.resize(sz, Image.LANCZOS)
-                cb = webp(im, (p.get('detail', 76) if k else p.get('q', 76)) if solid else p.get('close', 80) if k else 80, **({} if solid else {'exact': True, 'alpha_quality': 92}))
+                cb = webp(im, p.get('detail' if k and 'detail' in p else 'q', 76) if solid else p.get('close', 80) if k else p.get('far', 80), **({} if solid else {'exact': True, 'alpha_quality': 92}))
                 dz = (max(2, sz[0] // 2), max(2, sz[1] // 2))
                 db = webp(
                     Image.fromarray((np.clip((q - lo) / (hi - lo), 0, 1) * 255 + 0.5).astype('u1'))

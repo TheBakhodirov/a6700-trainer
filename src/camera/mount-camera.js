@@ -321,19 +321,24 @@ export function mountCamera(host, o) {
         ctl.append(opts('Technique', [['Pan with ' + (s.who || 'the subject'), () => c.pan, () => (c.pan = !c.pan)]]));
       }
     }
+    // the ring and the magnifier belong to manual focus, the areas to autofocus
+    const focusWith = mode => () => {
+      const other = (c.af === 'M') !== (mode === 'M');
+      if (mode === 'S') {
+        single();
+      } else {
+        c.af = mode;
+      }
+      if (other) {
+        build();
+      }
+    };
     const focusOpts = () => {
       ctl.append(
         opts('Focus mode', [
-          ['AF-S', () => c.af === 'S', single],
-          ['AF-C', () => c.af === 'C', () => (c.af = 'C')],
-          [
-            'Manual',
-            () => c.af === 'M',
-            () => {
-              c.af = 'M';
-              build();
-            }
-          ]
+          ['AF-S', () => c.af === 'S', focusWith('S')],
+          ['AF-C', () => c.af === 'C', focusWith('C')],
+          ['Manual', () => c.af === 'M', focusWith('M')]
         ])
       );
       if (c.af !== 'M') {
@@ -358,6 +363,9 @@ export function mountCamera(host, o) {
     };
     if ((full && tab === 'foc') || o.focusUI) {
       focusOpts();
+    }
+    if (full && tab === 'foc' && c.af === 'M') {
+      ctl.append(opts('Focus aid', [TG.loupe()]));
     }
     if ((full && tab === 'foc' && c.af === 'M') || has('MF')) {
       dial(
@@ -491,7 +499,7 @@ export function mountCamera(host, o) {
           halfPress();
           sh.classList.add('hp');
           af.classList.add('lock');
-          if (c.af !== 'M') {
+          if (c.af !== 'M' && !Sim.focus(c).lost) {
             playSound('af');
           }
         });
@@ -601,6 +609,7 @@ export function mountCamera(host, o) {
     afc: () => ['AF-C', () => c.af === 'C', () => (c.af === 'C' ? single() : (c.af = 'C'))],
     eye: () => ['Subject recognition', () => c.eye, () => (c.eye = !c.eye)],
     zebra: () => ['Zebra', () => c.zebra, () => (c.zebra = !c.zebra)],
+    loupe: () => ['Magnifier', () => c.loupe, () => (c.loupe = !c.loupe)],
     peak: () => ['Peaking', () => c.peak, () => (c.peak = !c.peak)],
     hist: () => ['Histogram', () => disp === 1, () => (disp = disp === 1 ? 0 : 1)]
   };
@@ -729,8 +738,8 @@ export function mountCamera(host, o) {
       const [u, v] = Sim.toView(c, ...Sim.spotPoint(c));
       circle.style.cssText = `left:${u * 100}%;top:${v * 100}%;width:${Sim.spotRadius * 200}%`;
     }
-    const lock = af.classList.contains('lock');
-    af.hidden = f.manual || !(full || o.focusUI || o.showAF);
+    const lock = af.classList.contains('lock') && !f.lost;
+    af.hidden = f.manual || (f.lost && c.area === 'wide') || !(full || o.focusUI || o.showAF);
     if (af.hidden) {
       return;
     }
@@ -738,12 +747,12 @@ export function mountCamera(host, o) {
     af.style.left = u * 100 + '%';
     af.style.top = v * 100 + '%';
     const follows = c.area === 'track' && c.af === 'C' ? (Sim.isTracking(c) ? ' follows' : ' waits') : '';
-    af.className = 'af' + (follows || (f.eye ? ' eye' : c.area === 'zone' ? ' zone' : '')) + (lock ? ' lock' : '');
+    af.className = 'af' + (follows || (f.eye ? ' eye' : c.area === 'zone' ? ' zone' : '')) + (f.lost ? ' lost' : lock ? ' lock' : '');
     if (u < 0 || u > 1 || v < 0 || v > 1) {
       af.hidden = true;
     }
   }
-  const warning = r => r.warn || (lost() ? 'Tracking lost' : c.nd ? 'ND' : '');
+  const warning = r => r.warn || (lost() ? 'Tracking lost' : Sim.focus(c).lost ? 'No focus' : c.nd ? 'ND' : '');
   function sync() {
     // what follows the focus, without touching the dials
     $('.osd .s', el).textContent = warning(Sim.resolve(c));
@@ -809,7 +818,7 @@ export function mountCamera(host, o) {
     }
     $('.osd .s', el).textContent = warning(r);
     $('.osd .b', el).innerHTML =
-      `<span class="${t ? 'a' : ''}${wn('T')}">${r.fT}</span><span class="${a ? 'a' : ''}${wn('N')}">${r.fN}</span><span>${c.mode === 'M' && !c.auto ? 'M.M. ' : ''}${evText(c.mode === 'M' && !c.auto ? r.meter : c.ec)}</span><span class="${c.auto ? 'a' : ''}${wn('S')}">ISO ${r.fS}</span>`;
+      `<span class="${t ? 'a' : ''}${wn('T')}">${r.fT}</span><span class="${a ? 'a' : ''}${wn('N')}">${r.fN}</span><span>${c.mode === 'M' && !c.auto ? 'M.M. ' : ''}${meterText(r)}</span><span class="${c.auto ? 'a' : ''}${wn('S')}">ISO ${r.fS}</span>`;
     $('.g', el).hidden = disp !== 2;
     hc.hidden = disp !== 1;
     place(x.b.fo);
@@ -829,13 +838,15 @@ export function mountCamera(host, o) {
     }
     need();
   }
+  /* In M with a fixed ISO the camera shows what its meter reads, otherwise the compensation. */
+  const meterText = r => (c.mode !== 'M' || c.auto ? evText(c.ec) : r.blind ? '– –' : evText(r.meter));
   function vals(r, a, t) {
     // on a phone the settings themselves are the buttons that choose the dial
     const V = $('.vals', el);
     const L = [
       ['T', 'Shutter', r.fT, t],
       ['A', 'Aperture', r.fN, a],
-      ['EC', 'Exp. comp.', evText(c.mode === 'M' && !c.auto ? r.meter : c.ec), 0],
+      ['EC', 'Exp. comp.', meterText(r), 0],
       ['S', 'ISO', r.fS, c.auto],
       ['F', 'Zoom', c.f + ' mm', 0]
     ];
@@ -1105,10 +1116,15 @@ export function mountCamera(host, o) {
     } else if (c.area === 'track') {
       Sim.startTracking(c, x, y);
     }
-    playSound('af');
+    const lost = Sim.focus(c).lost;
+    if (!lost) {
+      playSound('af');
+    }
     upd();
-    af.classList.add('lock');
-    setTimeout(() => af.classList.remove('lock'), 420);
+    if (!lost) {
+      af.classList.add('lock');
+      setTimeout(() => af.classList.remove('lock'), 420);
+    }
     if (o.onTap) {
       o.onTap(X());
     }
@@ -1568,6 +1584,7 @@ export function mountCamera(host, o) {
               fx: null,
               fy: null,
               mf: null,
+              loupe: false,
               pan: false,
               area: 'wide',
               track: null,

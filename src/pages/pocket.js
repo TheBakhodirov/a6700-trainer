@@ -162,7 +162,7 @@ export function pocketPage() {
   card(
     'Stars without trails',
     `<label>Focal length<select>${opt(FL.slice(0, 7), 16)}</select></label>`,
-    f => `Up to about ${Math.round(300 / (f * 1.5))} s before stars turn into lines`
+    f => `Up to about ${Math.round(500 / (f * 1.5))} s before stars turn into lines`
   );
   card(
     'Same view on another camera',

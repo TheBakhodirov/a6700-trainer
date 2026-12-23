@@ -136,6 +136,9 @@
   margin: 0;
   transform: translate(-50%, -50%);
 }
+.osd .af.lost {
+  border-color: #fff;
+}
 /* Tracking: white while it waits for a start, and a frame in a frame while it follows */
 .osd .af.waits {
   border-color: #fff;
