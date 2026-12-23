@@ -236,7 +236,7 @@ export const SCENES = {
     subj: { n: 'the waterfall', x: 0.6, y: 0.53, z: 14.4 },
     trap: { x: 0.94, y: 0.88, z: 1.78 },
     subs: {
-      fern: { n: 'the fern', x: 0.9, y: 0.78, z: 2.13, r: 0.07 }
+      fern: { n: 'the fern', x: 0.82, y: 0.78, z: 2.17, r: 0.05 }
     },
     water: { pool: [-4, 1.5], fall: [-10, -6, -3, 0] },
     looks: [
