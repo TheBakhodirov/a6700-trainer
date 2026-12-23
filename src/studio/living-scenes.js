@@ -38,6 +38,7 @@ const MOVES = {
     };
   },
   pet: () => glance(1.8, 5.5),
+  snow: () => glance(2.4, 6),
   fox: () => {
     let n = 0;
     let was = -1;

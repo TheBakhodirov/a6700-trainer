@@ -19,7 +19,46 @@ def components(n, a, b):
         l = k
 
 
-def husky(p, rz, height=0.78):
+def fur(m):
+    """the scan carries its own light in the picture; in other light it needs real fur, with a trace of relief from the picture"""
+    n = m.node_tree
+    t = next(q for q in n.nodes if q.type == 'TEX_IMAGE')
+    for q in [q for q in n.nodes if q.type not in ('TEX_IMAGE', 'OUTPUT_MATERIAL')]:
+        n.nodes.remove(q)
+    b = n.nodes.new('ShaderNodeBsdfPrincipled')
+    b.inputs['Roughness'].default_value = 0.8
+    b.inputs['Specular IOR Level'].default_value = 0.25
+    u = n.nodes.new('ShaderNodeBump')
+    u.inputs['Strength'].default_value = 0.35
+    u.inputs['Distance'].default_value = 0.004
+    # the picture of the scan is small. Fine strands, longer than wide, give the fur the structure that a close view needs
+    g = n.nodes.new('ShaderNodeTexCoord')
+    y = n.nodes.new('ShaderNodeMapping')
+    y.inputs['Scale'].default_value = (1, 0.22, 1)  # the scan stands along its own y
+    n.links.new(g.outputs['Object'], y.inputs[0])
+    w = n.nodes.new('ShaderNodeTexNoise')
+    w.inputs['Scale'].default_value = 45
+    w.inputs['Detail'].default_value = 4
+    w.inputs['Roughness'].default_value = 0.65
+    w.inputs['Distortion'].default_value = 0.6
+    n.links.new(y.outputs[0], w.inputs['Vector'])
+    f = n.nodes.new('ShaderNodeMapRange')
+    f.inputs['From Min'].default_value = 0.25
+    f.inputs['From Max'].default_value = 0.75
+    f.inputs['To Min'].default_value = 0.72
+    f.inputs['To Max'].default_value = 1.2
+    n.links.new(w.outputs[0], f.inputs['Value'])
+    v = n.nodes.new('ShaderNodeVectorMath')
+    v.operation = 'SCALE'
+    n.links.new(t.outputs[0], v.inputs[0])
+    n.links.new(f.outputs[0], v.inputs['Scale'])
+    n.links.new(v.outputs[0], b.inputs['Base Color'])
+    n.links.new(v.outputs[0], u.inputs['Height'])
+    n.links.new(u.outputs[0], b.inputs['Normal'])
+    n.links.new(b.outputs[0], next(q for q in n.nodes if q.type == 'OUTPUT_MATERIAL').inputs[0])
+
+
+def husky(p, rz, height=0.78, lit=False):
     o = imp(G + 'dddedb7d.glb')
     bpy.context.view_layer.update()
     ms = [x for x in o if x.type == 'MESH']
@@ -82,6 +121,9 @@ def husky(p, rz, height=0.78):
     # the scan is "unlit": Blender lets every ray except the camera's pass through it. For those it becomes plain fur, so that it throws a shadow
     for x in ms:
         for sl in x.material_slots:
+            if lit:
+                fur(sl.material)
+                continue
             n = sl.material.node_tree
             for q in [q for q in n.nodes if q.type == 'BSDF_TRANSPARENT']:
                 f = n.nodes.new('ShaderNodeBsdfDiffuse')

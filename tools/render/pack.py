@@ -13,6 +13,7 @@ S = os.environ.get('TRAINER_RENDER', os.path.abspath('render-work'))
 RS = S + '/rs/'
 OUT = S + '/packs/'
 # id: layers (a list inside = poses of one layer), mid: brightness of the scene (log average) or (layer, median)
+# q: quality of the place (76), close: quality of the close tiles of the things in front (80)
 P = {
     'cafe': dict(l=['bg', 'table', 'flowers', 'camera', 'cup'], mid=0.10),
     'portrait': dict(l=['bg', 'table', ['dog', 'dogb', 'dogc']], mid=0.20),
@@ -25,9 +26,12 @@ P = {
     'lookout': dict(l=['bg', 'raven', ['owl', 'owla']], mid=0.20),
     'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16),
     'close': dict(l=['table', 'watch'], mid=0.17),
+    # snow is about three times as bright as what a meter makes of it (0.20), which is the bias in scenes.js. wb: the blue of the shade, taken back by about two thirds
+    'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=90),
 }
 GRADE = {
     'pet': {'dog': (1.18, 1.05, (1, 1, 1))},
+    'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
     'lookout': {
         'bg': (1.42, 1.22, (1.03, 1, 0.93)),
         'owl': (1.35, 1.15, (1.05, 1, 0.86)),
@@ -92,6 +96,17 @@ def pack(name):
     flat = [x for l in p['l'] for x in ([l] if isinstance(l, str) else l)]
     T = {l: tiles(name, l) for l in flat}
     first = [l if isinstance(l, str) else l[0] for l in p['l']]
+    for l in flat:
+        for k, (c, a, z, t, b) in enumerate(T[l]):
+            c = c * np.array(p.get('wb', (1, 1, 1)), 'f4')
+            if p.get('shade') and l != flat[0]:  # shadows alone: a little stronger near the thing that throws them, gone further away
+                pure = lum(c) < 0.01 * a
+                body = cv2.dilate(cv2.erode(((a > 0.98) & ~pure).astype('u1'), np.ones((3, 3))), np.ones((3, 3)))
+                far = cv2.distanceTransform(1 - body, cv2.DIST_L2, 5) / a.shape[1] / t[2]
+                s_ = np.clip(cv2.GaussianBlur(a, (0, 0), 1.2) - 0.01, 0, 1) * np.clip(1.4 - far / 0.07, 0, 1)
+                rim = ~pure & (a < 0.98) & (cv2.GaussianBlur(a * pure, (0, 0), 2) > 0.02)  # half fur, half shadow
+                a = np.where(pure, s_ + (p['shade'] - 1) * s_ * (1 - s_), np.where(rim, a + (p['shade'] - 1) * a * (1 - a), a)).astype('f4')
+            T[l][k] = (c, a, z, t, b)
     comp = over(name, first, T)
     mid = p['mid']
     g = (
@@ -172,7 +187,7 @@ def pack(name):
                 H, W = a.shape
                 q = np.where(z > 1e5, 0, np.clip(zmin / np.maximum(z, 1e-3), 0, 1)).astype('f4')
                 solid = l == p['l'][0]
-                ok = a > 0.4
+                ok = (a > 0.4) & (solid | (z < 1e3))  # soft edges of a cut-out thing may carry the distance of nothing
                 if not solid:  # leave out the empty border; keep a margin
                     ys, xs = np.where(a > 0.004)
                     x0, x1, y0, y1 = max(0, xs.min() - 6), min(W, xs.max() + 7), max(0, ys.min() - 6), min(H, ys.max() + 7)
@@ -200,7 +215,7 @@ def pack(name):
                 e = np.clip(enc(cc) * 255 + 0.5, 0, 255).astype('u1')
                 im = Image.fromarray(e if solid else np.dstack([e, (a * 255 + 0.5).astype('u1')]))
                 im = im if sc == 1 else im.resize(sz, Image.LANCZOS)
-                cb = webp(im, p.get('q', 76) if solid else 80, **({} if solid else {'exact': True, 'alpha_quality': 92}))
+                cb = webp(im, p.get('q', 76) if solid else p.get('close', 80) if k else 80, **({} if solid else {'exact': True, 'alpha_quality': 92}))
                 dz = (max(2, sz[0] // 2), max(2, sz[1] // 2))
                 db = webp(
                     Image.fromarray((np.clip((q - lo) / (hi - lo), 0, 1) * 255 + 0.5).astype('u1'))
@@ -264,6 +279,7 @@ def pack(name):
     th = Image.fromarray((srgb(np.maximum(comp, 0) * g) * 255).astype('u1'))
     os.makedirs(S + '/th', exist_ok=True)
     th.save(f'{S}/th/{name}.png')
+    os.makedirs(OUT, exist_ok=True)
     open(OUT + name + '.js', 'w').write('(window.SCN=window.SCN||{}).%s=%s;\n' % (name, json.dumps(o, separators=(',', ':'))))
     print(name, 'zmin', zmin, 'gain', round(g, 3), 'total', tot * 4 // 3 // 1024, 'KB')
 

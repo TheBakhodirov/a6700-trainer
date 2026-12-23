@@ -9,6 +9,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 | File | What it does |
 |---|---|
 | `kit.py` | Blender basics: materials, shapes, output with distances |
+| `ph.py` | fetches panoramas, models and scans into the working folder |
 | `pano.py` | an exact camera view out of a panorama |
 | `depth.py` | estimates distances in a panorama view |
 | `scenes.py` | one function for each scene: what stands where, and which tiles are rendered |
@@ -20,7 +21,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 
 ## What you need
 
-- Python 3.13 with `pip install bpy numpy opencv-python-headless onnxruntime pillow OpenEXR`.
+- Python 3.13 with `pip install bpy numpy opencv-python-headless onnxruntime pillow OpenEXR`. The last scenes were made with bpy 5.3.1, numpy 2.5, OpenCV 5.1 and onnxruntime 1.32.
 - A working folder, given as `TRAINER_RENDER`. It is not part of the repository, because it grows to several gigabytes:
 
 ```
@@ -29,6 +30,15 @@ ph/m/                                 models from polyhaven.com
 obj/g/<first 8 letters of the id>.glb models from Sketchfab, for example obj/g/dddedb7d.glb
 depth/model.onnx                      Depth Anything V2 Small
 bear.png                              the bear's texture without the lettering
+rs/<scene>/                           what Blender rendered, with distances
+packs/, th/                           what pack.py makes of it
+```
+
+`ph.py` fills the first three. Models and textures from Poly Haven also come by themselves when a scene asks for them. The depth model is `onnx/model.onnx` of `onnx-community/depth-anything-v2-small` on Hugging Face.
+
+```bash
+python tools/render/ph.py hdri snowy_forest_path_01
+python tools/render/ph.py scan dddedb7d4fd7498fb5bd918ce911f478
 ```
 
 All names and links are in [CREDITS.md](../../CREDITS.md). Check the licence before you use another model: it must allow changes and sharing.
@@ -43,10 +53,16 @@ python tools/render/pack.py pet
 python tools/render/to_assets.py pet
 ```
 
-`Q=.4` gives a small preview. Naming a layer renders only that one. A full scene takes 5 to 15 minutes on a normal computer without a graphics card.
+`Q=.4` gives a small preview, `THREADS=2` leaves room for other work. Naming a layer renders only that one. A full scene takes 5 to 15 minutes on a normal computer without a graphics card.
 
-Three things that cost time to find out:
+The size of the pack is printed at the end. When it is far below 700 KB, raise `q` in `P` (`pack.py`): snow and sky lose their fine structure first.
+
+What cost time to find out:
 
 - Create the shadow catcher after importing models, and give each moving thing its own shadow in its own layer. Otherwise the shadow stays behind when the thing moves.
 - Many scans are "unlit": light passes through them and they throw no shadow. `husky.py` shows the cure.
-- Estimated distances are only relative. `back()` in `scenes.py` sets them to metres with the height of the camera above the ground.
+- `husky.py` leaves the scan's own light on the side that the camera sees. That is right in a room, and wrong outdoors: `lit=True` gives him real fur that takes the light of the place.
+- Estimated distances are only relative. `back()` in `scenes.py` sets them to metres with the height of the camera above the ground. When the ground is level up to the horizon, name a strip of it as `lane`: then the far distances are right too, not only the near ones.
+- The camera of a panorama stood at about 1.6 m, but a smaller height in `back()` and `onplane()` works as well: everything becomes nearer by the same factor, and nobody can see that. This is how the camera comes down to the eyes of a dog.
+- To let something sink into snow, sand or grass, put it a little below an uneven shadow catcher (`drift()`).
+- When a scene has a pose that looks at the camera, it is the last of three. "Wait for the look" in the photo of the day counts on that.

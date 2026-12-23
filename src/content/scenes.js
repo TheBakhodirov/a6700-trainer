@@ -138,6 +138,28 @@ export const SCENES = {
     mover: 'dog',
     who: 'Tibu'
   },
+  /* Snow is about three times as bright as the grey that a meter expects, so the photo comes out dark until one adds +1 to +2. */
+  snow: {
+    name: 'Husky in the snow',
+    lamps: 0,
+    tag: 'White that turns grey',
+    ev: 11,
+    f0: 35,
+    fmax: 135,
+    zmin: 0.896,
+    k: 4200,
+    bias: 5,
+    wbm: { '-6': -8, '-4': -6, '-1': -2.5, 0: 0, 2: 0.8, 4: 2.4 },
+    subj: { n: 'Tibu’s eye', of: 'eye', short: 'Tibu', x: 0.3385, y: 0.3166, z: 2.93 },
+    poses: [{}, { x: 0.325 }, { x: 0.3089, y: 0.3155 }],
+    trap: { x: 0.91, y: 0.83, z: 1 },
+    subs: {
+      branch: { n: 'the fir branch', x: 0.91, y: 0.83, z: 1, r: 0.06 },
+      tree: { n: 'the big tree', x: 0.885, y: 0.35, z: 4.3, r: 0.06 }
+    },
+    who: 'Tibu',
+    moment: [2, 'You pressed just as Tibu looked at you.']
+  },
   /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by c.mag, not by the focal length. */
   lookout: {
     name: 'Owl lookout',

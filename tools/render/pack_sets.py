@@ -97,7 +97,7 @@ if 'pano' in want:
     im.resize((1500, 825)).save(S + '/v_pano.png')
 if 'thumbs' in want:
     T = {}
-    for n in ('cafe', 'portrait', 'fox', 'night', 'sea', 'birthday', 'window', 'pet', 'lookout', 'lounge', 'close'):
+    for n in ('cafe', 'portrait', 'fox', 'night', 'sea', 'birthday', 'window', 'pet', 'lookout', 'lounge', 'close', 'snow'):
         p = f'{S}/th/{n}.png'
         if os.path.exists(p):
             T[n] = uri(webp(Image.open(p).convert('RGB').resize((480, 320), Image.LANCZOS), 76))

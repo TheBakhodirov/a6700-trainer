@@ -6,6 +6,7 @@ import os
 from kit import *
 import pano
 import depth
+import ph
 import cv2
 
 RS = S + '/rs/'
@@ -13,6 +14,7 @@ G = S + '/obj/g/'
 PH = S + '/ph/m/'
 CR = S + '/obj/cherami.glb'
 W, H = 1620, 1080
+SNOW = (0.93, 0.95, 0.97)
 
 
 class Cam:
@@ -56,7 +58,6 @@ def start(i, yaw, pitch, f0, st=1):
     global CAM
     s = reset()
     s.cycles.samples = SPP
-    s.render.threads = 4
     world(i, st)
     CAM = Cam(yaw, pitch, f0)
     c = bpy.data.cameras.new('C')
@@ -103,7 +104,16 @@ def meshes(objs):
     return set(o for r in objs for o in ([r] + list(r.children_recursive)) if o.type in ('MESH', 'CURVE'))
 
 
-def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None):
+def curve(x, y, n=48):
+    """y as a rising function of x, from many pairs: the middle of each step, straight beyond the near end, level beyond the far end"""
+    o = np.argsort(x)
+    X = np.array([np.median(p) for p in np.array_split(x[o], n)])
+    Y = np.maximum.accumulate([np.median(p) for p in np.array_split(y[o], n)])
+    k = max(0, (Y[-1] - Y[-9]) / max(X[-1] - X[-9], 1e-6))
+    return lambda d: np.interp(d, X, Y) + np.maximum(d - X[-1], 0) * k
+
+
+def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None, lane=None):
     """photo tiles with metric distances: h = camera height, gnd = part of the first tile (u0,v0,u1,v1) that shows only level ground"""
     p = pano.load(i)
     os.makedirs(RS + name, exist_ok=True)
@@ -142,6 +152,12 @@ def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None)
                 A = np.polyfit([p_[0] for p_ in P], [p_[1] for p_ in P], 1)
                 print('  anchors', P, A)
             q = np.polyval(A, d)
+            if lane:  # level ground up to the horizon: read the distances off along it
+                u0, v0, u1, v1, wd = lane
+                X, Y = np.meshgrid((np.arange(WW) + 0.5) / WW, (np.arange(HH) + 0.5) / HH)
+                g = (Y > v0) & (Y < v1) & (np.abs(X - u0 - (Y - v0) / (v1 - v0) * (u1 - u0)) < 0.004 + wd * (Y - v0) / (v1 - v0))
+                q = curve(d[g], (dn / h)[g])(d)
+                print('  lane', g.sum(), 'far', 1 / q.min(), 'near', 1 / q.max(), 'err', float(np.abs(q - dn / h)[g].mean()))
         else:
             x0, y0, x1, y1 = [(R[j] - F[j % 2]) / (F[j % 2 + 2] - F[j % 2]) for j in range(4)]
             HH, WW = first.shape
@@ -157,7 +173,7 @@ def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None)
                 er = np.abs(np.polyval(A, x) - y)
                 g = er <= np.percentile(er, 80)
                 x, y = x[g], y[g]
-            q = np.polyval(A, d)
+            q = curve(x, y)(d) if lane else np.polyval(A, d)
             print('  tile', k, 'fit', A, 'err', float(er.mean()))
         q = np.maximum(q, 1e-4).astype('f4')
         if fix:
@@ -170,9 +186,7 @@ def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None)
 
 
 def texmat(name, i, scale=1, rough=None, res='2k', box=0):
-    import ph as P
-
-    f = P.tex(i, res)
+    f = ph.tex(i, res)
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     n = m.node_tree
@@ -205,13 +219,8 @@ def texmat(name, i, scale=1, rough=None, res='2k', box=0):
     return m
 
 
-sys.path.insert(0, S + '/ph')
-
-
-def ph3(i):
-    import ph as P
-
-    return imp(P.model(i, '2k' if '2k' in P.files(i)['gltf'] else '1k'))
+def ph3(i, r='2k'):
+    return imp(ph.model(i, r if r in ph.files(i)['gltf'] else '1k'))
 
 
 def cutbelow(objs, z):
@@ -669,6 +678,114 @@ def pet():
         c = catcher(-h, 4, p[:2])
         for k, t in enumerate([(0.5, 0.5, 1), (0.58, 0.5, 2.0), (0.475, 0.50, 3.3)]):
             out('pet', 'dog', k, t, m | {c})
+
+
+def drift(p, size=5, amp=0.012, seed=3):
+    """trodden snow as a shadow catcher: slightly uneven, so that paws sink into it with a ragged edge"""
+    n = 420
+    rs = np.random.RandomState(seed)
+    z = sum(a * (lambda x: x / x.std())(cv2.GaussianBlur(rs.randn(n, n), (0, 0), s)) for a, s in ((0.25, 1.2), (0.5, 3), (0.6, 9)))
+    m = mat('drift', SNOW, 1, spec=0)
+    x = np.linspace(-size / 2, size / 2, n)
+    v = [(p[0] + x[j], p[1] + x[i], p[2] + amp * z[i, j]) for i in range(n) for j in range(n)]
+    o = mesh('drift', v, [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(n - 1) for j in range(n - 1)], m, True)
+    o.is_shadow_catcher = True
+    return o
+
+
+def pads(ms, every=0.0075, r=0.0062, seed=5):
+    """snow lying on a small tree: soft ridges along the upper side of its twigs, melted into one surface"""
+    rs = np.random.RandomState(seed)
+    P = []
+    for o in ms:
+        n = len(o.data.polygons)
+        c = np.empty(n * 3)
+        o.data.polygons.foreach_get('center', c)
+        M = np.array(o.matrix_world)
+        P.append(c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])
+    P = np.concatenate(P)
+    P = P[P[:, 2] > P[:, 2].max() - 0.45]
+    # needles stand around their twig, so the middle of a small cube full of them lies on the twig
+    _, k, n = np.unique(np.round(P / every).astype(int), axis=0, return_inverse=True, return_counts=True)
+    k = k.ravel()
+    C = np.stack([np.bincount(k, P[:, i]) / n for i in range(3)], 1)[n > np.percentile(n, 60)]
+    top = {}
+    for q in C:  # snow falls from above: in every column only the highest place, or two when there is room between them
+        key = tuple(np.round(q / [every, every, 0.09]).astype(int))
+        if key not in top or q[2] > top[key][2]:
+            top[key] = q
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1)
+    s = bpy.context.object
+    sv = np.array([list(x.co) for x in s.data.vertices])
+    sf = np.array([tuple(p.vertices) for p in s.data.polygons])
+    bpy.data.objects.remove(s)
+    v = []
+    f = []
+    for i, q in enumerate(top.values()):
+        lump = 0.5 + 0.5 * math.sin(q[0] * 75 + q[1] * 55 + q[2] * 45)  # thick here, thin there
+        if lump < 0.18:
+            continue
+        g = r * (0.6 + 0.8 * lump) * rs.uniform(0.85, 1.15)
+        v.append(sv * [g, g, g * 0.75] + q + [0, 0, g * 0.45])
+        f.append(sf + len(sv) * len(f))
+    m = mat('pads', SNOW, 0.9, spec=0.2)
+    n = m.node_tree
+    t = n.nodes.new('ShaderNodeBsdfTranslucent')  # light passes through thin snow, so its shadow side is not grey
+    t.inputs[0].default_value = (*SNOW, 1)
+    x = n.nodes.new('ShaderNodeMixShader')
+    x.inputs[0].default_value = 0.45
+    n.links.new(n.nodes['Principled BSDF'].outputs[0], x.inputs[1])
+    n.links.new(t.outputs[0], x.inputs[2])
+    n.links.new(x.outputs[0], next(q for q in n.nodes if q.type == 'OUTPUT_MATERIAL').inputs[0])
+    o = mesh('pads', np.concatenate(v).tolist(), np.concatenate(f).tolist(), m, True)
+    d = o.modifiers.new('r', 'REMESH')
+    d.mode = 'VOXEL'
+    d.voxel_size = 0.0014
+    d.use_smooth_shade = True
+    d = o.modifiers.new('s', 'SMOOTH')
+    d.iterations = 5
+    x = bpy.data.textures.new('crumbs', 'CLOUDS')
+    x.noise_scale = 0.007
+    x.noise_depth = 3
+    d = o.modifiers.new('d', 'DISPLACE')
+    d.texture = x
+    d.texture_coords = 'GLOBAL'
+    d.strength = 0.0045
+    print('pads', len(f), 'of', len(top))
+    return o
+
+
+def snow():
+    """Tibu on a trodden path in the snow, seen from the height of his eyes, so that the forest stands behind his head"""
+    from husky import husky
+
+    view = ('snowy_forest_path_01', -30.5, -4.5, 35)
+    start(*view)
+    h = 0.62
+    p = onplane(0.30, 3.2, h)
+    if want('bg'):
+        back('snow', view[0], [(0.5, 0.5, 1), (0.42, 0.42, 2.2)], h, (0.2, 0.55, 0.55, 0.99), lane=(0.245, 0.31, 0.33, 0.99, 0.08))
+    if want('near'):  # the tip of a small fir that stands deep in the snow
+        o = ph3('fir_sapling')
+        q = [x for x in o if x.type == 'MESH' and x.name.startswith('fir_sapling_b')]
+        [bpy.data.objects.remove(x) for x in o if x not in q]
+        n = CAM.at(0.91, 0.64, 1.05)
+        f = stand(q, (n[0], n[1], n[2] - 0.95), 0.95)
+        out('snow', 'near', 0, (0.5, 0.5, 1), f | {pads(f)})
+        start(*view)
+    if want('dog'):
+        m = husky((p[0], p[1], p[2] - 0.02), math.atan2(-p[0], p[1]) + math.pi + 3.65, lit=True)
+        c = drift(p, 3)
+        V = np.array([list(x.matrix_world @ v.co) for x in m for v in x.data.vertices])
+        z0 = V[:, 2].min()
+        hd = V[V[:, 2] > z0 + 0.6].mean(0)
+        done = 0
+        for n, deg in (('dog', 32), ('dogb', 16), ('dogc', 0)):  # from the forest to us. The last pose is the look: the trainer counts on that order
+            twist(m, (hd[0], hd[1], 0), math.radians(deg - done), z0 + 0.42, z0 + 0.57, 0 if done else math.radians(14))
+            done = deg
+            bpy.context.view_layer.update()
+            for k, t in enumerate([(0.5, 0.5, 1), (0.33, 0.375, 2.6)]):
+                out('snow', n, k, t, m | {c})
 
 
 def gull(phase, p, yaw, span=1.35, pitch=12, bank=0):

@@ -6,8 +6,8 @@ export const CREDITS = [
     '<a href="https://sketchfab.com/3d-models/1100336a3ab94d478e41e3136429cae4">Ella of Golden House</a> by 3DFascination, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Head turned for the second and third pose'
   ],
   [
-    'Tibu, the husky in the living room',
-    '<a href="https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478">Tibu Ron Adrian 002</a> by my-take3D, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'
+    'Tibu, the husky in the living room and in the snow',
+    '<a href="https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478">Tibu Ron Adrian 002</a> by my-take3D, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Head turned for the pictures in the snow'
   ],
   [
     'The gull',
@@ -27,11 +27,11 @@ export const CREDITS = [
   ],
   [
     'Places',
-    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge and Cayley Lookout, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Jenelle van Heerden and Sergej Majboroda'
+    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout and Snowy Forest Path 01, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Jenelle van Heerden, Sergej Majboroda and Oliksiy Yakovlyev'
   ],
   [
     'Things on tables',
-    '<a href="https://polyhaven.com/models">Poly Haven</a>, CC0: camera, tea set, vase, cake, potted plant, football, lifebuoy, wine barrel, lantern, picnic table, marble bust, pocket watch, compass and shell, by Rajil Jose Macatangay, James Ray Cock, Rico Cilliers, Jurita Burger, Kuutti Siitonen, Rohit Seervi, Hank Kaamura, Ulan Cabanilla, Tal Swicegood and Benny Weimer'
+    '<a href="https://polyhaven.com/models">Poly Haven</a>, CC0: camera, tea set, vase, cake, potted plant, football, lifebuoy, wine barrel, lantern, picnic table, marble bust, pocket watch, compass, shell and small fir, by Rajil Jose Macatangay, James Ray Cock, Rico Cilliers, Jurita Burger, Kuutti Siitonen, Rohit Seervi, Hank Kaamura, Ulan Cabanilla, Tal Swicegood, Benny Weimer and Rob Tuytel'
   ],
   ['Distances in the places', 'Estimated with Depth Anything V2 Small, Apache License 2.0, then set to real metres for this trainer'],
   ['Rendering', 'Every scene put together, lit and rendered in Blender for this trainer. They are made pictures, not photographs'],
