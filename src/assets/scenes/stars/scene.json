@@ -1,0 +1,54 @@
+{
+  "zmin": 1.14,
+  "layers": [
+    {
+      "n": "bg",
+      "p": [
+        [
+          { "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0, "hi": 0.00213 },
+          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.47, 0.31, 2.0], "lo": 0, "hi": 0.00213 },
+          { "c": "bg-close2.webp", "d": "bg-close2-depth.webp", "k": [0.6026, 0.2561, 9.0], "lo": 0, "hi": 0.00213 }
+        ]
+      ]
+    },
+    {
+      "n": "land",
+      "p": [
+        [
+          { "c": "land.webp", "d": "land-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.02084, "hi": 0.25583, "free": [0, 1, 0, 0] },
+          {
+            "c": "land-close1.webp",
+            "d": "land-close1-depth.webp",
+            "k": [0.5, 0.772, 2.2],
+            "lo": 0.02432,
+            "hi": 0.24178,
+            "free": [0, 1, 0, 0]
+          }
+        ]
+      ]
+    },
+    {
+      "n": "tree",
+      "p": [
+        [
+          {
+            "c": "tree.webp",
+            "d": "tree-depth.webp",
+            "k": [0.58889, 0.58889, 1.21622],
+            "lo": 0.46428,
+            "hi": 0.98514,
+            "free": [1, 1, 0, 0]
+          },
+          {
+            "c": "tree-close1.webp",
+            "d": "tree-close1-depth.webp",
+            "k": [0.78, 0.6, 2.2],
+            "lo": 0.48141,
+            "hi": 0.87529,
+            "free": [1, 0, 1, 0]
+          }
+        ]
+      ]
+    }
+  ]
+}

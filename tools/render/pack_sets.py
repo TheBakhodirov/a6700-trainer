@@ -106,7 +106,7 @@ if 'upright' in want:  # the church in a level view, for the card about leaning 
     put('series', {'upright': uri(webp(im, 72))})
 if 'thumbs' in want:
     T = {}
-    for n in ('cafe', 'portrait', 'fox', 'night', 'sea', 'birthday', 'window', 'pet', 'lookout', 'lounge', 'close', 'snow', 'bike', 'harbour', 'market', 'bloom'):
+    for n in ('cafe', 'portrait', 'fox', 'night', 'sea', 'birthday', 'window', 'pet', 'lookout', 'lounge', 'close', 'snow', 'bike', 'harbour', 'market', 'bloom', 'stars'):
         p = f'{S}/th/{n}.png'
         if os.path.exists(p):
             T[n] = uri(webp(Image.open(p).convert('RGB').resize((480, 320), Image.LANCZOS), 76))

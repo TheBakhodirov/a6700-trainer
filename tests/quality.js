@@ -38,7 +38,9 @@ const HINT = {
   b34: { f: 16, N: 18, auto: false, S: 0, ec: -2, tripod: true },
   b35: { f: 16, N: 21, auto: false, S: 0, tripod: true },
   b36: { mode: 'S', T: 27, mag: 1, af: 'C' },
-  b37: { mode: 'M', auto: true, T: 24, N: 21, mag: 1 / 3 }
+  b37: { mode: 'M', auto: true, T: 24, N: 21, mag: 1 / 3 },
+  b40: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
+  b41: { N: 6, T: -13, mf: 0.475 }
 };
 go({ n: 'quality' }, async p => {
   await p.waitForTimeout(800);
@@ -68,7 +70,7 @@ go({ n: 'quality' }, async p => {
     out.push(`quiz: ${qs.length} questions, right answer longest in ${L} (${pc(L)}%), shortest in ${Sh} (${pc(Sh)}%)`);
     const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
     const P = a => a[R(0, a.length - 1)];
-    const KEYS = ['Brightness', 'Focus', 'Motion', 'Steadiness'];
+    const KEYS = ['Brightness', 'Focus', 'Motion', 'Steadiness', 'Stars'];
     const rnd = (c0, s, d, o) => {
       const c = Object.assign({}, c0);
       const g = o.groups;
@@ -151,6 +153,20 @@ go({ n: 'quality' }, async p => {
         const q = Math.random() < 0.8 ? P(Object.values(s.subs || {}).concat(s.subj)) : { x: Math.random(), y: Math.random() };
         c.fx = q.x + (Math.random() - 0.5) * 0.06;
         c.fy = q.y + (Math.random() - 0.5) * 0.06;
+      }
+      if (g && s.sky && Math.random() < 0.95) {
+        // starlight asks for all of this at once, and chance alone almost never finds it
+        Object.assign(c, {
+          mode: 'M',
+          auto: false,
+          T: R(-15, -9),
+          N: R(3, 12),
+          S: R(9, 22),
+          tripod: true,
+          nd: 0,
+          af: 'M',
+          mf: R(0, 40) / 40
+        });
       }
       return c;
     };

@@ -29,7 +29,8 @@ const HERO_SETTINGS = {
   bike: { mode: 'S', T: 30, af: 'C', f: 50 },
   harbour: { mode: 'A', N: 24, auto: false, ec: -2, tripod: true },
   market: { mode: 'A', N: 3, f: 35, af: 'C', ec: 2 },
-  bloom: { mode: 'A', N: 12, mag: 0.4, af: 'C' }
+  bloom: { mode: 'A', N: 12, mag: 0.4, af: 'C' },
+  stars: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 }
 };
 export function todayPage() {
   const n = nextLesson();

@@ -94,6 +94,12 @@ const NEXT_TRIES = {
     'Tap the wing, then the head, and compare the two photos.',
     'Close to f/11 and step back a little, until head and wing are both sharp.',
     'Under Lens, take the kit zoom and go as near as it can focus.'
+  ],
+  stars: [
+    'Under Focus, switch to manual, turn the magnifier on and see what the ring does to a star.',
+    'Go to 35 mm and 30 seconds. The stars become short lines.',
+    'Under Lens, choose the f/2.8 zoom and go to 10 mm. More of the Milky Way fits.',
+    'At 16 mm and f/2, find the focus that keeps both the tree and the stars sharp.'
   ]
 };
 const nextTryAt = {};
@@ -128,6 +134,9 @@ export function reviewWords(x, sh) {
   }
   if (by('Star rays')) {
     W.push(`The lamps became stars with ${x.b.rays} rays.`);
+  }
+  if (by('Stars') && by('Stars').v === 1 && sharp) {
+    W.push('Every star is a point.');
   }
   if (s.water && x.r.Tv > 5) {
     W.push(s.water === 1 ? 'The waves have melted into mist.' : 'The ripples have gone. The harbour lies still.');

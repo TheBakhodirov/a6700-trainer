@@ -5,6 +5,7 @@ import { SCENES } from '../content/scenes.js';
 import { blurScale, focusOf, subjectOf } from './focus.js';
 import { isGone, mainSubject } from './framing.js';
 import { isCloseUp, lensOf, sizeOf, starRaysOf } from './lenses.js';
+import { skyTurn } from './night.js';
 import { clamp } from './scales.js';
 
 /* Hand shake grows with time and focal length. The number is set so that 1.6 px on a 1080 px wide photo, the limit for "no shake",
@@ -30,6 +31,7 @@ export function blursOf(c, r) {
   const gone = sub.n === me.n && isGone(c);
   const across = s.macro ? (s.move * 1000 * r.Tv * sizeOf(c)) / 23.3 : (s.move * r.Tv * c.f) / (me.z * 23.3);
   const mv = s.move && !me.still ? across : 0;
+  const turn = skyTurn(c, r.Tv);
   const shake = c.tripod ? 0 : (HAND_SHAKE * r.Tv * c.f * 1.5 * closeShake(c)) / Math.pow(2, c.stab ? stabilizerOf(c) * closeHelp(c) : 0);
   return {
     fo,
@@ -46,6 +48,8 @@ export function blursOf(c, r) {
     motion: s.move ? (c.pan ? mv * 0.035 : mv) : 0,
     bgMotion: s.move && c.pan ? mv : 0,
     shake,
-    mv
+    mv,
+    turn, // how far the sky turned during the photo, in radians
+    trail: (turn * c.f) / 23.3 // how long that makes a star, far from the pole where the sky moves fastest
   };
 }
