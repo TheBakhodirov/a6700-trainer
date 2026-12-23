@@ -77,6 +77,12 @@ const NEXT_TRIES = {
     'Under Picture, try Daylight: in the shade, snow turns blue.',
     'Zoom to 85 mm at f/2 and let the forest melt behind him.'
   ],
+  harbour: [
+    'Tripod, f/8 and ISO 100: the ripples go and the tower stands on its head in the water.',
+    'f/16 turns the lamps into stars.',
+    'Zoom to 85 mm, drag the frame down to the binoculars and tap them. At f/1.4 the lamps in the water become soft discs.',
+    'Dial exposure compensation to −0.7. The sky turns a deeper blue.'
+  ],
   market: [
     'Zoom to 35 mm and press when the step is widest.',
     'Slow the shutter to 1/15 and let Kana blur through a sharp street.',
@@ -118,7 +124,7 @@ export function reviewWords(x, sh) {
     W.push(`The lamps became stars with ${x.b.rays} rays.`);
   }
   if (s.water && x.r.Tv > 5) {
-    W.push('The waves have melted into mist.');
+    W.push(s.water === 1 ? 'The waves have melted into mist.' : 'The ripples have gone. The harbour lies still.');
   }
   if (s.cars && x.r.Tv > 5) {
     W.push('The cars drew their own way through the street.');

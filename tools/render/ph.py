@@ -1,5 +1,6 @@
 """Fetches panoramas, models and textures from Poly Haven, and scans from Objaverse, into the working folder. What is already there stays.
 python ph.py hdri <name>        the panorama in 2k (light) and 16k (picture)
+python ph.py hdri24 <name>      the same with the picture in 24k, for places that are seen through a long lens
 python ph.py model <name>       a Poly Haven model
 python ph.py scan <id>          a Sketchfab model by its id. It prints the licence: read the model's own page as well"""
 
@@ -33,9 +34,13 @@ def files(i):
     return json.load(open(get(API + 'files/' + i, f'{S}/ph/files/{i}.json')))
 
 
-def hdri(i):
+def hdri(i, big='16k'):
     f = files(i)['hdri']
-    return [get(f[r]['hdr']['url'], f'{S}/ph/h/{i}_{r}.hdr') for r in ('2k', '16k')]
+    return [get(f[r]['hdr']['url'], f'{S}/ph/h/{i}_{r}.hdr') for r in ('2k', big)]
+
+
+def hdri24(i):
+    return hdri(i, '24k')
 
 
 def model(i, r='2k'):

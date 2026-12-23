@@ -245,6 +245,20 @@ go({ n: 'widgets', w: W, h: 844, d: 1, touch: true }, async (p, errs, c) => {
       await B('Look at another');
       await wait(100);
       await fin('dust');
+    },
+    async upright() {
+      await mount('upright');
+      const told = () => p.$eval('figure .nm', e => e.textContent);
+      const said = [await told()];
+      await R('Tilt up', 12);
+      said.push(await told());
+      await R('Tilt up', 0);
+      if (!/missing/.test(said[0]) || !/lean/.test(said[1]) || (await p.evaluate('__done'))) {
+        console.log('FAIL upright', said);
+      }
+      await R('Focal length', 14);
+      await wait(100);
+      await fin('upright');
     }
   };
   for (const k of want || Object.keys(T)) {

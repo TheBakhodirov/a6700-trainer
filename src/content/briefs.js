@@ -471,5 +471,37 @@ export const BRIEFS = [
       CHECKS.bright
     ],
     h: 'Zoom out to 18 mm. The cyclist is small there and crosses only a little of the photo, so 1/250 freezes the movement and the ISO stays low. Press while the cyclist is on the left.'
+  },
+  {
+    id: 'b34',
+    t: 'Two metres wide',
+    s: 'harbour',
+    d: 'The town hall will print this view two metres wide: the whole church tower, every window crisp, no grain, and still evening.',
+    cam: { subj: 'tower', mode: 'A', N: 24, f: 35 },
+    k: [
+      ['24 mm or wider', x => x.c.f <= 24],
+      ['f/5.6 to f/8', x => x.r.N >= 15 && x.r.N <= 18],
+      ['ISO 100', x => x.r.S === 0],
+      ['Tower sharp', GOALS.at('tower')],
+      CHECKS.steady,
+      ['Evening, not day', x => x.r.off <= 0 && x.r.off >= -2]
+    ],
+    h: 'On a large print f/16 is a little soft, more than this screen can show. Everything here is far away, so f/8 is enough. Tripod, ISO 100, compensation about −0.7. Your a6700 also needs the 2 s self-timer, because a finger on the button shakes it.'
+  },
+  {
+    id: 'b35',
+    t: 'The tower, twice',
+    s: 'harbour',
+    d: 'A calendar wants the tower and its reflection in one photo, in water that lies still. You left the ND filters at home.',
+    cam: { subj: 'tower', mode: 'A', N: 9, f: 35 },
+    k: [
+      ['Tower and reflection in the photo', x => x.seen('tower') && x.seen('mirror')],
+      ['4 seconds or longer', x => x.r.Tv >= 3.9],
+      ['No ND filter', x => !x.c.nd],
+      ['Tower sharp', GOALS.at('tower')],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Zoom out to 16 mm. So little light is left that you need no filter: on the tripod, ISO 100 and f/11 take about six seconds. In that time every ripple evens out.'
   }
 ];

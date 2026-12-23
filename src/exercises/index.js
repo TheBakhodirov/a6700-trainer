@@ -19,6 +19,7 @@ import { keysExercise } from './own-buttons.js';
 import { rescueExercise } from './raw-rescue.js';
 import { dustExercise } from './sensor-dust.js';
 import { timeExercise } from './time-of-day.js';
+import { uprightExercise } from './upright.js';
 import { videoExercise } from './video.js';
 
 /* Every exercise a lesson can use: {w: 'name'}. Each is name(host, card, done) and may return a function that stops it. */
@@ -44,5 +45,6 @@ export const EXERCISES = {
   flash: flashExercise,
   edit: editExercise,
   exports: exportsExercise,
-  dust: dustExercise
+  dust: dustExercise,
+  upright: uprightExercise
 };

@@ -30,6 +30,16 @@ export const CHEAT_SHEETS = [
     '200 mm or longer. Keep your distance, no flash. Step back when it stares at you.'
   ],
   ['Landscape', 'A', 'f/8', 'Any, on a tripod', '100', 'AF-S, Spot', 'Protect the sky. Put something in the foreground.'],
+  ['Buildings', 'A', 'f/8', 'Any, on a tripod', '100', 'AF-S, Spot', 'Hold the camera level, or walls lean. Step back, crop later.'],
+  [
+    'Blue hour',
+    'A',
+    'f/8',
+    '1 to 15 s, on a tripod',
+    '100',
+    'AF-S, then switch to MF',
+    '20 to 40 minutes after sunset. Compensation about −0.7 keeps the sky deep blue. 2 s timer.'
+  ],
   [
     'Snow and beach',
     'A',

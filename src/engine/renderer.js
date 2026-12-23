@@ -507,12 +507,9 @@ export function drawPhoto(out, c, o) {
   const ck = b.k * w * 0.5;
   const qf = b.fo.q;
   const lt = Math.log2(r.Tv);
-  let W = [1, 0, 0];
-  if (s.water) {
-    const m = clamp((lt + 5) / 3.6, 0, 1);
-    const l = clamp((lt + 1.4) / 4.2, 0, 1);
-    W = [(1 - m) * (1 - l), m * (1 - l), l];
-  }
+  // water, by shutter time. half: from single waves to half smoothed, still: from there to glass
+  const half = s.water ? clamp((lt + 5) / 3.6, 0, 1) : 0;
+  const still = s.water ? clamp((lt + 1.4) / 4.2, 0, 1) : 0;
   L.layers.forEach((L0, i) => {
     const goes = moves(c.scene, L0.n);
     const size = (goes && c.ms) || 1; // it came nearer: larger in the picture, and all its distances shorter
@@ -520,7 +517,11 @@ export function drawPhoto(out, c, o) {
       goes && (c.mx || c.my || size !== 1)
         ? { z: k.z * size, cx: 0.5 + (k.cx - 0.5 - c.mx) / size, cy: 0.5 + (k.cy - 0.5 - c.my) / size }
         : k;
-    const l = tileFor(L0, kk, c.pose);
+    const waves = L0.n === s.water; // ripples in a layer of their own: pose 0 a short exposure, pose 1 a longer one, and glass below them
+    if (waves && still === 1) {
+      return;
+    }
+    const l = tileFor(L0, kk, waves ? 0 : c.pose);
     const K = [0.5 + (kk.cx - l.k[0]) * l.k[2], 0.5 + (kk.cy - l.k[1]) * l.k[2], kk.z / l.k[2]];
     const lo = l.lo * size;
     const span = (l.hi - l.lo) * size;
@@ -529,7 +530,7 @@ export function drawPhoto(out, c, o) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, M.f);
     const u = programs.L.u;
     bind(0, l.c, u.C);
-    bind(1, (!i && L.mid) || l.c, u.C2);
+    bind(1, waves ? tileFor(L0, kk, 1).c : (!i && L.mid) || l.c, u.C2);
     bind(2, (!i && L.long) || l.c, u.C3);
     gl.uniform3fv(u.KT, l.k);
     let tg = 0;
@@ -542,7 +543,8 @@ export function drawPhoto(out, c, o) {
       (gl.uniform1i(u.TR, 3), bind(3, l.c));
     }
     gl.uniform1f(u.TG, tg);
-    gl.uniform3fv(u.W, i ? [1, 0, 0] : W);
+    gl.uniform3fv(u.W, waves ? [1 - half, half, 0] : !i && L.mid ? [(1 - half) * (1 - still), half * (1 - still), still] : [1, 0, 0]);
+    gl.uniform1f(u.O, waves ? 1 - still : 1);
     gl.uniform4f(u.K, K[0], K[1], K[2], 0);
     gl.uniform1f(u.A, i ? 1 : 0);
     const mv = goes ? b.motion : -b.bgMotion;

@@ -22,7 +22,7 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 
 - [x] Metering modes in the simulator (Multi, Center, Spot, Highlight), as on the a6700
 - [ ] Butterfly on a flower: macro in the Studio. "Melitaea britomartis" (`20a41658fa284141815977b277a08520`, DiNArDa)
-- [ ] Blue hour harbour: city, landscape, buildings. `golden_bay`
+- [x] Blue hour harbour: city, landscape, buildings. `golden_bay`
 
 ## Phase 4: new behaviour of light
 
@@ -44,6 +44,7 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 - [ ] Briefs in S mode open on the aperture dial, which is locked there
 - [ ] Tips say "Zoom to 70 mm", which the prime lenses do not have
 - [ ] Comments on a photo that are longer than their box at 390 px
+- [ ] "Not yet: …" after a photo writes its checks in small letters: "iso 200"
 - [ ] `DAILY_FROM`: one date for all new scenes, a little after the day this goes online
 
 ## For every new scene
