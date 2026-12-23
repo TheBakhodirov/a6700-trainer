@@ -3,7 +3,8 @@
 /* The places you can photograph. Pictures: src/assets/scenes/<id>/.
    ev: how bright the light is. f0, fmax: shortest and longest focal length that the picture allows, in mm. zmin: distance of the nearest thing, in m.
    k: sharpness of the picture itself (pixels across). bias: how far the meter is fooled, in third-stops. subj: the main subject; x and y are places in the full picture, z is the distance in m. subs: other things to focus on.
-   trap: where Wide area looks when recognition is off. move: how fast the subject moves. */
+   trap: where Wide area looks when recognition is off. move: how fast the subject moves.
+   white: what is white and turns grey when the photo is too dark. The comment on a photo names it. Such a scene needs wbm. */
 /* wbm (optional): how each white balance setting looks under this scene's light, {setting: strength}. In lamp light Daylight looks warm and Tungsten neutral. */
 export const SCENES = {
   cafe: {
@@ -143,6 +144,7 @@ export const SCENES = {
     name: 'Husky in the snow',
     lamps: 0,
     tag: 'White that turns grey',
+    white: 'The snow',
     ev: 11,
     f0: 35,
     fmax: 135,

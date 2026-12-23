@@ -63,6 +63,12 @@ const NEXT_TRIES = {
     'Use AF-C and 1/250, because Tibu never sits still for long.',
     'Zoom in until only the face is left.',
     'Tap the ball and make it the main subject.'
+  ],
+  snow: [
+    'Dial compensation back to 0. The snow turns grey.',
+    'Wait until Tibu looks at you, then press.',
+    'Under Picture, try Daylight: in the shade, snow turns blue.',
+    'Zoom to 85 mm at f/2 and let the forest melt behind him.'
   ]
 };
 const nextTryAt = {};
@@ -85,6 +91,10 @@ export function reviewWords(x, sh) {
   }
   if (by('Motion') && by('Motion').v === 1 && (c.pan || c.scene === 'fox')) {
     W.push(by('Motion').m);
+  }
+  // White is only white without a colour cast: Daylight makes snow blue, Shade makes it yellow
+  if (s.white && Math.abs(x.r.off) <= 1 && Math.abs(s.wbm[c.wb]) < 1) {
+    W.push(`${s.white} is white and still has detail.`);
   }
   if (by('Star rays')) {
     W.push(`The lamps became stars with ${x.b.rays} rays.`);
@@ -111,7 +121,9 @@ export function reviewWords(x, sh) {
     W.push('Your hands were steady enough.');
   }
   W.push('You pressed the button. That is where every photo starts.');
-  if (bad) {
+  if (bad && s.white && bad.k === 'Brightness') {
+    T.push(`${s.white} ${x.r.off < 0 ? 'turned grey' : 'lost its detail'}. ${bad.m} ${bad.fix}`);
+  } else if (bad) {
     T.push(`${bad.k === 'Focus' && bad.fix ? '' : bad.m + ' '}${bad.fix || ''}`.trim() || bad.m);
   } else if (u < 0.05 || u > 0.95 || v < 0.05 || v > 0.95) {
     T.push(`${Sn} ${sub.pl ? 'are' : 'is'} cut off by the edge. Move the frame a little.`);
