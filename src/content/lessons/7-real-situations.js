@@ -4,7 +4,7 @@ import { GOALS } from '../goals.js';
 
 export default {
   title: 'Real situations',
-  about: 'Complete recipes you can shoot today in the simulator.',
+  about: 'Complete recipes, each with a camera to try them on.',
   lessons: [
     {
       id: 'portrait',
@@ -84,7 +84,7 @@ export default {
                 !GOALS.sharp(x)
                   ? 'Open the Focus tab: AF-C, and recognition on.'
                   : !GOALS.frozen(x) || !GOALS.steady(x)
-                    ? 'The shutter is too slow for running.'
+                    ? 'The shutter is too slow for a gull in flight. Use S mode at 1/1000 or faster.'
                     : 'Check the brightness.'
             }
           }

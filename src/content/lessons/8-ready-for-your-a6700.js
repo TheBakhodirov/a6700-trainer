@@ -35,7 +35,7 @@ export default {
           'While shooting it acts as Custom Button 3.'
         ]
       ],
-      onCamera: 'The full map and a timed game are in the a6700 section.',
+      onCamera: 'The full map and a timed game are under Camera.',
       onPhone: 'Hold a small box like a camera and rehearse: index finger, thumb, left hand under the lens.'
     },
     {
@@ -45,7 +45,7 @@ export default {
       cards: [
         `<p>There are three ways to reach a setting. Use the fastest one that works:</p><ol><li><b>A dial or button</b>: instantly, by touch.</li><li><b>Fn</b>: a grid of 12 favourites. You can fill it yourself, separately for photo and video.</li><li><b>MENU</b>: everything else, in tabs.</li></ol>`,
         { w: 'fn', text: '<p>A practice Fn screen. Find each item it asks for.</p>' },
-        `<p>MENU tabs by colour and icon: <b>Main, Shooting, Exposure/Color, Focus, Playback, Network, Setup, My Menu</b>. Guess the tab from the topic and you will be right most of the time. The a6700 section has quests to practise.</p>`
+        `<p>MENU tabs by colour and icon: <b>Main, Shooting, Exposure/Color, Focus, Playback, Network, Setup, My Menu</b>. Guess the tab from the topic and you will be right most of the time. Under Camera there are quests to practise.</p>`
       ],
       quiz: [
         ['How many items does the Fn menu hold?', ['6', '12', '30'], 1, 'Twelve for stills and another twelve for movies.'],
@@ -83,7 +83,7 @@ export default {
           'It has saved many afternoons.'
         ]
       ],
-      onCamera: 'The checklist also lives in the a6700 section and keeps your ticks.',
+      onCamera: 'The checklist is also under Camera and keeps your ticks.',
       onPhone: 'Install Creators’ App before the camera arrives so pairing is quick.'
     },
     {

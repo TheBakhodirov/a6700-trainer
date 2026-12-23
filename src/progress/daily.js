@@ -102,7 +102,7 @@ function nextStep() {
   if (!D.md) {
     return r ? ['Real camera: ' + r.t, 'real-' + r.id] : ['Phone mission: ' + m[2], 'mission-' + m[0]];
   }
-  return n ? [n.t, 'lesson-' + n.id] : ['Open the studio', 'studio'];
+  return n ? [n.t, 'lesson-' + n.id] : ['Open the Studio', 'studio'];
 }
 export const nextButton = c => {
   const [t, u] = nextStep();

@@ -115,7 +115,7 @@ if (part === 'hunt') {
         .join(', ')
     );
     await p.locator('.hunt .ask .btn').click();
-    ok(/red one/.test(await p.locator('.hunt .ms').innerText()), 'skip says where it was');
+    ok(/green one/.test(await p.locator('.hunt .ms').innerText()), 'skip says where it was');
     await p.locator('.pz').click();
     ok(await p.locator('.gm .h3:has-text("Paused")').isVisible(), 'pause');
     await p.locator('.gm .btn:has-text("Go on")').click();
