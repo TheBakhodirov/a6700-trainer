@@ -34,45 +34,54 @@ export function lightCells(rgba) {
 export const keepLightMap = (id, layers) => (lightMaps[id] = layers);
 export const hasLightMap = id => !!lightMaps[id];
 
-/* The cell of a layer at a place in the picture, from the closest view that shows it. */
-function cellAt(c, layer, x, y) {
-  const goes = moves(c.scene, layer.n);
-  const size = (goes && c.ms) || 1;
-  const u0 = goes ? 0.5 + (x - 0.5 - (c.mx || 0)) / size : x;
-  const v0 = goes ? 0.5 + (y - 0.5 - (c.my || 0)) / size : y;
-  let tile = null;
-  let o = 0;
-  for (const t of layer.p[(c.pose || 0) % layer.p.length]) {
-    const u = (u0 - t.k[0]) * t.k[2] + 0.5;
-    const v = (v0 - t.k[1]) * t.k[2] + 0.5;
-    if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && (!tile || t.k[2] > tile.k[2])) {
-      tile = t;
-      o = Math.min(HIGH - 1, (v * HIGH) | 0) * WIDE + Math.min(WIDE - 1, (u * WIDE) | 0);
+/* A layer as the photo shows it now: its pose, and how far it has moved. */
+const layerNow = (c, layer) => ({
+  goes: moves(c.scene, layer.n),
+  size: c.ms || 1,
+  mx: c.mx || 0,
+  my: c.my || 0,
+  tiles: layer.p[(c.pose || 0) % layer.p.length]
+});
+/* The cell of such a layer at a place in the picture, from the closest view that shows it. The answer is in foundTile and foundCell, because this runs thousands of times for one photo. */
+let foundTile = null;
+let foundCell = 0;
+function findCell(layer, x, y) {
+  const u0 = layer.goes ? 0.5 + (x - 0.5 - layer.mx) / layer.size : x;
+  const v0 = layer.goes ? 0.5 + (y - 0.5 - layer.my) / layer.size : y;
+  foundTile = null;
+  for (const t of layer.tiles) {
+    const k = t.k;
+    const u = (u0 - k[0]) * k[2] + 0.5;
+    const v = (v0 - k[1]) * k[2] + 0.5;
+    if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && (!foundTile || k[2] > foundTile.k[2])) {
+      foundTile = t;
+      foundCell = Math.min(HIGH - 1, (v * HIGH) | 0) * WIDE + Math.min(WIDE - 1, (u * WIDE) | 0);
     }
   }
-  return tile && { light: LIGHT[tile.v[o]], cover: tile.a[o] / 255 };
+  return foundTile;
 }
-/* The light at a place in the picture, with everything that stands there from front to back. */
-export function lightAt(c, x, y) {
-  const layers = lightMaps[c.scene];
-  let light = 0;
-  let open = 1; // how much of the things behind can still be seen
-  for (let i = layers.length - 1; i >= 0 && open > 0.02; i--) {
-    const cell = cellAt(c, layers[i], x, y);
-    if (cell) {
-      const cover = i ? cell.cover : 1;
-      light += open * cover * cell.light;
-      open *= 1 - cover;
+/* Returns a function (x, y) for the light at a place in the picture, with everything that stands there from front to back.
+   A metering mode asks for hundreds of places, so what is the same for all of them is worked out once. */
+export function lightReader(c) {
+  const layers = lightMaps[c.scene].map(l => layerNow(c, l));
+  return (x, y) => {
+    let light = 0;
+    let open = 1; // how much of the things behind can still be seen
+    for (let i = layers.length - 1; i >= 0 && open > 0.02; i--) {
+      if (findCell(layers[i], x, y)) {
+        const cover = i ? foundTile.a[foundCell] / 255 : 1;
+        light += open * cover * LIGHT[foundTile.v[foundCell]];
+        open *= 1 - cover;
+      }
     }
-  }
-  return light;
+    return light;
+  };
 }
 /* The number of the layer that is in front at this place. 0 is the background. */
 export function frontLayer(c, x, y) {
   const layers = lightMaps[c.scene] || [];
   for (let i = layers.length - 1; i > 0; i--) {
-    const cell = cellAt(c, layers[i], x, y);
-    if (cell && cell.cover > 0.5) {
+    if (findCell(layerNow(c, layers[i]), x, y) && foundTile.a[foundCell] / 255 > 0.5) {
       return i;
     }
   }

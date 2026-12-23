@@ -115,6 +115,22 @@ const MOVES = {
       return 2;
     };
   },
+  bloom: () => {
+    // The wind comes and goes, the flower sways with it, and now and then the wings close for a moment.
+    let at = 0;
+    let end = 0;
+    return (c, t) => {
+      const wind = 0.55 + 0.45 * Math.sin(t * 0.31);
+      c.mx = wind * (0.008 * Math.sin(t * 1.9) + 0.003 * Math.sin(t * 3.7 + 1));
+      c.my = Math.abs(c.mx) * 0.15;
+      if (t > end) {
+        at = t + 3 + Math.random() * 4;
+        end = at + 1.6;
+      }
+      c.pose = t > at ? 1 : 0;
+      return 2;
+    };
+  },
   bike: () => {
     // The cyclist enters on the left, leaves on the right and comes back. It takes about three times as long as in real life, or nobody could press in time.
     const [from, to, gap] = [-0.45, 0.87, 1];

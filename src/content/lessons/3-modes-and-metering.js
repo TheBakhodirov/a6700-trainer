@@ -241,7 +241,29 @@ export default {
             }
           }
         },
-        `${tip('What to protect', 'Lost highlights cannot be recovered. Dark shadows in a RAW file usually can. When unsure, protect the bright areas.')}`
+        `${tip('What to protect', 'Lost highlights cannot be recovered. Dark shadows in a RAW file usually can. When unsure, protect the bright areas.')}`,
+        {
+          w: 'cam',
+          text: '<p>Here one photo cannot hold everything: either the garden turns white or the table goes dark. <b>Bracketing</b> takes three photos with one press: a dark, a normal and a bright one.</p>',
+          o: {
+            scene: 'window',
+            dials: [],
+            modes: false,
+            drives: ['single', 'bracket1'],
+            cam: { subj: 'garden', mode: 'A', N: 18, area: 'spot', fx: 0.3, fy: 0.45, tripod: true },
+            goal: {
+              text: 'Take a bracket. Keep the photo in which the garden is right.',
+              checks: [
+                ['Three photos with one press', x => x.c.drive === 'bracket1'],
+                ['Garden correctly bright', x => Math.abs(x.r.off) <= 1]
+              ],
+              fail: x =>
+                x.c.drive === 'bracket1'
+                  ? 'The garden is too bright in this one. Take the bracket again and keep the dark photo.'
+                  : 'Set the drive mode to Bracketing 1 EV, then press once.'
+            }
+          }
+        }
       ],
       quiz: [
         [
@@ -261,9 +283,16 @@ export default {
           ['It has too few pixels', 'Sunlight changes how bright it looks', 'It shows only the middle'],
           1,
           'Your eyes adapt. The histogram does not.'
+        ],
+        [
+          'What is a bracket of three photos for?',
+          ['A subject that moves too fast', 'Light that one photo cannot hold', 'A lens that is not sharp enough'],
+          1,
+          'One is dark, one normal, one bright. Keep the best, or join all three on a computer.'
         ]
       ],
-      onCamera: 'Press DISP (top of the control wheel) to cycle to the histogram. Zebra: MENU → Exposure/Color → Zebra Display.',
+      onCamera:
+        'Press DISP (top of the control wheel) to cycle to the histogram. Zebra: MENU → Exposure/Color → Zebra Display. Bracketing is a drive mode: left on the control wheel.',
       onPhone: 'Open one of your photos in the Photo reader, under Practice, to see its histogram.'
     },
     {

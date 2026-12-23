@@ -4,7 +4,7 @@ import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { blurScale, focusOf, subjectOf } from './focus.js';
 import { isGone, mainSubject } from './framing.js';
-import { lensOf, starRaysOf } from './lenses.js';
+import { isCloseUp, lensOf, sizeOf, starRaysOf } from './lenses.js';
 import { skyTurn } from './night.js';
 import { clamp } from './scales.js';
 
@@ -17,6 +17,10 @@ const stabilizerOf = c => {
   const l = REAL_LENSES[c.lens];
   return !l ? STABILIZER_STOPS : l.os ? 4 : clamp(STABILIZER_STOPS - Math.log2(c.f / 100) * 0.8, 1, STABILIZER_STOPS);
 };
+/* Close to a subject every tremble shows more: the picture turns with the camera by 1 + size, and now it also counts how far the hands sway, about as much again at life size.
+   A stabilizer calms the turning better than the swaying. Canon states 4 stops for its macro lens far away, 3 at half life size and 2 at life size. */
+const closeShake = c => (isCloseUp(SCENES[c.scene]) ? (1 + sizeOf(c)) ** 2 : 1);
+const closeHelp = c => (isCloseUp(SCENES[c.scene]) ? 1 - sizeOf(c) / 2 : 1);
 export function blursOf(c, r) {
   const s = SCENES[c.scene];
   const fo = focusOf(c);
@@ -25,9 +29,10 @@ export function blursOf(c, r) {
   const k = blurScale(c, r, fo.q);
   const me = mainSubject(c);
   const gone = sub.n === me.n && isGone(c);
-  const mv = s.move && !me.still ? (s.move * r.Tv * c.f) / (me.z * 23.3) : 0;
+  const across = s.macro ? (s.move * 1000 * r.Tv * sizeOf(c)) / 23.3 : (s.move * r.Tv * c.f) / (me.z * 23.3);
+  const mv = s.move && !me.still ? across : 0;
   const turn = skyTurn(c, r.Tv);
-  const shake = c.tripod ? 0 : (HAND_SHAKE * r.Tv * c.f * 1.5) / Math.pow(2, c.stab ? stabilizerOf(c) : 0);
+  const shake = c.tripod ? 0 : (HAND_SHAKE * r.Tv * c.f * 1.5 * closeShake(c)) / Math.pow(2, c.stab ? stabilizerOf(c) * closeHelp(c) : 0);
   return {
     fo,
     qs,

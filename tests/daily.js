@@ -89,6 +89,11 @@ go({ n: 'daily' }, async p => {
                 pose: i === 'look' ? S0.moment[0] : 0
               });
               c.f = P(focalsFor(c).filter(f => F.includes(f)));
+              if (reachKey(c) === 'mag') {
+                c.lens = P(['s105', 'kit']);
+                c.f = Sim.closestOf(c.lens).f;
+                c.mag = P(reachFor(c));
+              }
               if (c.mode === 'M') {
                 c.auto = Math.random() < 0.4;
                 c.S = R(0, 18);
@@ -102,7 +107,7 @@ go({ n: 'daily' }, async p => {
                 Object.assign(c, { tripod: true, T: R(-15, -8), nd: P([0, 3, 6]) });
               }
               if (i === 'third') {
-                const h = 0.5 / (c.f / S0.f0);
+                const h = 0.5 / Sim.crop(c).z;
                 const u = S0.subj.x + (Math.random() < 0.5 ? 1 : -1) * (1 / 6) * 2 * h;
                 c.cx = Math.max(h, Math.min(1 - h, u));
                 c.cy = Math.max(h, Math.min(1 - h, S0.subj.y));

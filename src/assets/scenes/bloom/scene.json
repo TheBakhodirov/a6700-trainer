@@ -1,0 +1,94 @@
+{
+  "zmin": 0.228,
+  "layers": [
+    { "n": "bg", "p": [[{ "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.05376, "hi": 0.16832 }]] },
+    {
+      "n": "behind",
+      "p": [[{ "c": "behind.webp", "d": "behind-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.15632, "hi": 0.55668, "free": [0, 1, 0, 0] }]]
+    },
+    {
+      "n": "flower",
+      "p": [
+        [
+          {
+            "c": "flower.webp",
+            "d": "flower-depth.webp",
+            "k": [0.53272, 0.65, 1.42857],
+            "lo": 0.53098,
+            "hi": 0.83416,
+            "free": [1, 1, 1, 0]
+          },
+          {
+            "c": "flower-close1.webp",
+            "d": "flower-close1-depth.webp",
+            "k": [0.5265, 0.51365, 2.00391],
+            "lo": 0.53096,
+            "hi": 0.83435,
+            "free": [1, 1, 1, 0]
+          },
+          {
+            "c": "flower-close2.webp",
+            "d": "flower-close2-depth.webp",
+            "k": [0.45504, 0.49496, 5.48533],
+            "lo": 0.54544,
+            "hi": 0.64881,
+            "free": [0, 1, 1, 0]
+          }
+        ]
+      ]
+    },
+    {
+      "n": "fly",
+      "p": [
+        [
+          {
+            "c": "fly-pose1.webp",
+            "d": "fly-pose1-depth.webp",
+            "k": [0.47286, 0.41855, 7.71429],
+            "lo": 0.62492,
+            "hi": 0.67432,
+            "whole": 1
+          },
+          {
+            "c": "fly-pose1-close1.webp",
+            "d": "fly-pose1-close1-depth.webp",
+            "k": [0.47308, 0.41868, 8.19838],
+            "lo": 0.62473,
+            "hi": 0.67433,
+            "whole": 1
+          }
+        ],
+        [
+          { "c": "fly-pose2.webp", "d": "fly-pose2-depth.webp", "k": [0.4731, 0.41214, 7.3125], "lo": 0.6282, "hi": 0.66897, "whole": 1 },
+          {
+            "c": "fly-pose2-close1.webp",
+            "d": "fly-pose2-close1-depth.webp",
+            "k": [0.47337, 0.41201, 7.80347],
+            "lo": 0.62694,
+            "hi": 0.66898,
+            "whole": 1
+          }
+        ]
+      ]
+    },
+    {
+      "n": "front",
+      "p": [
+        [
+          {
+            "c": "front.webp",
+            "d": "front-depth.webp",
+            "k": [0.46787, 0.4821, 4.80871],
+            "lo": 0.64481,
+            "hi": 0.69195,
+            "free": [0, 1, 1, 0]
+          }
+        ]
+      ]
+    },
+    {
+      "n": "near",
+      "p": [[{ "c": "near.webp", "d": "near-depth.webp", "k": [0.29074, 0.70926, 1.71975], "lo": 0.68749, "hi": 1, "free": [0, 1, 1, 0] }]]
+    }
+  ]
+}

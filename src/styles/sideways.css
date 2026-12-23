@@ -338,6 +338,55 @@
     height: var(--vh);
     overflow: auto;
   }
+  /* The text of the task and its checks take turns in one place, which is as high as the higher one. So nothing below it moves. */
+  .stu .goal {
+    display: grid;
+    position: relative;
+  }
+  .stu .goal > * {
+    grid-area: 1/1;
+  }
+  .stu .side .goalbox .goal p {
+    display: block;
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .stu .goal.task > ul,
+  .stu .goal:not(.task) > p {
+    visibility: hidden;
+  }
+  .stu .goal .tk {
+    display: inline;
+  }
+  .stu .goal .tk:before,
+  .stu .picking .goal .tk {
+    display: none;
+  }
+  .stu .goal ul {
+    line-height: 1.3;
+  }
+  .tk button {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .tk button:after {
+    content: '';
+    position: absolute;
+    inset: 0; /* the whole place is the button */
+  }
+  .pick {
+    gap: 6px;
+  }
+  .cam .pick p {
+    font-size: 14.5px;
+    line-height: 1.3;
+  }
   .vals {
     margin-inline: -12px;
   }
@@ -413,7 +462,7 @@
   .stu .goalbox {
     display: contents;
   }
-  .stu .side .goalbox p:has(button) {
+  .stu .side .goalbox > p {
     order: 9;
     margin: 0;
   }

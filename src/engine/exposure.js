@@ -3,7 +3,8 @@
 
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
-import { SIMPLE_LENSES, fitsScene, lensOf } from './lenses.js';
+import { isDrive } from './drive.js';
+import { SIMPLE_LENSES, closeLoss, closestOf, fitsScene, isCloseUp, lensOf, sizeOf } from './lenses.js';
 import { isMeter, readMeter } from './metering.js';
 import { beyondReach } from './night.js';
 import { apertureAt, clamp, isoAt, shutterAt } from './scales.js';
@@ -30,12 +31,18 @@ const START_SETTINGS = {
   read: null,
   wb: 0,
   f: null,
+  mag: null,
   lens: 'prime',
   af: 'S',
   area: 'wide',
   eye: true,
   fx: null,
   fy: null,
+  track: null,
+  tx: null,
+  ty: null,
+  drive: 'single',
+  locked: null,
   mf: null,
   stab: true,
   tripod: false,
@@ -49,21 +56,30 @@ const START_SETTINGS = {
   loupe: false,
   seed: 1
 };
-/* What changes by itself in the studio: pose (which position the subject is in), mx, my (how far it moved in the picture), ms (how much larger it became, because it came nearer), lt (light gained or lost, in third-stops), ct (seconds the traffic has driven). */
+/* What changes by itself in the studio: pose (which position the subject is in), mx, my (how far it moved in the picture), ms (how much larger it became, because it came nearer), lt (light gained or lost, in third-stops), ct (seconds the traffic has driven).
+   What Tracking remembers: track (what it follows, see focus.js), tx, ty (the place on the subject where it began). locked: a later photo of a burst with AF-S keeps the focus of the first one: [mx, my, ms, pose, seconds since then]. */
 export const makeSettings = o => {
   const c = Object.assign({}, START_SETTINGS, o || {});
   if (!SCENES[c.scene]) {
     c.scene = START_SETTINGS.scene;
   }
-  if (!lensOf(c)) {
-    c.lens = START_SETTINGS.lens;
+  if (!(o && o.lens) || !lensOf(c)) {
+    c.lens = SCENES[c.scene].lens || START_SETTINGS.lens;
   }
   if (!isMeter(c.meter)) {
     c.meter = START_SETTINGS.meter;
   }
+  if (!isDrive(c.drive)) {
+    c.drive = START_SETTINGS.drive;
+  }
   const s = SCENES[c.scene];
   if (REAL_LENSES[c.lens] && (!s.lab || s.studio) && !fitsScene(c.lens, c.scene)) {
     c.lens = START_SETTINGS.lens;
+  }
+  if (isCloseUp(s)) {
+    c.f = closestOf(c.lens).f;
+    c.mag = c.mag ? sizeOf(c) : Math.min(0.2, closestOf(c.lens).mag);
+    return c;
   }
   const l = REAL_LENSES[c.lens];
   const p = !l && SIMPLE_LENSES[c.lens].only;
@@ -82,7 +98,7 @@ export const sceneLift = c => {
 };
 export function resolveExposure(c) {
   const s = SCENES[c.scene];
-  const E = s.ev * 3 + (c.lt || 0) - c.nd * 3 - sceneLift(c);
+  const E = s.ev * 3 + (c.lt || 0) - c.nd * 3 - sceneLift(c) - closeLoss(c);
   const ln = lensOf(c);
   const nmin = ln.min(c.f);
   const nmax = ln.max ? ln.max(c.f) : 27;

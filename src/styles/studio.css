@@ -101,7 +101,7 @@
   padding: 18px 20px 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
 }
 .stu .side h1 {
@@ -116,13 +116,16 @@
   color: var(--soft);
 }
 .stu .goal ul {
-  gap: 5px 16px;
+  gap: 3px 16px;
+}
+.stu .goal .tk {
+  display: none; /* only where text and checks share one place, see sideways.css */
 }
 .stu .ctl {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 5px;
 }
 .stu .ctl .tabs {
   gap: 16px;
@@ -166,16 +169,22 @@
   width: 100%;
   color: var(--soft);
 }
+.stu .areas .chip {
+  padding-inline: 10px; /* so that all four stand in one line */
+}
 .stu .mtr {
   flex-wrap: nowrap;
   gap: 10px;
 }
 .stu .mtr > em {
-  width: 92px;
+  width: 82px;
+  white-space: nowrap;
 }
 .stu .mtr select {
   flex-basis: 0;
   min-width: 0;
+  padding-inline: 8px 2px; /* room for “Continuous Shooting Hi” */
+  font-size: 15px;
 }
 .stu .wh div b {
   font-size: 18px;
@@ -188,7 +197,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 10px;
-  padding-top: 8px;
+  padding-top: 4px;
 }
 .stu .sh {
   margin: 0;
@@ -236,6 +245,15 @@
 }
 .vals {
   display: none;
+}
+/* while one photo of a burst is chosen, the camera waits */
+.picking.quick .ctl,
+.stu .picking .vals,
+.stu .picking .side .goalbox > p {
+  display: none;
+}
+.stu .picking > .note {
+  visibility: hidden;
 }
 .fsb {
   position: absolute;
@@ -320,7 +338,7 @@
   .stu .side .goalbox p {
     display: none;
   }
-  .stu .side .goalbox p:has(button) {
+  .stu .side .goalbox > p {
     display: block;
   }
   .vals {
@@ -420,6 +438,12 @@
   }
   .stu .told .note {
     display: block;
+  }
+  .stu .picking > .note {
+    display: none;
+  }
+  .stu .picking > .side {
+    padding-top: 12px;
   }
   .stu .told .note p:not(.sm):not(.row) {
     display: inline;

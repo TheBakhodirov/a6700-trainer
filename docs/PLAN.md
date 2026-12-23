@@ -21,7 +21,7 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 ## Phase 3: metering, close-ups and blue hour
 
 - [x] Metering modes in the simulator (Multi, Center, Spot, Highlight), as on the a6700
-- [ ] Butterfly on a flower: macro in the Studio. "Melitaea britomartis" (`20a41658fa284141815977b277a08520`, DiNArDa)
+- [x] Butterfly on a flower: macro in the Studio. "Melitaea britomartis" (`20a41658fa284141815977b277a08520`, DiNArDa)
 - [x] Blue hour harbour: city, landscape, buildings. `golden_bay`
 
 ## Phase 4: new behaviour of light
@@ -32,20 +32,20 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 
 ## Phase 5: what is taught but cannot be tried
 
-- [ ] Burst shooting and choosing the best frame
-- [ ] Exposure bracketing
-- [ ] Tracking as a focus area in the Studio
+- [x] Burst shooting and choosing the best frame
+- [x] Exposure bracketing
+- [x] Tracking as a focus area in the Studio
 
 ## Phase 6: loose ends found on the way
 
 - [ ] Recognition focuses a subject that is outside the photo, so an empty picture can meet older briefs. It should only find what is in the frame
 - [ ] Phones 640 to 664 px high: with many checks the shutter button begins under the tab bar. With the Lens or Picture tab open also at 844 px
-- [ ] Phone held sideways: a brief shows its checks, but not its description
-- [ ] Briefs in S mode open on the aperture dial, which is locked there
+- [x] Phone held sideways: a brief shows its checks, but not its description
+- [x] Briefs in S mode open on the aperture dial, which is locked there
 - [ ] Tips say "Zoom to 70 mm", which the prime lenses do not have
 - [ ] Comments on a photo that are longer than their box at 390 px
-- [ ] "Not yet: …" after a photo writes its checks in small letters: "iso 200"
-- [ ] The quality check takes three times as long since the metering modes. If one look at a photo became slower, phones feel it
+- [x] "Not yet: …" after a photo writes its checks in small letters: "iso 200"
+- [x] The quality check takes three times as long since the metering modes. If one look at a photo became slower, phones feel it
 - [ ] `DAILY_FROM`: one date for all new scenes, a little after the day this goes online
 
 ## For every new scene

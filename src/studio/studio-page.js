@@ -6,6 +6,7 @@ import { inStudio } from '../content/scenes.js';
 import { Sim } from '../engine/index.js';
 import { dayKey } from '../lib/dates.js';
 import { $, $$, fromHtml } from '../lib/dom.js';
+import { lowerFirst } from '../lib/lower-first.js';
 import { reducedMotion } from '../lib/motion.js';
 import { playSound } from '../lib/sound.js';
 import { toast } from '../lib/toast.js';
@@ -48,7 +49,8 @@ export function studioPage(bid) {
     A = P0;
   }
   const mine = Sim.realLenses[progress.set.lens];
-  const place = (mine && Object.keys(Sim.scenes).find(k => inStudio(Sim.scenes[k]) && Sim.fitsScene(mine.id, k))) || 'portrait';
+  const place =
+    (mine && Object.keys(Sim.scenes).find(k => inStudio(Sim.scenes[k]) && !Sim.scenes[k].macro && Sim.fitsScene(mine.id, k))) || 'portrait';
   freeShooting = 0;
   const start = () =>
     b ? Object.assign({}, b.cam) : A ? Object.assign({}, A.cam) : Object.assign({ mode: 'A', N: 6 }, mine ? { lens: mine.id } : null);
@@ -153,6 +155,8 @@ export function studioPage(bid) {
       say('', `Hint: ${b.h}`);
     } else if (first) {
       say('', 'Press the round button to take a photo. Then turn one dial and press again.');
+    } else if (Sim.isCloseUp(Sim.scenes[K.cam.scene])) {
+      say('', 'The Distance dial takes you nearer, as far as the lens can focus. Under Lens, compare it with the kit zoom.');
     } else if (K.cam.scene === 'lookout') {
       say('', 'An owl sits on one of these posts. Zoom in until you find it.');
     } else {
@@ -206,7 +210,20 @@ export function studioPage(bid) {
       list: list || photoRoll,
       back,
       use: q => {
-        leave(Object.assign({}, q.c, { pose: 0, mx: 0, my: 0, ms: 1, lt: 0, ct: 0, read: null }));
+        leave(
+          Object.assign({}, q.c, {
+            ec: Sim.clamp(q.c.ec, -9, 9),
+            pose: 0,
+            mx: 0,
+            my: 0,
+            ms: 1,
+            lt: 0,
+            ct: 0,
+            read: null,
+            track: null,
+            locked: null
+          })
+        );
         scrollToCamera();
         toast('Same scene, same settings. Now change one thing.');
       },
@@ -238,7 +255,7 @@ export function studioPage(bid) {
         say('Brief met. ' + g, '', more);
         briefs();
       } else {
-        const [L] = [b.k.filter(k => !k[1](Sim.look(sh.cfg, true))).map(k => k[0].toLowerCase())];
+        const L = b.k.filter(k => !k[1](Sim.look(sh.cfg, true))).map(k => lowerFirst(k[0]));
         say('', `Not yet: ${L.join(', ')}. ${b.h}`);
         gainXp(1, '', 1);
       }

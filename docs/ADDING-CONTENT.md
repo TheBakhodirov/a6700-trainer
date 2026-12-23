@@ -44,7 +44,8 @@ Lessons live in `src/content/lessons/`, one file for each unit. Their order in t
     modes: false,                                    // hide the mode buttons
     tap: true,                                       // tapping moves the focus
     meters: ['multi', 'spot'],                       // metering modes to choose from. Without it there is only Multi
-    live: true,                                      // the people and animals move by themselves, as in the Studio
+    drives: ['single', 'hi'],                        // drive modes to choose from. Without it there is only Single
+    live: true,                                      // the subject moves by itself, as in the Studio. A burst needs it
     cam: { subj: 'flowers', mode: 'A', N: 3 },       // the settings it starts with, in third-stops (AGENTS.md)
     goal: {
       text: 'Make the flowers the hero.',
@@ -56,6 +57,8 @@ Lessons live in `src/content/lessons/`, one file for each unit. Their order in t
 ```
 
 A check can ask for a metering mode: `['Spot metering', x => x.c.meter === 'spot']`. The modes are `multi`, `center`, `spot`, `average` and `highlight`. In a brief all five are there, under Exp. comp. Spot follows a tap, and it is in the middle until then.
+
+The same goes for the drive mode: `['From a burst', x => x.c.drive === 'hi']`. The modes are `single`, `hi` (8 photos a second), `lo` (3), `bracket1` and `bracket2`; in a brief they are under Shutter. A burst or a bracket is judged photo by photo, and the one the person keeps counts. `GOALS.tracks` asks whether Tracking (`area: 'track'`, only with AF-C) follows the main subject at the moment of the photo.
 
 A new unit is a new file, added to `lessons/index.js`, and a picture in `UNIT_PICTURES` in `src/pages/learn.js`.
 
@@ -106,6 +109,7 @@ A scene is a stack of pictures with distances: `src/assets/scenes/<id>/scene.jso
 1. Make the pictures: `tools/render/README.md`.
 2. Describe the scene in `src/content/scenes.js`; the comment at its top explains the values. `bias` is for Multi only: Center, Spot, Entire Screen Avg. and Highlight measure the pictures and need nothing.
 3. Add a small picture `src/assets/pictures/thumbs/<id>.webp`, 480 × 320.
+   A close-up has `macro`, the size on the sensor that the whole picture shows. The dial then changes the distance instead of the focal length, a brief sets it with `mag` (0.5 is 1:2), and `lens` names the lens the scene starts with.
 4. If something should move in the Studio, add it to `src/studio/living-scenes.js`.
 5. Say how it looks best on Today: `HERO_SETTINGS` in `src/pages/today.js`. Without an entry it shows in A mode at f/2.8.
 6. Write four things to try next: `NEXT_TRIES` in `src/studio/review-words.js`. Without them the comment on a good photo is only "Change one dial and take it again."

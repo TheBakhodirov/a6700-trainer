@@ -17,8 +17,25 @@ export function setPhotoRoll(value) {
 export const keepsakes = { first: {}, best: {} };
 export const isPhoto = x =>
   x && x.c && typeof x.c === 'object' && Sim.scenes[x.c.scene] && typeof x.i === 'string' && x.i.startsWith('data:image/');
-/* Older photos have no metering mode: they were taken with Multi. A mode that does not exist becomes Multi, too. */
-const cleanSettings = c => (c.meter === undefined || Sim.isMeter(c.meter) ? c : Object.assign({}, c, { meter: 'multi', read: null }));
+/* Older photos have no metering mode, no drive mode and no Tracking: they were taken with Multi, Single and nothing to follow. What does not exist becomes that, too. */
+const cleanSettings = c => {
+  const o = {};
+  if (c.meter !== undefined && !Sim.isMeter(c.meter)) {
+    Object.assign(o, { meter: 'multi', read: null });
+  }
+  if (c.drive !== undefined && !Sim.isDrive(c.drive)) {
+    o.drive = 'single';
+  }
+  if (c.locked && !(Array.isArray(c.locked) && c.locked.length === 5 && c.locked.every(Number.isFinite))) {
+    o.locked = null;
+  }
+  const known =
+    c.track === 'main' ? Number.isFinite(c.tx) && Number.isFinite(c.ty) : Object.hasOwn(Sim.scenes[c.scene].subs || {}, c.track);
+  if (c.track && c.track !== 'lost' && !known) {
+    o.track = null;
+  }
+  return Object.keys(o).length ? Object.assign({}, c, o) : c;
+};
 export const cleanPhoto = x => ({
   c: cleanSettings(x.c),
   i: x.i,

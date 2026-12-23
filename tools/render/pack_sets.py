@@ -107,7 +107,7 @@ if 'upright' in want:  # the church in a level view, for the card about leaning 
 if 'thumbs' in want:
     T = {}
     CLOSER = {'stage': (0.27, 0.27, 0.87, 0.87)}  # a small person in a large hall: this part of the picture
-    for n in ('cafe', 'portrait', 'fox', 'night', 'sea', 'birthday', 'window', 'pet', 'lookout', 'lounge', 'close', 'snow', 'bike', 'harbour', 'market', 'falls', 'stars', 'stage'):
+    for n in ('cafe', 'portrait', 'fox', 'night', 'sea', 'birthday', 'window', 'pet', 'lookout', 'lounge', 'close', 'snow', 'bike', 'harbour', 'market', 'bloom', 'falls', 'stars', 'stage'):
         p = f'{S}/th/{n}.png'
         if os.path.exists(p):
             im = Image.open(p).convert('RGB')

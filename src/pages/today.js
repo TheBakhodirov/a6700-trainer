@@ -29,6 +29,7 @@ const HERO_SETTINGS = {
   bike: { mode: 'S', T: 30, af: 'C', f: 50 },
   harbour: { mode: 'A', N: 24, auto: false, ec: -2, tripod: true },
   market: { mode: 'A', N: 3, f: 35, af: 'C', ec: 2 },
+  bloom: { mode: 'A', N: 12, mag: 0.4, af: 'C' },
   falls: { mode: 'S', T: 0, auto: false, ec: -3, tripod: true, nd: 6 },
   stars: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
   stage: { mode: 'M', N: 9, T: 23, f: 70, af: 'C', ec: -7 }

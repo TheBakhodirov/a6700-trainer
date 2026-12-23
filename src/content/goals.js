@@ -8,6 +8,7 @@ export const GOALS = {
   sharp: x => x.b.defocus * 1080 < (x.sub.points ? 1.5 : 3),
   points: x => x.b.trail * 1080 < 1.2,
   clean: x => x.r.S <= 15,
+  tracks: x => x.c.area === 'track' && x.c.af === 'C' && x.c.track === 'main',
   at: (k, px) => x => x.at(k) < (px || 3)
 }; // at: a named thing is sharp, see lookAt() in src/engine/review.js
 /* k: checks shown to the learner. When all pass, the review must have nothing to correct about brightness, focus, motion or shake (tests/quality.js proves it). */

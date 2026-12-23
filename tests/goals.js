@@ -37,6 +37,12 @@ go({ n: 'goals' }, async p => {
           const F = focalsFor(c);
           c.f = F[R(0, F.length - 1)];
         }
+        if (reachKey(c) === 'mag') {
+          c.lens = (o.toggles || []).includes('macro') ? ['kit', 's105'][R(0, 1)] : c0.lens;
+          c.f = Sim.closestOf(c.lens).f;
+          const F = reachFor(c);
+          c.mag = dials.includes('F') || o.groups ? F[R(0, F.length - 1)] : c0.mag;
+        }
         if (dials.includes('WB')) {
           c.wb = WB_NAMES[R(0, 5)][1];
         }
@@ -61,6 +67,14 @@ go({ n: 'goals' }, async p => {
         }
         if (o.modes) {
           c.mode = o.modes[R(0, o.modes.length - 1)];
+        }
+        if (o.drives || o.groups) {
+          const d = o.drives || Object.keys(Sim.drives);
+          c.drive = d[R(0, d.length - 1)];
+          const l = Sim.drives[c.drive].steps;
+          if (l) {
+            Object.assign(c, Sim.bracketed(c, l[R(0, 2)]));
+          }
         }
         for (const t of tg) {
           if (t == 'nd') {
@@ -91,6 +105,13 @@ go({ n: 'goals' }, async p => {
             const q = sb[R(0, sb.length - 1)];
             c.fx = q.x;
             c.fy = q.y;
+          }
+          if (o.focusUI) {
+            c.af = 'SC'[R(0, 1)];
+          }
+          if (!o.tap && Math.random() < 0.3) {
+            c.area = 'track';
+            Sim.startTracking(c, c.fx, c.fy);
           }
         }
         if (o.groups && s.sky && n % 10) {

@@ -1,7 +1,8 @@
 /* The camera itself: viewfinder, dials, shutter button and review. The Studio, the briefs, the lessons and the Lens Lab all use this one. */
 
 import { Dial } from './dial.js';
-import { focalsFor } from './focals.js';
+import { focalsFor, nearestIndex, reachFor, reachKey, reachText, ringFor, sizeText } from './focals.js';
+import { chooser } from './series.js';
 import { LENS_LIST, stopsOf } from '../content/lenses.js';
 import { Sim } from '../engine/index.js';
 import { $, $$, escapeHtml, fromHtml } from '../lib/dom.js';
@@ -9,7 +10,7 @@ import { playSound } from '../lib/sound.js';
 import { toast } from '../lib/toast.js';
 import { checkBadges } from '../progress/badges.js';
 import { countUp, progress, saveProgress } from '../progress/store.js';
-import { METER_ICONS, stars } from '../ui/icons.js';
+import { DRIVE_ICONS, METER_ICONS, stars } from '../ui/icons.js';
 
 export const WB_NAMES = [
   ['Tungsten', -6],
@@ -20,8 +21,13 @@ export const WB_NAMES = [
   ['Shade', 4]
 ];
 /* focals(c): the lengths this lens offers here. A length set by a brief or an old photo stays even if no such prime exists. */
-/* o.studio: the studio's own arrangement. The photo shows for a moment, then the camera is ready again. The frame can be moved and zoomed with the fingers, and o.step makes the scene live. */
-/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, groups:true for the full studio, goal:{text, checks:[[label, x=>bool]], fail(x)}, onShot(x, ok), hud} */
+/* o.studio: the studio's own arrangement. The photo shows for a moment, then the camera is ready again. The frame can be moved and zoomed with the fingers.
+   o.step makes the scene live, and its subject moves on during a burst. */
+/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, drives: the drive modes to choose from, groups:true for the full studio, goal:{text, checks:[[label, x=>bool]], fail(x)}, onShot(x, ok), hud} */
+/* The dial that is open first on a phone: one that can be turned in this mode. */
+const freeDial = mode => ({ S: 'T', P: 'EC' })[mode] || 'A';
+const BURST = [4, 8]; // photos: at least, and as long as the button is held at most. It is the memory of a phone that sets the limit
+const HOLD = 200; // ms until a press counts as holding
 export function mountCamera(host, o) {
   let c = Sim.make(Object.assign({ scene: o.scene }, o.cam));
   let dead = false;
@@ -32,15 +38,16 @@ export function mountCamera(host, o) {
   let disp = o.disp || 0;
   let tab = 'exp';
   let frozen = null;
-  let cur = 'A';
+  let cur = freeDial(c.mode);
   let backT = 0;
   let fs = 0;
   let next = false;
+  let picking = null; // the small pictures of a burst, while one is chosen
   const full = !!o.groups;
   const quick = !!o.studio;
   const D = {};
   const el = fromHtml(
-    `<div class="cam"><div class="vf"><canvas class="v" width="720" height="480" role="img" aria-label="Viewfinder"></canvas><div class="osd"><div class="g" hidden></div><div class="mc" hidden></div><div class="af" hidden></div><div class="t"><span><span class="m"></span><span class="mm" role="img" hidden></span></span><span class="s"></span></div><canvas width="112" height="58" hidden></canvas><div class="b"></div><div class="blk"></div><div class="msg">Setting up the scene…</div></div></div><div class="goalbox"></div><div class="ctl"></div><div class="resbox"></div></div>`
+    `<div class="cam"><div class="vf"><canvas class="v" width="720" height="480" role="img" aria-label="Viewfinder"></canvas><div class="osd"><div class="g" hidden></div><div class="mc" hidden></div><div class="af" hidden></div><div class="t"><span><span class="m"></span><span class="mm" role="img" hidden></span><span class="mm dm" role="img" hidden></span></span><span class="s"></span></div><canvas width="112" height="58" hidden></canvas><div class="b"></div><div class="blk"></div><div class="msg">Setting up the scene…</div></div></div><div class="goalbox"></div><div class="ctl"></div><div class="resbox"></div></div>`
   );
   if (quick) {
     el.classList.add('stc', 'quick');
@@ -67,10 +74,11 @@ export function mountCamera(host, o) {
   const rb = $('.resbox', el);
   const gb = $('.goalbox', el);
   const X = () => Sim.look(c);
-  const met = () => {
-    const x = Sim.look(c, true);
-    return [o.goal.checks.map(k => !!k[1](x)), x];
+  const met = k => {
+    const x = Sim.look(k, true);
+    return [o.goal.checks.map(q => !!q[1](x)), x];
   };
+  const tick = ok => $$('.goal li:not(.tk)', gb).forEach((l, i) => l.classList.toggle('y', ok[i]));
   // controls
   ctl.className = 'ctl dials';
   const has = k => (o.dials || ['A', 'T', 'S', 'EC']).includes(k);
@@ -84,12 +92,12 @@ export function mountCamera(host, o) {
     return b;
   };
   let chips = [];
-  const held = () => {
+  const focused = () => {
     const a = document.activeElement;
     const k = a && ctl.contains(a) && a.closest('[data-f]');
     return k ? k.dataset.f : '';
   };
-  const hold = f => {
+  const refocus = f => {
     const e = f && $$('[data-f]', ctl).find(x => x.dataset.f === f);
     if (e) {
       (e.matches('.dial') ? $('.wh', e) : e).focus({ preventScroll: true });
@@ -97,7 +105,7 @@ export function mountCamera(host, o) {
   };
   function build() {
     // makes all controls again, then puts the keyboard back where it was
-    const was = held();
+    const was = focused();
     ctl.textContent = '';
     chips = [];
     for (const k in D) {
@@ -160,6 +168,24 @@ export function mountCamera(host, o) {
       $$('.chip', d).forEach(b => (b.dataset.f = 'meter ' + b.textContent)); // the focus areas have a Spot, too
       ctl.append(d);
     };
+    /* A list in one row, because the Studio has no room for five more buttons. On a phone it stands under the dial it belongs to. */
+    const selectRow = (title, names, key, dial) => {
+      const m = fromHtml(
+        `<label class="opts mtr" data-with="${dial}"><em>${title}</em><select data-f="${title.toLowerCase().split(' ')[0]}">${names
+          .map(([k, n]) => `<option value="${k}">${n}</option>`)
+          .join('')}</select></label>`
+      );
+      const q = $('select', m);
+      q.onchange = () => {
+        c[key] = q.value;
+        playSound('tick');
+        explain(key);
+        upd();
+      };
+      q.sync = () => (q.value = c[key]);
+      chips.push(q);
+      ctl.append(m);
+    };
     ctl.classList.toggle('one', quick && tab === 'exp');
     if (on('exp')) {
       if (has('A')) {
@@ -221,37 +247,26 @@ export function mountCamera(host, o) {
         wb();
       }
       if (full) {
-        // one row, because the Studio has no room for five more buttons
-        const m = fromHtml(
-          `<label class="opts mtr"><em>Metering</em><select data-f="metering">${Object.entries(Sim.meters)
-            .map(([k, n]) => `<option value="${k}">${n}</option>`)
-            .join('')}</select></label>`
-        );
-        const q = $('select', m);
-        q.onchange = () => {
-          c.meter = q.value;
-          playSound('tick');
-          upd();
-        };
-        q.sync = () => (q.value = c.meter);
-        chips.push(q);
-        ctl.append(m);
+        selectRow('Metering', Object.entries(Sim.meters), 'meter', 'EC');
+        selectRow('Drive mode', driveNames(Object.keys(Sim.drives)), 'drive', 'T');
       }
     }
     if ((full && !quick && tab === 'len') || (quick && tab === 'exp') || (!full && has('F'))) {
-      const fs = focalsFor(c).map(f => ({ s: f + ' mm', i: f }));
-      const one = c.lens === 'prime' || fs.length < 2;
+      const key = reachKey(c);
+      const near = key === 'mag';
+      const fs = reachFor(c).map(v => ({ s: reachText(c, v) + (near ? ', ' + sizeText(v) : ''), i: v }));
+      const one = !near && (c.lens === 'prime' || fs.length < 2);
       D.fs = fs;
       dial(
         'F',
         Dial(
-          quick ? 'Zoom' : c.lens === 'prime' ? 'Swap prime' : 'Focal length',
+          near ? 'Distance' : quick ? 'Zoom' : c.lens === 'prime' ? 'Swap prime' : 'Focal length',
           fs,
           x => {
-            c.f = x.i;
+            c[key] = x.i;
             upd();
           },
-          one ? 'Swap the prime lens' : 'Focal length'
+          near ? 'Distance to the subject' : one ? 'Swap the prime lens' : 'Focal length'
         )
       );
     }
@@ -304,14 +319,21 @@ export function mountCamera(host, o) {
           ].map(([v, n]) => [n, () => c.nd === v, () => (c.nd = v)])
         )
       );
-      if (s.move) {
+      if (s.move && !Sim.isCloseUp(s)) {
         ctl.append(opts('Technique', [['Pan with ' + (s.who || 'the subject'), () => c.pan, () => (c.pan = !c.pan)]]));
       }
     }
     // the ring and the magnifier belong to manual focus, the areas to autofocus
     const focusWith = mode => () => {
       const other = (c.af === 'M') !== (mode === 'M');
-      c.af = mode;
+      if (other && mode === 'M' && Sim.isCloseUp(Sim.scenes[c.scene])) {
+        c.mf = Math.sqrt(Sim.focus(c).q); // the ring stands where autofocus left it, or one would search for a long time
+      }
+      if (mode === 'S') {
+        single();
+      } else {
+        c.af = mode;
+      }
       if (other) {
         build();
       }
@@ -325,14 +347,23 @@ export function mountCamera(host, o) {
         ])
       );
       if (c.af !== 'M') {
-        ctl.append(
-          opts('Focus area', [
-            ['Wide', () => c.area === 'wide', () => (c.area = 'wide')],
-            ['Zone', () => c.area === 'zone', () => (c.area = 'zone')],
-            ['Spot', () => c.area === 'spot', () => (c.area = 'spot')]
-          ]),
-          opts('Recognition', [['Subject recognition', () => c.eye, () => (c.eye = !c.eye)]])
-        );
+        const areas = opts('Focus area<span role="status"></span>', [
+          ['Wide', () => c.area === 'wide', () => (c.area = 'wide')],
+          ['Zone', () => c.area === 'zone', () => (c.area = 'zone')],
+          ['Spot', () => c.area === 'spot', () => (c.area = 'spot')],
+          ['Tracking', () => c.area === 'track', () => Object.assign(c, { area: 'track', track: null, fx: null, fy: null })]
+        ]);
+        areas.classList.add('areas');
+        areas.sync = () => {
+          $$('.chip', areas)[3].disabled = c.af !== 'C';
+          const t = followText();
+          const e = $('em span', areas);
+          if (e.textContent !== t) {
+            e.textContent = t;
+          }
+        };
+        chips.push(areas);
+        ctl.append(areas, opts('Recognition', [['Subject recognition', () => c.eye, () => (c.eye = !c.eye)]]));
       }
     };
     if ((full && tab === 'foc') || o.focusUI) {
@@ -342,20 +373,13 @@ export function mountCamera(host, o) {
       ctl.append(opts('Focus aid', [TG.loupe()]));
     }
     if ((full && tab === 'foc' && c.af === 'M') || has('MF')) {
+      D.ring = ringFor(c);
       dial(
         'MF',
-        Dial(
-          'Focus ring',
-          Array.from({ length: 41 }, (_, i) => {
-            const q = Math.pow(i / 40, 2);
-            const m = Sim.toMetres(c.scene, q);
-            return { i: i / 40, s: m > 90 ? '∞' : m > 9.9 ? m.toFixed(0) + ' m' : m.toFixed(m < 1 ? 2 : 1) + ' m' };
-          }).reverse(),
-          x => {
-            c.mf = x.i;
-            upd();
-          }
-        )
+        Dial('Focus ring', D.ring, x => {
+          c.mf = x.i;
+          upd();
+        })
       );
     }
     if (quick && tab === 'dis') {
@@ -376,6 +400,21 @@ export function mountCamera(host, o) {
     }
     if (o.meters) {
       meterChips(o.meters);
+    }
+    if (o.drives) {
+      ctl.append(
+        opts(
+          'Drive mode',
+          driveNames(o.drives).map(([k, n]) => [
+            n,
+            () => c.drive === k,
+            () => {
+              c.drive = k;
+              explain('drive');
+            }
+          ])
+        )
+      );
     }
     if (o.lensUI) {
       ctl.append(
@@ -407,6 +446,9 @@ export function mountCamera(host, o) {
               c.T = r.T;
             }
             c.mode = k;
+            if ((cur === 'A' && (k === 'S' || k === 'P')) || (cur === 'T' && (k === 'A' || k === 'P'))) {
+              cur = freeDial(k); // the camera sets the open dial now
+            }
             playSound('tick');
             upd();
           };
@@ -419,7 +461,29 @@ export function mountCamera(host, o) {
     if (!o.noShot) {
       const sb = fromHtml('<div class="sh"><button class="shut" type="button" data-f="shut" aria-label="Take the photo"></button></div>');
       const sh = $('.shut', sb);
-      sh.onclick = shoot;
+      sh.onclick = () => {
+        if (skip) {
+          skip = false;
+          return;
+        }
+        shoot();
+      };
+      sh.addEventListener('pointerdown', hold);
+      sh.addEventListener('contextmenu', e => rate() && e.preventDefault());
+      sh.addEventListener('keydown', e => {
+        if (!rate()) {
+          return;
+        }
+        if (e.repeat) {
+          if (e.key === 'Enter') {
+            e.preventDefault(); // a held key goes on with this burst and starts no other
+          }
+        } else if (e.key === ' ') {
+          hold();
+        } else if (e.key === 'Enter') {
+          held = true;
+        }
+      });
       row.append(sb);
       if (quick) {
         row.prepend(fromHtml('<button class="last" type="button" aria-label="Open your last photo"></button>'));
@@ -430,6 +494,7 @@ export function mountCamera(host, o) {
           if (frozen) {
             thaw();
           }
+          halfPress();
           sh.classList.add('hp');
           af.classList.add('lock');
           if (c.af !== 'M' && !Sim.focus(c).lost) {
@@ -450,8 +515,72 @@ export function mountCamera(host, o) {
     if (row.children.length) {
       ctl.append(row);
     }
-    hold(was);
+    refocus(was);
   }
+  const explain = key => {
+    const d = Sim.drives[c.drive];
+    if (key === 'drive' && c.drive !== 'single' && full) {
+      toast(
+        d.steps ? 'One press takes three photos: dark, normal, bright' : `Press once for ${BURST[0]} photos, or hold for up to ${BURST[1]}`
+      );
+    }
+  };
+  const driveNames = l => l.map(k => [k, Sim.drives[k].n]);
+  const single = () => {
+    c.af = 'S';
+    if (c.area === 'track') {
+      c.area = 'spot'; // Tracking needs AF-C, here as on the camera
+    }
+  };
+  const lost = () => c.area === 'track' && c.af === 'C' && c.track === 'lost';
+  const followText = () => {
+    const s = Sim.scenes[c.scene];
+    if (c.af !== 'C') {
+      return 'Tracking needs AF-C';
+    }
+    if (c.area !== 'track') {
+      return '';
+    }
+    return Sim.isTracking(c)
+      ? 'Follows ' + (c.track === 'main' ? s.who || s.subj.short || s.subj.n : s.subs[c.track].n)
+      : lost()
+        ? 'It left the frame. Tap it again'
+        : 'Tap what it should follow';
+  };
+  /* Half-pressing starts Tracking with what is in the focus frame. */
+  function halfPress() {
+    if (c.area === 'track' && c.af === 'C' && !Sim.isTracking(c)) {
+      const f = Sim.focus(c);
+      Sim.startTracking(c, f.x, f.y);
+      sync();
+    }
+  }
+  // ---- the shutter button in a burst ----
+  let held = false; // the button or its key is down: the burst goes on
+  let skip = false; // the click at the end of a held press takes no other photo
+  let holding = 0;
+  const rate = () => Sim.drives[c.drive].rate;
+  function hold() {
+    if (!rate() || !ready || busy || picking) {
+      return;
+    }
+    held = true;
+    skip = false;
+    clearTimeout(holding);
+    holding = setTimeout(() => {
+      if (held && !busy && !dead) {
+        skip = true;
+        shoot();
+      }
+    }, HOLD);
+  }
+  const release = () => {
+    held = false;
+    clearTimeout(holding);
+    setTimeout(() => (skip = false), 400);
+  };
+  const LETGO = ['pointerup', 'pointercancel', 'keyup', 'blur'];
+  LETGO.forEach(k => addEventListener(k, release));
   const apers = () => {
     const l = Sim.realLenses[c.lens];
     return l ? stopsOf(l) : Sim.apertures;
@@ -460,6 +589,12 @@ export function mountCamera(host, o) {
   const lens = k => {
     // a prime has only its own length, so the nearest one is mounted
     c.lens = k;
+    if (reachKey(c) === 'mag') {
+      c.f = Sim.closestOf(k).f;
+      c.mag = Sim.sizeOf(c);
+      build();
+      return;
+    }
     const a = focalsFor(Object.assign({}, c, { f: 0 })).filter(Boolean);
     if (
       (Sim.realLenses[k] || Sim.simpleLenses[k].only) &&
@@ -475,15 +610,36 @@ export function mountCamera(host, o) {
     tripod: () => ['Tripod', () => c.tripod, () => (c.tripod = !c.tripod)],
     nd: () => ['ND filter, 6 stops', () => c.nd > 0, () => (c.nd = c.nd ? 0 : 6)],
     pan: () => ['Pan with ' + (Sim.scenes[c.scene].who || 'the subject'), () => c.pan, () => (c.pan = !c.pan)],
-    afc: () => ['AF-C', () => c.af === 'C', () => (c.af = c.af === 'C' ? 'S' : 'C')],
+    afc: () => ['AF-C', () => c.af === 'C', () => (c.af === 'C' ? single() : (c.af = 'C'))],
     eye: () => ['Subject recognition', () => c.eye, () => (c.eye = !c.eye)],
+    macro: () => ['Macro lens', () => c.lens === 's105', () => lens(c.lens === 's105' ? 'kit' : 's105')],
     zebra: () => ['Zebra', () => c.zebra, () => (c.zebra = !c.zebra)],
     loupe: () => ['Magnifier', () => c.loupe, () => (c.loupe = !c.loupe)],
     peak: () => ['Peaking', () => c.peak, () => (c.peak = !c.peak)],
     hist: () => ['Histogram', () => disp === 1, () => (disp = disp === 1 ? 0 : 1)]
   };
-  if (o.goal) {
-    gb.innerHTML = `<div class="goal"><p>${o.goal.text}</p><ul>${(o.goal.checks || []).map(k => `<li>${k[0]}</li>`).join('')}</ul></div>`;
+  /* On a phone held sideways the text of the task and its checks share one place. First stands the text, and the first touch of a control brings the checks. */
+  const showGoal = g => {
+    gb.innerHTML = g
+      ? `<div class="goal task"><p>${g.text}${quick ? ' <span class="tk"><button type="button">Goals</button></span>' : ''}</p><ul>${(g.checks || []).map(k => `<li>${k[0]}</li>`).join('')}${quick ? '<li class="tk"><button type="button">Task</button></li>' : ''}</ul></div>`
+      : '';
+  };
+  showGoal(o.goal);
+  if (quick) {
+    gb.addEventListener('click', e => {
+      if (e.target.closest('.tk')) {
+        const on = $('.goal', gb).classList.toggle('task');
+        $$('.tk button', gb)[on ? 0 : 1].focus({ preventScroll: true });
+      }
+    });
+    ['pointerdown', 'keydown'].forEach(k =>
+      el.addEventListener(k, e => {
+        const g = $('.goal', gb);
+        if (g && e.target.closest('.ctl,.vals') && e.key !== 'Tab') {
+          g.classList.remove('task');
+        }
+      })
+    );
   }
   let raf = 0;
   let slow = 0;
@@ -520,12 +676,13 @@ export function mountCamera(host, o) {
     const W = q === 'live' ? Math.min(lw, w) : w;
     let k = c;
     if (quick) {
+      const key = reachKey(c);
       if (!fs || o.calm) {
-        fs = c.f;
+        fs = c[key];
       }
-      fs = Math.abs(Math.log(fs / c.f)) < 0.006 ? c.f : fs * Math.pow(c.f / fs, 0.42);
-      if (fs !== c.f) {
-        k = Object.assign({}, c, { f: fs });
+      fs = Math.abs(Math.log(fs / c[key])) < 0.006 ? c[key] : fs * Math.pow(c[key] / fs, 0.42);
+      if (fs !== c[key]) {
+        k = Object.assign({}, c, { [key]: fs });
         setTimeout(need, 0);
       }
     }
@@ -564,6 +721,7 @@ export function mountCamera(host, o) {
     if (!quick || !frozen) {
       return;
     }
+    stopPicking();
     clearTimeout(backT);
     frozen = null;
     el.classList.remove('done');
@@ -577,6 +735,10 @@ export function mountCamera(host, o) {
   }
   /* where the focus frame sits in the picture; called for every frame of a living scene */
   function place(f) {
+    if (Sim.watchTracking(c)) {
+      f = Sim.focus(c);
+      sync();
+    }
     circle.hidden = c.meter !== 'spot';
     if (!circle.hidden) {
       const [u, v] = Sim.toView(c, ...Sim.spotPoint(c));
@@ -590,10 +752,17 @@ export function mountCamera(host, o) {
     const [u, v] = Sim.toView(c, f.x, f.y);
     af.style.left = u * 100 + '%';
     af.style.top = v * 100 + '%';
-    af.className = 'af' + (f.eye ? ' eye' : c.area === 'zone' ? ' zone' : '') + (f.lost ? ' lost' : lock ? ' lock' : '');
+    const follows = c.area === 'track' && c.af === 'C' ? (Sim.isTracking(c) ? ' follows' : ' waits') : '';
+    af.className = 'af' + (follows || (f.eye ? ' eye' : c.area === 'zone' ? ' zone' : '')) + (f.lost ? ' lost' : lock ? ' lock' : '');
     if (u < 0 || u > 1 || v < 0 || v > 1) {
       af.hidden = true;
     }
+  }
+  const warning = r => r.warn || (lost() ? 'Tracking lost' : Sim.focus(c).lost ? 'No focus' : c.nd ? 'ND' : '');
+  function sync() {
+    // what follows the focus, without touching the dials
+    $('.osd .s', el).textContent = warning(Sim.resolve(c));
+    chips.forEach(b => b.sync && b.sync());
   }
   function upd() {
     if (frozen) {
@@ -624,7 +793,10 @@ export function mountCamera(host, o) {
         'Exposure compensation is not used in M with a fixed ISO. Set ISO to AUTO to use it.'
       );
     }
-    if (D.F) {
+    if (D.F && reachKey(c) === 'mag') {
+      const at = nearestIndex(D.fs, c.mag);
+      D.F.set(at, false, at === D.fs.length - 1 ? 'nearest' : '');
+    } else if (D.F) {
       D.F.set(
         D.fs.findIndex(f => f.i === c.f),
         false,
@@ -635,7 +807,7 @@ export function mountCamera(host, o) {
       D.WB.set(WB_NAMES.findIndex(w => w[1] === c.wb));
     }
     if (D.MF) {
-      D.MF.set(40 - Math.round((c.mf == null ? 0.5 : c.mf) * 40));
+      D.MF.set(nearestIndex(D.ring, c.mf == null ? 0.5 : c.mf));
     }
     chips.forEach(b => b.sync && b.sync());
     const wn = k => (r.blink.includes(k) ? ' w' : '');
@@ -647,7 +819,13 @@ export function mountCamera(host, o) {
       mm.innerHTML = METER_ICONS[c.meter];
       mm.setAttribute('aria-label', 'Metering: ' + Sim.meters[c.meter]);
     }
-    $('.osd .s', el).textContent = r.warn || (x.b.fo.lost ? 'No focus' : c.nd ? 'ND' : '');
+    const dm = $('.osd .dm', el);
+    dm.hidden = c.drive === 'single';
+    if (!dm.hidden) {
+      dm.innerHTML = DRIVE_ICONS[c.drive];
+      dm.setAttribute('aria-label', 'Drive mode: ' + Sim.drives[c.drive].n);
+    }
+    $('.osd .s', el).textContent = warning(r);
     $('.osd .b', el).innerHTML =
       `<span class="${t ? 'a' : ''}${wn('T')}">${r.fT}</span><span class="${a ? 'a' : ''}${wn('N')}">${r.fN}</span><span>${c.mode === 'M' && !c.auto ? 'M.M. ' : ''}${meterText(r)}</span><span class="${c.auto ? 'a' : ''}${wn('S')}">ISO ${r.fS}</span>`;
     $('.g', el).hidden = disp !== 2;
@@ -657,8 +835,8 @@ export function mountCamera(host, o) {
       vals(r, a, t);
     }
     if (o.goal && o.goal.checks) {
-      const [ok] = met();
-      $$('.goal li', gb).forEach((l, i) => l.classList.toggle('y', ok[i]));
+      const [ok] = met(c);
+      tick(ok);
       const s = $('.shut', ctl);
       if (s) {
         s.classList.toggle('go', ok.every(Boolean));
@@ -679,7 +857,7 @@ export function mountCamera(host, o) {
       ['A', 'Aperture', r.fN, a],
       ['EC', 'Exp. comp.', meterText(r), 0],
       ['S', 'ISO', r.fS, c.auto],
-      ['F', 'Zoom', c.f + ' mm', 0]
+      ['F', reachKey(c) === 'mag' ? 'Distance' : 'Zoom', reachText(c, c[reachKey(c)]), 0]
     ];
     if (!V.children.length) {
       L.forEach(([k, n]) => {
@@ -700,7 +878,8 @@ export function mountCamera(host, o) {
       });
     }
     $$('button', V).forEach((b, i) => {
-      const [k, , s, au] = L[i];
+      const [k, n, s, au] = L[i];
+      $('small', b).textContent = n;
       $('span', b).textContent = s;
       b.setAttribute('aria-pressed', tab === 'exp' && cur === k);
       b.classList.toggle('a', !!au);
@@ -711,7 +890,7 @@ export function mountCamera(host, o) {
         D[k].el.classList.toggle('cur', k === cur);
       }
     }
-    $$('.mtr', ctl).forEach(e => e.classList.toggle('cur', cur === 'EC')); // both decide how bright the camera makes the photo
+    $$('.mtr', ctl).forEach(e => e.classList.toggle('cur', cur === e.dataset.with)); // metering decides about the brightness, too, and the drive mode is about the moment
   }
   // ---- the living scene, and framing by hand ----
   let seenEl = true;
@@ -763,6 +942,8 @@ export function mountCamera(host, o) {
       }
     };
     setTimeout(beat, 60);
+  }
+  if (quick) {
     const P = new Map();
     const vf = $('.vf', el);
     const map = $('.map', el);
@@ -778,10 +959,14 @@ export function mountCamera(host, o) {
       return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
     };
     const zoomTo = f => {
-      const L = focalsFor(c);
+      const L = reachFor(c);
+      const key = reachKey(c);
       const g = L.reduce((p, q) => (Math.abs(Math.log(q / f)) < Math.abs(Math.log(p / f)) ? q : p));
-      if (g !== c.f) {
-        c.f = g;
+      if (g !== c[key]) {
+        c[key] = g;
+        if (D.MF && key === 'mag') {
+          build(); // the distances on the ring have changed
+        }
         playSound('tick');
         upd();
       }
@@ -796,6 +981,9 @@ export function mountCamera(host, o) {
       cv.style.touchAction = k.z > 1.02 || document.documentElement.classList.contains('shoot') ? 'none' : 'pan-y';
     };
     cv.addEventListener('pointerdown', e => {
+      if (picking) {
+        return;
+      }
       if (frozen) {
         thaw();
       }
@@ -811,7 +999,7 @@ export function mountCamera(host, o) {
       moved = false;
       if (P.size === 2) {
         d0 = dist();
-        f0 = c.f;
+        f0 = c[reachKey(c)];
       }
     });
     cv.addEventListener('pointermove', e => {
@@ -831,7 +1019,7 @@ export function mountCamera(host, o) {
       }
       if (!zoomed()) {
         if (!moved && Math.abs(dx) > 24) {
-          toast('Zoom in first, then you can move the frame');
+          toast(`${reachKey(c) === 'mag' ? 'Go nearer' : 'Zoom in'} first, then you can move the frame`);
         }
         moved = true;
         return;
@@ -875,14 +1063,14 @@ export function mountCamera(host, o) {
     cv.addEventListener(
       'wheel',
       e => {
-        if (document.activeElement !== cv && !document.documentElement.classList.contains('shoot')) {
+        if (picking || (document.activeElement !== cv && !document.documentElement.classList.contains('shoot'))) {
           return;
         }
         e.preventDefault();
         acc += e.deltaY;
         if (Math.abs(acc) > 40) {
-          const L = focalsFor(c);
-          const i = L.indexOf(c.f) - Math.sign(acc);
+          const L = reachFor(c);
+          const i = L.findIndex(v => v >= c[reachKey(c)]) - Math.sign(acc);
           acc = 0;
           if (L[i]) {
             zoomTo(L[i]);
@@ -925,8 +1113,8 @@ export function mountCamera(host, o) {
       D.T.set(r.T + 15, true, 'auto');
     }
     if (o.goal && o.goal.checks) {
-      const [ok] = met();
-      $$('.goal li', gb).forEach((l, i) => l.classList.toggle('y', ok[i]));
+      const [ok] = met(c);
+      tick(ok);
       const s = $('.shut', ctl);
       if (s) {
         s.classList.toggle('go', ok.every(Boolean));
@@ -939,6 +1127,8 @@ export function mountCamera(host, o) {
     c.fy = y;
     if (c.area === 'wide') {
       c.area = 'spot';
+    } else if (c.area === 'track') {
+      Sim.startTracking(c, x, y);
     }
     const lost = Sim.focus(c).lost;
     if (!lost) {
@@ -984,6 +1174,7 @@ export function mountCamera(host, o) {
       if (quick && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault();
         if (!e.repeat) {
+          held = true;
           shoot();
         }
         return;
@@ -1003,9 +1194,51 @@ export function mountCamera(host, o) {
       say();
     });
   }
+  const wait = ms => new Promise(k => setTimeout(k, ms));
+  /* A long exposure takes its time here, too, only less of it. */
+  async function expose(t, before, off) {
+    const T = Math.min(2600, 500 + t * 160);
+    const t0 = performance.now();
+    msg.style.background = 'none';
+    await new Promise(ok => {
+      const tick = () => {
+        const p = Math.min(1, (performance.now() - t0) / T);
+        msg.textContent = `${before}Exposing… ${(p * t).toFixed(t < 3 ? 1 : 0)} s`;
+        p < 1 && !off() ? setTimeout(tick, 60) : ok();
+      };
+      tick();
+    });
+    msg.style.background = '';
+    if (!off()) {
+      msg.textContent = '';
+    }
+  }
+  /* Draws a photo in full. A reset of the graphics chip loses the scene, so load it again rather than judge a blank photo. */
+  async function develop(cfg, off) {
+    const W = o.shotW || 1296;
+    for (let i = 0; i < 3; i++) {
+      try {
+        await Sim.load(cfg.scene);
+      } catch (e) {
+        console.warn(e);
+      }
+      if (off()) {
+        return false;
+      }
+      if (Sim.isLoaded(cfg.scene)) {
+        cv.width = W;
+        cv.height = W / 1.5;
+        if (Sim.draw(cv, cfg, { w: W, shot: true, q: 'full' })) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  const failedPhoto = () => toast('The photo could not be drawn. Press the shutter again.');
   async function shoot() {
-    if (busy) {
-      next = quick;
+    if (busy || picking) {
+      next = quick && !picking && c.drive === 'single';
       return;
     }
     if (!ready) {
@@ -1019,94 +1252,43 @@ export function mountCamera(host, o) {
       thaw();
     }
     wake();
+    halfPress();
+    const d = Sim.drives[c.drive];
+    if (d.steps || (d.rate && Sim.resolve(c).Tv < 0.5)) {
+      series(d); // an exposure of half a second or longer is over after the finger has left the button, so that is one photo
+      return;
+    }
     busy = true;
     c.seed = 1 + Math.random() * 40;
     const me = ++run;
     const cfg = Object.assign({}, c);
     const x = Sim.look(cfg);
     cfg.read = x.r.read; // the photo keeps what the camera measured
-    const [ticks, g] = o.goal && o.goal.checks ? met() : [];
+    const [ticks, g] = o.goal && o.goal.checks ? met(c) : [];
     const ok = ticks ? ticks.every(Boolean) : null;
     const blk = $('.blk', el);
-    const t = x.r.Tv;
     const off = () => dead || me !== run;
     playSound('open');
     blk.classList.add('on');
     try {
-      if (t >= 0.5) {
-        const T = Math.min(2600, 500 + t * 160);
-        const t0 = performance.now();
-        msg.style.background = 'none';
-        await new Promise(ok => {
-          const tick = () => {
-            const p = Math.min(1, (performance.now() - t0) / T);
-            msg.textContent = `Exposing… ${(p * t).toFixed(t < 3 ? 1 : 0)} s`;
-            p < 1 && !off() ? setTimeout(tick, 60) : ok();
-          };
-          tick();
-        });
-        msg.style.background = '';
-        if (!off()) {
-          msg.textContent = '';
-        }
+      if (x.r.Tv >= 0.5) {
+        await expose(x.r.Tv, '', off);
       } else {
-        await new Promise(k => setTimeout(k, 90));
+        await wait(90);
       }
       if (off()) {
         return;
       }
-      const W = o.shotW || 1296;
-      let got = null;
-      for (let i = 0; i < 3 && !got; i++) {
-        try {
-          await Sim.load(cfg.scene);
-        } catch (e) {
-          console.warn(e);
-        }
-        if (off()) {
-          return;
-        }
-        if (Sim.isLoaded(cfg.scene)) {
-          cv.width = W;
-          cv.height = W / 1.5;
-          got = Sim.draw(cv, cfg, { w: W, shot: true, q: 'full' });
-        }
-      } // a reset of the graphics chip loses the scene, so load it again rather than judge a blank photo
-      if (!got) {
-        toast('The photo could not be drawn. Press the shutter again.');
+      const drawn = await develop(cfg, off);
+      if (off()) {
+        return;
+      }
+      if (!drawn) {
+        failedPhoto();
         return;
       }
       playSound('shut');
-      frozen = cfg;
-      countUp('shot');
-      if (x.rev.stars === 3) {
-        countUp('three');
-        if (cfg.mode === 'M' && !cfg.auto) {
-          countUp('manual');
-        }
-      }
-      const thumb = document.createElement('canvas');
-      thumb.width = 360;
-      thumb.height = 240;
-      thumb.getContext('2d').drawImage(cv, 0, 0, 360, 240);
-      const shot = { cfg: frozen, x, img: thumb.toDataURL('image/jpeg', 0.72), stars: x.rev.stars, exif: exif(x) };
-      saveProgress();
-      checkBadges();
-      af.hidden = circle.hidden = true;
-      $('.osd .t', el).style.visibility = 'hidden';
-      if (o.review !== false) {
-        result(shot, ok, g);
-      }
-      if (quick) {
-        el.classList.add('done');
-      }
-      if (quick && !o.hold) {
-        clearTimeout(backT);
-        backT = setTimeout(thaw, o.calm ? 2600 : 1500);
-      }
-      if (o.onShot) {
-        o.onShot(x, ok, shot); // may call cancelBack(), so the timer has to run already
-      }
+      keepPhoto(cfg, x, ok, g);
     } finally {
       busy = false;
       blk.classList.remove('on');
@@ -1121,7 +1303,184 @@ export function mountCamera(host, o) {
       }
     }
   }
-  const exif = x => `${x.r.fN}, ${x.r.fT.includes('"') ? x.r.fT.replace('"', ' s') : x.r.fT + ' s'}, ISO ${x.r.fS}, ${x.c.f} mm`;
+  /* The photo in the viewfinder counts: it is judged, saved and shown. */
+  function keepPhoto(cfg, x, ok, g) {
+    frozen = cfg;
+    countUp('shot');
+    if (x.rev.stars === 3) {
+      countUp('three');
+      if (cfg.mode === 'M' && !cfg.auto) {
+        countUp('manual');
+      }
+    }
+    const thumb = document.createElement('canvas');
+    thumb.width = 360;
+    thumb.height = 240;
+    thumb.getContext('2d').drawImage(cv, 0, 0, 360, 240);
+    const shot = { cfg: frozen, x, img: thumb.toDataURL('image/jpeg', 0.72), stars: x.rev.stars, exif: exif(x) };
+    saveProgress();
+    checkBadges();
+    hideFrame();
+    if (o.review !== false) {
+      result(shot, ok, g);
+    }
+    if (quick) {
+      el.classList.add('done');
+    }
+    if (quick && !o.hold) {
+      clearTimeout(backT);
+      backT = setTimeout(thaw, o.calm ? 2600 : 1500);
+    }
+    if (o.onShot) {
+      o.onShot(x, ok, shot); // may call cancelBack(), so the timer has to run already
+    }
+  }
+  const hideFrame = () => {
+    af.hidden = circle.hidden = true;
+    $('.osd .t', el).style.visibility = 'hidden';
+  };
+  /* A burst or a bracket. The scene goes on between the photos by the time that the real camera needs, however long this device takes to draw them.
+     The viewfinder does not go black for each one: eight flashes a second are not safe for everyone. */
+  async function series(d) {
+    busy = true;
+    const me = ++run;
+    const off = () => dead || me !== run;
+    const [least, most] = d.steps ? [d.steps.length, d.steps.length] : BURST;
+    const first = [c.mx, c.my, c.ms, c.pose];
+    const t0 = performance.now();
+    const frames = [];
+    const sheet = o.calm ? document.createElement('canvas') : cv; // with less movement on the screen, the photos appear when all are taken
+    let at = 0; // seconds since the first photo
+    let Tv = 0;
+    try {
+      playSound('open');
+      for (let i = 0; i < most && (i < least || held); i++) {
+        if (i) {
+          at = goOn(t0 / 1000, at, Math.max(1 / (d.rate || 8), Tv));
+          await wait(Math.max(0, t0 + at * 1000 - performance.now()));
+          if (off()) {
+            return;
+          }
+        }
+        const step = d.steps ? d.steps[i] : null;
+        const cfg = Object.assign(step === null ? Object.assign({}, c) : Sim.bracketed(c, step), { seed: 1 + Math.random() * 40 });
+        if (i && c.af === 'S') {
+          cfg.locked = [...first, at];
+        }
+        const x = Sim.look(cfg);
+        Tv = x.r.Tv;
+        cfg.read = x.r.read;
+        const [ticks, g] = o.goal && o.goal.checks ? met(cfg) : [];
+        const pic = document.createElement('canvas');
+        pic.width = 360;
+        pic.height = 240;
+        if (Tv >= 0.5) {
+          await expose(Tv, `${i + 1} of ${most}. `, off);
+        }
+        if (off()) {
+          return;
+        }
+        if (o.calm) {
+          sheet.width = 360;
+          sheet.height = 240;
+        }
+        if (!Sim.draw(sheet, cfg, { w: Math.min(lw, sheet.width), shot: true, q: 'live' })) {
+          failedPhoto();
+          load();
+          return;
+        }
+        pic.getContext('2d').drawImage(sheet, 0, 0, 360, 240);
+        playSound('shut');
+        frames.push({ cfg, x, g, step, pic, ticks, ok: ticks ? ticks.every(Boolean) : null });
+        await wait(0); // the finger may have left the button by now
+      }
+    } finally {
+      busy = false;
+      if (!off() && frames.length < least) {
+        need();
+      }
+    }
+    choose(frames);
+  }
+  /* Lets the scene go on for some seconds, in small steps, so that a walk misses none of its own. Returns the new time. */
+  function goOn(start, at, seconds) {
+    const n = Math.ceil(seconds / 0.05);
+    for (let i = 1; o.step && i <= n; i++) {
+      o.step(c, start + at + (seconds * i) / n);
+      Sim.watchTracking(c);
+    }
+    return at + seconds;
+  }
+  function choose(frames) {
+    const a = document.activeElement;
+    const mine = !a || a === document.body || el.contains(a);
+    const me = run;
+    const off = () => dead || me !== run || !picking;
+    let last = null;
+    const done = () => {
+      stopPicking();
+      refocus('shut');
+    };
+    picking = true;
+    hideFrame();
+    $$('.goal', gb).forEach(g => g.classList.remove('task'));
+    picking = chooser(frames, {
+      show(i) {
+        frozen = frames[i].cfg;
+        last = develop(frozen, off);
+        if (frames[i].ticks) {
+          tick(frames[i].ticks);
+        }
+      },
+      async keep(i) {
+        const ok = await last;
+        if (off()) {
+          return;
+        }
+        done();
+        if (!ok) {
+          failedPhoto();
+          thaw();
+          return;
+        }
+        const f = frames[i];
+        keepPhoto(f.cfg, f.x, f.ok, f.g);
+      },
+      drop() {
+        if (quick) {
+          thaw();
+        } else {
+          resume();
+        }
+        refocus('shut');
+      }
+    });
+    el.classList.add('picking');
+    (quick ? $('.side', el) : rb).append(picking);
+    if (mine) {
+      $('[aria-pressed=true]', picking).focus({ preventScroll: true });
+    }
+    if (picking.getBoundingClientRect().bottom > innerHeight) {
+      picking.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  function stopPicking() {
+    if (!picking) {
+      return;
+    }
+    if (picking.remove) {
+      picking.remove();
+    }
+    picking = null;
+    el.classList.remove('picking');
+    for (const k in D) {
+      if (D[k].paint) {
+        D[k].paint(); // it had no width while it was hidden
+      }
+    }
+  }
+  const exif = x =>
+    `${x.r.fN}, ${x.r.fT.includes('"') ? x.r.fT.replace('"', ' s') : x.r.fT + ' s'}, ISO ${x.r.fS}, ${x.c.f} mm${reachKey(x.c) === 'mag' ? ', ' + sizeText(x.c.mag) : ''}`;
   function result(sh, ok, g) {
     const L = sh.x.rev.list;
     rb.textContent = '';
@@ -1154,11 +1513,12 @@ export function mountCamera(host, o) {
   function resume() {
     clearTimeout(backT);
     const back = rb.contains(document.activeElement);
+    stopPicking();
     frozen = null;
     el.classList.remove('done');
     rb.textContent = '';
     if (back) {
-      hold('shut');
+      refocus('shut');
     }
     $('.vf', el).classList.remove('z');
     $('.osd .t', el).style.visibility = '';
@@ -1227,21 +1587,26 @@ export function mountCamera(host, o) {
       run++;
       clearTimeout(backT);
       fs = 0;
+      const left = Sim.scenes[c.scene].lens; // a close-up scene brings its own lens, which stays there unless you chose it yourself
+      const was = c.lens === left && c.lens !== progress.set.lens ? null : c.lens;
       Object.assign(c, p);
       if (p.scene) {
-        const was = c.lens;
+        const lens = p.lens || (quick && !o.goal && progress.set.lens) || Sim.scenes[p.scene].lens || was;
         c = Sim.make(
           Object.assign(
             {},
             c,
             {
               f: null,
+              mag: null,
               fx: null,
               fy: null,
               mf: null,
               loupe: false,
               pan: false,
               area: 'wide',
+              track: null,
+              locked: null,
               subj: null,
               cx: null,
               cy: null,
@@ -1252,17 +1617,19 @@ export function mountCamera(host, o) {
               lt: 0,
               ct: 0
             },
-            quick && !p.lens && progress.set.lens && !o.goal ? { lens: progress.set.lens } : null,
-            p
+            p,
+            { lens }
           )
         );
-        if (Sim.realLenses[was] && c.lens !== was) {
+        if (Sim.realLenses[lens] && c.lens !== lens) {
           toast(
-            `The ${Sim.realLenses[was].sh} is too ${Sim.realLenses[was].f[0] > Sim.scenes[c.scene].fmax ? 'long' : 'wide'} for this scene`
+            `The ${Sim.realLenses[lens].sh} is too ${Sim.realLenses[lens].f[0] > Sim.scenes[c.scene].fmax ? 'long' : 'wide'} for this scene`
           );
         }
       }
+      stopPicking();
       frozen = null;
+      cur = p.mode ? freeDial(c.mode) : cur;
       el.classList.remove('done');
       $('.osd .t', el).style.visibility = '';
       $('.vf', el).classList.remove('z');
@@ -1280,12 +1647,14 @@ export function mountCamera(host, o) {
       if (!g) {
         c.subj = c.bias = null;
       }
-      gb.innerHTML = g ? `<div class="goal"><p>${g.text}</p><ul>${(g.checks || []).map(k => `<li>${k[0]}</li>`).join('')}</ul></div>` : '';
+      showGoal(g);
       upd();
     },
     kill() {
       dead = true;
       ro.disconnect();
+      LETGO.forEach(k => removeEventListener(k, release));
+      clearTimeout(holding);
       clearTimeout(slow);
       clearTimeout(backT);
       el.remove();
