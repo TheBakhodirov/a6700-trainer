@@ -100,6 +100,9 @@ go({ n: 'goals' }, async p => {
             c.fx = q.x;
             c.fy = q.y;
           }
+          if (o.focusUI) {
+            c.af = 'SC'[R(0, 1)];
+          }
           if (!o.tap && Math.random() < 0.3) {
             c.area = 'track';
             Sim.startTracking(c, c.fx, c.fy);

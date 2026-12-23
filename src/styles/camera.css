@@ -447,6 +447,10 @@
 .cam.picking:not(.quick) .ctl {
   display: none;
 }
+/* what Tracking does, behind “Focus area” */
+.areas > em span:not(:empty):before {
+  content: '. ';
+}
 /* the photos of one burst or bracket */
 .pick {
   display: grid;

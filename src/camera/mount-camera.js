@@ -513,7 +513,7 @@ export function mountCamera(host, o) {
   }
   const explain = key => {
     const d = Sim.drives[c.drive];
-    if (key === 'drive' && c.drive !== 'single') {
+    if (key === 'drive' && c.drive !== 'single' && full) {
       toast(
         d.steps ? 'One press takes three photos: dark, normal, bright' : `Press once for ${BURST[0]} photos, or hold for up to ${BURST[1]}`
       );

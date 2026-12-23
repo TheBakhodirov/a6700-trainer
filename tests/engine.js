@@ -1,4 +1,4 @@
-// The simulator and the camera component. node engine.js [part]; parts: sim, meter, ui, reset, cloud
+// The simulator and the camera component. node engine.js [part]; parts: sim, meter, drive, ui, reset, cloud
 import { go } from './lib.js';
 
 const part = process.argv[2] || '';
@@ -418,6 +418,160 @@ const P = {
       '“Use these settings” brings the mode back, without the old reading',
       (await see())[0] && (await p.inputValue('.ctl [data-f="metering"]')) === 'spot',
       await see()
+    );
+  },
+  async drive(p) {
+    const r = await p.evaluate(async () => {
+      const o = {};
+      const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+      const text = x => JSON.stringify([x.r, x.b, x.rev]);
+      // the drive mode alone changes no photo, and neither does Tracking that has not begun: it is a Spot
+      o.same = [];
+      const scenes = Object.keys(Sim.scenes).filter(id => !Sim.scenes[id].lab);
+      for (const scene of scenes) {
+        await Sim.load(scene);
+        for (let i = 0; i < 120; i++) {
+          const s = Sim.scenes[scene];
+          const c = { scene, mode: 'PASM'[R(0, 3)], N: R(3, 27), T: R(-15, 36), S: R(0, 25), f: R(s.f0, s.fmax), af: 'SC'[R(0, 1)] };
+          Object.assign(c, { area: ['spot', 'zone', 'wide'][R(0, 2)], fx: Math.random(), fy: Math.random(), eye: R(0, 1) > 0 });
+          const x = text(Sim.look(Sim.make(c)));
+          const as = m => text(Sim.look(Sim.make(Object.assign({}, c, m)))) === x;
+          if (!['hi', 'lo', 'bracket1', 'nonsense', 7].every(drive => as({ drive }))) {
+            o.same.push(c);
+          }
+          const plain = m => JSON.stringify([m.r, m.b, m.rev.stars]);
+          if (c.area === 'spot' && plain(Sim.look(Sim.make(c))) !== plain(Sim.look(Sim.make(Object.assign({}, c, { area: 'track' }))))) {
+            o.same.push([c, 'track']);
+          }
+        }
+      }
+      // a burst: eight moments of a scene that lives
+      const burst = (cam, from) => {
+        const step = liveStep();
+        const c = Sim.make(cam);
+        step(c, 100);
+        for (let t = 0; t < from; t += 0.05) {
+          step(c, 100 + t);
+        }
+        const first = [c.mx, c.my, c.ms, c.pose];
+        const out = [];
+        for (let i = 0; i < 8; i++) {
+          const at = i / Sim.drives.hi.rate;
+          if (i) {
+            step(c, 100 + from + at - 0.06);
+            step(c, 100 + from + at);
+          }
+          const k = Object.assign({}, c);
+          if (i && c.af === 'S') {
+            k.locked = [...first, at];
+          }
+          const x = Sim.look(k);
+          out.push([[k.mx, k.my, k.ms, k.pose].map(v => +v.toFixed(3)).join(), x.b.defocus * 1080]);
+        }
+        return out;
+      };
+      // some look at us or walk only now and then, so the hand at the button gets a few tries
+      const most = (cam, value) => Math.max(...[...Array(24).keys()].map(i => value(burst(cam, i * 0.6))));
+      const kinds = l => new Set(l.map(q => q[0])).size;
+      o.moments = Object.fromEntries(
+        ['fox', 'pet', 'bike', 'market', 'portrait'].map(scene => [scene, most({ scene, mode: 'S', T: 30, af: 'C', f: 35 }, kinds)])
+      );
+      const kana = { scene: 'market', subj: 'kana', f: 50, mode: 'A', N: 3, area: 'wide', eye: true };
+      const bike = { scene: 'bike', f: 35, mode: 'A', N: 6, area: 'wide', eye: true };
+      const grows = l => (l.some(q => q[1] > 90) ? 0 : l[7][1] - l[0][1]); // gone is not soft
+      const softest = l => (l.some(q => q[1] > 90) ? 0 : Math.max(...l.map(q => q[1])));
+      o.softer = {
+        S: most(Object.assign({ af: 'S' }, kana), grows),
+        C: most(Object.assign({ af: 'C' }, kana), softest),
+        bikeS: most(Object.assign({ af: 'S' }, bike), grows),
+        bikeC: most(Object.assign({ af: 'C' }, bike), softest)
+      };
+      // a bracket: one EV apart, whoever sets the exposure
+      o.bracket = ['A', 'S', 'P', 'M', 'auto'].map(m => {
+        const c = Sim.make({ scene: 'window', mode: m === 'auto' ? 'M' : m, auto: m === 'auto', N: 12, T: m === 'auto' ? 33 : 21, S: 6 });
+        return [m].concat([-3, 0, 3].map(k => Sim.look(Sim.bracketed(c, k)).r).map(q => [q.off, q.fN, q.fT, q.fS]));
+      });
+      // Tracking on Kana, frame by frame
+      const walk = (cam, begin, beside = 0) => {
+        const step = liveStep();
+        const c = Sim.make(Object.assign({ scene: 'market', af: 'C', area: 'track', N: 3, mode: 'A' }, cam));
+        const seen = { on: 0, off: 0, soft: 0, lost: 0, back: 0 };
+        for (let t = 0; t < 30; t += 0.05) {
+          step(c, 100 + t);
+          const m = Sim.mainSubject(c);
+          if (!c.track && t > begin) {
+            Sim.startTracking(c, m.x + beside * c.ms, m.y + 0.1 * Math.sign(-beside) * c.ms);
+          }
+          if (Sim.watchTracking(c)) {
+            seen.lost++;
+          }
+          if (Sim.isTracking(c)) {
+            const f = Sim.focus(c);
+            seen.on++;
+            seen.off = Math.max(seen.off, Math.hypot(f.x - m.x, f.y - m.y));
+            seen.soft = Math.max(seen.soft, Sim.look(c).at('main'));
+            seen.back += seen.lost;
+          }
+        }
+        return seen;
+      };
+      await Sim.load('market');
+      o.eye = walk({ f: 24, eye: true }, 1);
+      o.head = walk({ f: 24, eye: false }, 1);
+      o.beside = [16, 24, 50].map(f => walk({ f, eye: true }, 1, -0.05).lost);
+      const cam = m => Sim.make(Object.assign({ scene: 'market', af: 'C', area: 'track', f: 35 }, m));
+      const chair = cam({ cx: 0.3, cy: 0.6 });
+      o.chair = [Sim.startTracking(chair, 0.18, 0.64), chair.track, Sim.look(chair).sub.n];
+      chair.cx = 0.4;
+      o.chair.push(Sim.watchTracking(chair), Sim.isTracking(chair));
+      chair.cx = 0.8;
+      o.chair.push(Sim.watchTracking(chair), chair.track, Sim.watchTracking(chair));
+      chair.cx = 0.3;
+      o.chair.push(Sim.isTracking(chair));
+      const still = cam({ af: 'S' });
+      Sim.startTracking(still, 0.6614, 0.424);
+      const nothing = cam({});
+      o.not = [Sim.isTracking(still), Sim.startTracking(nothing, 0.45, 0.1), nothing.track];
+      // photos from storage or from a backup
+      const clean = c => cleanPhoto({ c: Object.assign({ scene: 'market' }, c), i: 'data:image/x' }).c;
+      o.clean = [
+        clean({}),
+        clean({ drive: 'hi', track: 'chair', area: 'track', locked: [0, 0, 1, 0, 0.5] }),
+        clean({ drive: 'x', track: 'main', locked: [1, 'a'] }),
+        clean({ track: 'toString', drive: { a: 1 } })
+      ];
+      return o;
+    });
+    ok('drive mode and waiting Tracking change no photo', !r.same.length, r.same.slice(0, 2));
+    ok(
+      'the photos of a burst differ',
+      Object.values(r.moments).every(n => n > 1) && r.moments.bike === 8 && r.moments.market > 5,
+      r.moments
+    );
+    ok('with AF-S who comes nearer gets softer from photo to photo', r.softer.S > 2 && r.softer.bikeS > 0.5, r.softer);
+    ok('with AF-C they stay sharp', r.softer.C < 1.5 && r.softer.bikeC < 1.5, r.softer);
+    ok(
+      'a bracket is one EV darker, normal, one EV brighter',
+      r.bracket.every(b => b[1][0] - b[2][0] === -3 && b[3][0] - b[2][0] === 3),
+      r.bracket
+    );
+    const changes = b => ['fN', 'fT', 'fS'].filter((k, i) => new Set(b.slice(1).map(q => q[i + 1])).size > 1).join();
+    ok('it changes what the camera changes', r.bracket.map(changes).join(' ') === 'fT fN fN,fT fT fS', r.bracket.map(changes));
+    ok('Tracking stays on the eye', r.eye.on > 60 && r.eye.off < 0.01 && r.eye.soft < 1, r.eye);
+    ok('Tracking without recognition stays on Kana', r.head.on > 60 && r.head.off < 0.12, r.head);
+    ok('who leaves the frame is lost for good', r.eye.lost === 1 && !r.eye.back && r.head.lost === 1 && !r.head.back, [r.eye, r.head]);
+    ok('also after a tap at the edge of the back', r.beside.join() === '1,1,1', r.beside);
+    ok(
+      'it follows a thing while the frame moves, and loses it at the edge',
+      r.chair.join() === 'true,chair,the chair,false,true,true,lost,false,false',
+      r.chair
+    );
+    ok('not with AF-S, and not on the empty street', r.not.join() === 'false,false,', r.not);
+    ok(
+      'photos from outside: only what exists',
+      JSON.stringify(r.clean) ===
+        '[{"scene":"market"},{"scene":"market","drive":"hi","track":"chair","area":"track","locked":[0,0,1,0,0.5]},{"scene":"market","drive":"single","track":null,"locked":null},{"scene":"market","track":null,"drive":"single"}]',
+      r.clean
     );
   },
   async ui(p) {

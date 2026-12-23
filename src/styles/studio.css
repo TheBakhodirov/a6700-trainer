@@ -169,9 +169,6 @@
   width: 100%;
   color: var(--soft);
 }
-.stu .areas > em span:not(:empty):before {
-  content: '. ';
-}
 .stu .mtr {
   flex-wrap: nowrap;
   gap: 10px;

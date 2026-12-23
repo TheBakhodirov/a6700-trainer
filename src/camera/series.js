@@ -18,10 +18,13 @@ const MOMENTS = {
   bike: [x => x.across('main') > 0.12 && x.across('main') < 0.45, 'there is free road ahead of the cyclist']
 };
 const moment = x => !!(MOMENTS[x.c.scene] && !x.b.gone && MOMENTS[x.c.scene][0](x));
+/* A task has its own moment: Kana may have to walk instead of look. */
+const counts = f => moment(f.x) && f.ok === null;
 const part = (x, k) => x.rev.list.find(l => l.k === k) || { v: 0, m: '' };
 const quality = x => x.rev.list.reduce((a, l) => a * (0.25 + 0.75 * l.v), 1);
-/* frames: [{x: what Sim.look() says, ok: the goal is met, or null without one, step: only in a bracket}]. The goal counts first, then the review, then the moment, then sharpness. */
-const worth = f => (f.ok ? 10 : 0) + quality(f.x) * 4 + (moment(f.x) ? 0.5 : 0) - Math.min(f.x.b.defocus * 1080, 40) / 100;
+/* frames: [{x: what Sim.look() says, ok: the goal is met, or null without one, ticks: which parts of it, step: only in a bracket}]. The goal counts first, then the review, then the moment, then sharpness. */
+const share = f => (f.ticks ? f.ticks.filter(Boolean).length / f.ticks.length : 0);
+const worth = f => (f.ok ? 10 : 0) + share(f) * 4 + quality(f.x) * 4 + (counts(f) ? 0.5 : 0) - Math.min(f.x.b.defocus * 1080, 40) / 100;
 export const bestOf = frames => frames.reduce((best, f, i) => (worth(f) > worth(frames[best]) + 1e-6 ? i : best), 0);
 
 const some = (frames, test) => frames.some(test) && !frames.every(test);
@@ -35,15 +38,18 @@ export function adviceFor(frames) {
   if (isBracket(frames)) {
     return `${stepName(frames[i].step)} fits ${x.sub.n} best. A computer can join the bright and the dark parts of all three into one photo.`;
   }
+  if (frames.every(f => f.x.b.gone)) {
+    return `${x.s.who} is in none of them. Press while ${x.s.who} is in the frame.`;
+  }
   const sharp = f => part(f.x, 'Focus').v === 1;
   const lags = x.c.af === 'S' && x.s.move && !sharp(frames[frames.length - 1]);
-  const missed = MOMENTS[x.c.scene] && !frames.some(f => moment(f.x)) && MOMENTS[x.c.scene][2];
+  const missed = MOMENTS[x.c.scene] && !frames.some(f => moment(f.x)) && ok === null && MOMENTS[x.c.scene][2];
   const more = lags ? ' With AF-S the focus stays where it was for the first photo. AF-C goes along.' : missed ? ' ' + missed : '';
   const why = [];
   if (some(frames, f => f.ok)) {
     why.push('it does all that was asked');
   }
-  if (moment(x) && some(frames, f => moment(f.x))) {
+  if (counts(frames[i]) && some(frames, counts)) {
     why.push(MOMENTS[x.c.scene][1]);
   }
   if (sharp(frames[i]) && some(frames, sharp)) {
@@ -57,6 +63,9 @@ export function adviceFor(frames) {
   }
   if (!ok && !sharp(frames[i])) {
     return `None of them is sharp. Number ${i + 1} comes closest.${more}`;
+  }
+  if (ok === false) {
+    return `None of them does all that was asked. Number ${i + 1} comes closest.${more}`;
   }
   return x.s.move
     ? `They are all good. I would keep number ${i + 1}.${more}`

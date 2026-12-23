@@ -3,8 +3,8 @@
 /* rate: photos per second, by Sony's figures for the a6700. steps: the exposures of a bracket, in third-stops. The keys are saved with photos. */
 export const DRIVES = {
   single: { n: 'Single' },
-  hi: { n: 'Continuous Hi', rate: 8 },
-  lo: { n: 'Continuous Lo', rate: 3 },
+  hi: { n: 'Continuous Shooting Hi', rate: 8 },
+  lo: { n: 'Continuous Shooting Lo', rate: 3 },
   bracket1: { n: 'Bracketing 1 EV', steps: [-3, 0, 3] },
   bracket2: { n: 'Bracketing 2 EV', steps: [-6, 0, 6] }
 };

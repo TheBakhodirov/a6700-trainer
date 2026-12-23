@@ -176,7 +176,7 @@ export default {
           'How does Tracking begin on the camera?',
           ['You choose the subject in the menu', 'You half-press with the frame on it', 'You press the shutter button twice'],
           1,
-          'It follows what is in the frame at that moment. With touch, a tap on the subject starts it as well.'
+          'It follows what is in the frame at that moment, as long as that stays in the photo.'
         ]
       ],
       onCamera: 'Focus Area is on the C2 button by default.',

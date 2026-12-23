@@ -38,7 +38,7 @@ const HINT = {
   b34: { f: 16, N: 18, auto: false, S: 0, ec: -2, tripod: true },
   b35: { f: 16, N: 21, auto: false, S: 0, tripod: true },
   b44: { drive: 'hi', mode: 'S', T: 33, af: 'C' },
-  b45: { area: 'track', track: 'main', tx: 0.6614, ty: 0.424, af: 'C', f: 50, N: 6, mode: 'M', auto: true, T: 27 }
+  b45: { area: 'track', track: 'main', tx: 0.6614, ty: 0.424, af: 'C', f: 70, N: 6, mode: 'M', auto: true, T: 27 }
 };
 go({ n: 'quality' }, async p => {
   await p.waitForTimeout(800);

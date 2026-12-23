@@ -3,7 +3,7 @@
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { resolveExposure } from './exposure.js';
-import { clampToView, cropOf, depthAt, inFrame, layerAt, mainSubject, moves, viewToPicture } from './framing.js';
+import { clampToView, cropOf, depthAt, inFrame, isGone, layerAt, mainSubject, moves, viewToPicture } from './framing.js';
 
 const LOCK_TIME = 0.43; // seconds between the moment AF-S locks and the photo
 
@@ -71,7 +71,7 @@ function trackedPlace(c) {
   const y = eye ? su.y : 0.5 + (c.ty - 0.5) * c.ms + c.my;
   const front = layerAt(c.scene, x, y, c.pose, move);
   const goes = front && moves(c.scene, front.n);
-  if (!inFrame(c, { x, y }) || (s.mover && front && !goes && front.q > q * 1.15)) {
+  if (!inFrame(c, { x, y }) || isGone(c) || (s.mover && front && !goes && front.q > q * 1.15)) {
     return null;
   }
   return eye ? { x, y, q, eye } : { x, y, q: goes ? front.q : q };
@@ -86,22 +86,26 @@ export function startTracking(c, x, y) {
   const su = mainSubject(c);
   const own = at(su.x, su.y);
   const near = 0.03 / cropOf(c).z; // a finger on something that moves lands a little beside it
-  const hit = [
-    [0, 0],
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1]
-  ].some(([i, j]) => {
-    const l = at(x + i * near, y + j * near * 1.5);
-    return l && (moves(c.scene, l.n) || (own && !own.back && l.n === own.n && !i && !j));
-  });
+  const on = (u, v, exact) => {
+    const l = at(u, v);
+    return l && (moves(c.scene, l.n) || (own && !own.back && l.n === own.n && exact));
+  };
+  const beside = [-1, 1].find(i => on(x + i * near, y));
+  const hit = on(x, y, true) ? x : beside && x + beside * near;
   const k = hit ? null : aimAutofocus(c).k;
   if (k) {
     c.track = k;
   } else if (hit || Math.hypot(x - su.x, (y - su.y) / 1.5) < (s.subj.r || 0.07) / 2) {
     c.track = 'main';
-    c.tx = 0.5 + (x - 0.5 - c.mx) / c.ms;
+    const edge = i => {
+      let u = hit;
+      while (Math.abs(u - hit) < 0.3 && on(u + i, y)) {
+        u += i;
+      }
+      return u;
+    };
+    const middle = hit ? (edge(-0.01) + edge(0.01)) / 2 : x; // the frame lies on who moves, not beside them
+    c.tx = 0.5 + (middle - 0.5 - c.mx) / c.ms;
     c.ty = 0.5 + (y - 0.5 - c.my) / c.ms;
   }
   return !!c.track;

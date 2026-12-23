@@ -222,31 +222,29 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>Now a <b>burst</b>: eight photos a second. Press once for four photos, or hold the button for up to eight. Then keep the best one. Look at the last photo while the camera is still on AF-S.</p>',
+          text: '<p>Now a <b>burst</b>: eight photos a second. Kana comes towards you. Press once for four photos, or hold the button for up to eight. Then tap through them: with AF-S each one is softer than the one before.</p>',
           o: {
-            scene: 'bike',
+            scene: 'market',
             live: true,
-            dials: ['T'],
+            dials: [],
             modes: false,
             toggles: ['afc'],
             drives: ['single', 'hi'],
-            cam: { mode: 'S', T: 30, af: 'S', f: 35 },
+            cam: { subj: 'kana', mode: 'A', N: 3, af: 'S', f: 70, minT: 27 },
             goal: {
-              text: 'The best photo of a burst: the cyclist sharp, and free road ahead.',
+              text: 'Keep the best photo of a burst: Kana walking, the eye sharp.',
               checks: [
-                ['Continuous Hi', x => x.c.drive === 'hi'],
-                ['Sharp on the head', GOALS.sharp],
-                ['Frozen', GOALS.frozen],
-                ['Cyclist in the left half', x => x.seen('main') && x.across('main') < 0.5]
+                ['Continuous Shooting Hi', x => x.c.drive === 'hi'],
+                ['Focus goes along: AF-C', x => x.c.af === 'C'],
+                ['Kana walking', x => x.seen('kana') && x.c.pose !== 2],
+                ['Sharp on the eye', GOALS.sharp]
               ],
               fail: x =>
                 x.c.drive !== 'hi'
-                  ? 'Set the drive mode to Continuous Hi. Then hold the button while the cyclist rides past.'
-                  : !GOALS.sharp(x)
-                    ? 'AF-S keeps the distance of the first photo, and the cyclist rides on. Switch to AF-C.'
-                    : !GOALS.frozen(x)
-                      ? 'Eight photos a second do not make the shutter faster. Go back to 1/1000.'
-                      : 'Begin when the cyclist comes in on the left, and keep one of the first photos.'
+                  ? 'Set the drive mode to Continuous Shooting Hi first.'
+                  : x.c.af !== 'C'
+                    ? 'AF-S keeps the distance of the first photo, and Kana walks on. Switch to AF-C and take another burst.'
+                    : 'Begin while Kana is walking, and keep a photo with the whole face in it.'
             }
           }
         }
