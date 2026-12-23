@@ -82,6 +82,12 @@ const NEXT_TRIES = {
     'f/16 turns the lamps into stars.',
     'Zoom to 85 mm, drag the frame down to the binoculars and tap them. At f/1.4 the lamps in the water become soft discs.',
     'Dial exposure compensation to −0.7. The sky turns a deeper blue.'
+  ],
+  market: [
+    'Zoom to 35 mm and press when the step is widest.',
+    'Slow the shutter to 1/15 and let Kana blur through a sharp street.',
+    'Zoom to 85 mm at f/1.4 and wait until Kana stops and looks at you.',
+    'Go back to 16 mm and let Kana be small. The street is a photo too.'
   ]
 };
 const nextTryAt = {};

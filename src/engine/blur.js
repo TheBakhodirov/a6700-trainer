@@ -3,6 +3,7 @@
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { blurScale, focusOf, subjectOf } from './focus.js';
+import { isGone, mainSubject } from './framing.js';
 import { isCloseUp, lensOf, sizeOf, starRaysOf } from './lenses.js';
 import { clamp } from './scales.js';
 
@@ -22,16 +23,21 @@ const closeHelp = c => (isCloseUp(SCENES[c.scene]) ? 1 - sizeOf(c) / 2 : 1);
 export function blursOf(c, r) {
   const s = SCENES[c.scene];
   const fo = focusOf(c);
-  const qs = s.zmin / subjectOf(c).z;
+  const sub = subjectOf(c);
+  const qs = s.zmin / sub.z;
   const k = blurScale(c, r, fo.q);
-  const mv = !s.move ? 0 : s.macro ? (s.move * 1000 * r.Tv * sizeOf(c)) / 23.3 : (s.move * r.Tv * c.f) / (s.subj.z * 23.3);
+  const me = mainSubject(c);
+  const gone = sub.n === me.n && isGone(c);
+  const across = s.macro ? (s.move * 1000 * r.Tv * sizeOf(c)) / 23.3 : (s.move * r.Tv * c.f) / (me.z * 23.3);
+  const mv = s.move && !me.still ? across : 0;
   const shake = c.tripod ? 0 : (HAND_SHAKE * r.Tv * c.f * 1.5 * closeShake(c)) / Math.pow(2, c.stab ? stabilizerOf(c) * closeHelp(c) : 0);
   return {
     fo,
     qs,
     k,
     Nv: r.Nv,
-    defocus: Math.abs(qs - fo.q) * k,
+    gone,
+    defocus: gone ? 1 : Math.abs(qs - fo.q) * k,
     bg: fo.q * k * 0.92,
     star: clamp((r.N - 18) / 6, 0, 1),
     rays: starRaysOf(lensOf(c).blades),

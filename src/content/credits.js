@@ -10,6 +10,10 @@ export const CREDITS = [
     '<a href="https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478">Tibu Ron Adrian 002</a> by my-take3D, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Head turned for the pictures in the snow'
   ],
   [
+    'Kana, the woman in the market',
+    '<a href="https://sketchfab.com/3d-models/f465652729944a66aed790cd88fa0b0f">Free 018 Kana Walk</a> by ddd, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Nine moments of her walk, and her head turned for the one in which she looks at you'
+  ],
+  [
     'The gull',
     '<a href="https://sketchfab.com/3d-models/f3fa166ff6bd4ffe8133f6f6eed74d64">seagull v1</a> by Julian Johnson-Mortimer, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Wings moved to make it fly'
   ],
@@ -31,11 +35,11 @@ export const CREDITS = [
   ],
   [
     'Places',
-    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road and Golden Bay, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Jenelle van Heerden, Sergej Majboroda and Oliksiy Yakovlyev'
+    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road, Golden Bay and Leadenhall Market, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Andreas Mischok, Jenelle van Heerden, Sergej Majboroda and Oliksiy Yakovlyev'
   ],
   [
     'Things on tables',
-    '<a href="https://polyhaven.com/models">Poly Haven</a>, CC0: camera, tea set, vase, cake, potted plant, football, lifebuoy, wine barrel, lantern, picnic table, marble bust, pocket watch, compass, binoculars, shell and small fir, by Rajil Jose Macatangay, James Ray Cock, Rico Cilliers, Jurita Burger, Kuutti Siitonen, Rohit Seervi, Hank Kaamura, Ulan Cabanilla, Tal Swicegood, Benny Weimer, Rob Tuytel and Luke'
+    '<a href="https://polyhaven.com/models">Poly Haven</a>, CC0: camera, tea set, vase, cake, potted plant, football, lifebuoy, wine barrel, lantern, picnic table, marble bust, pocket watch, compass, binoculars, shell, small fir and café table, by Rajil Jose Macatangay, James Ray Cock, Rico Cilliers, Jurita Burger, Kuutti Siitonen, Rohit Seervi, Hank Kaamura, Ulan Cabanilla, Tal Swicegood, Benny Weimer, Rob Tuytel and Luke'
   ],
   ['Distances in the places', 'Estimated with Depth Anything V2 Small, Apache License 2.0, then set to real metres for this trainer'],
   ['Rendering', 'Every scene put together, lit and rendered in Blender for this trainer. They are made pictures, not photographs'],

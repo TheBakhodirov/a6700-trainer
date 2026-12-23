@@ -513,14 +513,19 @@ export function drawPhoto(out, c, o) {
   const still = s.water ? clamp((lt + 1.4) / 4.2, 0, 1) : 0;
   L.layers.forEach((L0, i) => {
     const goes = moves(c.scene, L0.n);
-    const kk = (c.mx || c.my) && goes ? { z: k.z, cx: k.cx - c.mx, cy: k.cy - c.my } : k;
+    const size = (goes && c.ms) || 1; // it came nearer: larger in the picture, and all its distances shorter
+    const kk =
+      goes && (c.mx || c.my || size !== 1)
+        ? { z: k.z * size, cx: 0.5 + (k.cx - 0.5 - c.mx) / size, cy: 0.5 + (k.cy - 0.5 - c.my) / size }
+        : k;
     const waves = L0.n === s.water; // ripples in a layer of their own: pose 0 a short exposure, pose 1 a longer one, and glass below them
     if (waves && still === 1) {
       return;
     }
     const l = tileFor(L0, kk, waves ? 0 : c.pose);
-    const K = [0.5 + (kk.cx - l.k[0]) * l.k[2], 0.5 + (kk.cy - l.k[1]) * l.k[2], k.z / l.k[2]];
-    const span = l.hi - l.lo;
+    const K = [0.5 + (kk.cx - l.k[0]) * l.k[2], 0.5 + (kk.cy - l.k[1]) * l.k[2], kk.z / l.k[2]];
+    const lo = l.lo * size;
+    const span = (l.hi - l.lo) * size;
     gl.disable(gl.BLEND);
     gl.useProgram(programs.L.p);
     gl.bindFramebuffer(gl.FRAMEBUFFER, M.f);
@@ -564,7 +569,7 @@ export function drawPhoto(out, c, o) {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, M.t);
     gl.generateMipmap(gl.TEXTURE_2D);
-    const rm = Math.min(big, Math.max(Math.abs(L0.lo - qf), Math.abs(L0.hi - qf)) * ck);
+    const rm = Math.min(big, Math.max(Math.abs(L0.lo * size - qf), Math.abs(L0.hi * size - qf)) * ck);
     gl.useProgram(programs.D.p);
     gl.bindFramebuffer(gl.FRAMEBUFFER, A.f);
     const v = programs.D.u;
@@ -572,7 +577,7 @@ export function drawPhoto(out, c, o) {
     bind(1, l.d, v.D);
     gl.uniform4f(v.K, K[0], K[1], K[2], 0);
     gl.uniform2f(v.R, w, h);
-    gl.uniform1f(v.qf, (qf - l.lo) / span);
+    gl.uniform1f(v.qf, (qf - lo) / span);
     gl.uniform1f(v.ck, ck * span);
     gl.uniform1f(v.rm, rm);
     gl.uniform1i(v.n, ns);

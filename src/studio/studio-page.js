@@ -48,7 +48,8 @@ export function studioPage(bid) {
     A = P0;
   }
   const mine = Sim.realLenses[progress.set.lens];
-  const place = (mine && Object.keys(Sim.scenes).find(k => inStudio(Sim.scenes[k]) && !Sim.scenes[k].macro && Sim.fitsScene(mine.id, k))) || 'portrait';
+  const place =
+    (mine && Object.keys(Sim.scenes).find(k => inStudio(Sim.scenes[k]) && !Sim.scenes[k].macro && Sim.fitsScene(mine.id, k))) || 'portrait';
   freeShooting = 0;
   const start = () =>
     b ? Object.assign({}, b.cam) : A ? Object.assign({}, A.cam) : Object.assign({ mode: 'A', N: 6 }, mine ? { lens: mine.id } : null);
@@ -208,7 +209,7 @@ export function studioPage(bid) {
       list: list || photoRoll,
       back,
       use: q => {
-        leave(Object.assign({}, q.c, { pose: 0, mx: 0, my: 0, lt: 0, ct: 0, read: null }));
+        leave(Object.assign({}, q.c, { pose: 0, mx: 0, my: 0, ms: 1, lt: 0, ct: 0, read: null }));
         scrollToCamera();
         toast('Same scene, same settings. Now change one thing.');
       },

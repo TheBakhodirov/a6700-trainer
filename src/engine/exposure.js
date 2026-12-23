@@ -11,6 +11,7 @@ const START_SETTINGS = {
   pose: 0,
   mx: 0,
   my: 0,
+  ms: 1,
   lt: 0,
   ct: 0,
   cx: null,
@@ -47,7 +48,7 @@ const START_SETTINGS = {
   peak: false,
   seed: 1
 };
-/* What changes by itself in the studio: pose (which position the subject is in), mx, my (how far it moved in the picture), lt (light gained or lost, in third-stops), ct (seconds the traffic has driven). */
+/* What changes by itself in the studio: pose (which position the subject is in), mx, my (how far it moved in the picture), ms (how much larger it became, because it came nearer), lt (light gained or lost, in third-stops), ct (seconds the traffic has driven). */
 export const makeSettings = o => {
   const c = Object.assign({}, START_SETTINGS, o || {});
   if (!SCENES[c.scene]) {

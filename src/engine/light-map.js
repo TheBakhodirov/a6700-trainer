@@ -1,7 +1,7 @@
 /* How bright every part of a scene is, as a small map that the metering modes measure.
    It is made once, from the pictures of the scene, and stays when the scene itself makes room for another. So measuring needs no graphics chip, and a new scene needs nothing extra. */
 
-import { SCENES } from '../content/scenes.js';
+import { moves } from './framing.js';
 
 const WIDE = 90;
 const HIGH = 60;
@@ -36,9 +36,10 @@ export const hasLightMap = id => !!lightMaps[id];
 
 /* The cell of a layer at a place in the picture, from the closest view that shows it. */
 function cellAt(c, layer, x, y) {
-  const moves = layer.n === SCENES[c.scene].mover;
-  const u0 = moves ? x - (c.mx || 0) : x;
-  const v0 = moves ? y - (c.my || 0) : y;
+  const goes = moves(c.scene, layer.n);
+  const size = (goes && c.ms) || 1;
+  const u0 = goes ? 0.5 + (x - 0.5 - (c.mx || 0)) / size : x;
+  const v0 = goes ? 0.5 + (y - 0.5 - (c.my || 0)) / size : y;
   let tile = null;
   let o = 0;
   for (const t of layer.p[(c.pose || 0) % layer.p.length]) {

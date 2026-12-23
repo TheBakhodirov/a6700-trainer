@@ -83,7 +83,7 @@ export function readMeter(c, multi, lift) {
     return null;
   }
   const { z, cx, cy } = cropOf(c);
-  const key = [c.scene, c.meter, z, cx, cy, c.pose, c.mx, c.my, ...(c.meter === 'spot' ? spotPoint(c) : [])].join();
+  const key = [c.scene, c.meter, z, cx, cy, c.pose, c.mx, c.my, c.ms, ...(c.meter === 'spot' ? spotPoint(c) : [])].join();
   if (key !== lastKey) {
     lastKey = key;
     lastValue = measure(c);

@@ -27,7 +27,8 @@ const HERO_SETTINGS = {
   lounge: { mode: 'A', N: 15, auto: false, lens: 's1018', f: 10, tripod: true },
   snow: { mode: 'A', N: 3, ec: 5 },
   bike: { mode: 'S', T: 30, af: 'C', f: 50 },
-  harbour: { mode: 'A', N: 24, auto: false, ec: -2, tripod: true }
+  harbour: { mode: 'A', N: 24, auto: false, ec: -2, tripod: true },
+  market: { mode: 'A', N: 3, f: 35, af: 'C', ec: 2 }
 };
 export function todayPage() {
   const n = nextLesson();

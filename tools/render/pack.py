@@ -34,10 +34,13 @@ P = {
     'bike': dict(l=['bg', 'shadow', 'wheels', 'cyclist'], mid=0.20, wb=(1.02, 1.02, 0.95), dark={'shadow': 2.2}, q=86, close=88),
     # wide: the panorama has 24k, so one large picture serves for every place that no close tile covers
     'harbour': dict(l=['bg', ['water', 'waterb'], 'rail'], mid=0.12, wide={'bg': 3240, 'water': 2700}, grain=1.1, detail=88),
+    # white houses stand behind Kana, so a meter makes the face 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
+    'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0, q=80, detail=80, wide={n: 1170 for n in ['near', 'kana'] + ['kana' + x for x in 'bcdefghi']}),
     # the meadow is never sharp, so a small picture is enough
     'bloom': dict(l=['bg', 'behind', 'flower', ['fly', 'flyb', 'flyc'], 'near'], mid=0.20, wide={'bg': 960, 'near': 810}, q=80, close=84),
 }
 GRADE = {
+    'market': {n: (1.1, 1.15, (1.27, 1.2, 1.12)) for n in ['kana'] + ['kana' + x for x in 'bcdefghi']},
     'pet': {'dog': (1.18, 1.05, (1, 1, 1))},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
     'lookout': {
@@ -138,6 +141,10 @@ def pack(name):
         else mid / np.exp(np.mean(np.log(np.clip(lum(comp), 1e-4, None))))
     )
     g = float(g) * float(os.environ.get('GAIN', '1'))
+    if p.get('roof'):  # light above this comes down softly, as a camera does with its brightest parts
+        for k, (c, a, z, t, b) in enumerate(T[flat[0]]):
+            L = np.maximum(lum(c) * g / p['roof'], 1e-6)
+            T[flat[0]][k] = (c * (np.where(L > 1, 1 + np.log(np.maximum(L, 1)) * 0.55, L) / L)[..., None].astype('f4'), a, z, t, b)
     near = []
     for l in first:
         c, a, z, t, b = T[l][0]

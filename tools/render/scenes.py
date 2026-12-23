@@ -16,6 +16,9 @@ PH = S + '/ph/m/'
 CR = S + '/obj/cherami.glb'
 W, H = 1620, 1080
 SNOW = (0.93, 0.95, 0.97)
+# Kana's poses in the market: name, frame of the walk, head turned (degrees to her left, down), with a close tile. The third looks at us: the trainer counts on that
+MARKET = [('kana', 22.8, (0, 0), 1), ('kanab', 26.6, (0, 0), 0), ('kanac', 30.4, (-26, 3), 1)]
+MARKET += [(f'kana{x}', 3.8 * i, (0, 0), 0) for i, x in enumerate('defghi')]
 
 
 class Cam:
@@ -115,7 +118,7 @@ def curve(x, y, n=48):
     return lambda d: np.interp(d, X, Y) + np.maximum(d - X[-1], 0) * k
 
 
-def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None, lane=None):
+def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None, lane=None, rows=None):
     """photo tiles with metric distances: h = camera height, gnd = part of the first tile (u0,v0,u1,v1) that shows only level ground"""
     p = pano.load(i)
     os.makedirs(RS + name, exist_ok=True)
@@ -177,6 +180,19 @@ def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None,
                 x, y = x[g], y[g]
             q = curve(x, y)(d) if lane else np.polyval(A, d)
             print('  tile', k, 'fit', A, 'err', float(er.mean()))
+        if rows:  # the same row by row and for every tile, so that the far end of a long street does not melt into one distance
+            u0, v0, u1, v1, wd = rows
+            HH, WW = d.shape
+            X, Y = np.meshgrid(R[0] + (np.arange(WW) + 0.5) / WW * (R[2] - R[0]), R[1] + (np.arange(HH) + 0.5) / HH * (R[3] - R[1]))
+            w_ = (Y - v0) / (v1 - v0)
+            g = (w_ > 0) & (w_ < 1) & (np.abs(X - u0 - w_ * (u1 - u0)) < 0.004 + wd * w_)
+            true = -pano.view(None, CAM.B, CAM.f0, WW, HH, R, rays=True)[2] / h
+            at = [i for i in range(HH) if g[i].sum() > 3]
+            x = np.maximum.accumulate([np.median(d[i][g[i]]) for i in at])
+            y = np.array([np.median(true[i][g[i]]) for i in at])
+            m = max(3, len(at) // 8)
+            q = np.interp(d, x, y) + np.maximum(d - x[-1], 0) * (y[-1] - y[-m]) / max(x[-1] - x[-m], 1e-6)
+            print('  rows', len(at), 'far', 1 / q.min(), 'near', 1 / q.max(), 'err', float(np.abs(q - true)[g].mean()))
         q = np.maximum(q, 1e-4).astype('f4')
         if fix:
             q = fix(k, t, q, v)
@@ -788,6 +804,41 @@ def snow():
             bpy.context.view_layer.update()
             for k, t in enumerate([(0.5, 0.5, 1), (0.33, 0.375, 2.6)]):
                 out('snow', n, k, t, m | {c})
+
+
+def market():
+    """Kana comes down a covered street: eight moments of one walk, 20 cm apart, and one in which Kana stands still and looks at us"""
+    from kana import EYE, STRIDE, kana, points
+
+    view = ('leadenhall_market', 1, 0, 16)  # a level camera, so the walls stay upright
+    h = 1.05  # the doors, a notice board and the bollards say that the panorama was taken from this low
+    start(*view)
+    if want('bg'):
+        back('market', view[0], [(0.5, 0.5, 1), (0.6, 0.45, 2.0)], h, (0.3, 0.7, 0.62, 0.99), rows=(0.47, 0.512, 0.5, 0.99, 0.16))
+    if want('near'):  # a table outside a café, along the kerb
+        p = onplane(0.24, 3.3, h)
+        m = stand(ph3('outdoor_table_chair_set_01'), p, 0.86, rz=sm('NRZ') - 0.46)
+        out('market', 'near', 0, (0.5, 0.5, 1), m | {catcher(-h, 5, p[:2])})
+        start(*view)
+    d, r = yawdir()
+    a = math.radians(10)
+    way = -d * math.cos(a) + r * math.sin(a)  # across the street a little, on the way to us
+    end = np.array(onplane(0.68, 5, h))  # here Kana stops
+    print('in one walk', math.cos(a) * STRIDE, 'm nearer and', math.sin(a) * STRIDE, 'm to the right')
+    for n, f, look, tall in MARKET:
+        if not want(n):
+            continue
+        q = kana(f, look, stand=look[0] != 0)
+        q.rotation_euler = (0, 0, math.atan2(way[0], -way[1]))
+        q.location = Vector(end - way * STRIDE)
+        bpy.context.view_layer.update()
+        P = points(q)
+        print(n, 'eye', CAM.uvz(P[EYE]), 'lowest', P[:, 2].min() + h, 'highest', P[:, 2].max() + h)
+        x, y, z = CAM.uvz((P.min(0) + P.max(0)) / 2)
+        c = catcher(-h, 4, P.mean(0)[:2])
+        for k, t in enumerate([(x, y + 0.01, 2.7), (x, CAM.uvz(P.max(0))[1] + 0.09, 5.0)][: 1 + tall]):
+            out('market', n, k, t, {q, c})
+        [bpy.data.objects.remove(x) for x in (q, c)]
 
 
 def bike():
