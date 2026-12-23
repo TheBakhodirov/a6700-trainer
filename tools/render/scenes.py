@@ -6,6 +6,7 @@ import os
 from kit import *
 import pano
 import depth
+import falls as cascade
 import harbour as quay
 import ph
 import cv2
@@ -1088,6 +1089,99 @@ def harbour():
     for k, t in enumerate(quay.RAIL):
         out('harbour', 'glass', k, t[:3], ms | {c}, t[3], t[3] * 2 // 3)
     quay.join(folder, load)
+
+
+def wet(o, dark, rough):
+    """a darker and smoother surface: stones and plants in the spray of a waterfall"""
+    for l in o.material_slots:
+        if l.material.get('wet'):  # shared by several objects
+            continue
+        l.material['wet'] = 1
+        n = l.material.node_tree
+        b = next(v for v in n.nodes if v.type == 'BSDF_PRINCIPLED')
+        c = b.inputs['Base Color']
+        if c.is_linked:
+            m = n.nodes.new('ShaderNodeMix')
+            m.data_type = 'RGBA'
+            m.blend_type = 'MULTIPLY'
+            m.inputs[0].default_value = 1
+            m.inputs[7].default_value = (dark, dark, dark, 1) if np.isscalar(dark) else (*dark, 1)
+            n.links.new(c.links[0].from_socket, m.inputs[6])
+            n.links.new(m.outputs[2], c)
+        if rough is not None:
+            for k in list(b.inputs['Roughness'].links):
+                n.links.remove(k)
+            b.inputs['Roughness'].default_value = rough
+
+
+def falls():
+    """a waterfall in the shade, seen over a mossy stone with a fern"""
+    folder = RS + 'falls/'
+    os.makedirs(folder, exist_ok=True)
+    if want('bg'):
+        cascade.place(folder, depth.est)
+    if not want('near'):
+        return
+    start('blue_grotto', cascade.YAW, 0, cascade.F0, st=0.38, rise=cascade.RISE)
+    from mathutils.bvhtree import BVHTree
+
+    top = np.array(CAM.at(0.94, 0.865, 1.75))
+    o = ph3('rock_moss_set_02')
+    rock = next(v for v in o if v.name.endswith('rock13'))
+    [bpy.data.objects.remove(v) for v in o if v != rock]
+    rock.location = (0, 0, 0)
+    e = place([rock], (0, 0, 0), 0.9, rz=0.6)
+    a, b = bounds(meshes([e]))
+    e.location = e.location + Vector((top[0] - (a[0] + b[0]) / 2, top[1] - (a[1] + b[1]) / 2, top[2] - b[2]))
+    bpy.context.view_layer.update()
+    wet(rock, (0.40, 0.40, 0.36), 0.5)
+    ms = meshes([e])
+    tree = BVHTree.FromObject(rock, bpy.context.evaluated_depsgraph_get())
+    inv = rock.matrix_world.inverted()
+    r, u, f = CAM.B
+    # moss in cushions, thickest at the edges of the stone
+    l = [v for v in ph3('moss_01') if v.type == 'MESH']
+    [wet(v, (1.1, 1.25, 1.1), None) for v in l]
+    rng = np.random.default_rng(3)
+    middle = [(-0.12, 0.08, 0.13), (0.12, 0.1, 0.1), (0.05, -0.13, 0.12), (0.3, -0.05, 0.09), (-0.3, 0.0, 0.07), (0.38, 0.2, 0.14), (0.27, -0.3, 0.1), (-0.05, 0.3, 0.12)]
+    for i in range(26000):
+        x, y, wide = middle[i % len(middle)]
+        a, d = rng.uniform(0, 2 * math.pi), wide * rng.uniform(0, 1) ** 0.6
+        c = x + math.cos(a) * d * (1 + 0.3 * math.sin(3 * a + i % len(middle))), y + math.sin(a) * d
+        p = top + np.array(r) * c[0] + np.array(f) * c[1]
+        hit = tree.ray_cast(inv @ Vector((p[0], p[1], p[2] + 1)), (inv.to_3x3() @ Vector((0, 0, -1))).normalized())
+        if not hit[0]:
+            continue
+        n = (rock.matrix_world.to_3x3() @ hit[1]).normalized()
+        if n.z < 0.35:
+            continue
+        m = bpy.data.objects.new('tuft', l[i % len(l)].data)
+        link(m)
+        m.rotation_mode = 'QUATERNION'
+        lean = (n + Vector(rng.normal(size=3) * 0.25)).normalized()
+        m.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(lean) @ Euler((0, 0, rng.uniform(0, 6.3))).to_quaternion()
+        m.scale = (rng.uniform(0.3, 0.6),) * 3
+        m.location = rock.matrix_world @ hit[0] - n * 0.004
+        ms.add(m)
+    [v.hide_set(False) or setattr(v, 'location', (0, 0, -50)) for v in l]
+    # the fern grows out of the crack behind the stone
+    for part, side, deep, low, size, rz in (('fern_02_b', -0.04, 0.34, 0.13, 0.72, 0.4), ('fern_02_c', 0.42, 0.42, 0.1, 0.8, 1.9)):
+        l = ph3('fern_02')
+        k = next(v for v in l if v.name.startswith(part))
+        [bpy.data.objects.remove(v) for v in l if v != k]
+        k.location = (0, 0, 0)
+        wet(k, (0.4, 0.5, 0.26), None)
+        p = top + np.array(r) * side + np.array(f) * deep
+        i = place([k], (0, 0, 0), None, rz=rz, scale=size)
+        i.location = Vector(i.location) + Vector((p[0], p[1], p[2] - low))
+        ms |= meshes([i])
+    bpy.context.view_layer.update()
+    sub('fern', p)
+    for k, t in enumerate([(0.5, 0.5, 1), (0.8, 0.8, 2.5)]):
+        out('falls', 'stone', k, t, ms)
+    from pictures import load
+
+    cascade.near(folder, load)
 
 
 def walk():

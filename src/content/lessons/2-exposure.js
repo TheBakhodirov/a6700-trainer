@@ -201,30 +201,32 @@ export default {
         `<p>Blur is not always a mistake. A long exposure turns waves into mist, cars into ribbons of light and crowds into ghosts, while everything still stays sharp.</p><p>The catch is that the camera must not move at all, so use a <b>tripod</b> or a solid surface, plus the self-timer so your finger does not shake it.</p>`,
         {
           w: 'cam',
-          text: '<p>Turn the sea to silk. At dusk there is still too much light for a long exposure, so add an <b>ND filter</b>. It is sunglasses for the lens, and this one cuts six stops.</p>',
+          text: '<p>Turn the dial and watch the water: at <b>1/500</b> the drops stand still, at <b>1/8</b> it flows, at <b>1 second</b> it is silk. All three are good photos.</p><p>By day, one second is too bright even at f/22. So add an <b>ND filter</b>. It is sunglasses for the lens, and this one cuts six stops.</p>',
           o: {
-            scene: 'sea',
+            scene: 'falls',
             dials: ['T'],
             modes: false,
             toggles: ['tripod', 'nd'],
-            cam: { subj: 'posts', mode: 'S', T: 21, auto: false, S: 0, tripod: false },
+            cam: { mode: 'S', T: 27, auto: false, S: 0, ec: -3, tripod: false },
             goal: {
-              text: 'Smooth water, sharp posts.',
+              text: 'Water like silk, sharp rocks.',
               checks: [
-                ['4 seconds or longer', x => x.r.T <= -6],
+                ['1 second or longer', x => x.r.T <= 0],
                 ['No camera shake', GOALS.steady],
                 ['Not blown out', GOALS.bright]
               ],
               fail: x =>
-                !GOALS.steady(x)
-                  ? 'The posts shook too. Put it on a tripod.'
-                  : !GOALS.bright(x)
-                    ? 'Too bright: the aperture cannot close any further. Add the ND filter.'
-                    : 'Go slower, to 4 seconds or more.'
+                x.r.T > 0
+                  ? 'Go slower, to 1 second or more.'
+                  : !GOALS.steady(x)
+                    ? 'The rocks shook too. Put it on a tripod.'
+                    : x.c.nd
+                      ? 'Too bright even with the filter. Go a little faster.'
+                      : 'Too bright: the aperture cannot close any further. Add the ND filter.'
             }
           }
         },
-        `<p>Rough guide: <b>1/4 to 1 second</b> keeps texture in water. <b>4 to 30 seconds</b> makes it glassy. <b>5 to 20 seconds</b> catches whole car trails.</p>`
+        `<p>Rough guide: a waterfall keeps its shape at <b>1/15 to 1/4 second</b> and turns to silk at about <b>1 second</b>. Waves are slower: <b>1/4 to 1 second</b> keeps their texture, <b>4 to 30 seconds</b> makes them glassy. <b>5 to 20 seconds</b> catches whole car trails.</p>`
       ],
       quiz: [
         [

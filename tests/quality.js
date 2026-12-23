@@ -39,6 +39,8 @@ const HINT = {
   b35: { f: 16, N: 21, auto: false, S: 0, tripod: true },
   b36: { mode: 'S', T: 27, mag: 1, af: 'C' },
   b37: { mode: 'M', auto: true, T: 24, N: 21, mag: 1 / 3 },
+  b38: { T: -3, auto: false, S: 0, ec: -3, tripod: true, nd: 6 },
+  b39: { f: 16, T: 9, ec: -3 },
   b40: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
   b41: { N: 6, T: -13, mf: 0.475 }
 };

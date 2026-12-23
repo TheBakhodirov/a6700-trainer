@@ -10,6 +10,7 @@ import { closeLoss } from './lenses.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
 import { DEPTH_SHADER, FINISH_SHADER, LAYER_SHADER, RAYS_SHADER, VERTEX_SHADER } from './shaders.js';
+import { waterIn } from './water.js';
 import { loadImage } from '../lib/load-image.js';
 
 export let gl;
@@ -528,8 +529,8 @@ export function drawPhoto(out, c, o) {
       goes && (c.mx || c.my || size !== 1)
         ? { z: k.z * size, cx: 0.5 + (k.cx - 0.5 - c.mx) / size, cy: 0.5 + (k.cy - 0.5 - c.my) / size }
         : k;
-    const waves = L0.n === s.water; // ripples in a layer of their own: pose 0 a short exposure, pose 1 a longer one, and glass below them
-    if (waves && still === 1) {
+    const waves = waterIn(s, L0.n, lt); // water in a layer of its own: pose 0 a short exposure, then longer ones, and smooth water below them
+    if (waves && !waves.left) {
       return;
     }
     const l = tileFor(L0, kk, waves ? 0 : c.pose);
@@ -542,7 +543,7 @@ export function drawPhoto(out, c, o) {
     const u = programs.L.u;
     bind(0, l.c, u.C);
     bind(1, waves ? tileFor(L0, kk, 1).c : (!i && L.mid) || l.c, u.C2);
-    bind(2, (!i && L.long) || l.c, u.C3);
+    bind(2, waves ? tileFor(L0, kk, waves.w[2] ? 2 : 0).c : (!i && L.long) || l.c, u.C3);
     gl.uniform3fv(u.KT, l.k);
     let tg = 0;
     if (s.cars && i === 0) {
@@ -554,8 +555,8 @@ export function drawPhoto(out, c, o) {
       (gl.uniform1i(u.TR, 3), bind(3, l.c));
     }
     gl.uniform1f(u.TG, tg);
-    gl.uniform3fv(u.W, waves ? [1 - half, half, 0] : !i && L.mid ? [(1 - half) * (1 - still), half * (1 - still), still] : [1, 0, 0]);
-    gl.uniform1f(u.O, waves ? 1 - still : 1);
+    gl.uniform3fv(u.W, waves ? waves.w : !i && L.mid ? [(1 - half) * (1 - still), half * (1 - still), still] : [1, 0, 0]);
+    gl.uniform1f(u.O, waves ? waves.left : 1);
     gl.uniform4f(u.K, K[0], K[1], K[2], 0);
     gl.uniform1f(u.A, i ? 1 : 0);
     const mv = goes ? b.motion : -b.bgMotion;

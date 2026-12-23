@@ -14,8 +14,8 @@ RS = S + '/rs/'
 OUT = S + '/packs/'
 # id: layers (a list inside = poses of one layer), mid: brightness of the scene (log average) or (layer, median)
 # grain: a little noise in smooth places, or an even sky shows the steps of 8 bits as lines
-# wide: how many pixels wide the first tile of a layer may be (1620), or a list with a number for each tile
-# q: quality of the place (76), detail: of its close tiles (as q), close: quality of the close tiles of the things in front (80), far: of their first view (80)
+# wide: how many pixels wide the first tile of a layer may be (1620). With a number behind the name: one of its close tiles
+# q: quality of the place (76), detail: of its close tiles (as q), close: quality of the close tiles of the things in front (80), far: of their first view (80), one number or one for each layer
 P = {
     'cafe': dict(l=['bg', 'table', 'flowers', 'camera', 'cup'], mid=0.10),
     'portrait': dict(l=['bg', 'table', ['dog', 'dogb', 'dogc']], mid=0.20),
@@ -34,13 +34,15 @@ P = {
     'bike': dict(l=['bg', 'shadow', 'wheels', 'cyclist'], mid=0.20, wb=(1.02, 1.02, 0.95), dark={'shadow': 2.2}, q=86, close=88),
     # wide: the panorama has 24k, so one large picture serves for every place that no close tile covers
     'harbour': dict(l=['bg', ['water', 'waterb'], 'rail'], mid=0.12, wide={'bg': 3240, 'water': 2700}, grain=1.1, detail=88),
+    # dark rocks around white water: a meter makes the water too bright (bias in scenes.js). The white itself is held in falls.py
+    'falls': dict(l=['bg', 'pool', ['fall', 'fallb', 'fallc'], 'near'], mid=0.105, wide={'bg': 2160, 'pool': 2160, 'near1': 760, 'fallb': 1300, 'fallc': 1300}, q=52, detail=66, far={'pool': 60, 'fall': 60, 'fallb': 48, 'fallc': 48, 'near': 66}, close=60),
     # white houses stand behind Kana, so a meter makes the face 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
     'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0, q=80, detail=80, wide={n: 1170 for n in ['near', 'kana'] + ['kana' + x for x in 'bcdefghi']}),
     # the meadow is never sharp, so a small picture is enough
     'bloom': dict(
         l=['bg', 'behind', 'flower', ['fly', 'flyb'], 'front', 'near'],
         mid=0.20,
-        wide={'bg': 810, 'behind': 600, 'near': 400, 'flower': [680, 860, 800], 'front': 800, 'fly': [250, 1200], 'flyb': [250, 1200]},
+        wide={'bg': 810, 'behind': 600, 'near': 400, 'flower': 680, 'flower1': 860, 'flower2': 800, 'front': 800, 'fly': 250, 'fly1': 1200, 'flyb': 250, 'flyb1': 1200},
         q=70,
         far=56,
         close=74,
@@ -249,8 +251,7 @@ def pack(name):
                 lo, hi = float(q[ok].min()), float(q[ok].max())
                 lo = max(0, lo - 0.002) if lo > 0.01 else 0
                 hi = min(1, hi + 0.002)
-                most = p.get('wide', {}).get(n, 1620)
-                most = most[k] if isinstance(most, list) else most if k == 0 else 1620
+                most = p.get('wide', {}).get(n + (str(k) if k else ''), 1620)
                 sc = min(1, most / W) if not (name == 'lookout' and n.startswith('owl') and k == 1) else min(1, 1800 / W)
                 sz = (max(2, int(W * sc)), max(2, int(H * sc)))
                 e = enc(cc) * 255
@@ -262,7 +263,9 @@ def pack(name):
                 e = np.clip(e + 0.5, 0, 255).astype('u1')
                 im = Image.fromarray(e if solid else np.dstack([e, (a * 255 + 0.5).astype('u1')]))
                 im = im if im.size == sz else im.resize(sz, Image.LANCZOS)
-                cb = webp(im, p.get('detail' if k and 'detail' in p else 'q', 76) if solid else p.get('close', 80) if k else p.get('far', 80), **({} if solid else {'exact': True, 'alpha_quality': 92}))
+                far = p.get('far', 80)
+                far = far.get(n, 80) if isinstance(far, dict) else far
+                cb = webp(im, p.get('detail' if k and 'detail' in p else 'q', 76) if solid else p.get('close', 80) if k else far, **({} if solid else {'exact': True, 'alpha_quality': 92}))
                 dz = (max(2, sz[0] // 2), max(2, sz[1] // 2))
                 db = webp(
                     Image.fromarray((np.clip((q - lo) / (hi - lo), 0, 1) * 255 + 0.5).astype('u1'))

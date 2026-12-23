@@ -93,6 +93,9 @@ const OWN_WORDS = {
       ['Head and wing sharp, at 1:3 or larger', x => x.at('eye') < 3 && x.at('wing') < 3 && Sim.sizeOf(x.c) >= 0.33]
     ],
     melt: ['As near as it gets', 'Even the kit zoom makes the meadow melt away, if you go as near as it can focus.']
+  },
+  falls: {
+    glass: ['Silk by daylight', 'Hold the shutter open for six seconds, although it is day.']
   }
 };
 export const DAILY_LIMITS = {
@@ -122,6 +125,7 @@ export const DAILY_PLAN = {
   harbour: 'glass-wide stars-clean dark-hand third-man close-clean',
   market: 'look-hand deep-fast third-hand melt-fast close-hand warm-man',
   bloom: 'close-fast third-hand melt-kit deep-fast warm-man',
+  falls: 'glass-wide deep-hand third-man dark-hand close-clean glass-man',
   stars: 'points-wide trails-man points-kit points-man trails-night'
 };
 /* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.
@@ -134,6 +138,7 @@ export const DAILY_FROM = {
   harbour: '2027-01-01',
   market: '2027-01-01',
   bloom: '2027-01-01',
+  falls: '2027-01-01',
   stars: '2027-01-01'
 };
 export const dailyList = day => {

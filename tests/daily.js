@@ -42,9 +42,9 @@ go({ n: 'daily' }, async p => {
               (S0.sky && !/points|trails/.test(i)) ||
               (i === 'look' && !S0.moment) ||
               (i === 'airy' && !/portrait|window|pet/.test(s)) ||
-              (i === 'dark' && !/cafe|night|birthday|sea|window|lookout|lounge|harbour/.test(s)) ||
+              (i === 'dark' && !/cafe|night|birthday|sea|window|lookout|lounge|harbour|falls/.test(s)) ||
               (i === 'third' && /night|sea/.test(s)) ||
-              (i === 'melt' && /night|sea|fox|bike|harbour/.test(s)) ||
+              (i === 'melt' && /night|sea|fox|bike|harbour|falls/.test(s)) ||
               (i === 'deep' && /fox|pet|birthday/.test(s)) ||
               (i === 'close' && /night|sea/.test(s)) ||
               (l === 'kit' && !Object.keys(Sim.simpleLenses).includes('kit'))
@@ -100,7 +100,11 @@ go({ n: 'daily' }, async p => {
               }
               if (S0.sky && Math.random() < 0.9) {
                 // autofocus and the light meter see nothing here
-                Object.assign(c, { af: 'M', mf: 0, mode: 'M', auto: false, tripod: true, nd: 0, N: R(3, 9), T: R(-15, -9) });
+                Object.assign(c, { af: 'M', mf: 0, mode: 'M', auto: false, tripod: true, nd: 0, N: R(3, 9), T: R(-15, -9), S: R(12, 24) });
+              }
+              if (i === 'glass' && Math.random() < 0.9) {
+                // six seconds need a tripod, and by day a filter: guesses without them would find a photo only now and then
+                Object.assign(c, { tripod: true, T: R(-15, -8), nd: P([0, 3, 6]) });
               }
               if (i === 'third') {
                 const h = 0.5 / Sim.crop(c).z;
