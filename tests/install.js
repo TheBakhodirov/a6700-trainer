@@ -42,11 +42,21 @@ await page.evaluate(() => {
 
 await context.setOffline(false);
 extra['sw.js'] = '\n// a newer version';
+/* waitForFunction() takes a promise for a yes, so this asks again and again. The page may load itself anew in between. */
+const waiting = () => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()).waiting).catch(() => null);
+const until = async answer => {
+  for (let i = 0; i < 100; i++) {
+    if ((await waiting()) === answer) {
+      return true;
+    }
+    await page.waitForTimeout(200);
+  }
+  return false;
+};
 await page.reload();
-await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()).waiting, null, { timeout: 20000 });
-ok('a new version waits while the trainer is open', true);
+ok('a new version waits while the trainer is open', await until(true));
 await page.reload();
-await page.waitForFunction(async () => !(await navigator.serviceWorker.getRegistration()).waiting, null, { timeout: 20000 });
+ok('at the next start it waits no longer', await until(false));
 await page.waitForSelector('#nav a');
 ok('and takes over at the next start, with your progress', await page.evaluate(() => progress.les.why === 1));
 
