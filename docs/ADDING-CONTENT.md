@@ -30,7 +30,7 @@ Lessons live in `src/content/lessons/`, one file for each unit. Their order in t
 - Two or three questions. Answers are about equally long, and the explanation teaches something new.
 - `node scripts/test.mjs goals quality flow` proves that every goal can be reached, that it is not reached before one starts, and that the quiz gives nothing away.
 
-**Something to do on a card** is `{ w: name, text, … }`. The names are in `src/exercises/index.js`: `cam` (the camera), `dof`, `light`, `focal`, `blurquiz`, `order` and others.
+**Something to do on a card** is `{ w: name, text, … }`. The names are in `src/exercises/index.js`: `cam` (the camera), `dof`, `light`, `focal`, `blurquiz`, `upright`, `order` and others.
 
 **A camera on a card:**
 

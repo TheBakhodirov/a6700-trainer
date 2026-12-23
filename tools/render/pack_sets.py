@@ -1,4 +1,4 @@
-"""Smaller picture sets: series.js (walk, lamp, times of day), sprites.js (gull, harbour), pano.js (framing game), thumbs.js.  python pack_sets.py series sprites pano thumbs"""
+"""Smaller picture sets: series.js (walk, lamp, times of day), sprites.js (gull, harbour), pano.js (framing game), thumbs.js.  python pack_sets.py series upright sprites pano thumbs"""
 
 import sys
 import json
@@ -95,9 +95,18 @@ if 'pano' in want:
     put('pano', {'pano': uri(webp(im, 80))})
     print('gull box', X, Y, X + sz[0], Y + sz[1])
     im.resize((1500, 825)).save(S + '/v_pano.png')
+if 'upright' in want:  # the church in a level view, for the card about leaning walls. The numbers are also in src/exercises/upright.js
+    import pano
+    import harbour as quay
+
+    a, t, b = 1.22, 1.1, 0.66
+    c = pano.view(pano.load('golden_bay', '24k'), pano.basis(quay.YAW, 0), 23.3 / 2 / a, 1600, round(1600 * (t + b) / 2 / a), (0, 0.5 - t * 0.75 / a, 1, 0.5 + b * 0.75 / a), ss=2)
+    im = pic(srgb(c * (0.12 / la(c[300:950]))))
+    im.save(S + '/v_upright.png')
+    put('series', {'upright': uri(webp(im, 72))})
 if 'thumbs' in want:
     T = {}
-    for n in ('cafe', 'portrait', 'fox', 'night', 'sea', 'birthday', 'window', 'pet', 'lookout', 'lounge', 'close', 'snow'):
+    for n in ('cafe', 'portrait', 'fox', 'night', 'sea', 'birthday', 'window', 'pet', 'lookout', 'lounge', 'close', 'snow', 'harbour'):
         p = f'{S}/th/{n}.png'
         if os.path.exists(p):
             T[n] = uri(webp(Image.open(p).convert('RGB').resize((480, 320), Image.LANCZOS), 76))
