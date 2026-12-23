@@ -1,5 +1,5 @@
 /* The camera in unusual orders: another scene, the full screen or an old photo in the middle of something. node orders.js */
-import { go } from './lib.js';
+import { go, resize } from './lib.js';
 
 let bad = 0;
 const ok = (n, v, x) => {
@@ -315,7 +315,7 @@ for (const [w, h] of [
   await go({ n: `orders, turned from ${w}x${h}`, w, h, touch: true, hash: '#studio' }, async (p, errs) => {
     const turn = async () => {
       const { width, height } = p.viewportSize();
-      await p.setViewportSize({ width: height, height: width });
+      await resize(p, height, width);
       await p.waitForTimeout(350);
     };
     const place = () =>

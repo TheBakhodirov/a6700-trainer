@@ -1,5 +1,5 @@
 // Sideways phones: the picture, a dial and the shutter button must be on the screen together. Then: a resized window rearranges by itself.
-import { OUT, go } from './lib.js';
+import { OUT, go, resize } from './lib.js';
 
 go({ n: 'side', w: 844, h: 390, touch: true, d: 2 }, async p => {
   const see = () =>
@@ -40,7 +40,7 @@ go({ n: 'side', w: 844, h: 390, touch: true, d: 2 }, async p => {
     [667, 375],
     [568, 320]
   ]) {
-    await p.setViewportSize({ width: w, height: h });
+    await resize(p, w, h);
     for (const r of ['today', 'studio', 'brief-b4', 'lesson-ap', 'lesson-man']) {
       await p.evaluate(r => {
         location.hash = '';
@@ -74,7 +74,7 @@ go({ n: 'side', w: 844, h: 390, touch: true, d: 2 }, async p => {
     [844, 390],
     [390, 844]
   ]) {
-    await p.setViewportSize({ width: w, height: h });
+    await resize(p, w, h);
     await p.evaluate(() => {
       location.hash = 'studio';
       location.hash = 'brief-b3';
@@ -106,7 +106,7 @@ go({ n: 'side', w: 844, h: 390, touch: true, d: 2 }, async p => {
     [844, 390],
     [1280, 800]
   ]) {
-    await p.setViewportSize({ width: w, height: h });
+    await resize(p, w, h);
     await p.waitForTimeout(350);
     console.log(
       'resized',

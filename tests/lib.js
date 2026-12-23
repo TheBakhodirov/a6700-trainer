@@ -97,3 +97,19 @@ export async function go(options, check) {
     site.close();
   }
 }
+
+/* Gives the window another size, or turns a phone. The page hears of it only with its next picture, and on a slow computer that takes a while.
+   Whoever measures before that sees something that no person ever sees. */
+export async function resize(page, width, height) {
+  const now = page.viewportSize();
+  if (now.width === width && now.height === height) {
+    return;
+  }
+  await page.evaluate(() => {
+    window.resized = false;
+    addEventListener('resize', () => (window.resized = true), { once: true });
+  });
+  await page.setViewportSize({ width, height });
+  await page.waitForFunction(() => window.resized);
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => done())));
+}

@@ -1,7 +1,7 @@
 // node fit.js <width> <height>: while any control is used, the whole picture must stay in view and nothing may cover the control. Studio, one lesson of every kind with a picture.
 // node fit.js briefs: in every brief the picture, one dial and the shutter button are on the screen of a phone together, also after the longest comment.
 // node fit.js message: a short message covers neither the picture nor the shutter button, in the Studio, in its whole screen and in a lesson, in all sizes.
-import { go } from './lib.js';
+import { go, resize } from './lib.js';
 
 const w = +process.argv[2] || 1280;
 const h = +process.argv[3] || 800;
@@ -107,7 +107,7 @@ async function briefs(p) {
   /* The comment is there from the start, only not to be seen, because all words share one place and the longest decides how high it is. */
   const see = async (what, comment) => {
     for (const [w, h] of PHONES) {
-      await p.setViewportSize({ width: w, height: h });
+      await resize(p, w, h);
       const wrong = await p.evaluate(comment => {
         const cam = document.querySelector('.stu .cam');
         const goal = document.querySelector('.stu .goal');
@@ -305,7 +305,7 @@ async function message(p) {
   });
   const look = async where => {
     for (const [width, height] of sizes) {
-      await p.setViewportSize({ width, height });
+      await resize(p, width, height);
       await p.evaluate(() => {
         const button = document.querySelector('.cam .shut');
         const low = document.querySelector('#nav').getBoundingClientRect().top;
