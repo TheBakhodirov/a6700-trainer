@@ -112,7 +112,7 @@ export const NEXT_TRIES = {
   ],
   stage: [
     'Under Exp. comp., set metering to Spot. Tap the face, then the curtain, and compare.',
-    'Zoom to 135 mm and wait until Kana opens both arms.',
+    'Zoom to 105 mm and wait until Kana opens both arms.',
     'At 24 mm, let the heads in front stay in the photo. They show where you sit.',
     'Slow the shutter to 1/30 and see what the hands do.'
   ]

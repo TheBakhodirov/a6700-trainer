@@ -45,7 +45,7 @@ const HINT = {
   b39: { f: 16, T: 9, ec: -3 },
   b40: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
   b41: { N: 6, T: -13, mf: 0.475 },
-  b42: { meter: 'spot', area: 'spot', fx: 0.5865, fy: 0.45, f: 135 },
+  b42: { meter: 'spot', area: 'spot', fx: 0.5865, fy: 0.45, f: 120 },
   b43: { N: 9, T: 23, f: 70 },
   b44: { drive: 'hi', mode: 'S', T: 33, af: 'C' },
   b45: { area: 'track', track: 'main', tx: 0.6614, ty: 0.424, af: 'C', f: 85, N: 6, mode: 'M', auto: true, T: 27 }
@@ -302,7 +302,7 @@ async function goals(p) {
       if (g && c0.scene === 'stage' && Math.random() < 0.3) {
         // the circle has to fit on a small face, and chance alone almost never puts it there
         const face = { x: s.subj.x + 0.01 * Math.random(), y: s.subj.y + 0.015 * Math.random() };
-        Object.assign(c, { meter: 'spot', area: 'spot', fx: face.x, fy: face.y, f: P([85, 105, 135]), ec: P([0, c.ec]) });
+        Object.assign(c, { meter: 'spot', area: 'spot', fx: face.x, fy: face.y, f: P([85, 105, 120]), ec: P([0, c.ec]) });
       }
       if (g && s.sky && Math.random() < 0.95) {
         // starlight asks for all of this at once, and chance alone almost never finds it

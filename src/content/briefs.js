@@ -2,6 +2,16 @@
 
 import { CHECKS, GOALS } from './goals.js';
 
+/* Is everything around a named thing in the photo? sides: how far it reaches to the left, up, right and down, as parts of the whole picture. */
+const allOf =
+  (key, [left, up, right, down], edge = 0) =>
+  x => {
+    const zoom = x.c.f / x.s.f0;
+    const u = x.across(key);
+    const v = x.down(key);
+    return u - left * zoom > edge && u + right * zoom < 1 - edge && v - up * zoom > edge && v + down * zoom < 1 - edge;
+  };
+
 export const BRIEFS = [
   {
     id: 'b1',
@@ -446,7 +456,7 @@ export const BRIEFS = [
     cam: { mode: 'S', T: 30, af: 'C', f: 35 },
     k: [
       ['35 mm or wider', x => x.c.f <= 35],
-      ['Whole bike in the photo', x => x.across('main') > 0.3 && x.across('main') < 0.85], // where the head must be so that both wheels fit at 35 mm
+      ['Whole bike in the photo', allOf('main', [0.15, 0.042, 0.073, 0.283])], // from the helmet to the wheels
       ['Panning', x => x.c.pan],
       ['Long lines behind', x => x.b.bgMotion > 0.08],
       ['Cyclist sharp', x => GOALS.frozen(x) && GOALS.sharp(x)],
@@ -479,8 +489,8 @@ export const BRIEFS = [
     d: 'The town hall will print this view two metres wide: the whole church tower, every window crisp, no grain, and still evening.',
     cam: { subj: 'tower', mode: 'A', N: 24, f: 35 },
     k: [
-      ['24 mm or wider', x => x.c.f <= 24],
-      ['f/5.6 to f/8', x => x.r.N >= 15 && x.r.N <= 18],
+      ['Whole tower in the photo', allOf('tower', [0.03, 0.302, 0.03, 0.2])],
+      ['f/5.6 to f/11', x => x.r.N >= 15 && x.r.N <= 21],
       ['ISO 100', x => x.r.S === 0],
       ['Tower sharp', GOALS.at('tower')],
       CHECKS.steady,
@@ -614,24 +624,17 @@ export const BRIEFS = [
       ['Movement frozen', GOALS.frozen],
       CHECKS.steady
     ],
-    h: 'At 50 mm the circle is larger than the face, so it reads dark hair and curtain as well. Zoom to 135 mm, choose Spot under Exp. comp. and tap between the eyes and the mouth.'
+    h: 'At 50 mm the circle is larger than the face, so it reads dark hair and curtain as well. Zoom to 120 mm, choose Spot under Exp. comp. and tap between the eyes and the mouth.'
   },
   {
     id: 'b43',
     t: 'Open arms',
     s: 'stage',
     d: 'The organisers want the moment in which Kana opens both arms. You sit in the second row, without a tripod and without a flash.',
-    cam: { mode: 'M', N: 18, T: 18, lens: 'zoom28', f: 135, af: 'C', ec: -7, pose: 2 },
+    cam: { mode: 'M', N: 18, T: 18, lens: 'zoom28', f: 120, af: 'C', ec: -7, pose: 2 },
     k: [
       ['Both arms open', x => x.c.pose === 2],
-      [
-        'Both hands in the photo',
-        x => {
-          const zoom = x.c.f / x.s.f0;
-          const eye = x.across('main');
-          return eye - 0.055 * zoom > 0.02 && eye + 0.062 * zoom < 0.98;
-        }
-      ],
+      ['Room around both hands', allOf('main', [0.055, 0, 0.06, 0.083], 0.05)],
       ['Hands frozen', GOALS.frozen],
       ['ISO 1600 or lower', x => x.r.S <= 12],
       ['Handheld', x => !x.c.tripod],

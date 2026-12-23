@@ -248,7 +248,7 @@ export function reviewPhoto(c) {
 }
 /* Everything a goal check may look at. at(key) is the blur of a named thing in pixels on a 1080 px wide photo; under 1 is truly sharp, under 3 looks sharp, and what is not in the photo is never sharp.
    here: what the photo is judged on is in it.
-   seen(key): the middle of a named thing is inside the photo, not at its very edge. across(key): where it stands in the photo, from 0 at the left to 1 at the right.
+   seen(key): the middle of a named thing is inside the photo, not at its very edge. across(key) and down(key): where it stands in the photo, from 0 at the left or the top to 1 at the right or the bottom.
    goal: a brief or lesson is about the main subject unless it names another in cam.subj, wherever the focus point is. */
 export function lookAt(c, goal) {
   if (goal && !c.subj) {
@@ -273,6 +273,7 @@ export function lookAt(c, goal) {
     here,
     at: k => (missing(k) ? 1 : Math.abs(s.zmin / named(k).z - b.fo.q) * b.k) * 1080,
     across: k => pictureToView(c, named(k).x, named(k).y)[0],
+    down: k => pictureToView(c, named(k).x, named(k).y)[1],
     seen: k => pictureToView(c, named(k).x, named(k).y).every(p => p > 0.03 && p < 0.97)
   };
 }

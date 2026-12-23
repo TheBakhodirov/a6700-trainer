@@ -757,7 +757,7 @@ export default {
             modes: false,
             tap: true,
             meters: ['multi', 'spot'],
-            cam: { mode: 'A', N: 9, lens: 'zoom28', f: 135, af: 'C', isoMax: 21 },
+            cam: { mode: 'A', N: 9, lens: 'zoom28', f: 120, af: 'C', isoMax: 21 },
             goal: {
               text: 'Let the camera measure the face.',
               checks: [

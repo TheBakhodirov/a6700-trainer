@@ -275,6 +275,31 @@ const P = {
       o.pot = look(pot).r.off;
       o.leaf = look(Object.assign({}, pot, { fx: 0.565, fy: 0.27 })).r.off;
       o.garden = look(garden).r.off;
+      // on a phone a finger misses the middle of a face, and Kana moves while they speak
+      await Sim.load('stage');
+      o.finger = [];
+      for (const pose of [0, 1, 2]) {
+        for (let a = 0; a < 8; a++) {
+          const c = {
+            scene: 'stage',
+            mode: 'A',
+            N: 9,
+            lens: 'zoom28',
+            f: Sim.scenes.stage.fmax,
+            meter: 'spot',
+            area: 'spot',
+            subj: 'main',
+            pose
+          };
+          const [x, y] = Sim.toPicture(Sim.make(c), 0, 0);
+          const [x1, y1] = Sim.toPicture(Sim.make(c), 0.02 * Math.cos((a * Math.PI) / 4), 0.03 * Math.sin((a * Math.PI) / 4)); // 8 px on a phone
+          const r = Sim.look(Sim.make(Object.assign(c, { fx: 0.5885 + x1 - x, fy: 0.45 + y1 - y }))).r;
+          if (Math.abs(r.off) > 2) {
+            o.finger.push([pose, a, r.off]);
+          }
+        }
+      }
+      await Sim.load('window');
       // on Wide and Zone the circle stays in the middle
       o.middle = ['wide', 'zone'].map(area => look(Object.assign({}, pot, { area })).r.off === o.off.spot);
       o.said = {
@@ -339,6 +364,7 @@ const P = {
     ok('Multi is as before in every scene, and unknown modes are Multi', !r.multi.length, r.multi);
     ok('Spot on the window makes the room dark', r.off.spot <= -9 && r.garden <= -9 && r.off.multi === -5, r.off);
     ok('Spot on the plant saves it', Math.abs(r.pot) <= 2 && Math.abs(r.leaf) <= 2, [r.pot, r.leaf]);
+    ok('a tap beside the middle of the face is good enough', !r.finger.length, r.finger);
     ok('with Wide and Zone the circle stays in the middle', r.middle.every(Boolean), r.middle);
     ok('Highlight keeps the curtains', r.off.highlight < -8 && r.white[0] < 0.02 && r.white[1] > 0.2, [r.off, r.white]);
     ok('Center and the average count the window, too', r.off.center < -6 && r.off.average < -6, r.off);

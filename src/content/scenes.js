@@ -319,7 +319,7 @@ export const SCENES = {
     tag: 'Dark room, bright face',
     ev: 7,
     f0: 24,
-    fmax: 135,
+    fmax: 120,
     zmin: 2.03,
     k: 8000,
     bias: -7,
