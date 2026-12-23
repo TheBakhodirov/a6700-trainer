@@ -177,11 +177,14 @@
   gap: 10px;
 }
 .stu .mtr > em {
-  width: 92px;
+  width: 82px;
+  white-space: nowrap;
 }
 .stu .mtr select {
   flex-basis: 0;
   min-width: 0;
+  padding-inline: 8px 2px; /* room for “Continuous Shooting Hi” */
+  font-size: 15px;
 }
 .stu .wh div b {
   font-size: 18px;

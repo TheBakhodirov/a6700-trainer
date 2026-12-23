@@ -540,7 +540,7 @@ export const BRIEFS = [
     id: 'b44',
     t: 'Wings up',
     s: 'fox',
-    d: 'A sailing club wants the gull for its flag: wings at the very top, every feather crisp. A single press comes too early or too late, so choose from a burst.',
+    d: 'A sailing club wants the gull on its flag: wings at the very top, every feather crisp. Choose it from a burst.',
     cam: { mode: 'A', N: 18, af: 'S', f: 85 },
     k: [
       ['Chosen from a burst', x => ['hi', 'lo'].includes(x.c.drive)],

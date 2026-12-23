@@ -43,7 +43,7 @@ export function adviceFor(frames) {
   }
   const sharp = f => part(f.x, 'Focus').v === 1;
   const lags = x.c.af === 'S' && x.s.move && !sharp(frames[frames.length - 1]);
-  const missed = MOMENTS[x.c.scene] && !frames.some(f => moment(f.x)) && ok === null && MOMENTS[x.c.scene][2];
+  const missed = MOMENTS[x.c.scene] && !frames.some(f => moment(f.x)) && (ok === null || x.c.scene === 'fox') && MOMENTS[x.c.scene][2];
   const more = lags ? ' With AF-S the focus stays where it was for the first photo. AF-C goes along.' : missed ? ' ' + missed : '';
   const why = [];
   if (some(frames, f => f.ok)) {
