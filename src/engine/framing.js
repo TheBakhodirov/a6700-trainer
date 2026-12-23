@@ -18,7 +18,7 @@ export function cropOf(c) {
   else if (z > 1.02) {
     const o = c.subj && s.subs && s.subs[c.subj];
     const u = o || s.subj;
-    const e = s.lab ? Math.min(0.06, 0.13 / z) : 0.06;
+    const e = s.lab || s.fmax > 4.5 * s.f0 ? Math.min(0.06, 0.13 / z) : 0.06; // the longer the zoom, the smaller the step to the side
     cx = clamp(u.x + e * (u.x < 0.5 ? 1 : -1), h, 1 - h);
     cy = clamp(u.y + (s.lab ? s.aim || 0 : 0.02), h, 1 - h);
     if (!o && (s.water || s.cars)) {

@@ -507,10 +507,10 @@ export function drawPhoto(out, c, o) {
     W = [(1 - m) * (1 - l), m * (1 - l), l];
   }
   L.layers.forEach((L0, i) => {
-    const moves = L0.n === s.mover;
-    const size = (moves && c.ms) || 1; // it came nearer: larger in the picture, and all its distances shorter
+    const goes = L0.n === s.mover;
+    const size = (goes && c.ms) || 1; // it came nearer: larger in the picture, and all its distances shorter
     const kk =
-      moves && (c.mx || c.my || size !== 1)
+      goes && (c.mx || c.my || size !== 1)
         ? { z: k.z * size, cx: 0.5 + (k.cx - 0.5 - c.mx) / size, cy: 0.5 + (k.cy - 0.5 - c.my) / size }
         : k;
     const l = tileFor(L0, kk, c.pose);
@@ -538,9 +538,9 @@ export function drawPhoto(out, c, o) {
     gl.uniform3fv(u.W, i ? [1, 0, 0] : W);
     gl.uniform4f(u.K, K[0], K[1], K[2], 0);
     gl.uniform1f(u.A, i ? 1 : 0);
-    const mv = moves ? b.motion : -b.bgMotion;
+    const mv = goes ? b.motion : -b.bgMotion;
     const px = Math.abs(mv) * w;
-    gl.uniform2f(u.V, mv, moves ? mv * 0.03 : 0);
+    gl.uniform2f(u.V, mv, goes ? mv * 0.03 : 0);
     gl.uniform1i(u.n, px < 0.8 ? 1 : clamp(Math.ceil(px / (hi ? 1.6 : 4)), 4, hi ? 110 : 30));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);

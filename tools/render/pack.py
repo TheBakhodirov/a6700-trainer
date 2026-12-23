@@ -13,7 +13,7 @@ S = os.environ.get('TRAINER_RENDER', os.path.abspath('render-work'))
 RS = S + '/rs/'
 OUT = S + '/packs/'
 # id: layers (a list inside = poses of one layer), mid: brightness of the scene (log average) or (layer, median)
-# q: quality of the place (76), close: quality of the close tiles of the things in front (80)
+# q: quality of the place (76), close: quality of the close tiles of the things in front (80), size: the largest width of the first tile of a thing in front
 P = {
     'cafe': dict(l=['bg', 'table', 'flowers', 'camera', 'cup'], mid=0.10),
     'portrait': dict(l=['bg', 'table', ['dog', 'dogb', 'dogc']], mid=0.20),
@@ -29,10 +29,10 @@ P = {
     # snow is about three times as bright as what a meter makes of it (0.20), which is the bias in scenes.js. wb: the blue of the shade, taken back by about two thirds
     'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=90),
     # white houses stand behind her, so a meter makes her 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
-    'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0),
+    'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0, q=80, size=1170),
 }
 GRADE = {
-    'market': {n: (1.12, 1.1, (1.05, 1, 0.94)) for n in ['kana'] + ['kana' + x for x in 'bcdefghi']},
+    'market': {n: (1.1, 1.15, (1.27, 1.2, 1.12)) for n in ['kana'] + ['kana' + x for x in 'bcdefghi']},
     'pet': {'dog': (1.18, 1.05, (1, 1, 1))},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
     'lookout': {
@@ -217,7 +217,7 @@ def pack(name):
                 lo, hi = float(q[ok].min()), float(q[ok].max())
                 lo = max(0, lo - 0.002) if lo > 0.01 else 0
                 hi = min(1, hi + 0.002)
-                sc = min(1, 1620 / W) if not (name == 'lookout' and n.startswith('owl') and k == 1) else min(1, 1800 / W)
+                sc = min(1, (1620 if solid or k else p.get('size', 1620)) / W) if not (name == 'lookout' and n.startswith('owl') and k == 1) else min(1, 1800 / W)
                 sz = (max(2, int(W * sc)), max(2, int(H * sc)))
                 e = np.clip(enc(cc) * 255 + 0.5, 0, 255).astype('u1')
                 im = Image.fromarray(e if solid else np.dstack([e, (a * 255 + 0.5).astype('u1')]))
