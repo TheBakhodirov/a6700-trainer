@@ -496,7 +496,7 @@ export const BRIEFS = [
       CHECKS.steady,
       ['Evening, not day', x => x.r.off <= 0 && x.r.off >= -2]
     ],
-    h: 'Everything here is far away, so f/8 is enough, and a large print is sharper than at f/16. Tripod, ISO 100, compensation about −0.7. On your a6700, use the 2 s self-timer, too.'
+    h: 'Zoom out until the tower fits. It is far away, so f/8 is enough, and sharper than f/16. Tripod, ISO 100, compensation about −0.7. On your a6700, add the 2 s self-timer.'
   },
   {
     id: 'b35',
