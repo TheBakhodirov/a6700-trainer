@@ -25,14 +25,14 @@ const quality = x => x.rev.list.reduce((a, l) => a * (0.25 + 0.75 * l.v), 1);
 /* frames: [{x: what Sim.look() says, ok: the goal is met, or null without one, ticks: which parts of it, step: only in a bracket}]. The goal counts first, then the review, then the moment, then sharpness. */
 const share = f => (f.ticks ? f.ticks.filter(Boolean).length / f.ticks.length : 0);
 const worth = f => (f.ok ? 10 : 0) + share(f) * 4 + quality(f.x) * 4 + (counts(f) ? 0.5 : 0) - Math.min(f.x.b.defocus * 1080, 40) / 100;
-export const bestOf = frames => frames.reduce((best, f, i) => (worth(f) > worth(frames[best]) + 1e-6 ? i : best), 0);
+const bestOf = frames => frames.reduce((best, f, i) => (worth(f) > worth(frames[best]) + 1e-6 ? i : best), 0);
 
 const some = (frames, test) => frames.some(test) && !frames.every(test);
 const isBracket = frames => frames[0].step != null;
 const stepName = step => (step ? (step < 0 ? 'The dark photo' : 'The bright photo') : 'The middle photo');
 const stepText = step => (step ? (step < 0 ? '−' : '+') + Math.abs(step) / 3 + ' EV' : '±0 EV');
 /* Why this one: only what tells it from the others. */
-export function adviceFor(frames) {
+function adviceFor(frames) {
   const i = bestOf(frames);
   const { x, ok } = frames[i];
   if (isBracket(frames)) {
@@ -86,6 +86,7 @@ export function chooser(frames, { show, keep, drop }) {
   );
   const list = $('.few', el);
   const [yes, no] = $$('.row button', el);
+  $('p', el).id = 'pick-why';
   const go = i => {
     at = i;
     $$('button', list).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
@@ -95,6 +96,9 @@ export function chooser(frames, { show, keep, drop }) {
   frames.forEach((f, i) => {
     const b = fromHtml(`<button type="button" aria-label="Photo ${name(i)}"><small>${name(i)}</small></button>`);
     b.prepend(f.pic);
+    if (i === at) {
+      b.setAttribute('aria-describedby', 'pick-why'); // the keyboard lands on this one, so a screen reader says why it was chosen
+    }
     b.onclick = () => go(i);
     list.append(b);
   });

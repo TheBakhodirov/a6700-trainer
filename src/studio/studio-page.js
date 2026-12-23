@@ -86,6 +86,8 @@ export function studioPage(bid) {
     fsb.setAttribute('aria-label', isF() ? 'Leave the full screen' : 'Use the whole screen');
     fsb.title = fsb.getAttribute('aria-label');
   };
+  /* A setting that changes brings the camera back from the photo. The size of the screen must not, or a burst would be gone before one photo is chosen. */
+  const newSize = () => K.frozen || K.upd();
   const leaveFull = () => {
     if (!isF()) {
       return;
@@ -95,7 +97,7 @@ export function studioPage(bid) {
       document.exitFullscreen().catch(() => {});
     }
     paintF();
-    K.upd();
+    newSize();
   };
   const enter = () => {
     root.classList.add('shoot');
@@ -106,7 +108,7 @@ export function studioPage(bid) {
       }
     } catch (e) {}
     paintF();
-    K.upd();
+    newSize();
   };
   fsb.onclick = () => (isF() ? leaveFull() : enter());
   paintF();

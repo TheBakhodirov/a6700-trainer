@@ -1195,9 +1195,10 @@ export function mountCamera(host, o) {
     });
   }
   const wait = ms => new Promise(k => setTimeout(k, ms));
-  /* A long exposure takes its time here, too, only less of it. */
+  /* A long exposure takes its time here, too, only less of it. t and the answer in seconds. */
+  const shownFor = t => Math.min(t, 2.6, 0.5 + t * 0.16);
   async function expose(t, before, off) {
-    const T = Math.min(2600, 500 + t * 160);
+    const T = shownFor(t) * 1000;
     const t0 = performance.now();
     msg.style.background = 'none';
     await new Promise(ok => {
@@ -1339,7 +1340,7 @@ export function mountCamera(host, o) {
     af.hidden = circle.hidden = true;
     $('.osd .t', el).style.visibility = 'hidden';
   };
-  /* A burst or a bracket. The scene goes on between the photos by the time that the real camera needs, however long this device takes to draw them.
+  /* A burst or a bracket. The scene goes on between the photos by the time that the real camera needs, however long this device takes to draw them. Only long exposures are shorter here.
      The viewfinder does not go black for each one: eight flashes a second are not safe for everyone. */
   async function series(d) {
     busy = true;
@@ -1356,7 +1357,7 @@ export function mountCamera(host, o) {
       playSound('open');
       for (let i = 0; i < most && (i < least || held); i++) {
         if (i) {
-          at = goOn(t0 / 1000, at, Math.max(1 / (d.rate || 8), Tv));
+          at = goOn(t0 / 1000, at, Math.max(1 / (d.rate || 8), shownFor(Tv)));
           await wait(Math.max(0, t0 + at * 1000 - performance.now()));
           if (off()) {
             return;
@@ -1400,7 +1401,9 @@ export function mountCamera(host, o) {
         need();
       }
     }
-    choose(frames);
+    if (!off()) {
+      choose(frames); // someone may have chosen another scene while the last photo was drawn
+    }
   }
   /* Lets the scene go on for some seconds, in small steps, so that a walk misses none of its own. Returns the new time. */
   function goOn(start, at, seconds) {
