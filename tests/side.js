@@ -120,7 +120,7 @@ go({ n: 'side', w: 844, h: 390, touch: true, d: 2 }, async p => {
           ' wide picture, side text ' +
           (d.top >= v.bottom - 1 ? 'below' : 'beside') +
           ', shutter ' +
-          (q.bottom <= innerHeight + 1 ? 'on screen' : 'OFF SCREEN')
+          (q.top >= 0 && q.bottom <= innerHeight + 1 ? 'on screen' : 'NOT OK, off the screen')
         );
       })
     );
