@@ -55,7 +55,7 @@ export async function serve(build = BUILD, blocked = new Set(), extra = {}) {
 }
 
 /* Opens the trainer and runs check(page, errors, context).
-   options: n name, w and h size, d pixel density, dark, touch, hash first page, full: draw photos in full quality, expected: errors that belong to the check */
+   options: n name, w and h size, d pixel density, dark, touch, calm: less movement, hash first page, full: draw photos in full quality, expected: errors that belong to the check */
 export async function go(options, check) {
   const site = await serve();
   const browser = await launch();
@@ -63,6 +63,7 @@ export async function go(options, check) {
     viewport: { width: options.w || 1280, height: options.h || 900 },
     deviceScaleFactor: options.d || 1,
     colorScheme: options.dark ? 'dark' : 'light',
+    reducedMotion: options.calm ? 'reduce' : 'no-preference',
     hasTouch: !!options.touch,
     isMobile: !!options.touch,
     serviceWorkers: 'block'

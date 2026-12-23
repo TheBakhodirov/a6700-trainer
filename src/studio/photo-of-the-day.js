@@ -3,6 +3,7 @@
 import { GOALS } from '../content/goals.js';
 import { Sim } from '../engine/index.js';
 import { dayKey } from '../lib/dates.js';
+import { reducedMotion } from '../lib/motion.js';
 import { progress } from '../progress/store.js';
 
 const exposureWithin = (a, b) => x => x.r.off >= a && x.r.off <= b;
@@ -183,6 +184,10 @@ export function dailyPhoto(d = dayKey()) {
   if (S0.passes) {
     k.push([`${S0.who[0].toUpperCase() + S0.who.slice(1)} in the photo`, x => x.seen('main')]);
   }
-  return { id: s + '-' + i + '-' + l, s, t, d: what, lim: K[0], k, i, l, cam: { mode: 'P', subj: 'main' } };
+  const cam = { mode: 'P', subj: 'main' };
+  if (i === 'look' && reducedMotion) {
+    cam.pose = 2; // with less movement the subject never turns by itself, so the photo of the day begins with the look
+  }
+  return { id: s + '-' + i + '-' + l, s, t, d: what, lim: K[0], k, i, l, cam };
 }
 export const dailyDone = () => !!(progress.chk.photo && progress.chk.photo.d === dayKey() && progress.chk.photo.v);

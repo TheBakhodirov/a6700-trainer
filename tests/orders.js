@@ -164,5 +164,21 @@ await go({ n: 'orders', ...size }, async (p, errs) => {
   ok('no page errors', !errs.length, errs);
 }).catch(failed);
 
+/* With less movement nobody turns the head. So a photo of the day that asks for the look begins with it. */
+await go({ n: 'orders, less movement', ...size, calm: true }, async (p, errs) => {
+  const never = await p.evaluate(() => {
+    const list = [];
+    for (let i = 0; i < 200; i++) {
+      const D = dailyPhoto(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
+      const look = D.i === 'look' && D.k[0][1](Sim.look(Sim.make(Object.assign({ scene: D.s }, D.cam)), true));
+      if (D.i === 'look' && !look) {
+        list.push(D.id);
+      }
+    }
+    return [...new Set(list)];
+  });
+  ok('“Wait for the look” can be done without movement', !never.length, never);
+  ok('no page errors', !errs.length, errs);
+}).catch(failed);
 console.log(bad ? bad + ' FAILED' : 'all passed');
 process.exit(bad ? 1 : 0);
