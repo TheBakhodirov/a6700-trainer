@@ -222,8 +222,14 @@ await go({ n: 'orders, whose settings', ...size }, async (p, errs) => {
     await p.click(`.stu .chip:text-is("${name}")`);
   };
   const is = async (what, want) => {
-    await p.waitForTimeout(250);
-    const now = await p.evaluate(keys => Object.fromEntries(keys.map(k => [k, window.drawn[k]])), Object.keys(want));
+    let now;
+    for (let i = 0; i < 20; i++) {
+      await p.waitForTimeout(250); // a slow computer draws the picture later
+      now = await p.evaluate(keys => Object.fromEntries(keys.map(k => [k, window.drawn[k]])), Object.keys(want));
+      if (JSON.stringify(now) === JSON.stringify(want)) {
+        break;
+      }
+    }
     ok(what, JSON.stringify(now) === JSON.stringify(want), now);
   };
   const stars = await p.evaluate(() => BRIEFS.find(b => b.s === 'stars' && b.cam.af === 'M').id);

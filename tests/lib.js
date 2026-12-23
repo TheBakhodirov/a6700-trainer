@@ -82,6 +82,9 @@ export async function go(options, check) {
       window.SIMQ = 1; // smaller photos, so that the checks do not need a graphics chip
     });
   }
+  if (process.env.SLOW) {
+    await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW }); // SLOW=4: as on a slow phone
+  }
   await page.goto(site.url + (options.hash || ''));
   try {
     await check(page, errors, context);

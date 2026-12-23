@@ -109,14 +109,18 @@ function run(name) {
       console.log(bad ? 'FAILED' : 'ok    ', name.padEnd(22), Math.round((Date.now() - from) / 1000) + ' s');
       if (bad) {
         failed.push(name);
-        console.log(text.trim().split('\n').slice(-12).join('\n').slice(0, 1500).replace(/^/gm, '    '));
+        // what failed comes first: it may stand far above the end
+        const lines = text.trim().split('\n');
+        const why = lines.slice(0, -12).filter(line => line.startsWith('FAIL') || BAD.test(line));
+        console.log([...why.slice(0, 12), ...lines.slice(-12)].map(line => '    ' + line.slice(0, 400)).join('\n'));
       }
       resolve();
     });
   });
 }
 
-const jobs = Math.max(1, +process.env.JOBS || Math.min(4, availableParallelism() - 1));
+/* GitHub sets CI. Its computers draw slowly, so two checks at a time there. */
+const jobs = Math.max(1, +process.env.JOBS || Math.min(process.env.CI ? 2 : 4, availableParallelism() - 1));
 await Promise.all(
   Array.from({ length: jobs }, async () => {
     while (queue.length) {

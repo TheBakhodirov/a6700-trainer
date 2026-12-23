@@ -134,7 +134,7 @@ go({ n: 'flow ' + part, w: part === 'phone' ? 390 : 1200, h: 800, touch: part ==
       }
       const r = (await p.$eval('.gm', e => e.innerText)).replace(/\s+/g, ' ').slice(0, 150);
       log(g, '|', r);
-      await p.screenshot({ path: OUT + `g_${g}.png` });
+      await p.screenshot({ path: OUT + `g_${g}.png`, timeout: 90000 }); // a game that moves keeps a slow computer busy
     }
     await p.evaluate(() => {
       const o = performance.now.bind(performance);
