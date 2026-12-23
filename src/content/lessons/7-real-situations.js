@@ -724,6 +724,107 @@ export default {
       onPhone: 'Photograph dinner by the window side of the table, then the wall side.'
     },
     {
+      id: 'stage',
+      title: 'Concerts and talks',
+      minutes: 5,
+      cards: [
+        `<p>A stage is the opposite of snow: one person in bright light, and black all around. The camera tries to lift the black, and the <b>face turns white</b>.</p><p><b>Recipe:</b> M mode, the widest aperture, 1/200, Auto ISO, AF-C. And measure the <b>face</b>, not the hall.</p>`,
+        {
+          w: 'cam',
+          text: '<p>Kana gives a talk. Multi counts the dark hall as well, so the skin has lost its colour. Turn compensation down until the face looks alive.</p>',
+          o: {
+            scene: 'stage',
+            dials: ['EC'],
+            modes: false,
+            cam: { mode: 'A', N: 9, lens: 'zoom28', f: 85, af: 'C', isoMax: 21 },
+            goal: {
+              text: 'Skin with colour, in a hall that stays black.',
+              checks: [['Face right', x => Math.abs(x.r.off) <= 1]],
+              fail: x =>
+                x.r.off > 0
+                  ? 'The face is still too bright. Go further to the minus side.'
+                  : 'Now the face is too dark. Come back a little.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>Or let the camera measure the face alone. Choose <b>Spot</b> and tap the face. The circle leaves out the hall, and compensation stays at 0.</p>',
+          o: {
+            scene: 'stage',
+            dials: [],
+            modes: false,
+            tap: true,
+            meters: ['multi', 'spot'],
+            cam: { mode: 'A', N: 9, lens: 'zoom28', f: 135, af: 'C', isoMax: 21 },
+            goal: {
+              text: 'Let the camera measure the face.',
+              checks: [
+                ['Spot metering', x => x.c.meter === 'spot'],
+                ['Face right', GOALS.bright],
+                ['Eye sharp', GOALS.sharp]
+              ],
+              fail: x =>
+                x.c.meter !== 'spot'
+                  ? 'Multi still counts the dark hall. Choose Spot.'
+                  : GOALS.bright(x)
+                    ? 'Bright enough, but the focus is not on Kana. Tap the face.'
+                    : `The circle reads something ${x.r.off < 0 ? 'bright' : 'dark'}. Tap the middle of the face.`
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>Hands speak too. At 1/60 they smear, 1/200 holds them. Then <b>wait</b>. Sooner or later Kana opens both arms, and that is the photo.</p>',
+          o: {
+            scene: 'stage',
+            live: true,
+            dials: ['A', 'T'],
+            modes: false,
+            cam: { mode: 'M', auto: true, N: 15, T: 18, ec: -7, lens: 'zoom28', f: 85, af: 'C', isoMax: 24, pose: 2 },
+            goal: {
+              text: 'Both arms open, the hands sharp, little noise.',
+              checks: [
+                ['Both arms open', x => x.c.pose === 2],
+                ['1/200 or faster', x => x.r.T >= 23],
+                ['ISO 3200 or lower', GOALS.clean]
+              ],
+              fail: x =>
+                x.r.T < 23
+                  ? 'The hands are smeared. Set 1/200 or faster.'
+                  : !GOALS.clean(x)
+                    ? 'The fast shutter raised the ISO. Open the aperture all the way.'
+                    : 'The settings are right. Press while both arms are open.'
+            }
+          }
+        },
+        `<p><b>Be a good guest</b></p><ul><li>Ask first whether photos are allowed, and from where.</li><li><b>No flash.</b> It disturbs everyone, and it wipes out the stage light that you came for.</li><li>Switch on Silent Mode, and switch off the AF Illuminator, the small orange lamp.</li><li>Keep your screen dark and your elbows in. The people behind you want to see too.</li></ul>`
+      ],
+      quiz: [
+        [
+          'White spotlight, black stage, Multi, compensation 0. The face comes out…',
+          ['Too bright', 'Too dark', 'Just right'],
+          0,
+          'The camera lifts the black, and the face goes up with it.'
+        ],
+        [
+          'The face is sharp, but the hands are smeared at 1/60. What helps?',
+          ['SteadyShot switched on', 'A faster shutter', 'A tripod in the aisle'],
+          1,
+          'SteadyShot and a tripod hold the camera still, not the hands of the speaker.'
+        ],
+        [
+          'Photos are allowed at the talk. What do you set before it begins?',
+          ['A burst, so you miss nothing', 'The flash, at its lowest power', 'Silent Mode, without a flash'],
+          2,
+          'Then nobody notices you, and the stage light stays as it is.'
+        ]
+      ],
+      onCamera:
+        'Before the lights go down: MENU → Shooting → Shutter/Silent → Silent Mode Settings, and MENU → Focus → AF Illuminator: Off. If you see bands under LED lamps, go back to the mechanical shutter and press while people clap.',
+      onPhone: 'At the next concert or school play, tap the face on the screen and pull the brightness down until the skin has colour.'
+    },
+    {
       id: 'pan',
       title: 'Panning',
       minutes: 3,

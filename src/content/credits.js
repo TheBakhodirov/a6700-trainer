@@ -10,8 +10,8 @@ export const CREDITS = [
     '<a href="https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478">Tibu Ron Adrian 002</a> by my-take3D, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Head turned for the pictures in the snow'
   ],
   [
-    'Kana, the woman in the market',
-    '<a href="https://sketchfab.com/3d-models/f465652729944a66aed790cd88fa0b0f">Free 018 Kana Walk</a> by ddd, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Nine moments of the walk, and the head turned for the one in which Kana looks at you'
+    'Kana, in the market and on the stage',
+    '<a href="https://sketchfab.com/3d-models/f465652729944a66aed790cd88fa0b0f">Free 018 Kana Walk</a> and <a href="https://sketchfab.com/3d-models/0cb49eca498e4ce1b44d271a98d07148">Free 018 Kana Talk</a> by ddd, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Nine moments of the walk and three of the talk, with the head turned in the two that face you'
   ],
   [
     'The gull',
@@ -43,7 +43,7 @@ export const CREDITS = [
   ],
   [
     'Places',
-    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road, Golden Bay, Leadenhall Market, Blue Grotto, Meadow 2 and Rogland Clear Night, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Andreas Mischok, Jenelle van Heerden, Sergej Majboroda and Oliksiy Yakovlyev'
+    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road, Golden Bay, Leadenhall Market, Blue Grotto, Meadow 2, Rogland Clear Night and Theater 01, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Andreas Mischok, Jenelle van Heerden, Sergej Majboroda and Oliksiy Yakovlyev'
   ],
   [
     'Things on tables',

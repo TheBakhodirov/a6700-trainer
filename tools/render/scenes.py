@@ -842,6 +842,13 @@ def market():
         [bpy.data.objects.remove(x) for x in (q, c)]
 
 
+def stage():
+    """Kana gives a talk under a spotlight"""
+    from theater import stage
+
+    stage()
+
+
 def bike():
     """a courier rides past, across the picture, on a street in Rome. The street lies level in the picture, so he keeps his distance while the trainer moves him along"""
     from cyclist import cyclist

@@ -109,6 +109,12 @@ export const NEXT_TRIES = {
     'Go to 35 mm and 30 seconds. The stars become short lines.',
     'Under Lens, choose the f/2.8 zoom and go to 10 mm. More of the Milky Way fits.',
     'At 16 mm and f/2, find the focus that keeps both the tree and the stars sharp.'
+  ],
+  stage: [
+    'Under Exp. comp., set metering to Spot. Tap the face, then the curtain, and compare.',
+    'Zoom to 135 mm and wait until Kana opens both arms.',
+    'At 24 mm, let the heads in front stay in the photo. They show where you sit.',
+    'Slow the shutter to 1/30 and see what the hands do.'
   ]
 };
 const nextTryAt = {};

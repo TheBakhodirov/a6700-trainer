@@ -106,9 +106,13 @@ if 'upright' in want:  # the church in a level view, for the card about leaning 
     put('series', {'upright': uri(webp(im, 72))})
 if 'thumbs' in want:
     T = {}
-    for n in ('cafe', 'portrait', 'fox', 'night', 'sea', 'birthday', 'window', 'pet', 'lookout', 'lounge', 'close', 'snow', 'bike', 'harbour', 'market', 'bloom', 'falls', 'stars'):
+    CLOSER = {'stage': (0.27, 0.27, 0.87, 0.87)}  # a small person in a large hall: this part of the picture
+    for n in ('cafe', 'portrait', 'fox', 'night', 'sea', 'birthday', 'window', 'pet', 'lookout', 'lounge', 'close', 'snow', 'bike', 'harbour', 'market', 'bloom', 'falls', 'stars', 'stage'):
         p = f'{S}/th/{n}.png'
         if os.path.exists(p):
-            T[n] = uri(webp(Image.open(p).convert('RGB').resize((480, 320), Image.LANCZOS), 76))
+            im = Image.open(p).convert('RGB')
+            if n in CLOSER:
+                im = im.crop([int(v * im.size[i % 2]) for i, v in enumerate(CLOSER[n])])
+            T[n] = uri(webp(im.resize((480, 320), Image.LANCZOS), 76))
     open(OUT + 'thumbs.js', 'w').write('window.THUMB=%s;\n' % json.dumps(T))
     print('thumbs', list(T), sum(map(len, T.values())) // 1366, 'KB')

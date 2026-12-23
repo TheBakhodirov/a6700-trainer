@@ -91,7 +91,15 @@ export const CHEAT_SHEETS = [
     'AF-C, Human',
     'Move people towards a window or lamp. Set ISO AUTO Maximum to 12800 first.'
   ],
-  ['Concert', 'M', 'Widest', '1/200', 'Auto', 'AF-C, Zone', 'Spot or Highlight metering. No flash.'],
+  [
+    'Concert',
+    'M',
+    'Widest',
+    '1/200',
+    'Auto',
+    'AF-C, Zone',
+    'Spot metering on the face, or compensation around −2. Silent Mode, no flash. Talks and plays, too.'
+  ],
   [
     'Video, PAL',
     'M, lower ring on movie',

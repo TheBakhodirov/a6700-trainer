@@ -1,4 +1,4 @@
-/* The course: nine units, 55 lessons. The order of the files and of the lessons in them is the order of the course.
+/* The course: nine units, 56 lessons. The order of the files and of the lessons in them is the order of the course.
    docs/ADDING-CONTENT.md explains how to write a lesson. Never change the id of a lesson: saved progress is stored under it. */
 
 import unit1 from './1-from-phone-to-camera.js';
