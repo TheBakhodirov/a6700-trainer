@@ -27,7 +27,7 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 ## Phase 4: new behaviour of light
 
 - [x] Milky Way: stars turn into trails with time and focal length, autofocus fails in the dark. `rogland_clear_night`
-- [ ] Waterfall in daylight: ND filter, a smear that runs downwards. `crystal_falls`
+- [x] Waterfall in daylight: ND filter, a smear that runs downwards. `blue_grotto`, because `crystal_falls` cuts the fall at the top
 - [ ] Speaker under a spotlight: stage. Needs Spot metering from phase 3. `theater_01` or `theater_02` and a figure by ddd
 
 ## Phase 5: what is taught but cannot be tried

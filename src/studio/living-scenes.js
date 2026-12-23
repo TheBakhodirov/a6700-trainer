@@ -169,6 +169,14 @@ const MOVES = {
     c.lt = l;
     return 2;
   },
+  falls: () => (c, t) => {
+    const l = cloudy(t, 2, 0.13);
+    if (l === c.lt) {
+      return 0;
+    }
+    c.lt = l;
+    return 2;
+  }, // clouds pass over the gorge
   sea: () => (c, t) => {
     const l = cloudy(t, 3, 0.15);
     if (l === c.lt) {

@@ -86,6 +86,9 @@ const OWN_WORDS = {
   bike: {
     freeze: ['Every spoke', 'Freeze the cyclist so well that one could count the spokes.'],
     pan: ['Ride along', 'Follow the cyclist with the camera, so that the street behind turns into streaks.']
+  },
+  falls: {
+    glass: ['Silk by daylight', 'Hold the shutter open for six seconds, although it is day.']
   }
 };
 export const DAILY_LIMITS = {
@@ -114,6 +117,7 @@ export const DAILY_PLAN = {
   bike: 'pan-hand freeze-clean warm-fast pan-man freeze-kit',
   harbour: 'glass-wide stars-clean dark-hand third-man close-clean',
   market: 'look-hand deep-fast third-hand melt-fast close-hand warm-man',
+  falls: 'glass-wide deep-hand third-man dark-hand close-clean glass-man',
   stars: 'points-wide trails-man points-kit points-man trails-night',
   stage: 'look-night third-hand close-man melt-clean warm-hand'
 };
@@ -126,6 +130,7 @@ export const DAILY_FROM = {
   bike: '2027-01-01',
   harbour: '2027-01-01',
   market: '2027-01-01',
+  falls: '2027-01-01',
   stars: '2027-01-01',
   stage: '2027-01-01'
 };
