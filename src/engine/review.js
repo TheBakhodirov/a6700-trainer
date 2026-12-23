@@ -77,6 +77,9 @@ const trackingWords = (c, sub) =>
     : isTracking(c)
       ? `Tracking follows something else. Start it on ${sub.n}.`
       : `Tracking had not begun. Start it on ${sub.n}.`;
+/* How far the brightness may be off, from and to, in third-stops. A task that asks for a dark or a bright photo brings its own two numbers, see asks in exposure.js. */
+const USUAL = [-2.1, 2.1];
+const stopsWords = n => (n.toFixed(1) === '1.0' ? 'one stop' : `about ${n.toFixed(1)} stops`);
 /* The subject of a task is outside the photo. */
 export const notThere = sub => `${sub.n[0].toUpperCase() + sub.n.slice(1)} ${sub.pl ? 'are' : 'is'} not in the photo.`;
 /* judge a photo: list of {k, v: 1 good, .5 so-so, 0 bad, m: message, fix, why: what the metering mode did well} */
@@ -86,7 +89,9 @@ export function reviewPhoto(c) {
   const b = blursOf(c, r);
   const out = [];
   const add = (k, v, m, fix, why) => out.push({ k, v, m, fix, why });
-  const e = r.off / 3;
+  const { tone, trails } = c.asks || {};
+  const [from, to] = tone || USUAL;
+  const e = (r.off - (from + to) / 2) / 3;
   const S = sub.n;
   const who = s.who || 'the subject';
   const Who = who[0].toUpperCase() + who.slice(1);
@@ -118,12 +123,17 @@ export function reviewPhoto(c) {
                 P: 'The camera ran out of range. ' + (c.auto ? 'Look for more light.' : 'Use a higher ISO.'),
                 M: 'ISO cannot go any higher. Use a slower shutter or a lower f-number.'
               }[c.mode];
-  const right = Math.abs(e) <= 0.7;
-  const by = end || r.blind ? null : meterWords(c, r, sub);
+  const beyond = Math.max(from - r.off, r.off - to);
+  const right = beyond <= 0;
+  const by = end || r.blind || tone ? null : meterWords(c, r, sub);
   add(
     'Brightness',
-    right ? 1 : Math.abs(e) <= 1.4 ? 0.5 : 0,
-    (right ? 'Exposure looks right.' : `About ${Math.abs(e).toFixed(1)} stops too ${e > 0 ? 'bright' : 'dark'}.`) + (by ? ' ' + by.m : ''),
+    right ? 1 : beyond <= 2.1 ? 0.5 : 0,
+    (right
+      ? tone
+        ? `The mood is right: ${stopsWords(Math.abs(r.off) / 3)} ${r.off < 0 ? 'darker' : 'brighter'} than usual.`
+        : 'Exposure looks right.'
+      : `About ${Math.abs(e).toFixed(1)} stops too ${e > 0 ? 'bright' : 'dark'}${tone ? ' for this photo' : ''}.`) + (by ? ' ' + by.m : ''),
     right ? '' : by ? by.fix : light,
     right && by ? by.m : undefined
   );
@@ -195,12 +205,21 @@ export function reviewPhoto(c) {
   if (s.sky) {
     const l = b.trail * 1080;
     const t = SHUTTERS.find(x => (l / r.Tv) * x.v < 1.2);
-    add(
-      'Stars',
-      l < 1.2 ? 1 : l < 2.4 ? 0.5 : 0,
-      l < 1.2 ? 'The sky had no time to move.' : 'The sky turned while the shutter was open, and the stars became short lines.',
-      l < 1.2 ? '' : `At ${c.f} mm use ${t.s} or less. A tripod does not help here.`
-    );
+    if (trails) {
+      add(
+        'Stars',
+        l > 2.4 ? 1 : 0.5,
+        l > 2.4 ? 'Every star drew a line.' : 'The stars are still points.',
+        l > 2.4 ? '' : 'Zoom in, or use a longer time.'
+      );
+    } else {
+      add(
+        'Stars',
+        l < 1.2 ? 1 : l < 2.4 ? 0.5 : 0,
+        l < 1.2 ? 'The sky had no time to move.' : 'The sky turned while the shutter was open, and the stars became short lines.',
+        l < 1.2 ? '' : `At ${c.f} mm use ${t.s} or less. A tripod does not help here.`
+      );
+    }
   }
   const g = r.Sv;
   add(

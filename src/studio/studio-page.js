@@ -223,6 +223,7 @@ export function studioPage(bid) {
             ms: 1,
             lt: 0,
             ct: 0,
+            asks: null,
             read: null,
             track: null,
             locked: null

@@ -1643,7 +1643,7 @@ export function mountCamera(host, o) {
     goal(g) {
       o.goal = g;
       if (!g) {
-        c.subj = c.bias = null;
+        c.subj = c.bias = c.asks = null;
       }
       showGoal(g);
       upd();

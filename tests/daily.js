@@ -1,5 +1,6 @@
 // Photo of the day: every pair in DAILY can be reached, and is not reached by the settings it starts with. `node daily.js list` prints all pairs that are possible.
 // “Fill the frame” needs the middle of its subject in the photo.
+// The comment never corrects what the photo of the day asks for, but the same photo without that task is still too dark.
 // And a day keeps its photo when scenes are added: these were the photos before the owl lookout, the evening room and the scenes after them joined on 1 January 2027.
 import { go } from './lib.js';
 
@@ -126,6 +127,15 @@ go({ n: 'daily' }, async p => {
                   bad.push(`met with ${S0.subj.n} outside the photo: ${D.id}`);
                   break;
                 }
+              }
+            }
+            if (sol) {
+              const fault = Sim.look(sol, true).rev.list.find(l => l.v < 1 && l.k !== 'Noise');
+              if (fault) {
+                bad.push(`${D.id} is met, and the comment says: ${fault.m}`);
+              }
+              if (i === 'dark' && Sim.look(Object.assign({}, sol, { asks: null }), true).rev.stars === 3) {
+                bad.push(`three stars for a photo that is dark by accident: ${D.id}`);
               }
             }
             if (sol) {

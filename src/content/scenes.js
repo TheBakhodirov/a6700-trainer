@@ -79,7 +79,7 @@ export const SCENES = {
     k: 6000,
     bias: 0,
     place: 1,
-    subj: { n: 'the wooden posts', x: 0.41, y: 0.8, z: 3.84 },
+    subj: { n: 'the wooden posts', pl: 1, x: 0.41, y: 0.8, z: 3.84 },
     trap: { x: 0.5, y: 0.5, z: 76 },
     subs: { light: { n: 'the green marker', x: 0.687, y: 0.487, z: 14.6, r: 0.05 } },
     water: 1

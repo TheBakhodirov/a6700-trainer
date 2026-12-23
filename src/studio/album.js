@@ -49,6 +49,10 @@ const cleanSettings = c => {
   if (c.locked && !(Array.isArray(c.locked) && c.locked.length === 5 && c.locked.every(Number.isFinite))) {
     o.locked = null;
   }
+  if (c.asks) {
+    const { tone, trails } = c.asks;
+    o.asks = Array.isArray(tone) && tone.length === 2 && tone.every(Number.isFinite) ? { tone } : trails ? { trails: true } : null;
+  }
   const known =
     c.track === 'main' ? Number.isFinite(c.tx) && Number.isFinite(c.ty) : Object.hasOwn(Sim.scenes[c.scene].subs || {}, c.track);
   if (c.track && c.track !== 'lost' && !known) {

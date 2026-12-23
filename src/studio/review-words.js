@@ -138,6 +138,10 @@ export function reviewWords(x, sh) {
   const sharp = (by('Focus') || {}).v === 1; // no word about focus when the subject is not in the photo
   const W = [];
   const T = [];
+  const { tone, trails } = c.asks || {};
+  if (tone && by('Brightness').v === 1) {
+    W.push(by('Brightness').m);
+  }
   if (main && s.moment && c.pose === s.moment[0] && sharp) {
     W.push(s.moment[1]);
   }
@@ -160,7 +164,7 @@ export function reviewWords(x, sh) {
     W.push(`The lamps became stars with ${x.b.rays} rays.`);
   }
   if (by('Stars') && by('Stars').v === 1 && sharp) {
-    W.push('Every star is a point.');
+    W.push(trails ? by('Stars').m : 'Every star is a point.');
   }
   if (s.water && !s.looks && x.r.Tv > 5) {
     W.push(s.water === 1 ? 'The waves have melted into mist.' : 'The ripples have gone. The harbour lies still.');
@@ -184,7 +188,7 @@ export function reviewWords(x, sh) {
     W.push('Your hands were steady enough.');
   }
   W.push('You pressed the button. That is where every photo starts.');
-  if (bad && s.white && bad.k === 'Brightness') {
+  if (bad && s.white && bad.k === 'Brightness' && !tone) {
     T.push(`${s.white} ${x.r.off < 0 ? 'turned grey' : 'lost its detail'}. ${bad.m} ${bad.fix}`);
   } else if (bad) {
     T.push(`${bad.k === 'Focus' && bad.fix ? '' : bad.m + ' '}${bad.fix || ''}`.trim() || bad.m);

@@ -6,7 +6,12 @@ import { dayKey } from '../lib/dates.js';
 import { reducedMotion } from '../lib/motion.js';
 import { progress } from '../progress/store.js';
 
-const exposureWithin = (a, b) => x => x.r.off >= a && x.r.off <= b;
+const exposureWithin =
+  ([a, b]) =>
+  x =>
+    x.r.off >= a && x.r.off <= b;
+const DARK = [-6.5, -2.5];
+const AIRY = [1.6, 4.6];
 export const frameAt = x => {
   const [u, v] = Sim.toView(x.c, x.sub.x, x.sub.y);
   return { u, v };
@@ -15,7 +20,7 @@ export const onThird = x => {
   const { u } = frameAt(x);
   return Math.min(Math.abs(u - 1 / 3), Math.abs(u - 2 / 3)) < 0.06;
 };
-/* idea: [title, what to do, [check], is brightness free?] */
+/* idea: [title, what to do, [check], what it asks for that would be a fault in any other photo, see reviewPhoto()] */
 export const IDEAS = {
   melt: [
     'Let the background go',
@@ -36,14 +41,14 @@ export const IDEAS = {
   dark: [
     'Let the shadows stay dark',
     () => 'Make a photo with mood: clearly darker than the camera wants.',
-    ['One to two stops darker', exposureWithin(-6.5, -2.5)],
-    1
+    ['One to two stops darker', exposureWithin(DARK)],
+    { tone: DARK }
   ],
   airy: [
     'Bright and airy',
     () => 'Make it lighter than life, without losing the subject.',
-    ['Two thirds to a stop and a half brighter', exposureWithin(1.6, 4.6)],
-    1
+    ['Two thirds to a stop and a half brighter', exposureWithin(AIRY)],
+    { tone: AIRY }
   ],
   warm: [
     'Warmer than life',
@@ -72,7 +77,8 @@ export const IDEAS = {
   trails: [
     'Let the sky turn',
     () => 'Zoom in and hold the shutter open until every star draws a short line.',
-    ['Stars are lines', x => x.b.trail * 1080 > 2.4]
+    ['Stars are lines', x => x.b.trail * 1080 > 2.4],
+    { trails: true }
   ]
 };
 /* Where a scene has better words for an idea than the general ones: scene: {idea: [title, what to do, a check of its own]} */
@@ -180,13 +186,13 @@ export function dailyPhoto(d = dayKey()) {
   const [t, what, own] = (OWN_WORDS[s] || {})[i] || [I[0], I[1](S0)];
   const sharp = x => GOALS.sharp(x) && (!S0.move || GOALS.frozen(x)); // smeared is not sharp either
   const k = [own || I[2], K[1], [`Sharp ${S0.subj.of || 'subject'}`, sharp], ['No camera shake', GOALS.steady]];
-  if (!I[3]) {
+  const cam = { mode: 'P', subj: 'main', asks: I[3] };
+  if (!I[3]?.tone) {
     k.push(['Correct brightness', GOALS.bright]);
   }
   if (S0.passes) {
     k.push([`${S0.who[0].toUpperCase() + S0.who.slice(1)} in the photo`, x => x.seen('main')]);
   }
-  const cam = { mode: 'P', subj: 'main' };
   if (i === 'look' && reducedMotion) {
     cam.pose = 2; // with less movement the subject never turns by itself, so the photo of the day begins with the look
   }
