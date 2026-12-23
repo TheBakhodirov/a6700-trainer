@@ -80,7 +80,7 @@ const NEXT_TRIES = {
   harbour: [
     'Tripod, f/8 and ISO 100: the ripples go and the tower stands on its head in the water.',
     'f/16 turns the lamps into stars.',
-    'Tap the binoculars and zoom to 85 mm at f/1.4. Each lamp in the water becomes a soft disc.',
+    'Zoom to 85 mm, drag the frame down to the binoculars and tap them. At f/1.4 the lamps in the water become soft discs.',
     'Dial exposure compensation to −0.7. The sky turns a deeper blue.'
   ]
 };
