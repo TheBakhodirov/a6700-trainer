@@ -49,7 +49,7 @@ export const CHEAT_SHEETS = [
     'AF-C, Wide',
     'Compensation +1 on sand, up to +2 on snow, or white comes out grey. Zebra shows where white loses its detail.'
   ],
-  ['Street', 'A', 'f/5.6', '1/250 or faster', 'Auto to 6400', 'AF-C, Wide', 'Set Min. SS to 1/250. Look for light, then wait.'],
+  ['Street', 'A', 'f/8', '1/250 or faster', 'Auto to 6400', 'AF-C, Wide', 'Set Min. SS to 1/250. Look for light, then wait.'],
   [
     'Night, handheld',
     'A',
