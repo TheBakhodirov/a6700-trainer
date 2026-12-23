@@ -1,4 +1,5 @@
 // Photo of the day: every pair in DAILY can be reached, and is not reached by the settings it starts with. `node daily.js list` prints all pairs that are possible.
+// “Fill the frame” needs the middle of its subject in the photo.
 // And a day keeps its photo when scenes are added: these were the photos before the owl lookout, the evening room and the scenes after them joined on 1 January 2027.
 import { go } from './lib.js';
 
@@ -114,6 +115,17 @@ go({ n: 'daily' }, async p => {
               }
               if (ok(c)) {
                 sol = c;
+              }
+            }
+            if (sol && i === 'close' && reachKey(sol) === 'f') {
+              // a frame that is filled with something else does not count
+              for (let n = 0; n < 400; n++) {
+                const c = Object.assign({}, sol, { cx: Math.random(), cy: Math.random() });
+                const { x, y } = Sim.mainSubject(c);
+                if (ok(c) && Sim.toView(c, x, y).some(v => v < 0 || v > 1)) {
+                  bad.push(`met with ${S0.subj.n} outside the photo: ${D.id}`);
+                  break;
+                }
               }
             }
             if (sol) {

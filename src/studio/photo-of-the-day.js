@@ -26,12 +26,12 @@ export const IDEAS = {
   close: [
     'Fill the frame',
     s => `Get close to ${s.subj.short || s.subj.n}. Leave the rest out.`,
-    ['Zoomed in all the way', x => x.c.f >= x.s.fmax * 0.82]
+    ['Zoomed all the way in on the subject', x => x.c.f >= x.s.fmax * 0.82 && x.seen('main')]
   ],
   third: [
     'Off centre',
     s => `Zoom in, then move the frame until ${s.subj.short || s.subj.n} is a third of the way in.`,
-    ['Subject on a third', x => Sim.crop(x.c).z > 1.25 && x.c.cx != null && onThird(x)]
+    ['Subject on a third', x => Sim.crop(x.c).z > 1.25 && x.c.cx != null && x.seen('main') && onThird(x)]
   ],
   dark: [
     'Let the shadows stay dark',
