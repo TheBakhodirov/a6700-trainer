@@ -173,10 +173,10 @@ export const SCENES = {
     k: 4200,
     bias: -2,
     subj: { n: 'the church tower', short: 'the tower', x: 0.455, y: 0.37, z: 240 },
-    trap: { x: 0.185, y: 0.874, z: 1.64 },
+    trap: { x: 0.185, y: 0.874, z: 1.61 },
     subs: {
-      binoculars: { n: 'the binoculars', x: 0.185, y: 0.874, z: 1.64, r: 0.05, pl: 1 },
-      boats: { n: 'the boats', x: 0.78, y: 0.705, z: 20, r: 0.06, pl: 1 },
+      binoculars: { n: 'the binoculars', x: 0.185, y: 0.874, z: 1.61, r: 0.05, pl: 1 },
+      boats: { n: 'the boats', x: 0.78, y: 0.705, z: 23.4, r: 0.06, pl: 1 },
       duck: { n: 'the red duck', x: 0.867, y: 0.632, z: 47, r: 0.03 },
       mirror: { n: 'the reflection of the tower', x: 0.452, y: 0.87, z: 240, r: 0.06 }
     },
