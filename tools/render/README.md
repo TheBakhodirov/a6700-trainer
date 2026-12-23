@@ -55,7 +55,7 @@ python tools/render/to_assets.py pet
 
 `Q=.4` gives a small preview, `THREADS=2` leaves room for other work. Naming a layer renders only that one. A full scene takes 5 to 15 minutes on a normal computer without a graphics card.
 
-The size of the pack is printed at the end. When it is far below 700 KB, raise `q` in `P` (`pack.py`): snow and sky lose their fine structure first.
+The size printed at the end is that of the text pack. The files in `src/assets/scenes/` are a quarter smaller, and they should stay below 700 KB. When there is room, raise `q` (the place) and `close` (the close tiles in front) in `P` (`pack.py`): snow and sky lose their fine structure first.
 
 What cost time to find out:
 
