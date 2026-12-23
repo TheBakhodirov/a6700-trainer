@@ -84,31 +84,33 @@ export function reviewPhoto(c) {
   const hand = c.mode === 'M' && !c.auto;
   const end = r.warn && e > 0 === /bright/.test(r.warn); // end: no setting is left in this direction
   const light =
-    e > 0
-      ? hand
-        ? 'Use a faster shutter, a higher f-number or a lower ISO.'
-        : !end
-          ? 'Turn exposure compensation down.'
-          : {
-              A: 'The shutter cannot go any faster. Use a higher f-number' + (c.auto ? '' : ', a lower ISO') + ' or an ND filter.',
-              S: 'The aperture cannot close any further. Use a faster shutter or an ND filter.',
-              P: 'The camera ran out of range. Use ' + (c.auto ? '' : 'a lower ISO or ') + 'an ND filter.',
-              M: 'ISO cannot go any lower. Use a faster shutter or a higher f-number.'
-            }[c.mode]
-      : hand
-        ? 'Use a slower shutter, a lower f-number or a higher ISO.'
-        : !end
-          ? 'Turn exposure compensation up.'
-          : {
-              A: 'The shutter cannot go any slower. Use a lower f-number' + (c.auto ? '.' : ' or a higher ISO.'),
-              S: c.auto
-                ? 'The aperture and ISO are at their limits. Use a slower shutter.'
-                : 'The aperture cannot open any wider. Use a slower shutter or a higher ISO.',
-              P: 'The camera ran out of range. ' + (c.auto ? 'Look for more light.' : 'Use a higher ISO.'),
-              M: 'ISO cannot go any higher. Use a slower shutter or a lower f-number.'
-            }[c.mode];
+    r.blind && !hand
+      ? 'The light meter does not reach this far down. Use M mode with a fixed ISO and judge the photo itself.'
+      : e > 0
+        ? hand
+          ? 'Use a faster shutter, a higher f-number or a lower ISO.'
+          : !end
+            ? 'Turn exposure compensation down.'
+            : {
+                A: 'The shutter cannot go any faster. Use a higher f-number' + (c.auto ? '' : ', a lower ISO') + ' or an ND filter.',
+                S: 'The aperture cannot close any further. Use a faster shutter or an ND filter.',
+                P: 'The camera ran out of range. Use ' + (c.auto ? '' : 'a lower ISO or ') + 'an ND filter.',
+                M: 'ISO cannot go any lower. Use a faster shutter or a higher f-number.'
+              }[c.mode]
+        : hand
+          ? 'Use a slower shutter, a lower f-number or a higher ISO.'
+          : !end
+            ? 'Turn exposure compensation up.'
+            : {
+                A: 'The shutter cannot go any slower. Use a lower f-number' + (c.auto ? '.' : ' or a higher ISO.'),
+                S: c.auto
+                  ? 'The aperture and ISO are at their limits. Use a slower shutter.'
+                  : 'The aperture cannot open any wider. Use a slower shutter or a higher ISO.',
+                P: 'The camera ran out of range. ' + (c.auto ? 'Look for more light.' : 'Use a higher ISO.'),
+                M: 'ISO cannot go any higher. Use a slower shutter or a lower f-number.'
+              }[c.mode];
   const right = Math.abs(e) <= 0.7;
-  const by = end ? null : meterWords(c, r, sub);
+  const by = end || r.blind ? null : meterWords(c, r, sub);
   add(
     'Brightness',
     right ? 1 : Math.abs(e) <= 1.4 ? 0.5 : 0,
@@ -120,23 +122,26 @@ export function reviewPhoto(c) {
   const f = b.fo;
   const me = mainSubject(c);
   const main = sub === me || Math.hypot(sub.x - me.x, sub.y - me.y) < 0.02;
+  const limit = sub.points ? 1.5 : 3; // a star shows it sooner than anything else
   add(
     'Focus',
-    df < 3 ? 1 : df < 8 ? 0.5 : 0,
-    df < 3 ? `Sharp on ${S}.` : `Focus missed ${S}.`,
-    df < 3
+    df < limit ? 1 : df < limit + 5 ? 0.5 : 0,
+    df < limit ? `Sharp on ${S}.` : `Focus missed ${S}${sub.points ? ', so each of them is a soft disc' : ''}.`,
+    df < limit
       ? ''
-      : f.close
-        ? `This lens cannot focus nearer than ${nearLimit(c) < 1 ? Math.round(nearLimit(c) * 100) + ' cm' : nearLimit(c).toFixed(1) + ' m'}. Step back, or use one that can.`
-        : f.manual
-          ? `The ring is set too ${f.q > b.qs ? 'near. Turn it to a longer' : 'far. Turn it to a shorter'} distance. Peaking outlines what is sharp.`
-          : f.moved && main
-            ? `AF-S locked, then ${who} moved. Use AF-C for anything that moves.`
-            : c.area === 'wide' && !c.eye
-              ? `The camera guessed. ${main ? 'Turn on subject recognition, or place a Spot yourself.' : `Place a Spot on ${S}.`}`
-              : c.area === 'wide' && !main
-                ? `Recognition chose ${s.subj.n}. Place a Spot on ${S}.`
-                : `Put the focus point on ${S}.`
+      : f.lost
+        ? 'Autofocus found nothing to hold on to in the dark. Focus by hand on a bright star.'
+        : f.close
+          ? `This lens cannot focus nearer than ${nearLimit(c) < 1 ? Math.round(nearLimit(c) * 100) + ' cm' : nearLimit(c).toFixed(1) + ' m'}. Step back, or use one that can.`
+          : f.manual
+            ? `The ring is set too ${f.q > b.qs ? 'near. Turn it to a longer' : 'far. Turn it to a shorter'} distance. Peaking outlines what is sharp.`
+            : f.moved && main
+              ? `AF-S locked, then ${who} moved. Use AF-C for anything that moves.`
+              : c.area === 'wide' && !c.eye
+                ? `The camera guessed. ${main ? 'Turn on subject recognition, or place a Spot yourself.' : `Place a Spot on ${S}.`}`
+                : c.area === 'wide' && !main
+                  ? `Recognition chose ${s.subj.n}. Place a Spot on ${S}.`
+                  : `Put the focus point on ${S}.`
   );
   if (b.gone) {
     out.pop(); // nothing to say about focus then
@@ -166,6 +171,16 @@ export function reviewPhoto(c) {
       ? ''
       : `At ${c.f} mm your hands need about ${safe ? safe.s.replace('"', '') : '1/4000'} s or faster${c.stab ? '' : ' without SteadyShot. Turn it on'}. Or use a tripod.`
   );
+  if (s.sky) {
+    const l = b.trail * 1080;
+    const t = SHUTTERS.find(x => (l / r.Tv) * x.v < 1.2);
+    add(
+      'Stars',
+      l < 1.2 ? 1 : l < 2.4 ? 0.5 : 0,
+      l < 1.2 ? 'The sky had no time to move.' : 'The sky turned while the shutter was open, and the stars became short lines.',
+      l < 1.2 ? '' : `At ${c.f} mm use ${t.s} or less. A tripod does not help here.`
+    );
+  }
   const g = r.Sv;
   add(
     'Noise',

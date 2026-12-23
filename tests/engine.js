@@ -226,7 +226,7 @@ const P = {
       const o = {};
       const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
       const text = x => JSON.stringify([x.r, x.b, x.rev]);
-      // Multi: the bias of the scene and nothing else, before a scene is loaded and after
+      // Multi: the bias of the scene and nothing else, before a scene is loaded and after. blind: under the stars the meter stops, and `stars` checks that it does so nowhere else
       o.multi = [];
       o.known = ['before'].concat(Object.keys(Sim.scenes));
       for (const id of o.known) {
@@ -259,7 +259,7 @@ const P = {
           if (
             !same ||
             x.r.read !== null ||
-            Math.abs(x.r.meter - x.r.off + (x.sub.ev || 0) - (c.bias === undefined ? s.bias : c.bias)) > 1e-6
+            Math.abs(x.r.meter - x.r.off + (x.sub.ev || 0) - (c.bias === undefined ? s.bias : c.bias) - x.r.blind) > 1e-6
           ) {
             o.multi.push(c);
           }
@@ -419,6 +419,127 @@ const P = {
       (await see())[0] && (await p.inputValue('.ctl [data-f="metering"]')) === 'spot',
       await see()
     );
+  },
+  async stars(p) {
+    const r = await p.evaluate(async () => {
+      const o = {};
+      const at = c =>
+        Sim.look(
+          Sim.make(Object.assign({ scene: 'stars', mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 }, c))
+        );
+      const said = (x, k) => x.rev.list.find(l => l.k === k) || {};
+      await Sim.load('stars');
+      const good = at();
+      o.good = [good.r.off, good.rev.stars, said(good, 'Stars').v];
+      o.auto = ['P', 'A', 'S'].map(mode => at({ mode, auto: true }).r.off).concat(at({ auto: true }).r.off);
+      o.meters = Object.keys(Sim.meters).map(meter => at({ mode: 'A', meter }).r.off);
+      o.advice = said(at({ mode: 'A', auto: true }), 'Brightness').fix;
+      o.lost = ['S', 'C'].flatMap(af => ['wide', 'zone', 'spot'].map(area => at({ af, area, fx: 0.45, fy: 0.83 }).b.fo.lost));
+      o.lostSays = said(at({ af: 'S' }), 'Focus');
+      o.near = said(at({ mf: 0.8, subj: 'main' }), 'Focus').v;
+      o.hand = said(at({ tripod: false }), 'Steadiness').v;
+      // the longest time that keeps the stars as points, compared with 500 ÷ (1.5 × f)
+      o.rule = [10, 12, 16, 20, 24, 28, 35].map(f => {
+        let T = 0;
+        while (T > -15 && at({ f, T: T - 1 }).b.trail * 1080 < 1.2) {
+          T--;
+        }
+        return +(at({ f, T }).r.Tv / Math.min(32, 500 / 1.5 / f)).toFixed(2);
+      });
+      o.length = [
+        at({ T: -15 }).b.trail / at({ T: -12 }).b.trail,
+        at({ f: 32 }).b.trail / good.b.trail,
+        at({ tripod: false }).b.trail / good.b.trail
+      ];
+      o.trailSays = said(at({ f: 35, T: -15, S: 12 }), 'Stars');
+      const cv = document.createElement('canvas');
+      cv.width = 540;
+      cv.height = 360;
+      const g = cv.getContext('2d', { willReadFrequently: true });
+      const shot = (c, options) => {
+        Sim.draw(cv, at(c).c, Object.assign({ q: 'full' }, options));
+        return g.getImageData(0, 0, 540, 360).data;
+      };
+      // how much two pictures differ inside a part of the view
+      const differ = (a, b, [x0, y0, x1, y1]) => {
+        let sum = 0;
+        for (let y = Math.round(y0 * 360); y < y1 * 360; y++) {
+          for (let x = Math.round(x0 * 540); x < x1 * 540; x++) {
+            sum += Math.abs(a[(y * 540 + x) * 4] - b[(y * 540 + x) * 4]);
+          }
+        }
+        return sum / ((x1 - x0) * 540 * (y1 - y0) * 360);
+      };
+      const s = Sim.scenes.stars;
+      const sky = s.sky;
+      const without = c => {
+        s.sky = null;
+        const d = shot(c);
+        s.sky = sky;
+        return d;
+      };
+      const long = { T: -15, S: 12, f: 10 };
+      o.land = differ(shot(long), without(long), [0.3, 0.88, 0.6, 1]);
+      o.sky = differ(shot(long), without(long), [0.1, 0.1, 0.6, 0.6]);
+      // with the pole put behind the bright star, that star stands still and the others go around it
+      const tele = { T: -15, S: 12, f: 35, cx: s.subj.x, cy: s.subj.y };
+      const still = without(tele);
+      const d = [(s.subj.x - 0.5) * 2.33, ((0.5 - s.subj.y) * 2.33) / 1.5, 1];
+      s.sky = { n: 'bg', pole: d.map(v => v / Math.hypot(...d)) };
+      const around = shot(tele);
+      s.sky = sky;
+      o.pole = [differ(around, still, [0.48, 0.47, 0.52, 0.53]), differ(shot(tele), still, [0.48, 0.47, 0.52, 0.53])];
+      const all = [0, 0, 1, 1];
+      o.loupe = [
+        differ(shot({ loupe: true }), shot({}), all) > 1,
+        differ(shot({ loupe: true, af: 'S' }), shot({ af: 'S' }), all) === 0,
+        differ(shot({ loupe: true }, { shot: true }), shot({}, { shot: true }), all) === 0
+      ];
+      o.others = [];
+      for (const k in Sim.scenes) {
+        if (k === 'stars') {
+          continue;
+        }
+        await Sim.load(k);
+        const x = Sim.look(Sim.make({ scene: k, mode: 'M', auto: false, T: -15, S: 0 }));
+        if (x.r.blind || x.b.trail || x.b.fo.lost || said(x, 'Stars').k) {
+          o.others.push(k);
+        }
+      }
+      return o;
+    });
+    const is = (l, test) => l.every(test);
+    ok('15 s, f/1.4 and ISO 3200 are right under the stars', Math.abs(r.good[0]) <= 1 && r.good[1] === 3 && r.good[2] === 1, r.good);
+    ok(
+      'the light meter does not reach that far: every automatic mode is much too dark, and the advice is M',
+      is(r.auto, v => v < -8) && is(r.meters, v => v < -8) && /M mode with a fixed ISO/.test(r.advice),
+      [r.auto, r.meters, r.advice]
+    );
+    ok(
+      'autofocus finds nothing, and the comment says what to do',
+      is(r.lost, v => v === true) && r.lostSays.v === 0 && /Focus by hand on a bright star/.test(r.lostSays.fix) && r.near === 0.5,
+      [r.lost, r.lostSays, r.near]
+    );
+    ok('without a tripod it is hopeless', r.hand === 0, r.hand);
+    ok(
+      'stars become lines about where the rule of thumb says',
+      is(r.rule, v => v > 0.75 && v < 1.3),
+      r.rule
+    );
+    ok(
+      'twice the time or twice the focal length makes twice the line, and a tripod changes nothing',
+      is(r.length.slice(0, 2), v => Math.abs(v - 2) < 0.02) && r.length[2] === 1,
+      r.length
+    );
+    ok('the comment names a time that works', r.trailSays.v === 0 && /At 35 mm use 10" or less/.test(r.trailSays.fix), r.trailSays);
+    ok('the sky turns and the land stays', r.sky > 0.2 && r.land === 0, [r.sky, r.land]);
+    ok('it turns around its pole', r.pole[0] < r.pole[1] / 4, r.pole);
+    ok(
+      'the magnifier works with manual focus only, and is never in the photo',
+      is(r.loupe, v => v),
+      r.loupe
+    );
+    ok('no other scene has any of this', !r.others.length, r.others);
   },
   async ui(p) {
     await studio(p, 'cafe');

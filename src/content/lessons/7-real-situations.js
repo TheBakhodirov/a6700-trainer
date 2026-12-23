@@ -433,6 +433,102 @@ export default {
       onPhone: 'Rest your phone against a railing and use night mode on a busy road.'
     },
     {
+      id: 'stars',
+      title: 'Stars and the Milky Way',
+      minutes: 6,
+      cards: [
+        `<p><b>Recipe:</b> tripod, M mode, the widest aperture, 10 to 20 seconds, ISO 1600 to 6400, manual focus on a star, 2 second self-timer.</p><p>Darkness matters more than the camera. Get far from town, on a night without a moon. Then take a <b>wide lens with a low f-number</b>: f/1.4 collects six times as much light as a kit zoom at f/3.5.</p>`,
+        {
+          w: 'cam',
+          text: '<p>In this darkness <b>autofocus finds nothing to hold on to</b>. Focus by hand: switch the magnifier on and turn the ring until the bright star is as small as it gets.</p>',
+          o: {
+            scene: 'stars',
+            dials: ['MF'],
+            modes: false,
+            toggles: ['loupe'],
+            cam: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0.8, f: 16 },
+            goal: {
+              text: 'Make every star a point.',
+              checks: [['Stars sharp', GOALS.sharp]],
+              fail: () => 'Every star is a soft disc, because the focus is too near. Turn the ring towards ∞.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>The earth turns, so the stars move on while the shutter is open. A tripod does not stop that. The rule of thumb for the a6700: <b>500 ÷ (1.5 × focal length)</b> seconds. At 35 mm that is about 10.</p>',
+          o: {
+            scene: 'stars',
+            dials: ['T', 'S'],
+            modes: false,
+            toggles: ['loupe'],
+            cam: { mode: 'M', auto: false, N: 3, T: -15, S: 12, tripod: true, af: 'M', mf: 0, f: 35, loupe: true },
+            goal: {
+              text: 'Turn the short lines back into points, and keep the photo bright.',
+              checks: [
+                ['Stars are points', GOALS.points],
+                ['Correct brightness', GOALS.bright]
+              ],
+              fail: x =>
+                !GOALS.points(x)
+                  ? 'The stars are still lines. Shorten the time to 10 seconds.'
+                  : x.r.off < 0
+                    ? 'The stars are points, but the photo is too dark. Raise the ISO.'
+                    : 'The stars are points, but the photo is too bright. Lower the ISO.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>f/3.5 for 20 seconds needs ISO 20000 here, and the hill is full of <b>noise</b>. Open the aperture and take the ISO down.</p>',
+          o: {
+            scene: 'stars',
+            dials: ['A', 'S'],
+            modes: false,
+            cam: { mode: 'M', auto: false, N: 11, T: -13, S: 23, tripod: true, af: 'M', mf: 0, f: 16 },
+            goal: {
+              text: 'The same brightness with much less noise.',
+              checks: [
+                ['ISO 3200 or lower', GOALS.clean],
+                ['Correct brightness', GOALS.bright]
+              ],
+              fail: x =>
+                !GOALS.clean(x)
+                  ? 'The ISO is still high. Every full stop of aperture cuts it in half.'
+                  : x.r.off < 0
+                    ? 'Too dark. Turn the aperture to a lower f-number first.'
+                    : 'Too bright. Lower the ISO further.'
+            }
+          }
+        },
+        `<p><b>Before you go</b></p><ul><li>Check when the moon rises and sets.</li><li>Practise manual focus and the self-timer at home. In the dark you find the buttons by touch.</li><li>Your eyes need about 20 minutes to get used to the dark. Dim your phone.</li><li>After the first photo, enlarge a star on the screen. Correct the focus, then take the rest.</li></ul>`
+      ],
+      quiz: [
+        [
+          'Autofocus hunts back and forth and never locks on the sky. You…',
+          ['Focus by hand on a bright star', 'Raise the ISO until it locks', 'Let it focus on the dark hill first'],
+          0,
+          'There is too little light for autofocus. Your eye and the magnifier do better.'
+        ],
+        [
+          'How long can you expose at 50 mm before stars become lines?',
+          ['About 2 seconds', 'About 7 seconds', 'About 30 seconds'],
+          1,
+          '500 ÷ (1.5 × 50) is a little under 7. A longer lens enlarges the movement too.'
+        ],
+        [
+          'Tripod, perfect focus, and still every star is a short line. What helps?',
+          ['A heavier tripod and no wind', 'SteadyShot switched on', 'A shorter shutter time'],
+          2,
+          'The camera stood still. The sky moved.'
+        ]
+      ],
+      onCamera:
+        'Switch to manual focus, then MENU → Focus → Focus Assistant → Focus Magnifier. For the self-timer: MENU → Shooting → Drive Mode. Switch SteadyShot off on the tripod.',
+      onPhone:
+        'On a clear night, lean your phone on something solid and photograph the sky in night mode. Look for stars that you could not see yourself.'
+    },
+    {
       id: 'low',
       title: 'Low light indoors',
       minutes: 4,

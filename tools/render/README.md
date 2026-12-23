@@ -18,6 +18,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `harbour.py` | makes the harbour's water: takes the lamps' streaks and rays out of the panorama, and tilts its mirror image with computed ripples |
 | `falls.py` | makes the waterfall's water: strands and drops that move along a hand-drawn flow, and waves on the pool |
 | `kana.py` | takes one moment out of a walk through the market, with the head turned if you like |
+| `skyline.py` | cuts the land off a night sky, and takes satellites and grain out between the stars |
 | `pictures.py` | reads renders, applies the tone curve, writes WebP |
 | `pack.py` | joins a scene's renders into one pack |
 | `pack_sets.py` | the small sets: portrait walk, lamp, times of day, gull, framing game |

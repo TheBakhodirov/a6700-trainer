@@ -4,6 +4,7 @@ import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { resolveExposure } from './exposure.js';
 import { clampToView, cropOf, depthAt, inFrame, layerAt, mainSubject, moves, viewToPicture } from './framing.js';
+import { beyondReach } from './night.js';
 
 /* Where autofocus looks: {x, y, q: inverse distance, eye: recognition took over, k: the named thing it landed on}.
    Like the camera, it prefers an object to the gaps around it, unless something else stands in front. */
@@ -47,7 +48,7 @@ function aimAutofocus(c) {
   return { x, y, k, q: k && (zone || away(M[k]) < (M[k].r || 0.07)) ? s.zmin / M[k].z : d || main };
 }
 export function focusOf(c) {
-  // returns {q: inverse distance, x,y in picture, eye, k, moved}
+  // returns {q: inverse distance, x,y in picture, eye, k, moved, lost}
   const s = SCENES[c.scene];
   if (c.af === 'M') {
     const m = c.mf == null ? 0.5 : c.mf;
@@ -57,6 +58,9 @@ export function focusOf(c) {
     return { q: stop ? s.zmin / n : q, manual: true, close: stop };
   }
   const a = aimAutofocus(c);
+  if (beyondReach(c)) {
+    return { x: a.x, y: a.y, q: 1, lost: true };
+  } // too dark: it searches from far to near and gives up at the near end
   const on = a.eye || a.k ? null : layerAt(c.scene, a.x, a.y, c.pose, [c.mx, c.my, c.ms]);
   if (
     s.move &&
