@@ -1585,11 +1585,10 @@ export function mountCamera(host, o) {
       run++;
       clearTimeout(backT);
       fs = 0;
-      const left = Sim.scenes[c.scene].lens; // a close-up scene brings its own lens, which stays there unless you chose it yourself
-      const was = c.lens === left && c.lens !== progress.set.lens ? null : c.lens;
+      const { mode } = c;
       Object.assign(c, p);
       if (p.scene) {
-        const lens = p.lens || (quick && !o.goal && progress.set.lens) || Sim.scenes[p.scene].lens || was;
+        const { lens } = c;
         c = Sim.make(
           Object.assign(
             {},
@@ -1615,8 +1614,7 @@ export function mountCamera(host, o) {
               lt: 0,
               ct: 0
             },
-            p,
-            { lens }
+            p
           )
         );
         if (Sim.realLenses[lens] && c.lens !== lens) {
@@ -1627,7 +1625,7 @@ export function mountCamera(host, o) {
       }
       stopPicking();
       frozen = null;
-      cur = p.mode ? freeDial(c.mode) : cur;
+      cur = c.mode === mode ? cur : freeDial(c.mode);
       el.classList.remove('done');
       $('.osd .t', el).style.visibility = '';
       $('.vf', el).classList.remove('z');

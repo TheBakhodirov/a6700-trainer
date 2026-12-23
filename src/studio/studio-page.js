@@ -14,6 +14,7 @@ import { gainXp } from '../progress/points.js';
 import { countUp, progress } from '../progress/store.js';
 import { ROLL_MAX, addPhoto, keepsakes, photoRoll, redevelop } from './album.js';
 import { liveStep } from './living-scenes.js';
+import { forgetSettings, giveBack, lend, newCamera, noteChanges, yourSettings } from './own-settings.js';
 import { dailyDone, dailyPhoto } from './photo-of-the-day.js';
 import { viewPhoto } from './photo-viewer.js';
 import { notYet, reviewWords } from './review-words.js';
@@ -78,8 +79,7 @@ export function studioPage(bid) {
   const place =
     (mine && Object.keys(Sim.scenes).find(k => inStudio(Sim.scenes[k]) && !Sim.scenes[k].macro && Sim.fitsScene(mine.id, k))) || 'portrait';
   freeShooting = 0;
-  const start = () =>
-    b ? Object.assign({}, b.cam) : A ? Object.assign({}, A.cam) : Object.assign({ mode: 'A', N: 6 }, mine ? { lens: mine.id } : null);
+  const own = yourSettings();
   const K = mountCamera(sec, {
     scene: b ? b.s : A ? A.s : mine && !Sim.fitsScene(mine.id, 'portrait') ? place : 'portrait',
     groups: true,
@@ -89,12 +89,20 @@ export function studioPage(bid) {
     liveW: 640,
     step,
     dials: ['A', 'T', 'S', 'EC', 'WB'],
-    cam: start(),
+    cam: b ? b.cam : A ? A.cam : own,
+    onChange: x => noteChanges(x.c),
     goal: goal(),
     onBuild: () => lastPic(),
     onShot(x, ok, sh) {
       shot(x, ok, sh);
     }
+  });
+  lend(K.cam);
+  cleanups.push(() => {
+    if (!b && !A) {
+      giveBack(K.cam);
+    }
+    setTimeout(() => $('.stu') || forgetSettings());
   });
   const el = K.el;
   const note = $('.note', el);
@@ -209,11 +217,13 @@ export function studioPage(bid) {
     const d = $('.dy', el);
     if (d) {
       d.onclick = () => {
+        giveBack(K.cam);
         b = null;
         A = P0;
         setAddress('studio');
         K.goal(goal());
-        K.set(Object.assign({ scene: A.s, bias: null }, A.cam));
+        K.set(Object.assign({ scene: A.s, bias: null }, newCamera({ scene: A.s }), A.cam));
+        lend(K.cam);
         refresh();
       };
     }
@@ -239,6 +249,7 @@ export function studioPage(bid) {
       list: list || photoRoll,
       back,
       use: q => {
+        giveBack(K.cam);
         leave(
           Object.assign(Sim.make(q.c), {
             // make: an older photo knows nothing of metering and drive modes, and must not take those that the camera has now
@@ -344,6 +355,9 @@ export function studioPage(bid) {
     A = null;
     K.goal(null);
     K.set(Object.assign({ bias: null, subj: null }, p));
+    if (p.scene) {
+      lend(K.cam);
+    }
     refresh();
     setAddress('studio');
   }; // the address must change too, or the same brief could not be opened again
@@ -360,7 +374,8 @@ export function studioPage(bid) {
       x =>
         (x.onclick = () => {
           const k = x.dataset.s;
-          leave({ scene: k });
+          const o = giveBack(K.cam);
+          leave(Object.assign({ scene: k }, o, { lens: progress.set.lens || Sim.scenes[k].lens || o.lens })); // a close-up scene brings its own lens
           $(`.sc[data-s="${k}"]`, s).focus({ preventScroll: true });
           const v = vf.getBoundingClientRect();
           const sb = $('.shut', el).getBoundingClientRect();
