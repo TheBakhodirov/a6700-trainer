@@ -533,7 +533,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'SteadyShot gives your hands about three stops. At 50 mm that is not enough for 1/8, at 16 mm it is. Zoom out and use S mode at 1/8. The lens closes to about f/16 by itself.'
+    h: 'SteadyShot gives your hands about three stops. At 50 mm that is not enough for 1/8, at 16 mm it is. Zoom out and use S mode at 1/8. Dark rocks fool the meter, so set compensation to −1.'
   },
   {
     id: 'b40',

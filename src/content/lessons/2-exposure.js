@@ -220,7 +220,9 @@ export default {
                   ? 'Go slower, to 1 second or more.'
                   : !GOALS.steady(x)
                     ? 'The rocks shook too. Put it on a tripod.'
-                    : 'Too bright: the aperture cannot close any further. Add the ND filter.'
+                    : x.c.nd
+                      ? 'Too bright even with the filter. Go a little faster.'
+                      : 'Too bright: the aperture cannot close any further. Add the ND filter.'
             }
           }
         },

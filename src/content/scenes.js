@@ -234,9 +234,9 @@ export const SCENES = {
     bias: -3,
     wbm: { '-6': -7, '-4': -5, '-1': -2.6, 0: -1, 2: -0.6, 4: 0.6 },
     subj: { n: 'the waterfall', x: 0.6, y: 0.53, z: 14.4 },
-    trap: { x: 0.94, y: 0.88, z: 1.75 },
+    trap: { x: 0.94, y: 0.88, z: 1.78 },
     subs: {
-      fern: { n: 'the fern', x: 0.9, y: 0.78, z: 2, r: 0.07 }
+      fern: { n: 'the fern', x: 0.9, y: 0.78, z: 2.13, r: 0.07 }
     },
     water: { pool: [-4, 1.5], fall: [-10, -6, -3, 0] },
     looks: [

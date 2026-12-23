@@ -121,7 +121,7 @@ export function reviewWords(x, sh) {
   if (main && s.moment && c.pose === s.moment[0] && sharp) {
     W.push(s.moment[1]);
   }
-  if (main && s.looks) {
+  if (main && s.looks && by('Focus')) {
     // Drops, flow and silk are three good photos of the same water, so the comment names the one it sees
     W.push(s.looks.find(([time]) => x.r.Tv <= time)[1]);
   }
