@@ -238,7 +238,7 @@ mountCamera(host, {
 
 ### Short message
 
-`toast('Saved')` for things that worked by themselves. Never for an error that needs an action: put that where the action is, in `role="alert"`.
+`toast('Saved')` for things that worked by themselves. Never for an error that needs an action: put that where the action is, in `role="alert"`. It stands over the navigation, so it covers neither a photo nor a shutter button (`node tests/fit.js message`). Two lines fit on a phone, that is about 70 letters.
 
 ### Icons
 

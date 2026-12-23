@@ -43,8 +43,11 @@ fit 820 1180
 fit 390 844
 fit 390 664
 fit briefs
+fit message
 contrast light
 contrast dark
+contrast light phone
+contrast dark phone
 tap
 off
 flow les0-26

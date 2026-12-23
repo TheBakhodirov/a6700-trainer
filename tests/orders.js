@@ -195,6 +195,171 @@ await go({ n: 'orders, a lesson', ...size, hash: '#lesson-action' }, async (p, e
   ok('no page errors', !errs.length, errs);
 }).catch(failed);
 
+/* What you set yourself stays from scene to scene. What came with a brief, the photo of the day, an old photo or a scene goes with it. */
+await go({ n: 'orders, whose settings', ...size }, async (p, errs) => {
+  await p.evaluate(() => {
+    countUp('shot'); // not the first visit, so the Studio opens with the photo of the day
+    const draw = Sim.draw;
+    Sim.draw = (cv, c, o) => {
+      window.drawn = c;
+      return draw(cv, c, o);
+    };
+    location.hash = '';
+    location.hash = 'studio';
+  });
+  const ready = id =>
+    p.waitForFunction(id => Sim.isLoaded(id) && window.drawn?.scene === id && !document.querySelector('.stu .msg').textContent, id);
+  const scene = async id => {
+    await p.click(`.sc[data-s=${id}]`);
+    await ready(id);
+  };
+  const brief = async id => {
+    await p.evaluate(id => (location.hash = 'brief-' + id), id);
+    await ready(await p.evaluate(id => BRIEFS.find(b => b.id === id).s, id));
+  };
+  const chip = async (tab, name) => {
+    await p.click(`.stu .ctl .tabs button:text-is("${tab}")`);
+    await p.click(`.stu .chip:text-is("${name}")`);
+  };
+  const is = async (what, want) => {
+    await p.waitForTimeout(250);
+    const now = await p.evaluate(keys => Object.fromEntries(keys.map(k => [k, window.drawn[k]])), Object.keys(want));
+    ok(what, JSON.stringify(now) === JSON.stringify(want), now);
+  };
+  const stars = await p.evaluate(() => BRIEFS.find(b => b.s === 'stars' && b.cam.af === 'M').id);
+  const begun = { mode: 'M', T: -12, af: 'M', tripod: true };
+  await ready(await p.evaluate(() => dailyPhoto().s));
+
+  await brief(stars);
+  await is('the stars begin on a tripod with manual focus', begun);
+  await scene('cafe');
+  await is('the next scene has neither', { mode: 'A', auto: true, af: 'S', tripod: false });
+
+  await brief(stars);
+  await chip('Focus', 'AF-C');
+  await chip('Lens', 'Tripod');
+  await chip('Lens', 'Tripod');
+  await scene('cafe');
+  await is('what you chose in the brief stays, also when it is the same again', { af: 'C', tripod: true });
+
+  await chip('Focus', 'Manual');
+  await chip('Lens', '3 stops');
+  await scene('portrait');
+  await is('your manual focus and your filter go along to another scene', { af: 'M', tripod: true, nd: 3 });
+  await brief('b1');
+  await is('a brief begins with a new camera', { af: 'S', tripod: false, nd: 0 });
+  await scene('cafe');
+  await is('after it you get your settings back', { af: 'M', tripod: true, nd: 3 });
+  await p.click('.stu .dy');
+  await ready(await p.evaluate(() => dailyPhoto().s));
+  await is('so does the photo of the day', { mode: 'P', af: 'S', tripod: false, nd: 0 });
+  await p.click('.stu .fr');
+  await is('shooting freely in the same scene changes nothing', { mode: 'P', af: 'S', tripod: false, nd: 0 });
+  await scene(await p.evaluate(() => (dailyPhoto().s === 'cafe' ? 'portrait' : 'cafe')));
+  await is('and the next scene brings yours back', { mode: 'A', af: 'M', tripod: true, nd: 3 });
+
+  // an old photo
+  await p.evaluate(() => {
+    const cfg = Sim.make({ scene: 'sea', mode: 'S', T: 6, nd: 6, af: 'C', lens: 'kit' });
+    const x = Sim.look(cfg);
+    addPhoto({ cfg, x, img: 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=', stars: 3, exif: 'test' });
+    location.hash = 'today';
+  });
+  await p.waitForFunction(() => !document.querySelector('.stu'));
+  await p.evaluate(() => (location.hash = 'studio'));
+  await p.waitForSelector('.roll button');
+  await scene('cafe');
+  await is('a Studio that was left begins with a new camera', { af: 'S', tripod: false, nd: 0 });
+  await p.click('.roll button');
+  await p.click('.view button:has-text("Use these settings")');
+  await ready('sea');
+  await is('an old photo brings its settings', { mode: 'S', T: 6, nd: 6, af: 'C', lens: 'kit' });
+  await scene('cafe');
+  await is('and takes them away again', { mode: 'A', nd: 0, af: 'S', lens: 'prime' });
+
+  // the lens
+  const lens = async id => {
+    await p.click('.stu .ctl .tabs button:text-is("Lens")');
+    await p.selectOption('.stu [data-f=real]', id);
+  };
+  await lens('kit');
+  await scene('bloom');
+  await is('the butterfly brings the macro lens', { lens: 's105' });
+  await scene('portrait');
+  await is('after it you have your zoom again', { lens: 'kit' });
+  await scene('bloom');
+  await lens('zoom28');
+  await scene('portrait');
+  await is('a lens that you chose there goes along', { lens: 'zoom28' });
+  await lens('p70350');
+  await scene('stars');
+  await is('a real lens that does not fit stays in the bag', { lens: 'prime' });
+  await scene('lookout');
+  await is('and comes back where it fits', { lens: 'p70350' });
+  await lens('prime');
+  ok('no page errors', !errs.length, errs);
+}).catch(failed);
+
+/* A phone is turned sideways and back, more than once: the picture stays at the top, whatever is shown. Whoever reads the briefs further down is left alone. */
+for (const [w, h] of [
+  [390, 844],
+  [844, 390]
+]) {
+  await go({ n: `orders, turned from ${w}x${h}`, w, h, touch: true, hash: '#studio' }, async (p, errs) => {
+    const turn = async () => {
+      const { width, height } = p.viewportSize();
+      await p.setViewportSize({ width: height, height: width });
+      await p.waitForTimeout(350);
+    };
+    const place = () =>
+      p.evaluate(() => {
+        const v = document.querySelector('.stu .vf').getBoundingClientRect();
+        const bar = document.querySelector('#top');
+        const from = getComputedStyle(bar).position === 'static' || document.querySelector('.shoot') ? 0 : bar.offsetHeight;
+        return v.top >= from - 1 && v.top < from + 3 && v.bottom <= innerHeight + 1
+          ? ''
+          : `${innerWidth}x${innerHeight} at ${Math.round(v.top)}`;
+      });
+    const turns = async what => {
+      const wrong = [];
+      for (let i = 0; i < 4; i++) {
+        await turn();
+        wrong.push(await place());
+      }
+      ok('turned: ' + what, !wrong.some(Boolean), wrong);
+    };
+    const ready = () => p.waitForFunction(() => !document.querySelector('.stu .msg').textContent);
+    await ready();
+    await turns('the photo of the day');
+    await p.click('.stu .shut');
+    await turns('a photo that was just taken');
+    await p.waitForFunction(() => !document.querySelector('.stu .done'));
+    await p.click('.stu .last');
+    await p.waitForSelector('.view[open]');
+    await turns('an open photo');
+    await p.keyboard.press('Escape');
+    ok('turned: and after it is closed', !(await place()), await place());
+    await p.evaluate(() => delete Element.prototype.requestFullscreen); // as on an iPhone. This browser cannot be turned in its own full screen
+    await p.click('.stu .fsb');
+    await turns('the whole screen');
+    await p.click('.stu .fsb');
+    ok('turned: and back from the whole screen', !(await place()), await place());
+    await p.evaluate(() => (location.hash = 'brief-b4'));
+    await p.waitForFunction(() => document.querySelector('.briefs [aria-current]'));
+    await ready();
+    await turns('a brief');
+    await p.selectOption('.stu [data-f=drive]', 'hi', { force: true });
+    await p.click('.stu .shut');
+    await p.waitForSelector('.pick');
+    await turns('the choice of a burst');
+    await p.evaluate(() => document.querySelector('.briefs a:nth-child(9)').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await p.waitForTimeout(100);
+    await turn();
+    ok('turned: whoever reads the briefs is not taken back to the camera', await place());
+    ok('no page errors', !errs.length, errs);
+  }).catch(failed);
+}
+
 /* With less movement nobody turns the head. So a photo of the day that asks for the look begins with it. */
 await go({ n: 'orders, less movement', ...size, calm: true }, async (p, errs) => {
   const never = await p.evaluate(() => {

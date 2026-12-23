@@ -1,5 +1,6 @@
 // node fit.js <width> <height>: while any control is used, the whole picture must stay in view and nothing may cover the control. Studio, one lesson of every kind with a picture.
 // node fit.js briefs: in every brief the picture, one dial and the shutter button are on the screen of a phone together, also after the longest comment.
+// node fit.js message: a short message covers neither the picture nor the shutter button, in the Studio, in its whole screen and in a lesson, in all sizes.
 import { go } from './lib.js';
 
 const w = +process.argv[2] || 1280;
@@ -251,7 +252,112 @@ async function controls(p) {
   console.log(bad ? bad + ' FAILED' : 'all fine');
 }
 
-const all = process.argv[2] === 'briefs';
-go(all ? { n: 'fit briefs', w: 390, h: 640, touch: true } : { n: `fit ${w}x${h}`, w, h, touch: w < 700 }, all ? briefs : controls).catch(
-  e => console.log('FAIL', e.message.slice(0, 300))
-);
+/* Puts a message on the screen and says what it hides. What the navigation of a phone covers anyway does not count. */
+function hidden(text) {
+  const bar = document.querySelector('#nav').getBoundingClientRect();
+  const low = bar.top > innerHeight / 2 && !document.querySelector('.shoot') ? bar.top : innerHeight;
+  const e = document.querySelector('#toast');
+  const place = q => {
+    const b = q.getBoundingClientRect();
+    return { left: b.left, right: b.right, top: b.top, bottom: Math.min(b.bottom, q === e ? innerHeight : low), all: b.bottom };
+  };
+  const button = document.querySelector('.cam .shut');
+  const before = JSON.stringify([place(button), place(document.querySelector('.cam .vf'))]);
+  e.textContent = text;
+  const off = JSON.stringify(place(e));
+  e.classList.add('on');
+  const t = place(e);
+  const out = [];
+  if (off !== JSON.stringify(t) || before !== JSON.stringify([place(button), place(document.querySelector('.cam .vf'))])) {
+    out.push('something moves');
+  }
+  if (t.left < 0 || t.top < 0 || t.right > innerWidth || t.all > innerHeight) {
+    out.push('it is not whole on the screen');
+  }
+  for (const q of ['.cam .vf', '.cam .shut']) {
+    const b = place(document.querySelector(q));
+    if (Math.min(t.right, b.right) - Math.max(t.left, b.left) > 0.5 && Math.min(t.bottom, b.bottom) - Math.max(t.top, b.top) > 0.5) {
+      out.push(`it covers ${q} by ${Math.round(Math.min(t.bottom, b.bottom) - Math.max(t.top, b.top))} px`);
+    }
+  }
+  e.classList.remove('on');
+  return out;
+}
+
+async function message(p) {
+  const texts = ['+20 XP, brief finished', 'Compensation is not used in M with a fixed ISO. Set ISO to AUTO.'];
+  const sizes = [
+    ...PHONES,
+    [320, 568],
+    [375, 553],
+    [430, 932],
+    [568, 320],
+    [932, 430],
+    [820, 1180],
+    [834, 1194],
+    [1024, 768],
+    [1920, 1080]
+  ];
+  let bad = 0;
+  await p.evaluate(() => {
+    delete Element.prototype.requestFullscreen; // as on an iPhone. The window could not change its size in the browser's own full screen
+    document.querySelector('#toast').style.transition = 'none';
+  });
+  const look = async where => {
+    for (const [width, height] of sizes) {
+      await p.setViewportSize({ width, height });
+      await p.evaluate(() => {
+        const button = document.querySelector('.cam .shut');
+        const low = document.querySelector('#nav').getBoundingClientRect().top;
+        if (!document.querySelector('.stu')) {
+          // the worst place for it: just above the lower edge, or the navigation of a phone
+          scrollBy({ top: button.getBoundingClientRect().bottom - (low > innerHeight / 2 ? low : innerHeight), behavior: 'instant' });
+        }
+      });
+      for (const text of texts) {
+        const wrong = await p.evaluate(hidden, text);
+        if (wrong.length) {
+          bad++;
+          console.log('NOT OK', `${width}x${height}`, where, wrong.join(', '));
+        }
+      }
+    }
+  };
+  const open = async hash => {
+    await p.evaluate(hash => (location.hash = hash), hash);
+    await p.waitForSelector('.cam .shut');
+    await p.waitForTimeout(400);
+  };
+  for (const page of ['studio', 'brief-b4']) {
+    await open(page);
+    await look(page);
+    await p.click('.fsb');
+    await look(page + ', whole screen');
+    await p.click('.fsb');
+  }
+  const [id, i] = await p.evaluate(() => {
+    const l = LESSONS.find(l => l.cards.some(c => c.w === 'cam' && !c.o.noShot));
+    return [l.id, l.cards.findIndex(c => c.w === 'cam' && !c.o.noShot)];
+  });
+  await p.evaluate(([id, i]) => localStorage.setItem(STORE_KEY + '.at', JSON.stringify({ id, i, r: 0, a: {} })), [id, i]);
+  await open('lesson-' + id);
+  await look('lesson');
+  // in the browser's own full screen the message is there, too
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await p.reload();
+  await open('studio');
+  await p.click('.fsb');
+  await p.waitForFunction(() => document.fullscreenElement);
+  if (!(await p.evaluate(() => document.fullscreenElement.contains(document.querySelector('#toast'))))) {
+    bad++;
+    console.log('NOT OK', 'the full screen of the browser leaves the message behind');
+  }
+  console.log(bad ? bad + ' FAILED' : 'all fine');
+}
+
+const CHECKS = { briefs, message };
+const named = CHECKS[process.argv[2]];
+go(
+  named ? { n: 'fit ' + process.argv[2], w: 390, h: 640, touch: true } : { n: `fit ${w}x${h}`, w, h, touch: w < 700 },
+  named || controls
+).catch(e => console.log('FAIL', e.message.slice(0, 300)));

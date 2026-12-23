@@ -501,6 +501,11 @@
   html:has(.stu) #top {
     position: static;
   }
+  html:has(.stu) #toast {
+    top: auto;
+    bottom: calc(3px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 0);
+  }
 }
 /* A low screen has one place for words. The task, its checks and the comment on the photo take turns there, and it is as high as the highest of them, so nothing below it moves.
    First stands the task. The first touch of a control brings the checks, a photo brings the comment (.says). */
@@ -599,8 +604,35 @@ html.shoot .stu .note {
     grid-template-areas: 'v c' 'n c';
   }
 }
+/* Here is no navigation. The short message stands at the lower end of the place for words: under the picture, or beside it on a phone held sideways. */
 html.shoot #toast {
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  color-scheme: dark; /* like everything around it */
+  top: auto;
+  bottom: 8px;
+  left: calc(50vw - 220px);
+  transform: translate(-50%, 0);
+  max-width: calc(100vw - 456px);
+}
+@media (max-width: 900px) and (min-height: 541px) {
+  html.shoot #toast {
+    top: min(100vw / 1.5 + 91px + env(safe-area-inset-top), 100vh - 8px);
+    bottom: auto;
+    left: 50%;
+    transform: translate(-50%, -100%);
+    width: calc(100vw - 16px);
+    max-width: none;
+  }
+}
+@media (max-height: 540px) {
+  html.shoot #toast {
+    top: 90px;
+    bottom: auto;
+    right: calc(8px + env(safe-area-inset-right));
+    left: auto;
+    transform: translate(0, -100%);
+    width: calc(max(248px, 100vw - 150vh) - 16px);
+    max-width: none;
+  }
 }
 @media (max-width: 900px) and (min-height: 541px) {
   html.shoot .stu .cam {
