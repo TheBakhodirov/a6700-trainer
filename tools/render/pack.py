@@ -1,0 +1,272 @@
+"""Make scenes/<id>.js from the layers in rs/<id>. python pack2.py <id> ...   Settings per scene are in P."""
+
+import sys
+import json
+import glob
+import os
+import numpy as np
+import cv2
+from pictures import load, webp, uri, dilate, enc, srgb, lum, box3
+from PIL import Image
+
+S = os.environ.get('TRAINER_RENDER', os.path.abspath('render-work'))
+RS = S + '/rs/'
+OUT = S + '/packs/'
+# id: layers (a list inside = poses of one layer), mid: brightness of the scene (log average) or (layer, median)
+P = {
+    'cafe': dict(l=['bg', 'table', 'flowers', 'camera', 'cup'], mid=0.10),
+    'portrait': dict(l=['bg', 'table', ['dog', 'dogb', 'dogc']], mid=0.20),
+    'night': dict(l=['bg', 'lantern'], mid=0.075),
+    'birthday': dict(l=['bg', 'guest', 'cake'], mid=0.10),
+    'window': dict(l=['bg', 'table', 'plant', 'cup'], mid=('plant', 0.15)),
+    'pet': dict(l=['bg', 'ball', 'dog', 'near'], mid=0.20),
+    'fox': dict(l=['bg', ['gull', 'gullb', 'gullc'], 'near'], mid=0.22),
+    'sea': dict(l=['bg'], mid=0.14),
+    'lookout': dict(l=['bg', 'raven', ['owl', 'owla']], mid=0.20),
+    'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16),
+    'close': dict(l=['table', 'watch'], mid=0.17),
+}
+GRADE = {
+    'pet': {'dog': (1.18, 1.05, (1, 1, 1))},
+    'lookout': {
+        'bg': (1.42, 1.22, (1.03, 1, 0.93)),
+        'owl': (1.35, 1.15, (1.05, 1, 0.86)),
+        'owla': (1.35, 1.15, (1.05, 1, 0.86)),
+        'raven': (1.5, 0.8, (0.80, 0.76, 0.70)),
+    },
+}
+for i in range(8):
+    P['walk%d' % i] = dict(l=['bg', 'bust'], mid=0.20)
+g3 = lambda im, s: cv2.GaussianBlur(im, (0, 0), s)
+
+
+def tiles(name, l):
+    r = []
+    bg = os.path.exists(f'{RS}{name}/{l}_0.npz')
+    for k in range(9):
+        f = f'{RS}{name}/{l}_{k}'
+        if bg and os.path.exists(f + '.npz'):
+            d = np.load(f + '.npz')
+            c = d['c']
+            r.append((c, np.ones(c.shape[:2], 'f4'), 1 / d['q'], d['t'], 1))
+        elif not bg and os.path.exists(f + '.exr'):
+            c, a, z = load(f + '.exr')
+            r.append((c, a, z, np.load(f + '_t.npy'), 0))
+    return r
+
+
+def over(name, layers, T):
+    """the whole picture at zoom 1"""
+    c0 = T[layers[0]][0]
+    H, W = c0[0].shape[:2]
+    o = c0[0].copy()
+    for l in layers[1:]:
+        c, a, z, t, _ = T[l][0]
+        U = (((np.arange(W) + 0.5) / W - t[0]) * t[2] + 0.5) * c.shape[1] - 0.5
+        V = (((np.arange(H) + 0.5) / H - t[1]) * t[2] + 0.5) * c.shape[0] - 0.5
+        X, Y = np.meshgrid(U.astype('f4'), V.astype('f4'))
+        s = c.shape[1] / W * t[2]
+        if s > 1.5:
+            c, a = [cv2.blur(x, (int(round(s)),) * 2) for x in (c, a)]
+        rm = lambda x: cv2.remap(x, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        o = rm(c) + (1 - rm(a)[..., None]) * o
+    return o
+
+
+def water(c, q):
+    """what the pier looks like after 1/2 s and after 30 s: waves average out along the water, clouds drift"""
+    H, W = q.shape
+    y = np.arange(H)[:, None] * np.ones((1, W))
+    hz = float(os.environ.get('HZ', '.452')) * H
+    plane = np.maximum(y - hz, 0) / H  # inverse distance of flat water grows with the depth below the horizon
+    m = (y > hz + 0.05 * H) & (y < 0.98 * H)
+    A = q[m] / np.maximum(plane[m], 1e-3)
+    k = np.median(A)
+    post = (q > k * plane * 1.12 + 0.004) & (y > 0.3 * H)
+    post = cv2.dilate(post.astype('u1'), np.ones((5, 5))).astype('f4')
+    return post, hz
+
+
+def pack(name):
+    p = P[name]
+    flat = [x for l in p['l'] for x in ([l] if isinstance(l, str) else l)]
+    T = {l: tiles(name, l) for l in flat}
+    first = [l if isinstance(l, str) else l[0] for l in p['l']]
+    comp = over(name, first, T)
+    mid = p['mid']
+    g = (
+        (mid[1] / np.median(lum(T[mid[0]][0][0])[T[mid[0]][0][1] > 0.95]))
+        if isinstance(mid, tuple)
+        else mid / np.exp(np.mean(np.log(np.clip(lum(comp), 1e-4, None))))
+    )
+    g = float(g) * float(os.environ.get('GAIN', '1'))
+    near = []
+    for l in first:
+        c, a, z, t, b = T[l][0]
+        near.append(float(np.percentile(z[a > 0.5], 0.1)))
+    # contrast around the layer's own middle, colour strength and tint: {layer: (contrast, saturation, (r,g,b))}
+    for l, (co, sa, tn) in GRADE.get(name, {}).items():
+        m = None
+        for k, (c, al, z, t, b_) in enumerate(T[l]):
+            un = c / np.maximum(al, 1e-4)[..., None]
+            L = np.maximum(lum(un), 1e-5)
+            if m is None:
+                sel = (al > 0.9) & (z < 1e4) & ((np.arange(al.shape[0])[:, None] > al.shape[0] * 0.5) if b_ else True)
+                m = float(np.exp(np.mean(np.log(L[sel]))))
+            w = np.clip(1.6 - L / m / 2.5, 0, 1)
+            L2 = m * np.power(L / m, 1 + (co - 1) * w)
+            g_ = np.where(
+                al[..., None] > 1e-4,
+                (L2[..., None] + (un * (L2 / L)[..., None] - L2[..., None]) * (1 + (sa - 1) * w[..., None])) * np.array(tn),
+                0,
+            )
+            T[l][k] = (np.maximum(g_, 0).astype('f4') * al[..., None], al, z, t, b_)
+    if name == 'lookout':  # the posts stand in the grass of the slope: the ground hides their feet, with a ragged edge
+        rng = np.random.default_rng(4)
+        for l in flat[1:]:
+            for k, (c, al, z, t, b_) in enumerate(T[l]):
+                H, W = al.shape
+                zo = float(np.median(z[al > 0.9]))
+                old = al.copy()
+                X, Y = np.meshgrid((((np.arange(W) + 0.5) / W - 0.5) / t[2] + t[0]), (((np.arange(H) + 0.5) / H - 0.5) / t[2] + t[1]))
+                g_ = T['bg'][1]
+                q = g_[2]
+                h_, w_ = q.shape
+                tt = g_[3]
+                zb = cv2.remap(
+                    q.astype('f4'),
+                    (((X - tt[0]) * tt[2] + 0.5) * w_).astype('f4'),
+                    (((Y - tt[1]) * tt[2] + 0.5) * h_).astype('f4'),
+                    cv2.INTER_LINEAR,
+                    borderMode=cv2.BORDER_REPLICATE,
+                )
+                hid = (zb < zo * 0.985) & (np.arange(H)[:, None] > H * 0.3)
+                row = np.where(hid.any(0), hid.argmax(0), H + 999)
+                w = 0.15 / zo / 1.55 * 10 * W / 10 * t[2] / 1.5
+                al = al * (np.arange(H)[:, None] < row[None])
+                foot = int(np.median(row))
+                if foot < H + 400:
+                    for _ in range(int(W / w * 60)):
+                        x = rng.uniform(0, W)
+                        hh = max(3, w * rng.uniform(0.3, 1.7))
+                        s_ = w * rng.uniform(0.02, 0.04)
+                        lean = rng.uniform(-0.3, 0.3) * w
+                        for j in range(0, int(hh)):
+                            xx = x + lean * (j / hh) ** 1.6
+                            r = s_ * (1 - j / hh) + 0.3
+                            i0, i1 = int(max(0, xx - r - 1)), int(min(W, xx + r + 2))
+                            yy = foot - j
+                            if 0 <= yy < H and i1 > i0:
+                                al[yy, i0:i1] *= 1 - np.clip(r + 0.5 - np.abs(np.arange(i0, i1) - xx), 0, 1)
+                print('  ', l, k, 'z', round(zo, 1), 'post', round(w), 'px foot', foot, 'of', H)
+                c = c * np.where(old > 1e-4, al / np.maximum(old, 1e-4), 0)[..., None]
+                T[l][k] = (c, al, z, t, b_)
+    zmin = round(min(near) * 0.98, 3)
+    tot = 0
+    o = {'zmin': zmin, 'layers': []}
+    for l in p['l']:
+        poses = []
+        for n in ([l] if isinstance(l, str) else l):
+            ts = []
+            for k, (c, a, z, t, b) in enumerate(T[n]):
+                H, W = a.shape
+                q = np.where(z > 1e5, 0, np.clip(zmin / np.maximum(z, 1e-3), 0, 1)).astype('f4')
+                solid = l == p['l'][0]
+                ok = a > 0.4
+                if not solid:  # leave out the empty border; keep a margin
+                    ys, xs = np.where(a > 0.004)
+                    x0, x1, y0, y1 = max(0, xs.min() - 6), min(W, xs.max() + 7), max(0, ys.min() - 6), min(H, ys.max() + 7)
+                    whole = x0 > 0 and y0 > 0 and x1 < W and y1 < H
+                    free = [int(x0 > 0), int(y0 > 0), int(x1 < W), int(y1 < H)]
+                    # keep the 3:2 shape so that a tile needs only one zoom number
+                    fr = min(1, max((x1 - x0) / W, (y1 - y0) / H))
+                    cw, ch = int(np.ceil(fr * W)), int(np.ceil(fr * H))
+                    x0 = min(max(0, (x0 + x1 - cw) // 2), W - cw)
+                    y0 = min(max(0, (y0 + y1 - ch) // 2), H - ch)
+                    t = np.array([t[0] + ((x0 + cw / 2) / W - 0.5) / t[2], t[1] + ((y0 + ch / 2) / H - 0.5) / t[2], t[2] * W / cw])
+                    c, a, q, ok = [x[y0 : y0 + ch, x0 : x0 + cw] for x in (c, a, q, ok)]
+                    H, W = a.shape
+                    q = dilate(np.repeat((q * ok)[..., None], 3, -1), ok.astype('f4'))[..., 0]
+                    cc = dilate(c * g, a, t=0.02)
+                else:
+                    whole = 0
+                    free = 0
+                    cc = c * g
+                lo, hi = float(q[ok].min()), float(q[ok].max())
+                lo = max(0, lo - 0.002) if lo > 0.01 else 0
+                hi = min(1, hi + 0.002)
+                sc = min(1, 1620 / W) if not (name == 'lookout' and n.startswith('owl') and k == 1) else min(1, 1800 / W)
+                sz = (max(2, int(W * sc)), max(2, int(H * sc)))
+                e = np.clip(enc(cc) * 255 + 0.5, 0, 255).astype('u1')
+                im = Image.fromarray(e if solid else np.dstack([e, (a * 255 + 0.5).astype('u1')]))
+                im = im if sc == 1 else im.resize(sz, Image.LANCZOS)
+                cb = webp(im, p.get('q', 76) if solid else 80, **({} if solid else {'exact': True, 'alpha_quality': 92}))
+                dz = (max(2, sz[0] // 2), max(2, sz[1] // 2))
+                db = webp(
+                    Image.fromarray((np.clip((q - lo) / (hi - lo), 0, 1) * 255 + 0.5).astype('u1'))
+                    .convert('RGB')
+                    .resize(dz, Image.BILINEAR if solid else Image.NEAREST),
+                    86,
+                )
+                ts.append(
+                    {
+                        'c': uri(cb),
+                        'd': uri(db),
+                        'k': [round(float(x), 5) for x in t],
+                        'lo': round(lo, 5),
+                        'hi': round(hi, 5),
+                        **({'whole': 1} if whole else {'free': free} if free and any(free) else {}),
+                    }
+                )
+                tot += len(cb) + len(db)
+                print(
+                    f'  {name:9s}{n:8s}{k} {sz[0]}x{sz[1]} zoom {t[2]:.2f} {len(cb)//1024}+{len(db)//1024} KB z {zmin/hi:.2f}..{zmin/max(lo,1e-4):.1f}{" whole" if whole else ""}'
+                )
+            poses.append(ts)
+        o['layers'].append({'n': l if isinstance(l, str) else l[0], 'p': poses})
+    if name == 'sea':
+        c, _, z, _, _ = T['bg'][0]
+        q = zmin / z
+        post, hz = water(c, q)
+        H, W = q.shape
+        y = np.arange(H)[:, None]
+        wt = 1 - post
+        fillc = np.stack(
+            [
+                cv2.GaussianBlur((c[..., i] * wt), (0, 0), 30, sigmaY=1) / np.maximum(cv2.GaussianBlur(wt, (0, 0), 30, sigmaY=1), 1e-3)
+                for i in range(3)
+            ],
+            -1,
+        )
+        base = np.where(post[..., None] > 0.5, fillc, c)
+        for key, sx, sy, sk in (('mid', 22, 2.2, 5), ('long', 110, 7, 46)):
+            r = np.zeros_like(base)
+            n = 9
+            f = np.clip((y - hz) / (H - hz), 0, 1)
+            lv = [
+                cv2.GaussianBlur(base, (0, 0), max(0.6, sx * (j / (n - 1)) ** 1.0 + 0.6), sigmaY=max(0.6, sy * (j / (n - 1)) + 0.4))
+                for j in range(n)
+            ]
+            pos = np.sqrt(f) * (n - 1)
+            for j in range(n):
+                r += lv[j] * np.clip(1 - np.abs(pos - j), 0, 1)[..., None]
+            sky = cv2.GaussianBlur(base, (0, 0), sk, sigmaY=max(0.6, sk * 0.12))
+            up = np.clip((hz - y) / (0.10 * H), 0, 1) ** 0.7
+            sky = base * (1 - up[..., None]) + sky * up[..., None]
+            w = 1 / (1 + np.exp(-(y - hz) / 1.5))
+            im = sky * (1 - w[..., None]) + r * w[..., None]
+            pm = cv2.GaussianBlur(post, (0, 0), 1.2)[..., None]
+            im = im * (1 - pm) + c * pm
+            b = webp(Image.fromarray(np.clip(enc(im * g) * 255 + 0.5, 0, 255).astype('u1')), 74)
+            o[key] = uri(b)
+            tot += len(b)
+            print('  ', key, len(b) // 1024, 'KB')
+    th = Image.fromarray((srgb(np.maximum(comp, 0) * g) * 255).astype('u1'))
+    os.makedirs(S + '/th', exist_ok=True)
+    th.save(f'{S}/th/{name}.png')
+    open(OUT + name + '.js', 'w').write('(window.SCN=window.SCN||{}).%s=%s;\n' % (name, json.dumps(o, separators=(',', ':'))))
+    print(name, 'zmin', zmin, 'gain', round(g, 3), 'total', tot * 4 // 3 // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    [pack(n) for n in sys.argv[1:]]

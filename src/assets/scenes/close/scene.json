@@ -1,0 +1,25 @@
+{
+  "zmin": 0.494,
+  "layers": [
+    {
+      "n": "table",
+      "p": [
+        [
+          { "c": "table.webp", "d": "table-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.66347, "hi": 0.98319 },
+          { "c": "table-close1.webp", "d": "table-close1-depth.webp", "k": [0.5, 0.5, 2.6], "lo": 0.76062, "hi": 0.88605 },
+          { "c": "table-close2.webp", "d": "table-close2-depth.webp", "k": [0.5, 0.5, 6.8], "lo": 0.79812, "hi": 0.84855 }
+        ]
+      ]
+    },
+    {
+      "n": "watch",
+      "p": [
+        [
+          { "c": "watch.webp", "d": "watch-depth.webp", "k": [0.50309, 0.47546, 1.74946], "lo": 0, "hi": 0.92461, "whole": 1 },
+          { "c": "watch-close1.webp", "d": "watch-close1-depth.webp", "k": [0.5, 0.5, 2.6], "lo": 0, "hi": 0.92461 },
+          { "c": "watch-close2.webp", "d": "watch-close2-depth.webp", "k": [0.5, 0.5, 6.8], "lo": 0.89183, "hi": 0.92271 }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+/* Body tour, first hour and menu quests. */
+
+.bt {
+  display: grid;
+  gap: 14px;
+}
+.bt .bv svg {
+  max-height: 66vh;
+}
+.bt .bv p {
+  margin: 8px 0 0;
+}
+@media (max-width: 620px) {
+  .bt .card {
+    order: -1;
+    min-height: 148px;
+  }
+  .bt .tabs {
+    order: -2;
+  }
+  .bt .bv svg {
+    max-height: max(270px, calc(100svh - 372px));
+  }
+}
+@media (max-height: 520px) and (min-width: 621px) {
+  .bt,
+  .fh .fg {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .bt .tabs {
+    grid-column: 1/-1;
+  }
+  .bt .bv svg,
+  .fh svg {
+    max-height: calc(100svh - 150px);
+  }
+}
+@media (hover: none) {
+  .hot:hover:not(.on, .ok, .bad, :focus-visible) .f {
+    fill: revert-layer;
+  }
+}
+.hot:focus:not(:focus-visible, :hover, .on, .ok, .bad) .f {
+  fill: revert-layer;
+}
+.fh {
+  display: grid;
+  gap: 14px;
+}
+.fh .fg {
+  display: grid;
+  gap: 14px 34px;
+  align-items: start;
+}
+.fh .pc {
+  order: -1;
+}
+.fh svg {
+  width: 100%;
+  height: auto;
+  max-height: max(200px, 31svh);
+}
+.fh .h3 {
+  font-size: clamp(20px, 3vw, 26px);
+}
+@media (min-width: 900px) {
+  .fh .fg {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .fh svg {
+    max-height: 60vh;
+  }
+}
+.mq {
+  display: grid;
+  gap: 10px;
+  align-items: start;
+}
+.mq .qb {
+  position: sticky;
+  top: 62px;
+  z-index: 6;
+  padding: 10px 14px;
+  display: grid;
+  gap: 4px;
+}
+.mq .qb > * {
+  margin: 0;
+}
+.mq .qb .row {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mq .qb .btn {
+  min-height: 40px;
+  padding: 5px 12px;
+  font-size: 14.5px;
+  white-space: nowrap;
+}
+.mq .qb h3 {
+  font-size: 18px;
+  line-height: 1.2;
+}
+.mq .qb .ms {
+  min-height: 3em;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.mq .ms.n b {
+  color: var(--bad);
+}
+.mq .ms.y b {
+  color: var(--go);
+}
+@media (max-width: 560px) {
+  .mq .lcd {
+    height: max(270px, min(390px, calc(100svh - 344px)));
+  }
+}
+@media (max-height: 520px) and (min-width: 621px) {
+  .mq {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  }
+  .mq .qb .row {
+    flex-wrap: wrap;
+  }
+  .mq .lcd {
+    aspect-ratio: auto;
+    height: calc(100svh - 90px);
+  }
+  .mq .mm {
+    grid-column: 2;
+  }
+}
+.fnm {
+  min-height: 3em;
+  margin: 0;
+}
+.dn {
+  margin-bottom: 0;
+}

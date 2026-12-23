@@ -1,0 +1,423 @@
+/* The Studio: shoot, photo of the day, briefs, album. */
+
+import { mountCamera } from '../camera/mount-camera.js';
+import { BRIEFS } from '../content/briefs.js';
+import { inStudio } from '../content/scenes.js';
+import { Sim } from '../engine/index.js';
+import { dayKey } from '../lib/dates.js';
+import { $, $$, fromHtml } from '../lib/dom.js';
+import { reducedMotion } from '../lib/motion.js';
+import { playSound } from '../lib/sound.js';
+import { toast } from '../lib/toast.js';
+import { markDone } from '../progress/daily.js';
+import { gainXp } from '../progress/points.js';
+import { countUp, progress } from '../progress/store.js';
+import { ROLL_MAX, addPhoto, keepsakes, photoRoll, redevelop } from './album.js';
+import { liveStep } from './living-scenes.js';
+import { dailyDone, dailyPhoto } from './photo-of-the-day.js';
+import { viewPhoto } from './photo-viewer.js';
+import { reviewWords } from './review-words.js';
+import { chipButtons } from '../ui/controls.js';
+import { ICONS, stars } from '../ui/icons.js';
+import { thumbnail } from '../ui/pictures.js';
+import { cleanups, section, setAddress } from '../ui/section.js';
+
+/* On an upright phone the top bar waits just above the screen, so the photo and the shutter button fit together. Pull down and it is there. */
+export const scrollToCamera = fast => {
+  const t = $('#top');
+  scrollTo({
+    top: innerWidth <= 900 && innerHeight > 540 && $('.stu') ? t.offsetHeight : 0,
+    behavior: fast || reducedMotion ? 'auto' : 'smooth'
+  });
+};
+export let freeShooting = 0; // 1: open for free shooting with the chosen real lens, not with the photo of the day
+export function setFreeShooting(value) {
+  return (freeShooting = value);
+}
+export function studioPage(bid) {
+  let b = BRIEFS.find(x => x.id === bid) || null;
+  let A = null;
+  let first = !progress.cnt.shot;
+  const P0 = dailyPhoto();
+  const sec = section('stu cs', '');
+  const RMV = reducedMotion;
+  const open = () => BRIEFS.filter(x => !progress.brief[x.id] && x !== b);
+  const goal = () => (b ? { text: b.d, checks: b.k, fail: () => b.h } : A ? { text: `${A.d} ${A.lim}`, checks: A.k } : null);
+  const step = liveStep();
+  if (!b && P0 && !first && !freeShooting) {
+    A = P0;
+  }
+  const mine = Sim.realLenses[progress.set.lens];
+  const place = (mine && Object.keys(Sim.scenes).find(k => inStudio(Sim.scenes[k]) && Sim.fitsScene(mine.id, k))) || 'portrait';
+  freeShooting = 0;
+  const start = () =>
+    b ? Object.assign({}, b.cam) : A ? Object.assign({}, A.cam) : Object.assign({ mode: 'A', N: 6 }, mine ? { lens: mine.id } : null);
+  const K = mountCamera(sec, {
+    scene: b ? b.s : A ? A.s : mine && !Sim.fitsScene(mine.id, 'portrait') ? place : 'portrait',
+    groups: true,
+    studio: true,
+    review: false,
+    calm: RMV,
+    liveW: 640,
+    step,
+    dials: ['A', 'T', 'S', 'EC', 'WB'],
+    cam: start(),
+    goal: goal(),
+    onBuild: () => lastPic(),
+    onShot(x, ok, sh) {
+      shot(x, ok, sh);
+    }
+  });
+  const el = K.el;
+  const note = $('.note', el);
+  const hd = $('.hd', el);
+  const vf = $('.vf', el);
+  cleanups.push(K.kill, () => leaveFull());
+  K.el.closest('.band').style.padding = 0;
+  K.el.style.maxWidth = 'none';
+  // full screen
+  const fsb = fromHtml('<button class="fsb" type="button"></button>');
+  const root = document.documentElement;
+  const isF = () => root.classList.contains('shoot');
+  const paintF = () => {
+    fsb.innerHTML = isF() ? ICONS.small : ICONS.full;
+    fsb.setAttribute('aria-label', isF() ? 'Leave the full screen' : 'Use the whole screen');
+    fsb.title = fsb.getAttribute('aria-label');
+  };
+  const leaveFull = () => {
+    if (!isF()) {
+      return;
+    }
+    root.classList.remove('shoot');
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    paintF();
+    K.upd();
+  };
+  const enter = () => {
+    root.classList.add('shoot');
+    try {
+      const r = sec.requestFullscreen && sec.requestFullscreen();
+      if (r) {
+        r.catch(() => {});
+      }
+    } catch (e) {}
+    paintF();
+    K.upd();
+  };
+  fsb.onclick = () => (isF() ? leaveFull() : enter());
+  paintF();
+  vf.append(fsb);
+  const onKey = e => {
+    if (e.key === 'Escape' && isF() && !document.fullscreenElement && !$('dialog[open]')) {
+      leaveFull();
+    }
+  };
+  const onFs = () => {
+    if (!document.fullscreenElement && isF()) {
+      leaveFull();
+    }
+  };
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('fullscreenchange', onFs);
+  cleanups.push(() => {
+    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('fullscreenchange', onFs);
+  });
+  // words under the picture
+  const say = (a, t, more) => {
+    note.innerHTML = `${a ? `<p class="wk1"><span class="g1">${a}</span></p>` : ''}${t ? `<p>${t}</p>` : ''}`;
+    el.classList.toggle('told', !!a);
+    if (more) {
+      note.append(more);
+    }
+  };
+  /* On a phone the task stands here, where the comment on the photo will follow; beside a large picture it has its own place. */
+  const intro = () => {
+    const g = goal();
+    if (g) {
+      say(
+        '',
+        b
+          ? `Hint: ${b.h}`
+          : dailyDone()
+            ? 'You took today’s photo already. Take it again, or choose any scene below and just shoot.'
+            : 'Everything the camera decides for you now, you may take over with the P, A, S and M buttons.'
+      );
+      $('p', note).classList.add('wide');
+      note.prepend(fromHtml(`<p class="slim"><b>${b ? b.t : A.t}.</b> ${g.text}</p>`));
+      return;
+    }
+    if (b) {
+      say('', `Hint: ${b.h}`);
+    } else if (first) {
+      say('', 'Press the round button to take a photo. Then turn one dial and press again.');
+    } else if (K.cam.scene === 'lookout') {
+      say('', 'An owl sits on one of these posts. Zoom in until you find it.');
+    } else {
+      say('', 'Just shoot. Tap the picture to focus, spread two fingers to zoom, pull to move the frame.');
+    }
+  };
+  const head = () => {
+    hd.innerHTML = `<h1>${b ? b.t : A ? A.t : 'Studio'}</h1>${b || A ? `<p class="hd2 sm" style="margin:4px 0 0;color:var(--soft)">${b ? 'Studio brief' : 'Photo of the day'}</p>` : ''}`;
+    const G0 = $('.goalbox', el);
+    if ((b || A) && !$('.fr', G0)) {
+      G0.append(fromHtml('<p class="frp"><button class="btn q s fr" type="button">Shoot freely</button></p>'));
+      $('.fr', G0).onclick = () => {
+        leave({});
+        scrollToCamera(1);
+        $('.shut', el).focus({ preventScroll: true });
+      };
+    }
+    if (!b && !A) {
+      $('.goalbox', el).innerHTML = P0 ? `<p><button class="btn q s dy" type="button">Photo of the day: ${P0.t}</button></p>` : '';
+    }
+    const d = $('.dy', el);
+    if (d) {
+      d.onclick = () => {
+        b = null;
+        A = P0;
+        setAddress('studio');
+        K.goal(goal());
+        K.set(Object.assign({ scene: A.s, bias: null }, A.cam));
+        refresh();
+      };
+    }
+  };
+  const lastPic = () => {
+    const l = $('.last', el);
+    if (!l) {
+      return;
+    }
+    l.textContent = '';
+    if (photoRoll[0]) {
+      const im = new Image();
+      im.alt = '';
+      im.src = photoRoll[0].i;
+      l.append(im);
+    }
+    l.onclick = () => photoRoll[0] && look(photoRoll[0], l);
+  };
+  const look = (p, back, list) => {
+    K.cancelBack();
+    leaveFull();
+    viewPhoto(p, {
+      list: list || photoRoll,
+      back,
+      use: q => {
+        leave(Object.assign({}, q.c, { pose: 0, mx: 0, my: 0, lt: 0, ct: 0 }));
+        scrollToCamera();
+        toast('Same scene, same settings. Now change one thing.');
+      },
+      done: () => {
+        album();
+        lastPic();
+      }
+    });
+  };
+  function shot(x, ok, sh) {
+    const p = addPhoto(sh);
+    const was = first;
+    first = false;
+    let more;
+    const [g, t] = reviewWords(x, sh);
+    fly(p);
+    if (b) {
+      if (ok) {
+        const old = progress.brief[b.id] || 0;
+        const n = Math.max(1, sh.stars);
+        const nx = open()[0];
+        progress.brief[b.id] = Math.max(old, n);
+        markDone('bd');
+        gainXp(old ? 4 : 20, old ? 'brief again' : 'brief finished');
+        K.cancelBack();
+        more = fromHtml(
+          `<p class="row" style="margin-top:8px">${stars(n)}${nx ? `<a class="btn s" href="#brief-${nx.id}">Next brief: ${nx.t}</a>` : ''}</p>`
+        );
+        say('Brief met. ' + g, '', more);
+        briefs();
+      } else {
+        const [L] = [b.k.filter(k => !k[1](Sim.look(sh.cfg, true))).map(k => k[0].toLowerCase())];
+        say('', `Not yet: ${L.join(', ')}. ${b.h}`);
+        gainXp(1, '', 1);
+      }
+    } else if (A && ok) {
+      const old = dailyDone();
+      if (!old) {
+        progress.chk.photo = { d: dayKey(), v: 1, t: Date.now() };
+        countUp('daily');
+        markDone('bd');
+        playSound('win');
+      }
+      gainXp(old ? 2 : 15, old ? '' : 'photo of the day', old);
+      say(old ? g : 'That is today’s photo. ' + g, old ? t : 'It is in your album. A new one comes tomorrow.');
+    } else {
+      gainXp(sh.stars === 3 ? 2 : 1, '', 1);
+      say(g, t);
+      if (was) {
+        note.append(
+          fromHtml(
+            '<p class="sm" style="color:var(--soft)">Your photos are in the album below. Tap the small picture to open the last one.</p>'
+          )
+        );
+      }
+    }
+    album();
+    lastPic();
+  }
+  function fly(p) {
+    // the photo shrinks into the small picture next to the shutter button
+    if (reducedMotion) {
+      return;
+    }
+    const l = $('.last', el);
+    if (!l) {
+      return;
+    }
+    setTimeout(() => {
+      const a = vf.getBoundingClientRect();
+      const z = l.getBoundingClientRect();
+      if (!l.isConnected || !z.width || a.bottom < 0) {
+        return;
+      }
+      const im = fromHtml('<img class="fly" alt="">');
+      im.src = p.i;
+      im.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.width / 1.5}px`;
+      document.body.append(im);
+      const an = im.animate(
+        [
+          { transform: 'none', opacity: 0.95 },
+          { transform: `translate(${z.left - a.left}px,${z.top - a.top}px) scale(${z.width / a.width})`, opacity: 0.9 }
+        ],
+        { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)' }
+      );
+      an.onfinish = an.oncancel = () => im.remove();
+      setTimeout(() => im.remove(), 600);
+    }, 420);
+  }
+  const leave = p => {
+    b = null;
+    A = null;
+    K.goal(null);
+    K.set(Object.assign({ bias: null, subj: null }, p));
+    refresh();
+    setAddress('studio');
+  }; // the address must change too, or the same brief could not be opened again
+  const strip = () => {
+    const s = $('.scs', el);
+    s.innerHTML = Object.entries(Sim.scenes)
+      .filter(([, v]) => !v.lab || v.studio)
+      .map(
+        ([k, v]) =>
+          `<button type="button" class="sc" data-s="${k}" aria-pressed="${K.cam.scene === k}">${thumbnail(k).replace(/alt="[^"]*"/, 'alt=""')}${v.name}</button>`
+      )
+      .join('');
+    $$('.sc', s).forEach(
+      x =>
+        (x.onclick = () => {
+          const k = x.dataset.s;
+          leave({ scene: k });
+          $(`.sc[data-s="${k}"]`, s).focus({ preventScroll: true });
+          const v = vf.getBoundingClientRect();
+          const sb = $('.shut', el).getBoundingClientRect();
+          const low = innerWidth <= 900 && innerHeight > 540 ? $('#nav').getBoundingClientRect().top : innerHeight;
+          if (v.top < 0 || v.bottom > innerHeight || sb.bottom > low || (sb.top < v.bottom && sb.left < v.right)) {
+            scrollToCamera();
+          }
+        })
+    );
+  };
+  const refresh = () => {
+    head();
+    intro();
+    strip();
+    lastPic();
+  };
+  refresh();
+  // album
+  const al = section(
+    'alb',
+    '<h2>Your album</h2><div class="tabs af" role="group" aria-label="Show" style="margin-bottom:18px"></div><div class="x"></div>'
+  );
+  let show = 'All';
+  chipButtons($('.af', al), ['All', 'Favourites', 'First and best'], t => {
+    show = t;
+    album();
+  });
+  function album() {
+    const X = $('.x', al);
+    X.textContent = '';
+    const none = t => X.append(fromHtml(`<p style="color:var(--soft)">${t}</p>`));
+    if (show === 'First and best') {
+      const G0 = fromHtml('<div class="pairs"></div>');
+      for (const k in Sim.scenes) {
+        const f = keepsakes.first[k];
+        const q = keepsakes.best[k];
+        if (!f || !q || f.id === q.id) {
+          continue;
+        }
+        const e = fromHtml(
+          `<div><h3>${Sim.scenes[k].name}</h3><div><button type="button"><img alt="">Your first</button><button type="button"><img alt="">Your best so far</button></div></div>`
+        );
+        const [u, v] = $$('button', e);
+        $('img', u).src = f.i;
+        $('img', v).src = q.i;
+        u.onclick = () => look(f, u, [f, q]);
+        v.onclick = () => look(q, v, [f, q]);
+        G0.append(e);
+      }
+      if (G0.children.length) {
+        X.append(G0);
+      } else {
+        none('Take a few photos of the same scene. Your first and your best one will stand here side by side.');
+      }
+      return;
+    }
+    const L = show === 'All' ? photoRoll : photoRoll.filter(x => x.f);
+    if (!L.length) {
+      none(
+        show === 'All'
+          ? 'No photos yet. Press the round button above and the first one lands here.'
+          : 'No favourites yet. Open a photo and choose “Add to favourites”. The album keeps those longest.'
+      );
+      return;
+    }
+    const R = fromHtml('<div class="roll"></div>');
+    L.forEach(p => {
+      const e = fromHtml(
+        `<button type="button"><img alt=""><span></span>${p.f ? ICONS.heart.replace('<svg', '<svg class="hv"') : ''}</button>`
+      );
+      $('img', e).src = p.i;
+      $('span', e).textContent = p.e;
+      $('img', e).alt = `${Sim.scenes[p.c.scene].name}${p.f ? ', favourite' : ''}`;
+      e.onclick = () => look(p, e, L);
+      R.append(e);
+    });
+    X.append(R);
+    if (show === 'All') {
+      X.append(
+        fromHtml(
+          `<p class="sm" style="color:var(--soft);margin-top:18px">The album holds your last ${ROLL_MAX} photos. Favourites stay longest.</p>`
+        )
+      );
+    }
+  }
+  album();
+  redevelop().then(y => {
+    if (y && al.isConnected) {
+      album();
+      lastPic();
+    }
+  });
+  // briefs
+  const bs = section('', '<h2>Briefs</h2><p class="soft bn"></p><div class="x"></div>');
+  function briefs() {
+    const n = BRIEFS.filter(x => progress.brief[x.id]).length;
+    $('.bn', bs).textContent = `Someone wants a photo, and it has to be right. ${n} of ${BRIEFS.length} delivered.`;
+    $('.x', bs).innerHTML =
+      `<div class="rows briefs">${BRIEFS.map(x => `<a class="pc" href="#brief-${x.id}"${x === b ? ' aria-current="true"' : ''}>${thumbnail(x.s).replace(/alt="[^"]*"/, 'alt=""')}<span><b>${x.t}</b><small>${x.d}</small></span><span class="e">${progress.brief[x.id] ? stars(progress.brief[x.id]) : ''}</span></a>`).join('')}</div>`;
+  }
+  briefs();
+  return b ? b.t : 'Studio';
+}

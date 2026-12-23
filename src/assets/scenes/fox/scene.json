@@ -1,0 +1,46 @@
+{
+  "zmin": 1.688,
+  "layers": [
+    {
+      "n": "bg",
+      "p": [
+        [
+          { "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0, "hi": 0.0458 },
+          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.58, 0.5, 2.0], "lo": 0, "hi": 0.03082 }
+        ]
+      ]
+    },
+    {
+      "n": "gull",
+      "p": [
+        [
+          { "c": "gull-pose1.webp", "d": "gull-pose1-depth.webp", "k": [0.6649, 0.32407, 2.92268], "lo": 0, "hi": 0.23151, "whole": 1 },
+          { "c": "gull-pose1-close1.webp", "d": "gull-pose1-close1-depth.webp", "k": [0.65848, 0.34981, 3.65806], "lo": 0, "hi": 0.23154 }
+        ],
+        [
+          { "c": "gull-pose2.webp", "d": "gull-pose2-depth.webp", "k": [0.64286, 0.47751, 4.536], "lo": 0, "hi": 0.23828, "whole": 1 },
+          {
+            "c": "gull-pose2-close1.webp",
+            "d": "gull-pose2-close1-depth.webp",
+            "k": [0.64325, 0.47908, 4.96972],
+            "lo": 0,
+            "hi": 0.23832,
+            "whole": 1
+          }
+        ],
+        [
+          { "c": "gull-pose3.webp", "d": "gull-pose3-depth.webp", "k": [0.65608, 0.43386, 4.23134], "lo": 0, "hi": 0.24009, "whole": 1 },
+          {
+            "c": "gull-pose3-close1.webp",
+            "d": "gull-pose3-close1-depth.webp",
+            "k": [0.65688, 0.43399, 4.47097],
+            "lo": 0,
+            "hi": 0.24032,
+            "whole": 1
+          }
+        ]
+      ]
+    },
+    { "n": "near", "p": [[{ "c": "near.webp", "d": "near-depth.webp", "k": [0.24074, 0.75926, 2.07692], "lo": 0, "hi": 0.98232 }]] }
+  ]
+}

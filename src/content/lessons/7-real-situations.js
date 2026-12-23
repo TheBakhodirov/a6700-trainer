@@ -1,0 +1,308 @@
+/* Unit 7: Real situations. How to write a lesson: docs/ADDING-CONTENT.md */
+
+import { GOALS } from '../goals.js';
+
+export default {
+  title: 'Real situations',
+  about: 'Complete recipes you can shoot today in the simulator.',
+  lessons: [
+    {
+      id: 'portrait',
+      title: 'Portraits',
+      minutes: 4,
+      cards: [
+        `<p><b>Recipe:</b> A mode, f/1.8 to f/2.8, 50 mm or longer, AF-C with recognition set to Human, minimum shutter 1/125.</p><ol><li>Find soft light first: open shade or a window.</li><li>Move the person away from the background.</li><li>Shoot at eye level and focus on the nearest eye.</li><li>Talk. The frame after the smile is often the best one.</li></ol>`,
+        {
+          w: 'cam',
+          text: '<p>Full controls. Make a portrait you would send to someone.</p>',
+          o: {
+            scene: 'portrait',
+            groups: true,
+            dials: ['A', 'T', 'S', 'EC'],
+            cam: { subj: 'ella', mode: 'P', N: 15 },
+            goal: {
+              text: 'Flattering portrait: longer lens, soft background, sharp eye, bright face.',
+              checks: [
+                ['50 mm or longer', x => x.c.f >= 50],
+                ['Soft background', x => x.b.bg * 1080 > 25],
+                ['Sharp eye', GOALS.at('eye')],
+                ['No shake', GOALS.steady],
+                ['Bright face', x => Math.abs(x.r.off) <= 1]
+              ],
+              fail: x =>
+                !GOALS.steady(x)
+                  ? 'Too slow to hold by hand. Use 1/125 or faster.'
+                  : Math.abs(x.r.off) > 1
+                    ? 'The bright park still fools the meter. Add a little compensation.'
+                    : x.at('eye') >= 3
+                      ? 'Focus went somewhere else. Tap Ella’s eye, or go back to Wide with recognition on.'
+                      : 'Check the lens tab for focal length, then open the aperture.'
+            }
+          }
+        }
+      ],
+      quiz: [
+        [
+          'Two people side by side at f/1.4. The risk is…',
+          ['One face falls out of focus', 'The photo gets noisy', 'The skin colours change'],
+          0,
+          'Use f/2.8 to f/4 for two or more people.'
+        ],
+        [
+          'Best everyday portrait light?',
+          ['Direct sun at noon', 'Open shade or a window', 'A ceiling lamp above the head'],
+          1,
+          'Large, soft and directional.'
+        ]
+      ],
+      onCamera: 'Save this as memory 1 on the mode dial.',
+      onPhone: 'Take a window-light portrait at 2× or 3×, not 1×.'
+    },
+    {
+      id: 'action',
+      title: 'Kids, pets and action',
+      minutes: 4,
+      cards: [
+        `<p><b>Recipe:</b> S mode at 1/1000 (or M with Auto ISO), AF-C, Wide or Tracking, recognition on, Continuous Shooting Hi.</p><ul><li>Get down to their eye level.</li><li>Pre-focus where they <em>will</em> be and let them run into the frame.</li><li>Shoot short bursts of three to five frames, not one endless one.</li></ul><p><b>How long can a burst last?</b> Photos wait in the camera’s memory, the <b>buffer</b>, until the card has saved them. When it is full, the camera slows down. Sony’s figures at top speed: about 59 photos with compressed RAW, 44 with RAW & JPEG, and only 23 with lossless compressed RAW. JPEG alone runs to 1000 or more. So RAW & JPEG gives you about four seconds, which is another reason for short bursts.</p>`,
+        {
+          w: 'cam',
+          text: '<p>Everything is set wrong. Fix it.</p>',
+          o: {
+            scene: 'fox',
+            groups: true,
+            dials: ['A', 'T', 'S', 'EC'],
+            cam: { mode: 'A', N: 21, auto: false, S: 0, af: 'S', eye: false, area: 'wide', f: 105 },
+            goal: {
+              text: 'A keeper of the flying gull.',
+              checks: [
+                ['Frozen', GOALS.frozen],
+                ['Sharp on the eye', GOALS.sharp],
+                ['No shake', GOALS.steady],
+                ['Correct brightness', GOALS.bright]
+              ],
+              fail: x =>
+                !GOALS.sharp(x)
+                  ? 'Open the Focus tab: AF-C, and recognition on.'
+                  : !GOALS.frozen(x) || !GOALS.steady(x)
+                    ? 'The shutter is too slow for running.'
+                    : 'Check the brightness.'
+            }
+          }
+        }
+      ],
+      quiz: [
+        [
+          'Best focus setup for a running dog?',
+          ['AF-S with a central Spot', 'AF-C with animal recognition', 'Manual focus with peaking'],
+          1,
+          'It moves towards you unpredictably.'
+        ],
+        [
+          'Why short bursts?',
+          ['Each photo gets a faster shutter', 'You react better and have less to sort', 'Autofocus works only in short bursts'],
+          1,
+          'Long bursts are hard to time and slow to sort.'
+        ]
+      ],
+      onCamera: 'Hi+ reaches about 11 frames per second, but the screen does not show the subject live. Hi gives about 8.',
+      onPhone: 'Use burst on a jumping friend. Pick the one frame with the best shape.'
+    },
+    {
+      id: 'land',
+      title: 'Landscapes',
+      minutes: 4,
+      cards: [
+        `<p><b>Recipe:</b> A mode, f/8, ISO 100, tripod if the light is low, focus about a third of the way into the scene.</p><ul><li>Include something near, something in the middle and something far.</li><li>Watch the sky with zebra or the histogram.</li><li>Come back when the light is low.</li></ul>`,
+        {
+          w: 'cam',
+          text: '<p>A classic dusk seascape.</p>',
+          o: {
+            scene: 'sea',
+            groups: true,
+            dials: ['A', 'T', 'S', 'EC'],
+            cam: { subj: 'posts', mode: 'P', auto: true },
+            goal: {
+              text: 'Clean, deep and sharp from the posts to the green marker.',
+              checks: [
+                ['f/8 to f/11', x => x.r.N >= 18 && x.r.N <= 21],
+                ['ISO 100', x => x.r.S === 0],
+                ['Posts and green marker sharp', x => x.at('posts') < 1 && x.at('light') < 1],
+                ['No shake', GOALS.steady],
+                ['Sky kept', x => x.r.off <= 1 && x.r.off >= -2]
+              ],
+              fail: x =>
+                !GOALS.steady(x)
+                  ? 'ISO 100 at f/8 needs time here. Use the tripod.'
+                  : x.r.N < 18 || x.r.N > 21 || x.r.S
+                    ? 'Set A mode, f/8 and ISO 100.'
+                    : x.at('light') >= 1 || x.at('posts') >= 1
+                      ? 'Not deep enough. Zoom out to 24 mm and focus on the posts.'
+                      : 'Check the brightness. Exposure compensation near zero works here.'
+            }
+          }
+        }
+      ],
+      quiz: [
+        [
+          'Why f/8 and not f/22?',
+          ['f/22 softens everything a little', 'f/22 lets in too much light', 'f/22 has a thin sharp zone'],
+          0,
+          'This is diffraction. With a wide lens, f/8 already gives plenty of depth.'
+        ],
+        [
+          'The sky is pure white and the land is fine. Next frame…',
+          ['Expose less, then lift the land in RAW', 'Expose more to brighten the land', 'Raise the ISO to hold the sky'],
+          0,
+          'Protect highlights first.'
+        ]
+      ],
+      onCamera: 'Bracketing in Drive Mode takes a dark, a normal and a bright frame to blend later.',
+      onPhone: 'Kneel down and put a rock or flower large in the foreground of a wide shot.'
+    },
+    {
+      id: 'night',
+      title: 'Night streets and light trails',
+      minutes: 5,
+      cards: [
+        `<p>Night gives you two different photos.</p><p><b>Handheld street:</b> widest aperture, 1/60 to 1/125, Auto ISO with its maximum at 6400 or 12800, compensation around −1.</p><p><b>Light trails:</b> tripod, M mode, ISO 100, f/8 to f/11, 5 to 20 seconds, 2 second self-timer.</p>`,
+        {
+          w: 'cam',
+          text: '<p>Paint with the traffic.</p>',
+          o: {
+            scene: 'night',
+            groups: true,
+            dials: ['A', 'T', 'S', 'EC'],
+            cam: { mode: 'M', auto: false, N: 6, T: 12, S: 12 },
+            goal: {
+              text: 'Long red and white trails, sharp street.',
+              checks: [
+                ['5 seconds or longer', x => x.r.Tv >= 4.9],
+                ['Street sharp', GOALS.sharp],
+                ['No shake', GOALS.steady],
+                ['Correct brightness', GOALS.bright]
+              ],
+              fail: x =>
+                !GOALS.steady(x)
+                  ? 'Tripod first (Lens and support tab).'
+                  : x.r.off > 2
+                    ? 'Long time means lots of light. Lower ISO and use a higher f-number.'
+                    : 'Balance the meter.'
+            }
+          }
+        }
+      ],
+      quiz: [
+        [
+          'Streetlights turn into neat stars at…',
+          ['f/1.4 to f/2', 'f/11 to f/16', 'Any aperture'],
+          1,
+          'Small apertures create starbursts from the blades.'
+        ],
+        [
+          'Why use the self-timer on a tripod?',
+          ['It gives autofocus more time to lock', 'Pressing the button shakes the camera', 'It lets the sensor cool down first'],
+          1,
+          'Two seconds lets the vibration settle.'
+        ]
+      ],
+      onCamera: 'Long Exposure NR takes a second dark frame of the same length, so a 20 second photo takes 40.',
+      onPhone: 'Rest your phone against a railing and use night mode on a busy road.'
+    },
+    {
+      id: 'low',
+      title: 'Low light indoors',
+      minutes: 4,
+      cards: [
+        `<p>Restaurants, birthdays and concerts are the hardest everyday light. Work through this list:</p><ol><li>Open the aperture all the way.</li><li>Choose the <b>slowest shutter that is safe for the subject</b>: 1/60 for people sitting, 1/200 for people dancing.</li><li>Let ISO go where it must. Auto ISO stops at 6400 until you raise its maximum.</li><li>Move the subject towards the light. One step can win two stops.</li></ol>`,
+        {
+          w: 'cam',
+          text: '<p>Someone at this table is talking with their hands, so 1/60 is your limit.</p>',
+          o: {
+            scene: 'cafe',
+            groups: true,
+            dials: ['A', 'T', 'S', 'EC'],
+            cam: { mode: 'A', N: 15, lens: 'prime', isoMax: 21 },
+            goal: {
+              text: 'Handheld, sharp, 1/60 or faster, ISO 3200 or lower.',
+              checks: [
+                ['1/60 or faster', x => x.r.T >= 18],
+                ['Handheld', x => !x.c.tripod],
+                ['Sharp, no shake', x => GOALS.sharp(x) && GOALS.steady(x)],
+                ['ISO 3200 or lower', x => x.r.S <= 15],
+                ['Correct brightness', GOALS.bright]
+              ],
+              fail: x =>
+                !GOALS.sharp(x)
+                  ? 'Focus missed. Tap something on the table, or use recognition.'
+                  : 'The only free light left is in the aperture. Open it up.'
+            }
+          }
+        }
+      ],
+      quiz: [
+        [
+          'f/5.6 at ISO 12800. You switch to f/1.8. Roughly what ISO now?',
+          ['6400', '3200', '1250'],
+          2,
+          'f/5.6 to f/1.8 is about 3⅓ stops.'
+        ],
+        [
+          'Cheapest way to get more light?',
+          ['Raise the f-number by two stops', 'Move the subject to a lamp or window', 'Buy a small flash for the shoe'],
+          1,
+          'Light falls off fast with distance.'
+        ]
+      ],
+      onCamera: 'Under LED lights, turn on Anti-flicker or use the mechanical shutter if you see bands.',
+      onPhone: 'Photograph dinner by the window side of the table, then the wall side.'
+    },
+    {
+      id: 'pan',
+      title: 'Panning',
+      minutes: 3,
+      cards: [
+        `<p>Panning means <b>following</b> a moving subject with a slow shutter. The subject stays fairly sharp and the background turns into streaks. It is the most fun you can have with a cyclist.</p><p><b>Recipe:</b> S mode, 1/15 to 1/60, AF-C, burst. Turn from the hips and keep turning <b>after</b> you press.</p>`,
+        {
+          w: 'cam',
+          text: '<p>Show speed.</p>',
+          o: {
+            scene: 'fox',
+            dials: ['T'],
+            modes: false,
+            toggles: ['pan'],
+            cam: { mode: 'S', T: 30, af: 'C', nd: 0 },
+            goal: {
+              text: 'Sharp gull, streaked harbour.',
+              checks: [
+                ['Following the gull', x => x.c.pan],
+                ['Strong streaks', x => x.b.bgMotion > 0.06],
+                ['Gull still sharp', GOALS.frozen],
+                ['Correct brightness', GOALS.bright]
+              ],
+              fail: x =>
+                !x.c.pan
+                  ? 'Turn panning on.'
+                  : x.b.bgMotion <= 0.06
+                    ? 'Slower, so the background has time to streak.'
+                    : !GOALS.frozen(x)
+                      ? 'A little too slow. The gull is breaking up.'
+                      : 'Too bright for this speed.'
+            }
+          }
+        },
+        `<p>Expect a low success rate. One good frame in ten is normal, even for people who do it for a living.</p>`
+      ],
+      quiz: [
+        ['Panning needs a…', ['Slowish shutter', 'Very fast shutter', 'High ISO'], 0, 'The background needs time to blur.'],
+        [
+          'When should you stop turning?',
+          ['At the moment you press', 'After the shutter closes', 'Just before you press'],
+          1,
+          'Follow through, like a tennis stroke.'
+        ]
+      ],
+      onCamera: 'Some lenses have a second stabilization mode for panning.',
+      onPhone: 'Hard on a phone in daylight. Try at dusk with a manual app at 1/30.'
+    }
+  ]
+};

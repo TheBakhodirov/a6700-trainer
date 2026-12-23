@@ -1,0 +1,321 @@
+/* Exercises inside lessons. */
+
+.wx {
+  display: grid;
+  gap: 12px;
+}
+.wx .say {
+  margin: 0;
+  min-height: 3em;
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.wx label {
+  font-size: 15px;
+}
+.wx label span {
+  font-weight: 500;
+  color: #fff;
+  margin-left: 6px;
+}
+.wx .vf canvas.v {
+  cursor: default;
+}
+.wx .row p {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .wx .say {
+    min-height: 4.4em;
+  }
+}
+@media (max-width: 900px) and (min-height: 541px) {
+  .wx {
+    display: flex;
+    flex-direction: column;
+  }
+  .wx .sl {
+    margin-top: -4px;
+  }
+  .wxed {
+    gap: 8px;
+  }
+  .wxed .sl label {
+    margin-bottom: 0;
+  }
+}
+.wx .note {
+  margin: 0;
+  font-size: 14.5px;
+  color: #b4b4b4;
+}
+.wx .btn.q {
+  color: #f2f2f2;
+}
+.wx .goal ul {
+  padding: 0;
+}
+.wx .goal p:only-child {
+  margin: 0;
+}
+.wx .opts > em {
+  width: 62px;
+}
+.wx .opts .chip {
+  padding: 7px 11px;
+}
+.wx .chip,
+.wx .tabs button {
+  min-height: 44px;
+}
+.wx .warn {
+  max-width: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  margin: 0;
+  padding: 8px 12px;
+  background: #1a1006d9;
+  color: #ffd9b3;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.wx .warn:empty {
+  display: none;
+}
+.wxhp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+.wxhpb {
+  position: relative;
+  width: 172px;
+  height: 206px;
+  padding: 0;
+  border: 1.5px solid #434343;
+  border-radius: 16px;
+  background: linear-gradient(#1b1b1b 0 62%, #3a1411 62%);
+  touch-action: none;
+  -webkit-touch-callout: none;
+  text-align: left;
+}
+.wxhpb b {
+  position: absolute;
+  left: 12px;
+  width: 66px;
+  font-size: 13.5px;
+  line-height: 1.2;
+  font-weight: 650;
+  color: #8fa09b;
+}
+.wxhpb b.on {
+  color: #fff;
+}
+.wxhpb .cap {
+  position: absolute;
+  right: 11px;
+  top: 9px;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 5px solid #404040;
+  background: radial-gradient(circle at 38% 32%, #fafafa, #a2a2a2 62%, #757575);
+  pointer-events: none;
+}
+.wxhpb[data-s='lock'] .cap {
+  border-color: #58e08a;
+}
+.wxhpb[data-s='shot'] .cap {
+  border-color: #ff5a4a;
+}
+.wx label.row {
+  min-height: 44px;
+  align-items: center;
+}
+.wxhp3 {
+  display: grid;
+  gap: 8px;
+  width: 150px;
+}
+@media (max-width: 430px) {
+  .wxhp {
+    gap: 10px;
+  }
+  .wxhpb {
+    width: 148px;
+  }
+  .wxhpb b {
+    left: 9px;
+    width: 52px;
+    font-size: 13px;
+  }
+  .wxhpb .cap {
+    right: 8px;
+  }
+}
+.wxkb {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.wxkb > div {
+  width: min(100%, 272px);
+}
+.wxkb svg {
+  width: 100%;
+  background: #0e0e0e;
+  border-radius: 10px;
+}
+.wxkb p {
+  margin: 0 0 3px;
+  font-size: 13.5px;
+  color: #b4b4b4;
+}
+.wxkb .hot[data-off] {
+  cursor: default;
+}
+.wxkb .tg rect {
+  fill: #fff;
+}
+.wxkb .tg text {
+  fill: #111;
+  font-weight: 750;
+  font-size: 17px;
+  text-anchor: middle;
+}
+.wxkb .tg {
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .wxkb {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: start;
+    gap: 22px;
+  }
+  .wxkb > div {
+    width: 300px;
+  }
+  .wxkb > div + div {
+    width: 270px;
+  }
+}
+.wxfl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.wxfl .chip {
+  line-height: 1.2;
+  text-align: left;
+  padding: 6px 12px;
+}
+.wxfl .chip small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+.wxfx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 190px);
+  gap: 12px;
+  align-items: center;
+}
+.wxfx .note {
+  text-align: center;
+  font-size: 13.5px;
+}
+.wxfx canvas {
+  width: 100%;
+  border-radius: 8px;
+  aspect-ratio: 1;
+}
+@media (max-width: 560px) {
+  .wxfx {
+    grid-template-columns: minmax(0, 1fr) 116px;
+    gap: 9px;
+  }
+}
+.wxed .vf canvas.v {
+  touch-action: none;
+  cursor: grab;
+}
+.wxed .osd canvas.hg {
+  bottom: 10px;
+}
+.wxds canvas.v {
+  cursor: crosshair !important;
+}
+.wxds .vf,
+.wxed .vf {
+  touch-action: none;
+}
+.wxod ol {
+  margin: 0 0 14px;
+  padding-left: 1.5em;
+}
+.wxod ol:empty {
+  display: none;
+}
+.wxod ol li {
+  margin-bottom: 0.5em;
+}
+.wxod ol small {
+  display: block;
+  color: var(--soft);
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.wxod .opt {
+  margin-bottom: 8px;
+}
+.wxod .say {
+  min-height: 1.6em;
+  margin: 0 0 10px;
+}
+@media (max-height: 540px) and (min-width: 560px) {
+  .cam:has(> .wxfx),
+  .wxk {
+    grid-template-columns: calc(100vh - 82px) minmax(0, 1fr);
+    grid-template-rows: repeat(7, auto) 1fr;
+    gap: 0 12px;
+  }
+  .cam > .wxfx,
+  .wxk > .wxkb {
+    grid-area: 1/1/-1/2;
+    position: sticky;
+    top: 54px;
+    align-self: start;
+  }
+  .cam > .wxfx {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cam > .wxfx ~ *,
+  .wxk > :not(.wxkb) {
+    grid-column: 2;
+  }
+  .cam > .wxfx ~ :not(:empty),
+  .wxk > :not(.wxkb) {
+    margin-bottom: 8px;
+  }
+  .wxfx .dg {
+    display: none;
+  }
+  .wxk {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .wxk .wxkb {
+    grid-template-columns: 150px calc((100vh - 96px) * 0.75);
+    gap: 10px;
+  }
+  .wxk .wxkb > div {
+    width: auto;
+  }
+  .wx .say {
+    min-height: 3em;
+  }
+}

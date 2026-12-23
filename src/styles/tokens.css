@@ -1,0 +1,65 @@
+/* The values that the whole trainer is built from. DESIGN_SYSTEM.md explains each one: change both together (npm run check:tokens compares them). */
+
+:root {
+  color-scheme: light dark;
+
+  /* surfaces */
+  --bg: light-dark(#fff, #141414);
+  --wash: light-dark(#f3f3f3, #1f1f1f);
+  --card: light-dark(#fff, #1a1a1a);
+
+  /* text and lines */
+  --ink: light-dark(#1c1c1c, #ececec);
+  --soft: light-dark(#595959, #a9a9a9);
+  --line: light-dark(#d8d8d8, #393939);
+  --edge: light-dark(#8a8a8a, #7d7d7d);
+
+  /* meaning */
+  --go: light-dark(#12703f, #62cf8f);
+  --gobg: light-dark(#e5f1e9, #17301f);
+  --bad: light-dark(#ab2718, #ff9486);
+  --badbg: light-dark(#faeae7, #3b201c);
+  --mid: light-dark(#855000, #e8b45c);
+
+  /* camera values: f/2.8, 1/250, ISO 400, 35 mm */
+  --val: 'Barlow Semi Condensed', 'Schibsted Grotesk', system-ui, sans-serif;
+
+  /* layout */
+  --head: 56px;
+  --pad: max(16px, min(4.4vw, 64px), calc((100vw - 1340px) / 2));
+}
+
+/* The page follows the device. A theme can also be fixed with <html data-theme="dark">. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* The dark room: the Studio and the album are dark in both themes, like the back of a camera. */
+.stu,
+.alb {
+  color-scheme: dark;
+  background: #0c0c0c;
+  color: var(--ink);
+
+  --wash: #1b1b1b;
+  --card: #1b1b1b;
+  --ink: #f0f0f0;
+  --soft: #a9a9a9;
+  --line: #3a3a3a;
+  --edge: #7d7d7d;
+  --go: #62cf8f;
+  --bad: #ff9486;
+  --mid: #e8b45c;
+}
+
+.stu {
+  --bg: #000;
+}
+
+.alb {
+  --bg: #0c0c0c;
+}

@@ -1,0 +1,33 @@
+{
+  "zmin": 0.837,
+  "layers": [
+    {
+      "n": "bg",
+      "p": [
+        [
+          { "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.09468, "hi": 0.27888 },
+          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.5, 0.45, 2.0], "lo": 0.09782, "hi": 0.18189 }
+        ]
+      ]
+    },
+    { "n": "table", "p": [[{ "c": "table.webp", "d": "table-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.54789, "hi": 0.96224 }]] },
+    {
+      "n": "plant",
+      "p": [
+        [
+          { "c": "plant.webp", "d": "plant-depth.webp", "k": [0.56296, 0.525, 1.14407], "lo": 0, "hi": 0.98212, "whole": 1 },
+          { "c": "plant-close1.webp", "d": "plant-close1-depth.webp", "k": [0.64, 0.42, 2.0], "lo": 0, "hi": 0.98216 }
+        ]
+      ]
+    },
+    {
+      "n": "cup",
+      "p": [
+        [
+          { "c": "cup.webp", "d": "cup-depth.webp", "k": [0.24753, 0.87269, 4.26316], "lo": 0, "hi": 0.98173, "whole": 1 },
+          { "c": "cup-close1.webp", "d": "cup-close1-depth.webp", "k": [0.24797, 0.83953, 4.64668], "lo": 0, "hi": 0.96348 }
+        ]
+      ]
+    }
+  ]
+}

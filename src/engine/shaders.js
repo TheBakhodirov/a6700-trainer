@@ -1,0 +1,56 @@
+/* The programs that run on the graphics chip. */
+
+export const VERTEX_SHADER = `#version 300 es
+in vec2 p;out vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}`;
+const SHADER_HEAD = `#version 300 es
+precision highp float;precision highp sampler2D;in vec2 v;out vec4 o;
+const float LK=${Math.log2(1 + 60 * 32).toFixed(6)};vec3 dec(vec3 e){return (exp2(e*LK)-1.)/60.;}
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}`;
+export const LAYER_SHADER =
+  SHADER_HEAD +
+  `
+uniform sampler2D C,C2,C3,TR;uniform vec3 W,KT;uniform vec4 K;uniform vec2 V;uniform int n;uniform float A,TG;
+vec4 s(vec2 u){vec2 q=K.xy+(u-.5)/K.z;vec4 t=texture(C,A>.5?q:vec2(1.)-abs(vec2(1.)-abs(q)));   // sampled before the edge test: next to a branch the chip would guess a much too coarse mip level
+  if(A>.5&&(q.x<0.||q.x>1.||q.y<0.||q.y>1.))return vec4(0);
+  q=A>.5?q:vec2(1.)-abs(vec2(1.)-abs(q));vec3 c=dec(t.rgb);
+  if(W.x<.999)c=c*W.x+dec(texture(C2,q).rgb)*W.y+dec(texture(C3,q).rgb)*W.z;
+  if(TG>0.)c+=pow(texture(TR,KT.xy+(q-.5)/KT.z).rgb,vec3(2.2))*TG;float a=A>.5?t.a:1.;return vec4(c*a,a);}
+void main(){if(n<2){o=s(v);return;}vec4 r=vec4(0);float j=h21(gl_FragCoord.xy);for(int i=0;i<n;i++){r+=s(v-V*((float(i)+j)/float(n)-.5));}o=r/float(n);}`;
+export const DEPTH_SHADER =
+  SHADER_HEAD +
+  `
+uniform sampler2D C,D;uniform vec4 K;uniform vec2 R;uniform float qf,ck,rm;uniform vec4 B;uniform int n;
+float coc(vec2 u){vec2 q=K.xy+(u-.5)/K.z;return min(abs(texture(D,clamp(q,0.,1.)).r-qf)*ck,rm);}
+/* How far a point of the aperture is from its middle, 1 at the edge. Wide open the hole is round, and near the corners of the photo the barrel cuts it to a lens shape (B.w).
+   Closed down, the blades make it a polygon with rounded sides (B.y). */
+float hole(vec2 d,float c,vec2 u){float r=length(d);if(c<2.)return r;float R=1.;if(B.y>0.){float s=6.28318/B.x,a=mod(atan(d.y,d.x)+.35,s)-s*.5;R=mix(1.,cos(s*.5)/cos(a),B.y);}
+  if(B.w>0.){vec2 e=(u-.5)*vec2(1.,.667)*B.w;return max(r/R,length(d-e*c)/B.z);}return r/R;}
+void main(){if(rm<.6){o=textureLod(C,vec2(v.x,1.-v.y),0.);return;}
+  float N=float(n),sp=rm*sqrt(3.1416/N),lod=max(0.,log2(sp*.9)),rot=h21(gl_FragCoord.xy)*6.283;vec4 a=vec4(0);float w=0.;
+  for(int i=0;i<n;i++){float f=float(i),r=rm*sqrt(f/N),t=f*2.39996+rot*.35;vec2 d=vec2(cos(t),sin(t))*r,u=v+d/R;
+    float c=max(coc(u),.55),k=smoothstep(c+1.,c-.2,hole(d,c,u))/(c*c);float l=min(lod,log2(max(c*.7,1.)));vec4 s=textureLod(C,vec2(u.x,1.-u.y),l);a+=s*k;w+=k;}
+  o=a/w;}`;
+export const FINISH_SHADER =
+  SHADER_HEAD +
+  `
+uniform sampler2D C;uniform vec2 R,SH;uniform float G,NS,soft,seed,vig;uniform vec3 wb;uniform int zb,pk,n;
+vec3 g(vec2 u){return texture(C,vec2(u.x,1.-u.y)).rgb;}
+vec3 tone(vec3 x){x=max(x,0.)*1.25;return clamp(x*(1.+x/7.)/(1.+x),0.,1.);}
+float gs(vec2 p){float a=h21(p+seed),b=h21(p*1.31+seed+17.);return sqrt(-2.*log(max(a,1e-5)))*cos(6.2831*b);}
+vec3 pic(vec2 u){vec3 c=vec3(0);if(n>1){for(int i=0;i<n;i++){float t=float(i)/float(n-1)-.5;vec2 q=SH*vec2(t+.22*sin(t*9.+seed),t*.62+.3*cos(t*6.3+seed*2.)-.3*cos(seed*2.));c+=g(u+q);}c/=float(n);}else c=g(u);
+  if(soft>.05){vec2 e=soft/R;c=c*.36+(g(u+vec2(e.x,0))+g(u-vec2(e.x,0))+g(u+vec2(0,e.y))+g(u-vec2(0,e.y)))*.16;}return c;}
+void main(){vec3 c=pic(v);vec2 d=v-.5;c*=1.-vig*dot(d,d)*1.6;c*=G*wb;
+  if(NS>0.){vec2 p=floor(v*R);vec3 e=vec3(gs(p),gs(p+91.),gs(p+203.));float m=gs(p+31.);vec2 q=floor(v*R/3.);vec3 b=vec3(gs(q+7.),gs(q+57.),gs(q+77.));
+    c+=(e*.55+m*.75+b*.35)*sqrt(max(c,0.)*NS+NS*NS*9.);}
+  vec3 t=pow(tone(c),vec3(1./2.2));float lu=dot(t,vec3(.2126,.7152,.0722));
+  if(pk==1){vec2 e=1.2/R;vec3 L=vec3(.21,.72,.07);float a=dot(pow(tone(g(v)*G),vec3(.45)),L),bx=dot(pow(tone(g(v+vec2(e.x,0))*G),vec3(.45)),L),by=dot(pow(tone(g(v+vec2(0,e.y))*G),vec3(.45)),L);
+    if(abs(a-bx)+abs(a-by)>.085)t=mix(t,vec3(1.,.1,.08),.9);}
+  if(zb==1&&max(t.r,max(t.g,t.b))>.985&&lu>.93){float k=mod(gl_FragCoord.x+gl_FragCoord.y,12.);if(k<5.)t=vec3(.12);}
+  o=vec4(t,1);}`;
+/* Star rays around a lamp: each edge of the closed-down aperture spreads light at a right angle to itself, falling with distance squared. */
+export const RAYS_SHADER =
+  SHADER_HEAD +
+  `
+uniform vec3 L;uniform float R,k,wd,r0,ry;
+void main(){vec2 d=(v-.5)*2.*R;float r=length(d),st=6.28318/ry,e=(fract(atan(d.y,d.x)/st+.31)-.5)*st,p=r*abs(sin(e));
+  o=vec4(L*k/(r*r+r0*r0)*exp(-p*p/(wd*wd))*smoothstep(R,R*.5,r),0.);}`;

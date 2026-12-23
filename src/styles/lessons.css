@@ -1,0 +1,71 @@
+/* Lessons on tablets and computers. */
+
+/* tablets and computers: in lessons the picture stays under the header and leaves room for the controls below it. The two side shadows hide controls that scroll past next to it. */
+@media (min-width: 621px) and (min-height: 541px) {
+  .les {
+    --pw: max(390px, calc((100vh - 400px) * 1.5));
+  }
+  .les .vf {
+    width: min(100%, var(--pw));
+    margin-inline: auto;
+  }
+  .les .cam {
+    overflow: clip;
+  }
+  .les .cam .vf {
+    position: sticky;
+    top: calc(var(--head) + 1px);
+    z-index: 5;
+    box-shadow:
+      -300px 0 var(--wash),
+      300px 0 var(--wash);
+  }
+  .lb .cam > svg {
+    max-height: max(260px, calc(100vh - 370px));
+    margin-inline: auto;
+  }
+  .lb .stage {
+    width: min(100%, var(--pw));
+    margin-inline: auto;
+  }
+  .les .wxfx {
+    width: min(100%, calc(var(--pw) / 1.5 + 202px));
+    margin-inline: auto;
+    position: sticky;
+    top: calc(var(--head) + 1px);
+    z-index: 5;
+    background: var(--wash);
+    box-shadow:
+      -300px 0 var(--wash),
+      300px 0 var(--wash);
+  }
+  .les .cam :is(button, input, .wh) {
+    scroll-margin-top: calc(var(--pw) / 1.5);
+  }
+}
+@media (max-width: 820px), (max-height: 540px) {
+  .camhd {
+    padding-block: 18px 6px;
+  }
+  .camhd h1 {
+    font-size: 25px;
+    margin-bottom: 8px;
+  }
+  .camhd > p {
+    display: none;
+  }
+  .quest {
+    padding-top: 16px;
+  }
+  .quest > h2 {
+    font-size: 20px;
+    margin-bottom: 2px;
+  }
+  .quest > p {
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+  .quest .card {
+    padding: 12px 14px;
+  }
+}

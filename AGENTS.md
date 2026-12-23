@@ -1,0 +1,75 @@
+# Working on the a6700 trainer
+
+For people and AI assistants. Read `DESIGN_SYSTEM.md` as well before you change anything that is seen, and `docs/ADDING-CONTENT.md` before you add content.
+
+## The project
+
+A website without a framework: plain JavaScript modules, plain CSS, Vite for building. No server, no accounts, nothing is sent anywhere. The person who uses it is a beginner with a phone, often without internet.
+
+```
+index.html              the frame of the page
+src/
+  main.js, router.js    start, and which address draws which page
+  pages/                one file for each page: Today, Learn, a lesson, Practice, Pocket, Progress …
+  content/              all words and data: lessons, briefs, lenses, menus, missions, credits
+  engine/               the simulator: light, focus, blur, drawing with WebGL, judging a photo
+  camera/               the camera on the screen: viewfinder, dials, shutter button
+  studio/  lens-lab/    the two large sections built on it
+  games/  exercises/    games in Practice, and the small tools inside lessons
+  body/                 the drawings of the a6700, its menus, the first hour
+  progress/             what is saved: cleaning, joining, backup, daily set, points
+  ui/  lib/             shared parts of pages, and small helpers
+  assets/               pictures of the scenes, fonts
+  styles/               tokens.css first, then one file for each area. The order in index.css matters
+scripts/                build, tests, token check
+tests/                  checks that use the trainer in a real browser
+tools/render/           how the scenes were made in Blender
+```
+
+`engine` and `lib` import nothing from the parts of a page. `content` and `progress` never import from `pages/`. If two files would need each other, one of them offers a hook instead (see `whenSaved` in `src/progress/store.js`).
+
+## Commands
+
+- `npm run dev`: work on it.
+- `npm run check`: style, format, tokens. Run it before every commit.
+- `npm test`: builds, then runs every check in `tests/`, about 4 minutes.
+- `node scripts/build.mjs --test && node scripts/test.mjs goals engine`: only the checks that start with these words.
+
+Which check covers what:
+
+| Changed                       | Run                              |
+| ----------------------------- | -------------------------------- |
+| lessons, briefs, quizzes      | `goals quality flow`             |
+| the simulator, scenes, lenses | `engine goals quality daily lab` |
+| saving, backup, sync          | `state mock keep visit`          |
+| layout or styles              | `pages fit side small contrast`  |
+| games, exercises              | `flow widgets camera`            |
+| build, offline use            | `install off keep artifact`      |
+
+## Rules that protect people's progress
+
+Progress lives in the browser under `a6700trainer.v1`, and people have backups of it.
+
+- Never change or reuse an id: lessons, briefs, missions, games, scenes, badges.
+- Ticks in setup lists, menu quests and the first hour are saved by position. Add at the end, never in between.
+- Data from storage or a backup goes through `cleanProgress()`. A new kind of record needs a rule there and in `mergeProgress()`, where joining twice must change nothing.
+- The scene with the gull has the id `fox`. That is history; leave it.
+
+## How the simulator counts
+
+Settings are whole third-stops, so exposure is addition. `N` aperture: 0 is f/1, 3 f/1.4, 6 f/2, 9 f/2.8, 12 f/4, 18 f/8, 24 f/16. `T` shutter: 0 is 1 s, 30 is 1/1000, −9 is 8 s. `S` ISO: 0 is ISO 100, 10 ISO 1000, 15 ISO 3200. The scales are in `src/engine/scales.js`.
+
+`Sim` in `src/engine/index.js` is the door to the simulator. `Sim.look(settings)` returns what a goal may ask: `x.c` the settings, `x.r` the exposure (`off` is the error in third-stops), `x.b` the blur (`defocus`, `motion`, `shake`, as parts of the picture's width), `x.at('cup')` how sharp a named thing is.
+
+## Style
+
+- One statement per line, one variable per declaration, braces always. ESLint and Prettier decide the rest.
+- Say in the comment above a file what it is for. Comment on reasons, not on what the line does.
+- Names are words. Short ones are kept for camera values (`N`, `T`, `S`, `f`) and for the keys of content (`t` title, `d` description).
+- Text from people or files goes through `escapeHtml()` before it becomes HTML.
+- Everything in the page must work offline: no fonts, scripts or pictures from other servers.
+- `#assets` is the only way to the pictures. The website loads files, the artifact and the offline copy load text packs; both offer the same functions.
+
+## Facts
+
+Numbers, menu names and features of the a6700 and of lenses come from the makers' pages. If you cannot check a fact, leave it out or say that it is an estimate. Pictures need a licence that allows this use, and a line in both `src/content/credits.js` and `CREDITS.md`.

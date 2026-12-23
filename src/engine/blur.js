@@ -1,0 +1,41 @@
+/* How large every kind of blur is: out of focus, camera shake, subject movement. */
+
+import { REAL_LENSES } from '../content/lenses.js';
+import { SCENES } from '../content/scenes.js';
+import { blurScale, focusOf, subjectOf } from './focus.js';
+import { lensOf, starRaysOf } from './lenses.js';
+import { clamp } from './scales.js';
+
+/* Hand shake grows with time and focal length. The number is set so that 1.6 px on a 1080 px wide photo, the limit for "no shake",
+   is reached at 1/(1.5 x focal length), and three stops later with SteadyShot: the same rule as the calculator in the pocket guide. */
+const HAND_SHAKE = 1.59 / 1080;
+const STABILIZER_STOPS = 3;
+/* With a real lens: the camera's own stabilizer helps less and less on long lenses, a stabilized lens keeps its help. Typical values, not measured ones. */
+const stabilizerOf = c => {
+  const l = REAL_LENSES[c.lens];
+  return !l ? STABILIZER_STOPS : l.os ? 4 : clamp(STABILIZER_STOPS - Math.log2(c.f / 100) * 0.8, 1, STABILIZER_STOPS);
+};
+export function blursOf(c, r) {
+  const s = SCENES[c.scene];
+  const fo = focusOf(c);
+  const qs = s.zmin / subjectOf(c).z;
+  const k = blurScale(c, r, fo.q);
+  const mv = s.move ? (s.move * r.Tv * c.f) / (s.subj.z * 23.3) : 0;
+  const shake = c.tripod ? 0 : (HAND_SHAKE * r.Tv * c.f * 1.5) / Math.pow(2, c.stab ? stabilizerOf(c) : 0);
+  return {
+    fo,
+    qs,
+    k,
+    Nv: r.Nv,
+    defocus: Math.abs(qs - fo.q) * k,
+    bg: fo.q * k * 0.92,
+    star: clamp((r.N - 18) / 6, 0, 1),
+    rays: starRaysOf(lensOf(c).blades),
+    blades: lensOf(c).blades,
+    open: (r.N - r.nmin) / 3,
+    motion: s.move ? (c.pan ? mv * 0.035 : mv) : 0,
+    bgMotion: s.move && c.pan ? mv : 0,
+    shake,
+    mv
+  };
+}

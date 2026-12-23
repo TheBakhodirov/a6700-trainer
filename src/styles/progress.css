@@ -1,0 +1,136 @@
+/* Progress and backup. */
+
+.tot {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 22px;
+}
+.tot .big {
+  font-size: 34px;
+  margin: 0 0 4px;
+}
+.tot p {
+  margin: 0;
+}
+.bdgs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 0 clamp(24px, 4vw, 60px);
+  border-top: 1px solid var(--line);
+}
+.bdg {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+}
+.bdg svg {
+  width: 20px;
+  margin-top: 3px;
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bdg:not(.o) svg {
+  stroke: var(--go);
+  stroke-width: 2.6;
+}
+.bdg.o b {
+  font-weight: 500;
+  color: var(--soft);
+}
+.keep {
+  max-width: 760px;
+  margin-inline: 0 !important;
+}
+.keep ol {
+  padding-left: 1.4em;
+  margin: 18px 0;
+  display: grid;
+  gap: 16px;
+}
+.keep li > b {
+  display: block;
+}
+.keep li .row {
+  margin-top: 10px;
+}
+.os {
+  display: block;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.os:empty {
+  display: none;
+}
+.st {
+  font-weight: 600;
+  margin: 14px 0 0;
+}
+.st:empty {
+  display: none;
+}
+.st.bad,
+.os.bad {
+  color: var(--bad);
+}
+.pst {
+  margin-top: 14px;
+}
+.pst summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+  font-weight: 560;
+}
+.pst .rs {
+  margin: 10px 0;
+}
+.wp {
+  border: 1.5px solid var(--bad);
+  max-width: 720px;
+}
+.sm-screen {
+  position: relative;
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  table {
+    font-size: 15px;
+  }
+  .stack thead {
+    display: none;
+  }
+  .stack tr {
+    display: grid;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .stack td {
+    display: flow-root;
+    border: 0;
+    padding: 3px 0;
+    padding-inline-start: 7.6em;
+    text-align: start;
+  }
+  .stack td::before {
+    content: attr(data-l);
+    float: inline-start;
+    width: 7.1em;
+    margin-inline-start: -7.6em;
+    font-weight: 600;
+  }
+  .stack td:empty {
+    display: none;
+  }
+  .stack td:first-child {
+    padding-inline-start: 0;
+    font-size: 17px;
+  }
+  .stack td:first-child::before {
+    display: none;
+  }
+}

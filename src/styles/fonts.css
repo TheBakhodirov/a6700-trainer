@@ -1,0 +1,15 @@
+/* Both typefaces are under the SIL Open Font License 1.1, see src/assets/fonts. The files hold only the characters that the trainer needs. */
+
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../assets/fonts/schibsted-grotesk.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-semi-condensed-500.woff2') format('woff2');
+}

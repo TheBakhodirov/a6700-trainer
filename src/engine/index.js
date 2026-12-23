@@ -1,0 +1,63 @@
+/* The camera simulator. Every scene is a stack of 3D-rendered layers with real distances (see src/assets/scenes).
+   This is the only file of the engine that the rest of the trainer imports. The engine knows nothing about pages. */
+
+import { loadPictures } from '#assets';
+import { REAL_LENSES } from '../content/lenses.js';
+import { SCENES } from '../content/scenes.js';
+import { blursOf } from './blur.js';
+import { makeSettings, resolveExposure } from './exposure.js';
+import { blurScale, focusOf, nearLimit, subjectOf, toMetres } from './focus.js';
+import { cropOf, depthAt, mainSubject, pictureToView, viewToPicture } from './framing.js';
+import { SIMPLE_LENSES, fitsScene, lensOf, starRaysOf } from './lenses.js';
+import { loadedScenes } from './loaded.js';
+import { drawPhoto, forgetContext, gl, gpuBusy, histogram, initWebgl, lastFrameTime, loadScene, noWebgl } from './renderer.js';
+import { lookAt, reviewPhoto } from './review.js';
+import { APERTURES, ISOS, SHUTTERS, apertureAt, apertureIndex, clamp, isoIndex, shutterIndex } from './scales.js';
+import { loadImage } from '../lib/load-image.js';
+
+/* Everything the rest of the trainer may use. */
+export const Sim = {
+  look: lookAt,
+  subject: subjectOf,
+  mainSubject: mainSubject,
+  starRays: starRaysOf,
+  blurScale: blurScale,
+  shutters: SHUTTERS,
+  apertures: APERTURES,
+  isos: ISOS,
+  scenes: SCENES,
+  simpleLenses: SIMPLE_LENSES,
+  realLenses: REAL_LENSES,
+  lensOf,
+  fitsScene: fitsScene,
+  nearLimit: nearLimit,
+  apertureAt: apertureAt,
+  make: makeSettings,
+  resolve: resolveExposure,
+  blurs: blursOf,
+  focus: focusOf,
+  crop: cropOf,
+  toPicture: viewToPicture,
+  toView: pictureToView,
+  depthAt,
+  toMetres: toMetres,
+  load: loadScene,
+  draw: drawPhoto,
+  pending: gpuBusy,
+  frameTime: () => lastFrameTime,
+  histogram: histogram,
+  review: reviewPhoto,
+  pictures: loadPictures,
+  image: loadImage,
+  shutterIndex: shutterIndex,
+  apertureIndex: apertureIndex,
+  isoIndex: isoIndex,
+  clamp,
+  works: () => initWebgl() || !noWebgl,
+  isLoaded: id => {
+    if (gl && gl.isContextLost()) {
+      forgetContext();
+    }
+    return !!loadedScenes[id];
+  }
+};

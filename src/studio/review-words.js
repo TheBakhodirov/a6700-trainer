@@ -1,0 +1,125 @@
+/* What the trainer says about a photo. */
+
+import { Sim } from '../engine/index.js';
+import { frameAt, onThird } from './photo-of-the-day.js';
+
+const NEXT_TRIES = {
+  cafe: [
+    'Tap the teacup and press again. The settings stay, the story changes.',
+    'Try f/8 and count how many things are sharp now.',
+    'Zoom to 70 mm and move the frame until the flowers stand behind the camera.',
+    'Under Picture, set white balance to Tungsten and compare the two photos.'
+  ],
+  portrait: [
+    'Wait until Ella looks at you, then press.',
+    'Zoom to 85 mm and place her on the right third.',
+    'Go from f/1.4 to f/8 and watch the trees come back.',
+    'A cloud changes the light every few seconds. Watch what the camera does about it.'
+  ],
+  fox: [
+    'Catch the wings at the very top.',
+    'Under Lens, pan with the gull at 1/60 and let the harbour streak.',
+    'Zoom to 135 mm and keep it in the frame.',
+    'Leave room in front of the gull, so it has somewhere to fly.'
+  ],
+  sea: [
+    'Tripod, 6-stop filter, 8 seconds: the water turns to glass.',
+    'Try 1/2 second. The waves keep their shape.',
+    'Set white balance to Shade for a warmer evening.',
+    'Close to f/11 and compare the far shore.'
+  ],
+  night: [
+    'Tripod and 10 seconds: the cars become lines.',
+    'f/16 turns the lamps into stars.',
+    'Dial exposure compensation to −1.3. Night may look like night.',
+    'Press when no car is in sight, then when two are.'
+  ],
+  birthday: [
+    'Tap the candles, then the bear, and compare.',
+    'Set white balance to Tungsten and see the cake lose its orange.',
+    'Zoom to 70 mm on the candles at f/1.4.',
+    'Turn exposure compensation down until only the candles tell the story.'
+  ],
+  window: [
+    'Expose for the garden and let the plant become a shape.',
+    'Dial exposure compensation to +1.7 and see the leaves again.',
+    'Tap the teacup at f/1.4.',
+    'Wait for a cloud. The contrast gets easier.'
+  ],
+  lookout: [
+    'Under Lens, mount a real 70-350 or 200-600 and look for the owl again.',
+    'Find the raven: tap it, then zoom in.',
+    'Zoom all the way out. The valley is a photo too.',
+    'Wait until the owl looks at you.'
+  ],
+  pet: [
+    'Wait until Tibu looks straight at you.',
+    'Use AF-C and 1/250, because Tibu never sits still for long.',
+    'Zoom in until only the face is left.',
+    'Tap the ball and make it the main subject.'
+  ]
+};
+const nextTryAt = {};
+export function reviewWords(x, sh) {
+  // returns [what worked, what to try]
+  const c = x.c;
+  const s = x.s;
+  const sub = x.sub;
+  const L = x.rev.list;
+  const by = k => L.find(l => l.k === k);
+  const bad = L.filter(l => l.v < 1).sort((a, b) => a.v - b.v)[0];
+  const { u, v } = frameAt(x);
+  const z = Sim.crop(c).z;
+  const Sn = sub.n[0].toUpperCase() + sub.n.slice(1);
+  const main = sub.z === Sim.mainSubject(c).z;
+  const W = [];
+  const T = [];
+  if (main && s.moment && c.pose === s.moment[0] && by('Focus').v === 1) {
+    W.push(s.moment[1]);
+  }
+  if (by('Motion') && by('Motion').v === 1 && (c.pan || c.scene === 'fox')) {
+    W.push(by('Motion').m);
+  }
+  if (by('Star rays')) {
+    W.push(`The lamps became stars with ${x.b.rays} rays.`);
+  }
+  if (s.water && x.r.Tv > 5) {
+    W.push('The waves have melted into mist.');
+  }
+  if (s.cars && x.r.Tv > 5) {
+    W.push('The cars drew their own way through the street.');
+  }
+  if (by('Focus').v === 1 && x.b.bg > 0.024) {
+    W.push(`${Sn} ${sub.pl ? 'are' : 'is'} sharp and the background melts away.`);
+  }
+  if (z > 1.2 && c.cx != null && onThird(x) && by('Focus').v === 1) {
+    W.push(`${Sn} on a third, with room beside ${sub.pl ? 'them' : 'it'}: good framing.`);
+  }
+  if (by('Focus').v === 1) {
+    W.push(`${Sn} ${sub.pl ? 'are' : 'is'} sharp.`);
+  }
+  if (by('Brightness').v === 1) {
+    W.push('The brightness is right.');
+  }
+  if (by('Steadiness').v === 1) {
+    W.push('Your hands were steady enough.');
+  }
+  W.push('You pressed the button. That is where every photo starts.');
+  if (bad) {
+    T.push(`${bad.k === 'Focus' && bad.fix ? '' : bad.m + ' '}${bad.fix || ''}`.trim() || bad.m);
+  } else if (u < 0.05 || u > 0.95 || v < 0.05 || v > 0.95) {
+    T.push(`${Sn} ${sub.pl ? 'are' : 'is'} cut off by the edge. Move the frame a little.`);
+  } else if (z > 1.5 && Math.abs(u - 0.5) < 0.05 && c.cx != null) {
+    T.push(
+      `${Sn} ${sub.pl ? 'sit' : 'sits'} right in the middle. Move the frame until ${sub.pl ? 'they are' : 'it is'} a third of the way in.`
+    );
+  }
+  if (!T.length) {
+    const N = NEXT_TRIES[c.scene] || [];
+    const i = (nextTryAt[c.scene] = ((nextTryAt[c.scene] == null ? -1 : nextTryAt[c.scene]) + 1) % (N.length || 1));
+    T.push(N[i] || 'Change one dial and take it again.');
+  }
+  return [W[0], T[0]];
+}
+export const reviewList = L =>
+  `<ul>${L.map(l => `<li class="${l.v === 1 ? '' : l.v ? 'h' : 'n'}"><b>${l.k}</b><span>${l.m}${l.fix ? `<em>${l.fix}</em>` : ''}</span></li>`).join('')}</ul>`;

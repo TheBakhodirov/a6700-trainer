@@ -1,0 +1,117 @@
+/* Scenes that move while you look: clouds, a glance, a passing car. */
+
+/* Each entry makes a fresh function for one visit: (c, seconds) => 0 nothing changed, 2 draw again. */
+const cloudy = (t, a, sp) =>
+  -Math.round(a * Math.max(0, Math.min(1, (Math.sin(t * sp) + 0.55 * Math.sin(t * sp * 2.3 + 1) - 0.15) * 1.15)));
+const glance = (hold, away) => {
+  let at = 0;
+  let end = 0;
+  let p = 0;
+  return (c, t) => {
+    if (!end) {
+      at = t + away * 0.5;
+      end = at + hold;
+    }
+    const q = t < at ? 0 : t < at + 0.13 ? 1 : t < end ? 2 : t < end + 0.13 ? 1 : 0;
+    if (t > end + 0.13) {
+      at = t + away * (0.6 + Math.random() * 0.8);
+      end = at + hold * (0.75 + Math.random() * 0.6);
+    }
+    if (q === p) {
+      return 0;
+    }
+    p = c.pose = q;
+    return 2;
+  };
+};
+const MOVES = {
+  portrait: () => {
+    const g = glance(2.2, 6.5);
+    return (c, t) => {
+      const a = g(c, t);
+      const l = cloudy(t, 4, 0.19);
+      if (l !== c.lt) {
+        c.lt = l;
+        return 2;
+      }
+      return a;
+    };
+  },
+  pet: () => glance(1.8, 5.5),
+  fox: () => {
+    let n = 0;
+    let was = -1;
+    const wings = [0, 1, 2, 1];
+    return (c, t) => {
+      c.mx = 0.055 * Math.sin(t * 0.62) + 0.02 * Math.sin(t * 1.7);
+      c.my = 0.045 * Math.sin(t * 0.47 + 1) + 0.012 * Math.sin(t * 2.3);
+      const beat = Math.sin(t * 0.8) > -0.35;
+      n = beat ? Math.floor(t * 9) % 4 : 3;
+      if (n !== was) {
+        was = n;
+        c.pose = wings[n];
+      }
+      return 2;
+    };
+  },
+  lookout: () => {
+    let at = 0;
+    return (c, t) => {
+      const l = cloudy(t, 3, 0.17);
+      let ch = 0;
+      if (!at) {
+        at = t + 5;
+      }
+      if (t > at) {
+        c.pose = c.pose ? 0 : 1;
+        at = t + (c.pose ? 2.5 : 4) + Math.random() * 4;
+        ch = 2;
+      }
+      if (l !== c.lt) {
+        c.lt = l;
+        ch = 2;
+      }
+      return ch;
+    };
+  }, // the owl turns its head away and back
+  night: () => {
+    let l = 0;
+    return (c, t) => {
+      if (t - l < 0.09) {
+        return 0;
+      }
+      c.ct = (c.ct || 0) + (l ? Math.min(0.3, t - l) : 0);
+      l = t;
+      return 2;
+    };
+  },
+  window: () => (c, t) => {
+    const l = cloudy(t, 6, 0.23);
+    if (l === c.lt) {
+      return 0;
+    }
+    c.lt = l;
+    return 2;
+  },
+  sea: () => (c, t) => {
+    const l = cloudy(t, 3, 0.15);
+    if (l === c.lt) {
+      return 0;
+    }
+    c.lt = l;
+    return 2;
+  }
+};
+export const liveStep = () => {
+  const f = {};
+  return (c, t) => {
+    const k = c.scene;
+    if (!MOVES[k]) {
+      return 0;
+    }
+    if (!f[k]) {
+      f[k] = MOVES[k]();
+    }
+    return f[k](c, t);
+  };
+};

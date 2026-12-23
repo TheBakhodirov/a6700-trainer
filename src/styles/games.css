@@ -1,0 +1,149 @@
+/* Games. */
+
+.hud {
+  align-items: center;
+  gap: 8px 12px;
+}
+.hud small {
+  font-size: 14px;
+  font-weight: 600;
+}
+.hud .pz {
+  width: 44px;
+  height: 44px;
+  margin: -8px 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.hud .pz svg {
+  width: 16px;
+  fill: currentColor;
+}
+.ky {
+  display: none;
+}
+@media (hover: hover) {
+  .ky {
+    display: block;
+  }
+}
+.hunt {
+  display: grid;
+  gap: 12px;
+}
+.hunt .ask {
+  padding: 12px 16px;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.hunt .ask .row {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+.hunt h2 {
+  margin: 0;
+  font-size: clamp(19px, 2.6vw, 28px);
+  min-height: 2.2em;
+  display: flex;
+  align-items: center;
+}
+.hunt .ms {
+  margin: 0;
+  min-height: 1.6em;
+}
+.hunt .btn {
+  flex: none;
+  padding: 7px 12px;
+}
+.hunt .pics {
+  display: grid;
+  gap: 14px;
+  align-items: center;
+  justify-items: center;
+}
+.hunt .pics.w {
+  grid-template-columns: 1fr 1fr;
+}
+.hunt .pics svg {
+  max-height: max(200px, calc(100svh - 370px));
+}
+.hunt .pics.w svg {
+  max-height: 56vh;
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  .hunt {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+  .hunt .pics svg {
+    max-height: calc(100svh - 142px);
+  }
+  .hunt .ask .row {
+    flex-wrap: wrap;
+  }
+  .gm .mh {
+    display: none;
+  }
+  .gm .mt .vf {
+    width: min(100%, calc((100svh - 150px) * 1.5));
+    justify-self: end;
+  }
+  .frg {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0 14px;
+    align-items: start;
+  }
+  .frg > * {
+    grid-column: 2;
+  }
+  .frg > .fr {
+    grid-area: 1/1/-1/2;
+    display: block;
+  }
+  .frg .stage {
+    width: min(100%, calc((100svh - 178px) * 1.5));
+    max-height: none;
+    margin-inline: auto;
+  }
+  .frg .fr label {
+    margin-top: 4px;
+  }
+  .frg .btn {
+    justify-self: start;
+  }
+}
+@media (min-width: 760px) and (min-height: 600px) {
+  .gm .mt .cam {
+    width: min(100%, max(420px, calc((100svh - 400px) * 1.5)));
+    margin-inline: auto;
+  }
+  .gm .fr .stage {
+    width: min(100%, max(300px, calc((100svh - 500px) * 1.5)));
+  }
+}
+@media (max-width: 559px) {
+  .choices.duo {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.stage .go {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  background: #000b;
+  color: #fff;
+  border-radius: 9px;
+  padding: 9px 15px;
+  font-weight: 650;
+  pointer-events: none;
+  width: max-content;
+  max-width: 92%;
+  text-align: center;
+}

@@ -1,0 +1,27 @@
+{
+  "zmin": 1.421,
+  "layers": [
+    {
+      "n": "bg",
+      "p": [
+        [
+          { "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.17708, "hi": 0.98948 },
+          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.5, 0.52, 2.6], "lo": 0.15927, "hi": 0.73901 }
+        ]
+      ]
+    },
+    {
+      "n": "dog",
+      "p": [
+        [
+          { "c": "dog-pose1.webp", "d": "dog-pose1-depth.webp", "k": [0.4847, 0.7631, 2.4], "lo": 0.36039, "hi": 0.75423 },
+          { "c": "dog-pose1-close1.webp", "d": "dog-pose1-close1-depth.webp", "k": [0.4847, 0.7297, 6.0], "lo": 0.35967, "hi": 0.75424 }
+        ],
+        [
+          { "c": "dog-pose2.webp", "d": "dog-pose2-depth.webp", "k": [0.4847, 0.7631, 2.4], "lo": 0.35474, "hi": 0.73215 },
+          { "c": "dog-pose2-close1.webp", "d": "dog-pose2-close1-depth.webp", "k": [0.4847, 0.7297, 6.0], "lo": 0.3547, "hi": 0.73218 }
+        ]
+      ]
+    }
+  ]
+}

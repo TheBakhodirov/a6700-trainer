@@ -1,0 +1,32 @@
+{
+  "zmin": 1.656,
+  "layers": [
+    {
+      "n": "bg",
+      "p": [
+        [
+          { "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.04104, "hi": 0.36966 },
+          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.5, 0.45, 2.2], "lo": 0.03972, "hi": 0.2389 }
+        ]
+      ]
+    },
+    { "n": "table", "p": [[{ "c": "table.webp", "d": "table-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0, "hi": 0.73364 }]] },
+    {
+      "n": "dog",
+      "p": [
+        [
+          { "c": "dog-pose1.webp", "d": "dog-pose1-depth.webp", "k": [0.52377, 0.63009, 1.35113], "lo": 0, "hi": 0.98362 },
+          { "c": "dog-pose1-close1.webp", "d": "dog-pose1-close1-depth.webp", "k": [0.56, 0.46056, 2.53125], "lo": 0, "hi": 0.98364 }
+        ],
+        [
+          { "c": "dog-pose2.webp", "d": "dog-pose2-depth.webp", "k": [0.5213, 0.63611, 1.37405], "lo": 0, "hi": 1 },
+          { "c": "dog-pose2-close1.webp", "d": "dog-pose2-close1-depth.webp", "k": [0.55735, 0.46674, 2.6129], "lo": 0, "hi": 1 }
+        ],
+        [
+          { "c": "dog-pose3.webp", "d": "dog-pose3-depth.webp", "k": [0.51914, 0.64213, 1.39655], "lo": 0, "hi": 1 },
+          { "c": "dog-pose3-close1.webp", "d": "dog-pose3-close1-depth.webp", "k": [0.54883, 0.47291, 2.7], "lo": 0, "hi": 1 }
+        ]
+      ]
+    }
+  ]
+}

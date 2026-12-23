@@ -1,0 +1,40 @@
+{
+  "name": "a6700-trainer",
+  "version": "5.0.0",
+  "description": "An interactive photography course and camera simulator for a first camera, built around the Sony a6700.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "imports": {
+    "#assets": {
+      "artifact": "./src/assets/packs.js",
+      "default": "./src/assets/index.js"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build.mjs",
+    "preview": "vite preview --outDir dist/web",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "check": "eslint . && prettier --check . && npm run check:tokens",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "test": "node scripts/build.mjs --test && node scripts/test.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "playwright": "^1.63.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.5",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^15.0.10"
+    }
+  }
+}

@@ -1,0 +1,985 @@
+"""Realistic scenes: a real place (panorama) as backdrop, scanned objects in front, lit by the same panorama.
+python scenes.py <scene> [layer ...]   Q=.4 for a preview. Pictures go to rs/<scene>/."""
+
+import sys
+import os
+from kit import *
+import pano
+import depth
+import cv2
+
+RS = S + '/rs/'
+G = S + '/obj/g/'
+PH = S + '/ph/m/'
+CR = S + '/obj/cherami.glb'
+W, H = 1620, 1080
+
+
+class Cam:
+    def __init__(s, yaw, pitch, f0):
+        s.B = [np.array(v) for v in pano.basis(yaw, pitch)]
+        s.f0 = f0
+
+    def at(s, u, v, z):
+        r, up, f = s.B
+        return tuple(f * z + r * (u - 0.5) * 23.3 / s.f0 * z + up * (0.5 - v) * 23.3 / 1.5 / s.f0 * z)
+
+    def uvz(s, p):
+        p = np.array(p)
+        r, up, f = s.B
+        z = p @ f
+        return round(float(0.5 + (p @ r) / z * s.f0 / 23.3), 4), round(float(0.5 - (p @ up) / z * s.f0 / 23.3 * 1.5), 4), round(float(z), 3)
+
+    def ground(s, u, v, h):  # the point of the ground, h below the camera, seen at u,v
+        d = np.array(s.at(u, v, 1))
+        return tuple(d * (h / -d[2]))
+
+
+def rect(t):
+    x, y, z = t
+    return (x - 0.5 / z, y - 0.5 / z, x + 0.5 / z, y + 0.5 / z)
+
+
+def world(i, st=1, res='2k'):
+    n = bpy.context.scene.world.node_tree
+    n.nodes.clear()
+    out = n.nodes.new('ShaderNodeOutputWorld')
+    bg = n.nodes.new('ShaderNodeBackground')
+    e = n.nodes.new('ShaderNodeTexEnvironment')
+    e.image = bpy.data.images.load(S + f'/ph/h/{i}_{res}.hdr')
+    n.links.new(e.outputs[0], bg.inputs[0])
+    bg.inputs[1].default_value = st
+    n.links.new(bg.outputs[0], out.inputs[0])
+
+
+def start(i, yaw, pitch, f0, st=1):
+    global CAM
+    s = reset()
+    s.cycles.samples = SPP
+    s.render.threads = 4
+    world(i, st)
+    CAM = Cam(yaw, pitch, f0)
+    c = bpy.data.cameras.new('C')
+    c.sensor_width = 23.3
+    c.clip_start = 0.01
+    o = link(bpy.data.objects.new('C', c))
+    s.camera = o
+    from mathutils import Matrix
+
+    r, u, f = CAM.B
+    o.matrix_world = Matrix(((r[0], u[0], -f[0], 0), (r[1], u[1], -f[1], 0), (r[2], u[2], -f[2], 0), (0, 0, 0, 1)))
+    return s
+
+
+def tilecam(t):
+    c = bpy.context.scene.camera.data
+    x, y, z = t
+    c.lens = CAM.f0 * z
+    c.shift_x = (x - 0.5) * z
+    c.shift_y = (0.5 - y) * z / 1.5
+
+
+def catcher(z=None, size=8, loc=(0, 0), rz=0):
+    bpy.ops.mesh.primitive_plane_add(size=size, location=(loc[0], loc[1], z))
+    o = bpy.context.object
+    o.is_shadow_catcher = True
+    return o
+
+
+def out(name, layer, k, t, objs, w=W, h=H):
+    """render the objects of one layer for one tile"""
+    for o in bpy.data.objects:
+        if o.type in ('MESH', 'CURVE', 'CURVES'):
+            o.visible_camera = o in objs
+    tilecam(t)
+    res(w, h)
+    os.makedirs(RS + name, exist_ok=True)
+    render(f'{RS}{name}/{layer}_{k}.exr', True)
+    np.save(f'{RS}{name}/{layer}_{k}_t.npy', np.array(t))
+    print('DONE', name, layer, k, flush=True)
+
+
+def meshes(objs):
+    return set(o for r in objs for o in ([r] + list(r.children_recursive)) if o.type in ('MESH', 'CURVE'))
+
+
+def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None):
+    """photo tiles with metric distances: h = camera height, gnd = part of the first tile (u0,v0,u1,v1) that shows only level ground"""
+    p = pano.load(i)
+    os.makedirs(RS + name, exist_ok=True)
+    first = None
+    for k, t in enumerate(tiles):
+        R = rect(t)
+        v = pano.view(p, CAM.B, CAM.f0, int(w * Q), int(hh * Q), R, ss=ss if t[2] * CAM.f0 < 40 else 1)
+        L = v @ np.array([0.2126, 0.7152, 0.0722], 'f4')
+        rgb = pano.tone(v, 0.16 / np.exp(np.mean(np.log(np.clip(L, 1e-4, None)))))
+        d = depth.est(rgb, int(os.environ.get('DS', '770')))
+        if k == 0:
+            r = pano.view(None, CAM.B, CAM.f0, d.shape[1], d.shape[0], R, rays=True)
+            dn = -r[2]
+            q = np.where(dn > 1e-3, dn / h, 0)
+            HH, WW = d.shape
+            a, b, c, e = gnd
+            m = np.zeros(d.shape, bool)
+            m[int(b * HH) : int(e * HH), int(a * WW) : int(c * WW)] = 1
+            x, y = d[m], q[m]
+            for _ in range(8):
+                if len(x) < 60 or np.ptp(x) < 1e-6:
+                    break
+                A = np.polyfit(x, y, 1)
+                er = np.abs(np.polyval(A, x) - y)
+                g = er < max(np.percentile(er, 70), 1e-5)
+                x, y = x[g], y[g]
+            print(name, 'fit', A, 'err', float(er.mean()), 'range m', 1 / max(1e-3, float(np.polyval(A, np.percentile(d, 99.5)))))
+            if far is not None:
+                A = np.array([(np.polyval(A, np.percentile(d, 97)) - far) / (np.percentile(d, 97) - np.percentile(d, 1)), 0])
+                A[1] = far - A[0] * np.percentile(d, 1)
+            if anch:  # known distances instead of level ground: (u,v,z)
+                P = [
+                    (float(np.median(d[max(0, int(v_ * HH) - 3) : int(v_ * HH) + 4, max(0, int(u_ * WW) - 3) : int(u_ * WW) + 4])), 1 / z_)
+                    for u_, v_, z_ in anch
+                ]
+                A = np.polyfit([p_[0] for p_ in P], [p_[1] for p_ in P], 1)
+                print('  anchors', P, A)
+            q = np.polyval(A, d)
+        else:
+            x0, y0, x1, y1 = [(R[j] - F[j % 2]) / (F[j % 2 + 2] - F[j % 2]) for j in range(4)]
+            HH, WW = first.shape
+            sub = cv2.resize(first[int(y0 * HH) : int(np.ceil(y1 * HH)), int(x0 * WW) : int(np.ceil(x1 * WW))], (d.shape[1], d.shape[0]))
+            x, y = d.ravel()[::37].astype('f8'), sub.ravel()[::37].astype('f8')
+            g = np.isfinite(x) & np.isfinite(y)
+            x, y = x[g], y[g]
+            print('  tile', k, len(x), float(np.ptp(x)), float(np.ptp(y)))
+            for _ in range(6):
+                if len(x) < 60 or np.ptp(x) < 1e-6:
+                    break
+                A = np.polyfit(x, y, 1)
+                er = np.abs(np.polyval(A, x) - y)
+                g = er <= np.percentile(er, 80)
+                x, y = x[g], y[g]
+            q = np.polyval(A, d)
+            print('  tile', k, 'fit', A, 'err', float(er.mean()))
+        q = np.maximum(q, 1e-4).astype('f4')
+        if fix:
+            q = fix(k, t, q, v)
+        if k == 0:
+            first = q
+            F = R
+        np.savez(f'{RS}{name}/bg_{k}.npz', c=v.astype('f4'), q=q, t=np.array(t))
+        pano.show(v, f'{RS}{name}/bg_{k}.png')
+
+
+def texmat(name, i, scale=1, rough=None, res='2k', box=0):
+    import ph as P
+
+    f = P.tex(i, res)
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n = m.node_tree
+    b = n.nodes['Principled BSDF']
+    co = n.nodes.new('ShaderNodeTexCoord')
+    mp = n.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (scale,) * 3 if np.isscalar(scale) else scale
+    n.links.new(co.outputs['Object'], mp.inputs[0])
+
+    def im(k, nc):
+        e = n.nodes.new('ShaderNodeTexImage')
+        e.image = bpy.data.images.load(f[k])
+        e.projection = 'BOX'
+        e.projection_blend = 0.2
+        n.links.new(mp.outputs[0], e.inputs[0])
+        if nc:
+            e.image.colorspace_settings.name = 'Non-Color'
+        return e.outputs[0]
+
+    n.links.new(im('Diffuse', 0), b.inputs['Base Color'])
+    if 'Rough' in f and rough is None:
+        n.links.new(im('Rough', 1), b.inputs['Roughness'])
+    elif rough is not None:
+        b.inputs['Roughness'].default_value = rough
+    if 'nor_gl' in f:
+        nm = n.nodes.new('ShaderNodeNormalMap')
+        nm.inputs['Strength'].default_value = 0.8
+        n.links.new(im('nor_gl', 1), nm.inputs['Color'])
+        n.links.new(nm.outputs[0], b.inputs['Normal'])
+    return m
+
+
+sys.path.insert(0, S + '/ph')
+
+
+def ph3(i):
+    import ph as P
+
+    return imp(P.model(i, '2k' if '2k' in P.files(i)['gltf'] else '1k'))
+
+
+def cutbelow(objs, z):
+    import bmesh
+
+    for o in objs:
+        if o.type != 'MESH':
+            continue
+        b = bmesh.new()
+        b.from_mesh(o.data)
+        M = o.matrix_world
+        v = [x for x in b.verts if (M @ x.co).z < z]
+        bmesh.ops.delete(b, geom=v, context='VERTS')
+        b.to_mesh(o.data)
+        b.free()
+
+
+def frame(n):
+    bpy.context.scene.frame_set(n)
+    bpy.context.view_layer.update()
+
+
+want = lambda l: len(sys.argv) < 3 or l in sys.argv[2:]
+
+
+def onplane(u, z, h):
+    r, up, f = CAM.B
+    y = (-h - f[2] * z) / up[2]
+    return tuple(f * z + r * (u - 0.5) * 23.3 / CAM.f0 * z + up * y)
+
+
+def yawdir():
+    f = CAM.B[2]
+    n = math.hypot(f[0], f[1])
+    return np.array([f[0] / n, f[1] / n, 0]), np.array([f[1] / n, -f[0] / n, 0])
+
+
+def slab(m, h, near, far, w, th=0.045, side=0):
+    """a table top: its upper face h below the camera, from near to far in front of it"""
+    d, r = yawdir()
+    c = d * (near + far) / 2 + r * side
+    o = box('top', (c[0], c[1], -h - th / 2), (w, far - near, th), m, rot=(0, 0, math.atan2(-d[0], d[1])), bev=0.006)
+    return o
+
+
+def stand(o, p, h, rz=0, axis=2):
+    """put loaded objects upright on point p, h high; rz=0 turns their own -y side towards the camera"""
+    e = place(o, (0, 0, 0), h, rz=math.atan2(-p[0], p[1]) + rz) if h else place(o, (0, 0, 0), 1, rz=0)
+    e.location = e.location + Vector(p)
+    bpy.context.view_layer.update()
+    return meshes([e])
+
+
+def bounds(ms):
+    pts = np.array([list(o.matrix_world @ Vector(q)) for o in ms for q in o.bound_box])
+    return pts.min(0), pts.max(0)
+
+
+SUBS = {}
+
+
+def sub(k, p):
+    SUBS[k] = CAM.uvz(p)
+    print('SUB', k, SUBS[k], flush=True)
+
+
+def flame(p, hh=0.032, col=(1, 0.42, 0.09), st=60):
+    m = mat('fl', (0, 0, 0), emit=col, es=st)
+    v = []
+    f = []
+    N = 12
+    prof = [(0, 0), (0.35, 0.12), (0.5, 0.32), (0.42, 0.55), (0.22, 0.8), (0, 1)]
+    for r, z in prof:
+        v += [(math.cos(a * 2 * math.pi / N) * r * hh * 0.42, math.sin(a * 2 * math.pi / N) * r * hh * 0.42, z * hh) for a in range(N)]
+    for i in range(len(prof) - 1):
+        f += [(i * N + a, i * N + (a + 1) % N, (i + 1) * N + (a + 1) % N, (i + 1) * N + a) for a in range(N)]
+    o = mesh('flame', v, f, m, True, tuple(p))
+    l = bpy.data.lights.new('l', 'POINT')
+    l.energy = 0.12 * st / 60
+    l.color = (1, 0.55, 0.22)
+    l.shadow_soft_size = 0.01
+    q = link(bpy.data.objects.new('l', l))
+    q.location = (p[0], p[1], p[2] + hh * 0.6)
+    return o
+
+
+def pick(glb, k):  # keep only one object of a file by name part
+    o = imp(glb)
+    for x in list(o):
+        if x.type == 'MESH' and k not in x.name:
+            bpy.data.objects.remove(x)
+            o.remove(x)
+    return o
+
+
+def sm(name):
+    return float(os.environ.get(name, '0'))
+
+
+# ------------------------------------------------------------------ scenes
+def lookout():
+    start('cayley_lookout', 55, -2, 10)
+    oz = 22.0
+    OU, OV = 0.665, 0.688
+    if want('bg'):
+        back(
+            'lookout',
+            'cayley_lookout',
+            [(0.5, 0.5, 1), (0.60, 0.62, 2.5), (OU, OV - 0.01, 6.5)],
+            1.62,
+            (0.30, 0.80, 0.98, 0.99),
+            anch=[(0.5, 0.12, 1e4), (0.273, 0.62, 2.6)],
+        )
+    wood = texmat('bark', 'bark_brown_02', 1.4)
+    face = math.atan2(-CAM.B[2][1], -CAM.B[2][0])
+    p = np.array(CAM.at(OU, OV, oz))
+    sub('owl', p + [0, 0, 0.36])
+
+    def perch(glb, p, hh, cut, turn, ph_, r):
+        o = imp(glb)
+        e = place(o, (0, 0, 0), hh, rz=face + turn)
+        cutbelow(o, cut)
+        e.location = Vector(p - np.array([0, 0, cut])) + e.location
+        bpy.context.view_layer.update()
+        post = cyl('post', tuple(p + np.array([0, 0, -ph_ / 2 + 0.02])), r, ph_, wood, v=40)
+        post.rotation_euler = (0.03, -0.04, 0.4)
+        return meshes([e]) | {post}
+
+    for i, turn in enumerate((0.6, -0.7)):
+        n = 'owl' + ['', 'a'][i]
+        if want('owl'):
+            g = perch(G + '0e65de59.glb', p, 0.62, 0.115, turn, 2.6, 0.075)
+            y = lambda dz: CAM.uvz(p + np.array([0, 0, dz]))[1]
+            out('lookout', n, 0, (OU, 0.7135, 9.6), g)
+            out('lookout', n, 1, (OU, y(0.18), 33), g, 2160, 1440)
+            [bpy.data.objects.remove(o) for o in g]
+    if want('raven'):
+        p2 = np.array(CAM.at(0.50, 0.665, 28.0))
+        sub('raven', p2 + [0, 0, 0.5])
+        g = perch(G + 'ec9c0ac7.glb', p2, 0.70, 0.06, 1.3, 1.2, 0.08)
+        out('lookout', 'raven', 0, (CAM.uvz(p2)[0], CAM.uvz(p2)[1], 14), g)
+        out('lookout', 'raven', 1, (CAM.uvz(p2)[0], CAM.uvz(p2 + np.array([0, 0, 0.36]))[1], 42), g)
+
+
+def lounge():
+    start('lythwood_lounge', -125, -6, 10)
+    h = 1.5
+    if want('bg'):
+        back('lounge', 'lythwood_lounge', [(0.5, 0.5, 1), (0.5, 0.52, 2.6)], h, (0.36, 0.78, 0.62, 0.99))
+    if want('dog'):
+        g = onplane(0.485, 2.25, h)
+        c = catcher(-h, 5, g[:2])
+        for i, turn in enumerate((2.2, 1.15)):
+            o = imp(G + '1100336a.glb')
+            e = place(o, (0, 0, 0), 0.74, rz=math.atan2(-g[1], -g[0]) + turn)
+            m = meshes([e])
+            a, b = bounds(m)
+            e.location = e.location + Vector(np.array(g) - [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]])
+            bpy.context.view_layer.update()
+            a, b = bounds(m)
+            mid = (a + b) / 2
+            V = np.array([list(x.matrix_world @ v.co) for x in m for v in x.data.vertices])
+            hd = V[V[:, 2] > b[2] - 0.10].mean(0)
+            sub('dog', hd)
+            n = 'dog' + ['', 'a'][i]
+            x, y, _ = CAM.uvz(mid)
+            out('lounge', n, 0, (x, y, 2.4), m | {c})
+            x, y, _ = CAM.uvz(mid + [0, 0, 0.12])
+            out('lounge', n, 1, (x, y, 6), m | {c})
+            [bpy.data.objects.remove(q) for q in m]
+
+
+def cafe():
+    start('warm_restaurant_night', -105, -11, 24, st=1)
+    h = 0.29
+    if want('bg'):
+        back('cafe', 'warm_restaurant_night', [(0.5, 0.5, 1), (0.5, 0.42, 2.4)], 1.45, (0.3, 0.75, 0.9, 0.99))
+    top = slab(texmat('w', 'wood_table_worn', 1.6), h, 0.18, 1.62, 1.9)
+    p = onplane(0.335, 0.865, h)
+    cam = stand(ph3('Camera_01'), p, 0.095, rz=-0.45)
+    sub('camera', np.array(p) + [0, 0, 0.055])
+    p = onplane(0.70, 0.62, h)
+    q = imp(PH + 'tea_set_01/tea_set_01.gltf')
+    print([(o.name, [round(x, 2) for x in o.location]) for o in q if o.type == 'MESH'][:20])
+    [bpy.data.objects.remove(o) for o in q]
+    cup = cupset(p)
+    sub('cup', np.array(p) + [0, 0, 0.05])
+    p = onplane(0.77, 1.38, h)
+    v = stand(ph3('ceramic_vase_01'), p, 0.20)
+    fl = stand(imp(G + 'dce5bb1f.glb'), (p[0], p[1], p[2] + 0.10), 0.27)
+    fl = fl | v
+    sub('flowers', np.array(p) + [0, 0, 0.28])
+    p = onplane(0.12, 1.45, h)
+    w = cyl('wax', (p[0], p[1], p[2] + 0.05), 0.032, 0.10, mat('wax', (0.93, 0.86, 0.72), 0.45))
+    fm = flame((p[0], p[1], p[2] + 0.105), 0.036)
+    sub('candle', np.array(p) + [0, 0, 0.12])
+    cn = {w, fm}
+    if want('table'):
+        out('cafe', 'table', 0, (0.5, 0.5, 1), {top} | cn)
+    if want('table'):
+        out('cafe', 'table', 1, (0.5, 0.6, 2.0), {top} | cn)
+    if want('flowers'):
+        out('cafe', 'flowers', 0, (0.5, 0.5, 1), fl)
+        a, b = bounds(fl)
+        u, v_, _ = CAM.uvz((a + b) / 2)
+        out('cafe', 'flowers', 1, (min(u, 0.8), max(0.25, v_), 2.0), fl)
+    if want('camera'):
+        out('cafe', 'camera', 0, (0.5, 0.5, 1), cam)
+        out('cafe', 'camera', 1, (0.36, 0.6, 2.6), cam)
+    if want('cup'):
+        out('cafe', 'cup', 0, (0.5, 0.5, 1), cup)
+        out('cafe', 'cup', 1, (0.72, 0.74, 2.0), cup)
+
+
+def cupset(p, rz=0.4, s=1.0):
+    """one cup with its saucer from the scanned tea set, standing on p"""
+    o = ph3('tea_set_01')
+    ms = [x for x in o if x.type == 'MESH']
+    bpy.context.view_layer.update()
+    C = {x.name: np.array([list(x.matrix_world @ Vector(q)) for q in x.bound_box]).mean(0) for x in ms}
+    cups = [x for x in ms if 'cup' in x.name.lower()]
+    sau = [x for x in ms if 'plate' in x.name.lower() or 'saucer' in x.name.lower()]
+    keep = set()
+    c = cups[0]
+    keep.add(c)
+    sc = min(sau, key=lambda x: np.hypot(*(C[x.name] - C[c.name])[:2])) if sau else None
+    e = bpy.data.objects.new('cup', None)
+    link(e)
+    for x, dz in ((c, 0.012), (sc, 0)):
+        if x is None:
+            continue
+        keep.add(x)
+        m = x.matrix_world.copy()
+        x.parent = None
+        b = np.array([list(m @ Vector(q)) for q in x.bound_box])
+        from_ = (b.min(0) + b.max(0)) / 2
+        m.translation = m.translation - Vector((from_[0], from_[1], b.min(0)[2] - dz))
+        x.matrix_world = m
+        x.parent = e
+    for x in ms:
+        if x not in keep:
+            bpy.data.objects.remove(x)
+    e.scale = (s,) * 3
+    e.rotation_euler = (0, 0, rz)
+    e.location = p
+    bpy.context.view_layer.update()
+    tea = cyl('tea', (p[0], p[1], p[2] + 0.05 * s), 0.033 * s, 0.001, mat('tea', (0.09, 0.03, 0.008), 0.05))
+    return {x for x in keep} | {tea}
+
+
+def twist(ms, c, ang, z0, z1, tilt=0):
+    """turn a head: rotate the vertices above the neck around a vertical axis through c, softly between the heights z0 and z1"""
+    ca = np.array(c)
+    A = np.concatenate([np.array([list(o.matrix_world @ v.co) for v in o.data.vertices]) for o in ms if o.type == 'MESH'])
+    e = A[A[:, 2] > z1 + (z1 - z0) * 0.35][:, :2] - ca[:2]
+    f = np.argmax(np.hypot(e[:, 0], e[:, 1]))
+    e = e[f] / np.hypot(*e[f])
+    ND = np.array([e[0] * math.cos(ang) - e[1] * math.sin(ang), e[0] * math.sin(ang) + e[1] * math.cos(ang)])
+    print('nose', ND)
+    for o in ms:
+        if o.type != 'MESH':
+            continue
+        M = np.array(o.matrix_world)
+        I = np.linalg.inv(M)
+        n = len(o.data.vertices)
+        v = np.zeros(n * 3)
+        o.data.vertices.foreach_get('co', v)
+        v = v.reshape(-1, 3)
+        w = v @ M[:3, :3].T + M[:3, 3]
+        k = np.clip((w[:, 2] - z0) / (z1 - z0), 0, 1)
+        k = k * k * (3 - 2 * k)
+        a = k * ang
+        d = w - ca
+        x = d[:, 0] * np.cos(a) - d[:, 1] * np.sin(a)
+        y = d[:, 0] * np.sin(a) + d[:, 1] * np.cos(a)
+        w2 = np.stack([x + ca[0], y + ca[1], w[:, 2]], 1)
+        if tilt:
+            nd = ND
+            pv = np.array([ca[0], ca[1], z0 + (z1 - z0) * 0.75])
+            b = -k * tilt
+            d = w2 - pv
+            al = d[:, 0] * nd[0] + d[:, 1] * nd[1]
+            al2 = al * np.cos(b) - d[:, 2] * np.sin(b)
+            w2 = np.stack([w2[:, 0] + (al2 - al) * nd[0], w2[:, 1] + (al2 - al) * nd[1], pv[2] + al * np.sin(b) + d[:, 2] * np.cos(b)], 1)
+        q = (w2 - M[:3, 3]) @ np.linalg.inv(M[:3, :3]).T
+        o.data.vertices.foreach_set('co', q.reshape(-1))
+        o.data.update()
+
+
+def portrait():
+    start('cloudy_vondelpark', 12, -7, 35)
+    if want('bg'):
+        back('portrait', 'cloudy_vondelpark', [(0.5, 0.5, 1), (0.5, 0.45, 2.2)], 1.6, (0.05, 0.8, 0.45, 0.99))
+    p = CAM.at(0.55, 0.80, 1.83)
+    h = -p[2]
+    o = imp(G + '1100336a.glb')
+    d, r = yawdir()
+    e = place(o, (0, 0, 0), 0.74, rz=math.atan2(-p[0], p[1]) + sm('RZ') + 0.55)
+    a, b = bounds(meshes([e]))
+    hd = np.array([list(x.matrix_world @ v.co) for x in o if x.type == 'MESH' for v in x.data.vertices])
+    top_ = hd[hd[:, 2] > 0.60].mean(0)
+    print('head', top_)
+    tgt = np.array(CAM.at(0.56, 0.36, 1.79))
+    e.location = e.location + Vector(tgt - top_)
+    bpy.context.view_layer.update()
+    dog = meshes([e])
+    z0 = bounds(dog)[0][2]
+    print('dog bottom', z0)
+    t = ph3('wooden_picnic_table')
+    te = place(t, (0, 0, 0), 0.76, rz=math.atan2(d[1], d[0]))
+    te.location = te.location + Vector((tgt[0], tgt[1], z0 - 0.76))
+    bpy.context.view_layer.update()
+    tb = meshes([te])
+    a, b = bounds(tb)
+    print('table', a, b)
+    sub('head', tgt)
+    if want('table'):
+        out('portrait', 'table', 0, (0.5, 0.5, 1), tb)
+    if want('dog'):
+        out('portrait', 'dog', 0, (0.5, 0.5, 1), dog)
+        out('portrait', 'dog', 1, (0.56, 0.42, 2.1), dog)
+    if want('turn'):
+        done = 0
+        for nm, deg in (('dogb', float(os.environ.get('TW', '20'))), ('dogc', float(os.environ.get('TW', '20')) * 2)):
+            twist(dog, (tgt[0], tgt[1], 0), math.radians(deg - done), z0 + 0.36, z0 + 0.56, math.radians(float(os.environ.get('TL', '13'))))
+            done = deg
+            bpy.context.view_layer.update()
+            out('portrait', nm, 0, (0.5, 0.5, 1), dog)
+            out('portrait', nm, 1, (0.56, 0.42, 2.1), dog)
+
+
+def night():
+    start('cobblestone_street_night', 78, -1, 24, st=1)
+    h = 1.6
+    if want('bg'):
+        back('night', 'cobblestone_street_night', [(0.5, 0.5, 1), (0.55, 0.48, 2.2)], h, (0.35, 0.75, 0.75, 0.99))
+    z = 4.6
+    u = 0.765
+    p = onplane(u, z, h)
+    bar = stand(ph3('wine_barrel_01'), p, 0.92, rz=0.4)
+    q = (p[0], p[1], p[2] + 0.92)
+    lan = stand(ph3('wooden_lantern_01'), q, 0.50, rz=0.5)
+    w = cyl('wax', (q[0], q[1], q[2] + 0.07), 0.03, 0.12, mat('wax', (0.93, 0.86, 0.72), 0.45))
+    fm = flame((q[0], q[1], q[2] + 0.135), 0.05, st=90)
+    for l in bpy.data.lights:
+        l.energy = 6
+    for m in bpy.data.materials:
+        if 'lantern_01_glass' in m.name:
+            n = m.node_tree
+            n.nodes.clear()
+            ou = n.nodes.new('ShaderNodeOutputMaterial')
+            tr = n.nodes.new('ShaderNodeBsdfTransparent')
+            gl = n.nodes.new('ShaderNodeEmission')
+            gl.inputs[0].default_value = (1, 0.42, 0.10, 1)
+            gl.inputs[1].default_value = 1.5
+            mx = n.nodes.new('ShaderNodeMixShader')
+            mx.inputs[0].default_value = 0.35
+            n.links.new(tr.outputs[0], mx.inputs[1])
+            n.links.new(gl.outputs[0], mx.inputs[2])
+            n.links.new(mx.outputs[0], ou.inputs[0])
+    c = catcher(-h, 6, p[:2])
+    sub('lantern', np.array(q) + [0, 0, 0.22])
+    if want('lantern'):
+        out('night', 'lantern', 0, (0.5, 0.5, 1), bar | lan | {w, fm, c})
+        out('night', 'lantern', 1, (0.74, 0.66, 2.2), bar | lan | {w, fm, c})
+
+
+def birthday():
+    start('christmas_photo_studio_01', 35, -9, 30, st=1)
+    h = 0.34
+    if want('bg'):
+        back('birthday', 'christmas_photo_studio_01', [(0.5, 0.5, 1), (0.55, 0.42, 2.2)], 1.5, (0.2, 0.8, 0.7, 0.99))
+    top = slab(texmat('w', 'wood_table_001', 1.4), h, 0.2, 1.38, 1.7)
+    p = onplane(0.31, 0.98, h)
+    ck = stand(ph3('strawberry_chocolate_cake'), p, 0.085)
+    rad = 0.10
+    cand = set()
+    cols = [(0.85, 0.2, 0.25), (0.95, 0.8, 0.3), (0.25, 0.5, 0.75), (0.9, 0.9, 0.88), (0.4, 0.65, 0.4)]
+    for i in range(5):
+        a = i * 2 * math.pi / 5 + 0.5
+        x = np.array(p) + [math.cos(a) * 0.052, math.sin(a) * 0.052, 0.07]
+        c = cyl('c', tuple(x + [0, 0, 0.033]), 0.0032, 0.075, mat('c', cols[i], 0.4), v=16)
+        cand |= {c, flame(tuple(x + [0, 0, 0.073]), 0.022, st=70)}
+    plate = cyl('plate', (p[0], p[1], p[2] + 0.004), 0.155, 0.008, mat('pl', (0.9, 0.89, 0.86), 0.15))
+    sub('cake', np.array(p) + [0, 0, 0.045])
+    sub('candles', np.array(p) + [0, 0, 0.155])
+    g = CAM.at(0.60, 0.40, 1.645)
+    T = imp(G + '6d523d60.glb')
+    [
+        setattr(n, 'image', bpy.data.images.load(S + '/bear.png'))
+        for m in bpy.data.materials
+        if m.node_tree
+        for n in m.node_tree.nodes
+        if n.type == 'TEX_IMAGE' and n.image and n.image.size[0] == 1024 and m.name.startswith('Material0')
+    ]
+    e = place(T, (0, 0, 0), 0.60, rz=math.atan2(-g[0], g[1]) + sm('RZ') + 4.0)
+    e.location = e.location + Vector((g[0], g[1], g[2] - 0.46))
+    bpy.context.view_layer.update()
+    ted = meshes([e])
+    sub('guest', g)
+    print('ted', bounds(ted))
+    q = onplane(0.83, 1.18, h)
+    cu = cupset(q, rz=1.2)
+    if want('guest'):
+        out('birthday', 'guest', 0, (0.5, 0.5, 1), ted)
+        out('birthday', 'guest', 1, (0.6, 0.44, 2.2), ted)
+    if want('cake'):
+        out('birthday', 'cake', 0, (0.5, 0.5, 1), {top, plate} | ck | cand | cu)
+        out('birthday', 'cake', 1, (0.36, 0.68, 2.0), {top, plate} | ck | cand | cu)
+
+
+def window():
+    start('lythwood_room', 40, -7, 30, st=1)
+    h = 0.33
+    if want('bg'):
+        back('window', 'lythwood_room', [(0.5, 0.5, 1), (0.5, 0.45, 2.0)], 1.5, (0.3, 0.7, 0.95, 0.99))
+    top = slab(texmat('w', 'weathered_brown_planks', 1.5), h, 0.2, 1.5, 1.9)
+    p = onplane(0.665, 1.03, h)
+    pl = stand(ph3('potted_plant_02'), p, 0.42, rz=0.3)
+    sub('plant', np.array(p) + [0, 0, 0.29])
+    q = onplane(0.25, 0.93, h)
+    cu = cupset(q, rz=2.2)
+    sub('cup', np.array(q) + [0, 0, 0.045])
+    if want('table'):
+        out('window', 'table', 0, (0.5, 0.5, 1), {top})
+    if want('plant'):
+        out('window', 'plant', 0, (0.5, 0.5, 1), pl)
+        out('window', 'plant', 1, (0.64, 0.42, 2.0), pl)
+    if want('cup'):
+        out('window', 'cup', 0, (0.5, 0.5, 1), cu)
+        out('window', 'cup', 1, (0.27, 0.72, 2.2), cu)
+
+
+def pet():
+    """each layer holds only its own shadow, so the dog's shadow moves with the dog"""
+    from husky import husky
+
+    start('lythwood_lounge', 35, -16, 35, st=1)
+    h = 1.5
+    p = onplane(0.45, 3.4, h)
+    q = onplane(0.87, 3.2, h)
+    n = CAM.at(0.04, 0.95, 1.25)
+    if want('bg'):
+        back('pet', 'lythwood_lounge', [(0.5, 0.5, 1), (0.5, 0.45, 2.0)], h, (0.35, 0.6, 0.6, 0.99))
+    if want('near'):
+        out('pet', 'near', 0, (0.5, 0.5, 1), stand(ph3('potted_plant_02'), (n[0], n[1], n[2] - 0.35), 0.5))
+        start('lythwood_lounge', 35, -16, 35, st=1)
+    if want('ball'):
+        ball = stand(ph3('dirty_football'), q, 0.2)
+        c = catcher(-h, 4, p[:2])
+        out('pet', 'ball', 0, (0.5, 0.5, 1), ball | {c})
+        start('lythwood_lounge', 35, -16, 35, st=1)
+    if want('dog'):
+        m = husky(p, math.atan2(-p[0], p[1]) + math.pi + 3.65)
+        c = catcher(-h, 4, p[:2])
+        for k, t in enumerate([(0.5, 0.5, 1), (0.58, 0.5, 2.0), (0.475, 0.50, 3.3)]):
+            out('pet', 'dog', k, t, m | {c})
+
+
+def gull(phase, p, yaw, span=1.35, pitch=12, bank=0):
+    """the scanned gull at one moment (0..1) of a wing beat. Its nose points along yaw (0 = away from the camera, pi/2 = to the right)"""
+    o = imp(G + 'f3fa166f.glb')
+    bpy.context.view_layer.update()
+    f = 2 * math.pi * phase
+    d1 = math.radians(-24 + 30 * math.cos(f))
+    d2 = math.radians(-6 + 26 * math.cos(f - 0.9))
+    ms = [x for x in o if x.type == 'MESH']
+    ss = lambda x, l, h: (lambda q: q * q * (3 - 2 * q))(np.clip((x - l) / (h - l), 0, 1))
+    for x in ms:
+        n = len(x.data.vertices)
+        v = np.empty(n * 3, 'f4')
+        x.data.vertices.foreach_get('co', v)
+        M = np.array(x.matrix_world)
+        P = np.c_[v.reshape(-1, 3), np.ones(n)] @ M.T
+        P = P[:, :3]
+        if 'feet' in x.name:
+            t_ = math.radians(62)
+            y, z = P[:, 1] - 0.3, P[:, 2] + 2.5
+            P[:, 1] = 0.6 + y * math.cos(t_) - z * math.sin(t_)
+            P[:, 2] = -2.7 + (y * math.sin(t_) + z * math.cos(t_)) * 0.9
+        elif 'wing' in x.name or 'feeather' in x.name:
+            s = np.sign(P[:, 0])
+            r = np.abs(P[:, 0])
+            z = P[:, 2].copy()
+            w2 = ss(r, 6, 9) * d2
+            X, Z = r - 7, z - 3.2
+            r2 = np.where(r > 6, 7 + X * np.cos(w2) - Z * np.sin(w2), r)
+            z2 = np.where(r > 6, 3.2 + X * np.sin(w2) + Z * np.cos(w2), z)
+            w1 = ss(r, 1.0, 3.2) * d1
+            X, Z = r2 - 1.3, z2 - 0.2
+            r3 = 1.3 + X * np.cos(w1) - Z * np.sin(w1)
+            z3 = 0.2 + X * np.sin(w1) + Z * np.cos(w1)
+            k = r > 1.0
+            P[k, 0] = (s * r3)[k]
+            P[k, 2] = z3[k]
+        x.parent = None
+        x.matrix_world = __import__('mathutils').Matrix.Identity(4)
+        x.data.vertices.foreach_set('co', P.astype('f4').ravel())
+        x.data.update()
+        for q in x.data.polygons:
+            q.use_smooth = True
+    e = link(bpy.data.objects.new('gull', None))
+    [setattr(x, 'parent', e) for x in ms]
+    d, r = yawdir()
+    k = span / 29.6
+    e.scale = (k,) * 3
+    h = d * math.cos(yaw) + r * math.sin(yaw)
+    e.rotation_mode = 'XYZ'
+    e.rotation_euler = (math.radians(pitch), math.radians(bank), math.atan2(h[0], -h[1]))
+    e.location = (0, 0, 0)
+    bpy.context.view_layer.update()
+    eye = np.array(e.matrix_world @ Vector((0.5, -4.85, 0.6)))
+    e.location = Vector(np.array(p) - eye)
+    bpy.context.view_layer.update()
+    return set(ms)
+
+
+def fox():
+    start('simons_town_harbour', 75, 4, 50, st=1)
+    y = math.radians(68)
+    if want('bg'):
+        back(
+            'fox',
+            'simons_town_harbour',
+            [(0.5, 0.5, 1), (0.58, 0.5, 2.0)],
+            3.0,
+            (0.3, 0.7, 0.93, 0.99),
+            anch=[(0.5, 0.06, 1e4), (0.1, 0.95, 42)],
+        )
+    p = np.array(CAM.at(0.70, 0.42, 7.9))
+    sub('gull', p)
+    if want('gull'):
+        for i, ph_ in enumerate(eval(os.environ.get('PH', '(.08,.62,.36)'))):
+            g = gull(ph_, p, y)
+            out('fox', 'gull%s' % ('' if i == 0 else 'abcdef'[i]), 0, (0.5, 0.5, 1), g)
+            out('fox', 'gull%s' % ('' if i == 0 else 'abcdef'[i]), 1, (0.62, 0.44, 2.2), g)
+            [bpy.data.objects.remove(o) for o in g]
+    if want('near'):
+        n = CAM.at(0.15, 1.0, 1.8)
+        lb = ph3('lifebuoy')
+        e = place(lb, (0, 0, 0), 0.52, rz=math.atan2(-n[0], n[1]) + 0.25)
+        a_, b_ = bounds(meshes([e]))
+        e.location = e.location + Vector(np.array(n) - (a_ + b_) / 2)
+        bpy.context.view_layer.update()
+        out('fox', 'near', 0, (0.5, 0.5, 1), meshes([e]))
+
+
+def flaps():
+    """sprites for the game: eight moments of the wing beat from the side and from the front, lit by the harbour"""
+    for v, y in (('side', math.pi / 2), ('front', math.pi * 0.93)):
+        for i in range(8):
+            start('simons_town_harbour', 215, 2, 50)
+            p = np.array(CAM.at(0.5, 0.5, 3.7))
+            g = gull(i / 8, p, y, pitch=10 if v == 'side' else 4)
+            a_, b_ = bounds(g)
+            c = (a_ + b_) / 2
+            out(
+                'flaps',
+                v + str(i),
+                0,
+                (CAM.uvz(p)[0] - (0.03 if v == 'side' else 0), 0.42 if v == 'side' else 0.5, 1.12 if v == 'side' else 1.18),
+                g,
+                480,
+                360,
+            )
+
+
+def sea():
+    start('lake_pier', 35, -2, 24, st=1)
+    if want('bg'):
+        back('sea', 'lake_pier', [(0.5, 0.5, 1)], 2.6, (0.55, 0.8, 0.75, 0.99))
+
+
+def walk():
+    """portrait walk: the same framing of a marble bust from eight focal lengths; distance grows with the focal length"""
+    FS = [float(x) for x in os.environ.get('FS', '16,24,35,50,85,135,200,300').split(',')]
+    for i, f in enumerate(FS):
+        z = 0.036 * f
+        start('cloudy_vondelpark', 4, 1, f)
+        if want('bg'):
+            back('walk%d' % i, 'cloudy_vondelpark', [(0.5, 0.5, 1)], 1.6, (0.2, 0.8, 0.8, 0.99) if f < 40 else (0.2, 0.8, 0.7, 0.99))
+        if want('bust'):
+            g = np.array(CAM.at(0.47, 0.40, z))
+            o = ph3('marble_bust_01')
+            e = place(o, (0, 0, 0), 0.52, rz=math.atan2(-g[0], g[1]) + sm('RZ') + 0.35)
+            e.location = e.location + Vector((g[0], g[1], g[2] - 0.40))
+            bpy.context.view_layer.update()
+            out('walk%d' % i, 'bust', 0, (0.5, 0.5, 1), meshes([e]))
+            print('walk', i, f, z)
+
+
+def close():
+    """close-up table: 60 cm away, the frame is 233 mm wide at zoom 1"""
+    start('photo_studio_loft_hall', -85, -34, 60, st=1)
+    c = np.array(CAM.at(0.5, 0.5, 0.60))
+    h = -c[2]
+    top = slab(texmat('w', 'wood_table_worn', 2.6), h, -0.1, 2.4, 3.0, th=0.03)
+
+    def at(u, z):
+        return onplane(u, z, h)
+
+    def flat(i, p, rz, s=1, tilt=0):
+        o = ph3(i)
+        e = place(o, (0, 0, 0), h=1, scale=s, rz=0)
+        e.location = (0, 0, 0)
+        e.rotation_euler = (-tilt, 0, math.atan2(-p[0], p[1]) + rz)
+        bpy.context.view_layer.update()
+        a, b = bounds(meshes([e]))
+        e.location = e.location + Vector(np.array(p) - [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]])
+        bpy.context.view_layer.update()
+        m = meshes([e])
+        a, b = bounds(m)
+        print(i, (b - a).round(3))
+        return m
+
+    p = CAM.ground(0.5, 0.665, h)
+    wa = flat('vintage_pocket_watch', p, 0.12, tilt=0.75)
+    sh = flat('lambis_shell', CAM.ground(0.60, 0.30, h), 0.6, 0.8)
+    co = flat('seadogs_compass', CAM.ground(0.86, 0.47, h), 0.4, 0.8)
+    f = CAM.ground(0.17, 0.06, h)
+    fl = stand(imp(G + 'dce5bb1f.glb'), (f[0], f[1], f[2] - 0.10), 0.30)
+    ot = sh | co | fl
+    sub('watch', np.array(p) + [0, 0, 0.028])
+    if want('table'):
+        [out('close', 'table', k, t_, {top} | ot) for k, t_ in enumerate([(0.5, 0.5, 1), (0.5, 0.5, 2.6), (0.5, 0.5, 6.8)])]
+    if want('watch'):
+        [out('close', 'watch', k, t_, wa) for k, t_ in enumerate([(0.5, 0.5, 1), (0.5, 0.5, 2.6), (0.5, 0.5, 6.8)])]
+
+
+def light():
+    """the bust under one lamp: eight positions around it, a small hard lamp and a large soft one"""
+    start('photo_studio_loft_hall', 0, 0, 60, st=0.004)
+    g = np.array(CAM.at(0.5, 0.5, 1.75))
+    o = ph3('marble_bust_01')
+    e = place(o, (0, 0, 0), 0.52, rz=math.atan2(-g[0], g[1]) + sm('RZ') + 0.12)
+    e.location = e.location + Vector((g[0], g[1], g[2] - 0.27))
+    bpy.context.view_layer.update()
+    m = meshes([e])
+    r, u, f = CAM.B
+    d = bpy.data.lights.new('K', 'AREA')
+    d.shape = 'DISK'
+    L = link(bpy.data.objects.new('K', d))
+    for k in [int(x) for x in os.environ.get('KS', '0,1,2,3,4,5,6,7').split(',')]:
+        a = k * math.pi / 4
+        p = g + (-f * math.cos(a) + r * math.sin(a)) * 1.55 + u * (0.62 if k not in (0,) else 0.5)
+        for s, z in ((0, 1.25), (1, 0.05)):
+            d.size = z
+            d.energy = 60
+            L.location = Vector(p)
+            L.rotation_euler = (Vector(g + u * 0.05) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+            bpy.context.view_layer.update()
+            out('light', 'l%d%d' % (k, s), 0, (0.5, 0.36, 1.75), m, 480, 480)
+
+
+def time():
+    """one view by the sea at five times of the day, lit by a computed sky"""
+    n0 = os.environ.get('KS', '0,1,2,3,4')
+    for i in [int(x) for x in n0.split(',')]:
+        el, az, lamp = [(62, 115, 0), (27, 80, 0), (8, 48, 0.02), (1.2, 16, 0.35), (-4.5, 14, 0.09)][i]
+        start('lake_pier', 0, -1.5, 24)
+        h = 1.55
+        n = bpy.context.scene.world.node_tree
+        n.nodes.clear()
+        o = n.nodes.new('ShaderNodeOutputWorld')
+        bg = n.nodes.new('ShaderNodeBackground')
+        sk = n.nodes.new('ShaderNodeTexSky')
+        print([x.identifier for x in sk.bl_rna.properties['sky_type'].enum_items])
+        sk.sky_type = 'MULTIPLE_SCATTERING'
+        sk.sun_elevation = math.radians(el)
+        sk.sun_rotation = math.radians(float(os.environ.get('AZ0', '90')) + az)
+        sk.sun_size = math.radians(0.8)
+        sk.altitude = 5
+        for a, v in (('aerosol_density', 1.4), ('air_density', 1.1), ('ozone_density', 1.6)):
+            if hasattr(sk, a):
+                setattr(sk, a, v)
+        n.links.new(sk.outputs[0], bg.inputs[0])
+        bg.inputs[1].default_value = 0.1
+        n.links.new(bg.outputs[0], o.inputs[0])
+        r, u, f = CAM.B
+        F, R = yawdir()
+        deck = slab(texmat('dk', 'weathered_brown_planks', 0.62), h, 0.4, 7.2, 9, th=0.12)
+        w = bpy.data.materials.new('sea')
+        w.use_nodes = True
+        b = w.node_tree.nodes['Principled BSDF']
+        b.inputs['Base Color'].default_value = (0.004, 0.03, 0.045, 1)
+        b.inputs['Roughness'].default_value = 0.09
+        b.inputs['IOR'].default_value = 1.33
+        tc = w.node_tree.nodes.new('ShaderNodeTexCoord')
+        mp = w.node_tree.nodes.new('ShaderNodeMapping')
+        mp.inputs['Scale'].default_value = (1.4, 0.55, 1)
+        no = w.node_tree.nodes.new('ShaderNodeTexNoise')
+        no.inputs['Scale'].default_value = 0.75
+        no.inputs['Detail'].default_value = 9
+        no.inputs['Roughness'].default_value = 0.62
+        bu = w.node_tree.nodes.new('ShaderNodeBump')
+        bu.inputs['Strength'].default_value = 0.55
+        bu.inputs['Distance'].default_value = 0.6
+        k = w.node_tree.links
+        k.new(tc.outputs['Object'], mp.inputs[0])
+        k.new(mp.outputs[0], no.inputs[0])
+        k.new(no.outputs[0], bu.inputs['Height'])
+        k.new(bu.outputs[0], b.inputs['Normal'])
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(F[0] * 3000, F[1] * 3000, -h - 1.4))
+        sea = bpy.context.object
+        sea.data.transform(__import__('mathutils').Matrix.Scale(8000, 4))
+        sea.data.materials.append(w)
+        hills = []
+        for j, (D, H0, al, seed) in enumerate(((5200, 330, 0.42, 3), (3100, 210, 0.70, 8))):
+            rg = np.random.default_rng(seed)
+            x = np.linspace(-1, 1, 260)
+            y = sum(rg.uniform(0.4, 1) / q**1.15 * np.sin(x * q * 4.2 + rg.uniform(0, 6)) for q in (1, 2, 3, 5, 9, 17, 33, 60))
+            y = (y - y.min()) / (y.max() - y.min())
+            y = y * np.clip((0.95 - np.abs(x - (-0.42 if j else 0.1)) * (1.5 if j else 1.02)) * 1.6, 0, 1)
+            V = []
+            Fc = []
+            for q, (a, c) in enumerate(zip(x, y)):
+                P = F * D + R * a * D * 1.1
+                V += [(P[0], P[1], -h - 4), (P[0], P[1], -h + H0 * c)]
+            for q in range(259):
+                Fc.append((2 * q, 2 * q + 2, 2 * q + 3, 2 * q + 1))
+            me = bpy.data.meshes.new('hill')
+            me.from_pydata(V, [], Fc)
+            mt = bpy.data.materials.new('hill')
+            mt.use_nodes = True
+            T = mt.node_tree
+            b = T.nodes['Principled BSDF']
+            b.inputs['Base Color'].default_value = (0.05, 0.06, 0.035, 1)
+            b.inputs['Roughness'].default_value = 1
+            b.inputs['Alpha'].default_value = al
+            me.materials.append(mt)
+            hills.append(link(bpy.data.objects.new('hill', me)))
+        p = onplane(0.27, 4.3, h)
+        bar = stand(ph3('wine_barrel_01'), p, 0.92, rz=0.4)
+        q = (p[0], p[1], p[2] + 0.92)
+        lan = stand(ph3('wooden_lantern_01'), q, 0.46, rz=0.5)
+        p2 = onplane(0.47, 3.7, h)
+        lb = ph3('lifebuoy')
+        e = place(lb, (0, 0, 0), 0.62, rz=math.atan2(-p2[0], p2[1]) + 0.45)
+        a_, b_ = bounds(meshes([e]))
+        e.location = e.location + Vector((p2[0] - (a_[0] + b_[0]) / 2, p2[1] - (a_[1] + b_[1]) / 2, p2[2] - a_[2]))
+        bpy.context.view_layer.update()
+        tb = stand(ph3('wooden_picnic_table'), onplane(0.84, 6.0, h), 0.78, rz=0.5)
+        for l in [x for x in bpy.data.lights]:
+            l.energy = 0
+        if lamp:
+            d = bpy.data.lights.new('fl', 'POINT')
+            d.energy = lamp * 60
+            d.color = (1, 0.55, 0.22)
+            d.shadow_soft_size = 0.03
+            L = link(bpy.data.objects.new('fl', d))
+            L.location = (q[0], q[1], q[2] + 0.2)
+        obs = set(o for o in bpy.data.objects if o.type in ('MESH', 'CURVE'))
+        bpy.context.scene.camera.data.clip_end = 30000
+        tilecam((0.5, 0.5, 1))
+        res(960, 640)
+        os.makedirs(RS + 'time', exist_ok=True)
+        render(f'{RS}time/t{i}_0.exr', False)
+        print('DONE time', i)
+
+
+def pg():
+    """the gull for the framing game, lit from the direction where it flies in that wide picture"""
+    start('simons_town_harbour', -20, 8, 50)
+    p = np.array(CAM.at(0.5, 0.5, 4.6))
+    g = gull(0.10, p, math.radians(74), pitch=10, bank=0.12)
+    out('pg', 'g', 0, (0.5, 0.5, 1.15), g, 900, 600)
+
+
+if __name__ == '__main__':
+    globals()[sys.argv[1]]()
+    print('ALL DONE')

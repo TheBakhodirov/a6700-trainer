@@ -1,0 +1,6 @@
+{
+  "zmin": 3.668,
+  "layers": [{ "n": "bg", "p": [[{ "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0, "hi": 1 }]] }],
+  "mid": "water-mid.webp",
+  "long": "water-long.webp"
+}

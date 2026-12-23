@@ -1,0 +1,57 @@
+{
+  "zmin": 0.529,
+  "layers": [
+    {
+      "n": "bg",
+      "p": [
+        [
+          { "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.0226, "hi": 0.50131 },
+          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.5, 0.42, 2.4], "lo": 0.02575, "hi": 0.14806 }
+        ]
+      ]
+    },
+    {
+      "n": "table",
+      "p": [
+        [
+          { "c": "table.webp", "d": "table-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0, "hi": 0.92899 },
+          { "c": "table-close1.webp", "d": "table-close1-depth.webp", "k": [0.5, 0.6, 2.0], "lo": 0, "hi": 0.75542 }
+        ]
+      ]
+    },
+    {
+      "n": "flowers",
+      "p": [
+        [
+          { "c": "flowers.webp", "d": "flowers-depth.webp", "k": [0.77531, 0.31991, 2.22527], "lo": 0, "hi": 0.44814, "whole": 1 },
+          {
+            "c": "flowers-close1.webp",
+            "d": "flowers-close1-depth.webp",
+            "k": [0.78667, 0.31982, 2.25941],
+            "lo": 0,
+            "hi": 0.44822,
+            "whole": 1
+          }
+        ]
+      ]
+    },
+    {
+      "n": "camera",
+      "p": [
+        [
+          { "c": "camera.webp", "d": "camera-depth.webp", "k": [0.33179, 0.68148, 2.65139], "lo": 0, "hi": 0.74349, "whole": 1 },
+          { "c": "camera-close1.webp", "d": "camera-close1-depth.webp", "k": [0.34279, 0.61709, 2.85559], "lo": 0, "hi": 0.72022 }
+        ]
+      ]
+    },
+    {
+      "n": "cup",
+      "p": [
+        [
+          { "c": "cup.webp", "d": "cup-depth.webp", "k": [0.7034, 0.84861, 3.29939], "lo": 0, "hi": 0.98175 },
+          { "c": "cup-close1.webp", "d": "cup-close1-depth.webp", "k": [0.70364, 0.84532, 3.45416], "lo": 0, "hi": 0.98175 }
+        ]
+      ]
+    }
+  ]
+}

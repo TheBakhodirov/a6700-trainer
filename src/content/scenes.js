@@ -1,0 +1,209 @@
+/* The places you can photograph. */
+
+/* The places you can photograph. Pictures: src/assets/scenes/<id>/.
+   ev: how bright the light is. f0, fmax: shortest and longest focal length that the picture allows, in mm. zmin: distance of the nearest thing, in m.
+   k: sharpness of the picture itself (pixels across). bias: how far the meter is fooled, in third-stops. subj: the main subject; x and y are places in the full picture, z is the distance in m. subs: other things to focus on.
+   trap: where Wide area looks when recognition is off. move: how fast the subject moves. */
+/* wbm (optional): how each white balance setting looks under this scene's light, {setting: strength}. In lamp light Daylight looks warm and Tungsten neutral. */
+export const SCENES = {
+  cafe: {
+    name: 'Café table',
+    tag: 'Focus and low light',
+    ev: 5,
+    f0: 24,
+    fmax: 85,
+    zmin: 0.529,
+    k: 3100,
+    bias: 0,
+    wbm: { '-6': -7, '-4': -4.5, '-1': 2, 0: -1.6, 2: 4, 4: 6 },
+    subj: { n: 'the old camera', x: 0.4, y: 0.605, z: 0.857 },
+    trap: { x: 0.703, y: 0.82, z: 0.61 },
+    subs: {
+      cup: { n: 'the teacup', x: 0.71, y: 0.855, z: 0.545, r: 0.12 },
+      camera: { n: 'the old camera', x: 0.4, y: 0.605, z: 0.857, r: 0.1 },
+      flowers: { n: 'the flowers', x: 0.7809, y: 0.2115, z: 1.327, r: 0.11, pl: 1 },
+      candle: { n: 'the candle', x: 0.115, y: 0.455, z: 1.427, r: 0.06 }
+    }
+  },
+  portrait: {
+    name: 'Portrait in the park',
+    lamps: 0,
+    tag: 'Background blur',
+    ev: 11,
+    f0: 35,
+    fmax: 135,
+    zmin: 1.656,
+    k: 4600,
+    bias: 2,
+    subj: { n: 'Ella’s eye', of: 'eye', short: 'Ella', x: 0.575, y: 0.298, z: 1.72 },
+    trap: { x: 0.18, y: 0.23, z: 24 },
+    subs: { lamp: { n: 'the lamp post', x: 0.181, y: 0.18, z: 24.8, r: 0.04 } },
+    who: 'Ella',
+    moment: [2, 'You pressed just as Ella looked at you.'],
+    still: 1
+  },
+  fox: {
+    name: 'Gull over the harbour',
+    lamps: 0,
+    tag: 'Motion',
+    ev: 13,
+    f0: 50,
+    fmax: 200,
+    zmin: 1.688,
+    k: 5400,
+    bias: 0,
+    subj: { n: 'the gull’s eye', of: 'eye', short: 'the gull', x: 0.7, y: 0.42, z: 7.81 },
+    trap: { x: 0.16, y: 0.62, z: 1.78 },
+    move: 8,
+    mover: 'gull',
+    who: 'the gull'
+  },
+  sea: {
+    name: 'Sea at dusk',
+    lamps: 0,
+    tag: 'Long exposure',
+    ev: 10,
+    f0: 24,
+    fmax: 60,
+    zmin: 3.668,
+    k: 6000,
+    bias: 0,
+    subj: { n: 'the wooden posts', x: 0.41, y: 0.8, z: 3.84 },
+    trap: { x: 0.5, y: 0.5, z: 76 },
+    subs: { light: { n: 'the green marker', x: 0.687, y: 0.487, z: 14.6, r: 0.05 } },
+    water: 1
+  },
+  night: {
+    name: 'Night street',
+    tag: 'Light trails',
+    ev: 4,
+    f0: 24,
+    fmax: 85,
+    zmin: 3.306,
+    k: 3600,
+    bias: -2,
+    subj: { n: 'the lantern', x: 0.7662, y: 0.6282, z: 4.58 },
+    trap: { x: 0.35, y: 0.55, z: 18 },
+    subs: { sign: { n: 'the street lamp', x: 0.17, y: 0.37, z: 21, r: 0.05 } },
+    cars: 1
+  },
+  birthday: {
+    name: 'Birthday table',
+    tag: 'Indoors in the evening',
+    ev: 4,
+    f0: 30,
+    fmax: 105,
+    zmin: 0.809,
+    k: 2900,
+    bias: 0,
+    wbm: { '-6': -6, '-4': -3, '-1': 4, 0: 0, 2: 6, 4: 8 },
+    subj: { n: 'the guest’s eyes', of: 'eyes', short: 'the bear', x: 0.617, y: 0.352, z: 1.64 },
+    trap: { x: 0.3052, y: 0.5726, z: 0.93 },
+    subs: {
+      cake: { n: 'the cake', x: 0.3086, y: 0.85, z: 0.9, r: 0.1 },
+      candles: { n: 'the candles', x: 0.3052, y: 0.5726, z: 0.93, r: 0.07 }
+    }
+  },
+  window: {
+    name: 'Window at midday',
+    lamps: 0,
+    tag: 'Strong backlight',
+    ev: 28 / 3,
+    f0: 30,
+    fmax: 105,
+    zmin: 0.837,
+    k: 5600,
+    bias: 5,
+    subj: { n: 'the plant', x: 0.565, y: 0.27, z: 0.913 },
+    trap: { x: 0.3, y: 0.3, z: 7 },
+    subs: {
+      cup: { n: 'the teacup', x: 0.2485, y: 0.8627, z: 0.89, r: 0.1 },
+      garden: { n: 'the garden', x: 0.3, y: 0.45, z: 7, r: 0.1, ev: 7 }
+    }
+  },
+  pet: {
+    name: 'Dog at home',
+    lamps: 0,
+    tag: 'Moving indoors',
+    ev: 7,
+    f0: 35,
+    fmax: 135,
+    zmin: 1.114,
+    k: 5200,
+    bias: 0,
+    subj: { n: 'Tibu’s eye', of: 'eye', short: 'Tibu', x: 0.4875, y: 0.486, z: 3.02 },
+    trap: { x: 0.1, y: 0.85, z: 1.35 },
+    subs: { ball: { n: 'the ball', x: 0.8732, y: 0.8883, z: 3.08, r: 0.05 }, sofa: { n: 'the sofa', x: 0.25, y: 0.42, z: 3.85, r: 0.08 } },
+    move: 1.4,
+    mover: 'dog',
+    who: 'Tibu'
+  },
+  /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by c.mag, not by the focal length. */
+  lookout: {
+    name: 'Owl lookout',
+    lab: 1,
+    studio: 1,
+    tag: 'From valley to owl',
+    lamps: 0,
+    ev: 13,
+    f0: 10,
+    fmax: 600,
+    zmin: 1.686,
+    k: 5400,
+    bias: 0,
+    aim: 0.0035,
+    lift: f => 2 * Math.min(1, Math.max(0, Math.log2(f / 14) / 2.6)),
+    subj: { n: 'the owl’s eyes', pl: 1, of: 'eyes', short: 'the owl', x: 0.6658, y: 0.6768, z: 21.83 },
+    poses: [{}, { x: 0.662, y: 0.6757, z: 21.97 }],
+    subs: { raven: { n: 'the raven', x: 0.5015, y: 0.652, z: 27.75, r: 0.01 } },
+    who: 'the owl'
+  },
+  lounge: {
+    name: 'Evening room',
+    lab: 1,
+    lamps: 0,
+    ev: 5,
+    f0: 10,
+    fmax: 135,
+    zmin: 1.421,
+    k: 3000,
+    bias: 0,
+    subj: { n: 'Ella’s eye', short: 'Ella', x: 0.5003, y: 0.6982, z: 1.992 },
+    poses: [{}, { x: 0.4575, y: 0.6946, z: 2.019 }],
+    who: 'Ella'
+  },
+  close: {
+    name: 'Close-up table',
+    lab: 1,
+    lamps: 0,
+    macro: 1,
+    ev: 9,
+    f0: 60,
+    fmax: 600,
+    zmin: 0.494,
+    k: 5000,
+    bias: 0,
+    subj: { n: 'the watch', short: 'the watch', x: 0.5, y: 0.5, z: 0.542 },
+    who: 'the watch'
+  }
+};
+export const WALK = [16, 24, 35, 50, 85, 135, 200, 300];
+export const walkDistance = f => 0.036 * f - 0.145; // how far away you stand from the statue’s eyes, in m, so that it fills the frame
+WALK.forEach(
+  (f, i) =>
+    (SCENES['walk' + i] = {
+      name: 'Portrait walk',
+      lab: 1,
+      lamps: 0,
+      fix: 1,
+      ev: 12,
+      f0: f,
+      fmax: f,
+      zmin: [0.409, 0.691, 1.079, 1.609, 2.844, 4.608, 6.901, 10.429][i],
+      k: 5200,
+      bias: 0,
+      subj: { n: 'the statue’s eyes', pl: 1, of: 'eyes', short: 'the statue', x: 0.47, y: 0.395, z: walkDistance(f) },
+      who: 'the statue'
+    })
+);
+export const inStudio = s => !s.lab || !!s.studio;

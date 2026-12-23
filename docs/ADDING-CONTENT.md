@@ -1,0 +1,109 @@
+# Adding content
+
+Everything people read or do is data in `src/content/` or a small module next to its kind. This guide shows the pattern for each. Read `DESIGN_SYSTEM.md` first for the look and the words.
+
+One rule for all: **an id is for ever.** Progress and backups are stored under it. Choose a short one, never change it, never use it again for something else.
+
+## A lesson
+
+Lessons live in `src/content/lessons/`, one file for each unit. Their order in the file is their order in the course.
+
+```js
+{
+  id: 'iso',                       // the address becomes #lesson-iso
+  title: 'ISO and noise',
+  minutes: 4,
+  cards: [
+    `<p>One thought per card. <b>Bold</b> marks a new term once.</p>`,
+    { w: 'cam', text: '<p>What to try now.</p>', o: { /* a camera, see below */ } },
+    `${tip('Good to know', 'One sentence worth remembering.')}`
+  ],
+  quiz: [
+    ['The question?', ['Wrong', 'Right', 'Wrong'], 1, 'Why this is right, in one sentence.']
+  ],
+  onCamera: 'Where this is on the a6700.',
+  onPhone: 'What to try with a phone today.'
+}
+```
+
+- Two to six cards. At least one lets people do something.
+- Two or three questions. Answers are about equally long, and the explanation teaches something new.
+- `node scripts/test.mjs goals quality flow` proves that every goal can be reached, that it is not reached before one starts, and that the quiz gives nothing away.
+
+**Something to do on a card** is `{ w: name, text, … }`. The names are in `src/exercises/index.js`: `cam` (the camera), `dof`, `light`, `focal`, `blurquiz`, `order` and others.
+
+**A camera on a card:**
+
+```js
+{
+  w: 'cam',
+  text: '<p>Same table, four different photos. Tap the thing you want sharp.</p>',
+  o: {
+    scene: 'cafe',                                   // src/content/scenes.js
+    dials: ['A', 'EC'],                              // A aperture, T shutter, S ISO, EC exposure compensation, F length, WB, MF
+    modes: false,                                    // hide the mode buttons
+    tap: true,                                       // tapping moves the focus
+    cam: { subj: 'flowers', mode: 'A', N: 3 },       // the settings it starts with, in third-stops (AGENTS.md)
+    goal: {
+      text: 'Make the flowers the hero.',
+      checks: [['Flowers sharp', GOALS.at('flowers')], ['f/2.8 or wider', x => x.r.N <= 9]],
+      fail: x => 'What to change, said to the person who just tried.'
+    }
+  }
+}
+```
+
+A new unit is a new file, added to `lessons/index.js`, and a picture in `UNIT_PICTURES` in `src/pages/learn.js`.
+
+## A brief for the Studio
+
+Add to the end of `src/content/briefs.js`:
+
+```js
+{
+  id: 'b23',
+  t: 'Quiet corner',                                 // a title, two or three words
+  s: 'cafe',                                         // the scene
+  d: 'The café wants a cosy handheld shot for its menu. No visible grain.',
+  cam: { mode: 'A', N: 15 },                         // where it starts. It must not pass already
+  k: [CHECKS.hand, CHECKS.focus, ['ISO 1000 or lower', x => x.r.S <= 10], CHECKS.bright],
+  h: 'The hint: what to think about, not the numbers alone.'
+}
+```
+
+Add the settings that your hint leads to in `HINT` in `tests/quality.js`. The check then proves that the hint works and that a passed brief never gets a critical comment.
+
+## A photo of the day
+
+`src/studio/photo-of-the-day.js` joins an idea (`IDEAS`) and a limit (`DAILY_LIMITS`) in a scene. `DAILY_PLAN` lists the pairs that work. After a change run `node tests/daily.js list`: it prints every pair that can be reached.
+
+## Missions and assignments
+
+`src/content/missions.js`: `PHONE_MISSIONS` for a phone, `REAL_MISSIONS` for the camera. Three things to check in the photo, each a fact one can see.
+
+## A game
+
+1. Write `src/games/your-game.js` with `export function yourGame(host, api)`. Draw into `host`, call `api.end(score, text)` at the end, return a function that stops timers. `playRounds`, `choices`, `countdown` and `pauseButton` in `kit.js` do most of the work.
+2. Add it to `PLAY` in `src/games/index.js` and to `GAMES` in `src/games/list.js`.
+3. A game takes about two minutes, can be paused when it runs against the clock, and works with the keyboard.
+
+## An exercise for lessons
+
+A function `(host, card, done)` in `src/exercises/`, added to `EXERCISES` in `index.js`. Call `done()` when the goal is reached. Return a function that stops it. Add a run through it to `tests/widgets.js`.
+
+## A lens
+
+Add an entry to `src/content/lenses.js`; the comment at its top explains every value. Take the numbers from the maker's own page. The lens then appears in the shelf, the comparison, the Studio and "pack my bag" by itself. If it is a popular pair with another lens, add the question to `LENS_PAIRS`. Run `lab engine`.
+
+## A scene
+
+A scene is a stack of pictures with distances: `src/assets/scenes/<id>/scene.json` and its files. For each layer (`n`) there are poses, and for each pose tiles: a picture `c`, its distances `d`, where it sits (`k`: middle x, middle y, zoom), and what black and white in the distances mean (`lo`, `hi`, as nearest distance divided by distance).
+
+1. Make the pictures: `tools/render/README.md`.
+2. Describe the scene in `src/content/scenes.js`; the comment at its top explains the values.
+3. Add a small picture `src/assets/pictures/thumbs/<id>.webp`, 480 × 320.
+4. If something should move in the Studio, add it to `src/studio/living-scenes.js`.
+5. Add the people whose work is in it to `src/content/credits.js` and `CREDITS.md`.
+6. Run `engine goals quality daily`.
+
+Keep a scene under about 700 KB. Everybody who installs the trainer downloads all of them.

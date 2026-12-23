@@ -1,0 +1,121 @@
+/* A new small assignment every day: an idea, a scene and a limit. */
+
+import { GOALS } from '../content/goals.js';
+import { Sim } from '../engine/index.js';
+import { dayKey } from '../lib/dates.js';
+import { progress } from '../progress/store.js';
+
+const exposureWithin = (a, b) => x => x.r.off >= a && x.r.off <= b;
+export const frameAt = x => {
+  const [u, v] = Sim.toView(x.c, x.sub.x, x.sub.y);
+  return { u, v };
+};
+export const onThird = x => {
+  const { u } = frameAt(x);
+  return Math.min(Math.abs(u - 1 / 3), Math.abs(u - 2 / 3)) < 0.06;
+};
+/* idea: [title, what to do, [check], is brightness free?] */
+export const IDEAS = {
+  melt: [
+    'Let the background go',
+    s => `Make everything behind ${s.who || s.subj.short || s.subj.n} melt away.`,
+    ['Very soft background', x => x.b.bg > 0.026]
+  ],
+  deep: ['Everything counts', () => 'Keep it all sharp, from the nearest thing to the far end.', ['f/11 or smaller', x => x.r.N >= 21]],
+  close: [
+    'Fill the frame',
+    s => `Get close to ${s.subj.short || s.subj.n}. Leave the rest out.`,
+    ['Zoomed in all the way', x => x.c.f >= x.s.fmax * 0.82]
+  ],
+  third: [
+    'Off centre',
+    s => `Zoom in, then move the frame until ${s.subj.short || s.subj.n} sits a third of the way in.`,
+    ['Subject on a third', x => Sim.crop(x.c).z > 1.25 && x.c.cx != null && onThird(x)]
+  ],
+  dark: [
+    'Let the shadows stay dark',
+    () => 'Make a photo with mood: clearly darker than the camera wants.',
+    ['One to two stops darker', exposureWithin(-6.5, -2.5)],
+    1
+  ],
+  airy: [
+    'Bright and airy',
+    () => 'Make it lighter than life, without losing the subject.',
+    ['Two thirds to a stop and a half brighter', exposureWithin(1.6, 4.6)],
+    1
+  ],
+  warm: [
+    'Warmer than life',
+    () => 'Give the photo the light of a late afternoon.',
+    ['Warm colours', x => (x.s.wbm ? x.s.wbm[x.c.wb] : x.c.wb) >= 2]
+  ],
+  look: ['Wait for the look', s => `Do not press until ${s.who || 'the subject'} looks at you.`, ['Looking at you', x => x.c.pose === 2]],
+  freeze: [
+    'Stop the wings',
+    () => 'Freeze the gull so that every feather is drawn.',
+    ['Nothing smeared', x => x.b.motion * 1080 < 4 && !x.c.pan]
+  ],
+  pan: [
+    'Fly along',
+    () => 'Follow the gull with the camera, so that the harbour streaks behind it.',
+    ['Streaked background', x => x.c.pan && x.b.bgMotion > 0.03]
+  ],
+  glass: ['Turn water to glass', () => 'Hold the shutter open until the waves disappear.', ['6 seconds or longer', x => x.r.Tv >= 5.9]],
+  river: ['Draw with headlights', () => 'Let the cars paint their way through the street.', ['8 seconds or longer', x => x.r.Tv >= 7.9]],
+  stars: ['Lamps into stars', () => 'Close the aperture until every street lamp grows rays.', ['f/16 or smaller', x => x.r.N >= 24]]
+};
+export const DAILY_LIMITS = {
+  hand: ['No tripod.', ['Handheld', x => !x.c.tripod]],
+  clean: ['ISO 400 is the most you may use.', ['ISO 400 or lower', x => x.r.S <= 6]],
+  night: ['ISO 1600 is the most you may use.', ['ISO 1600 or lower', x => x.r.S <= 12]],
+  man: ['Mode M only, with the ISO set by hand.', ['Mode M, fixed ISO', x => x.c.mode === 'M' && !x.c.auto]],
+  kit: ['You only have the kit zoom with you.', ['Kit zoom', x => ['kit', 'p1650'].includes(x.c.lens)]],
+  wide: ['Stay zoomed out.', ['Widest view', x => x.c.f <= x.s.f0 * 1.1]],
+  fast: ['The shutter stays at 1/500 or faster.', ['1/500 or faster', x => x.r.T >= 27]],
+  stop: ['The aperture stays at f/8 or smaller.', ['f/8 or smaller', x => x.r.N >= 18]]
+};
+/* Which pairs are possible in which scene. tests/daily.js proves that every one can be reached, and that none is reached by the settings you start with. */
+export const DAILY_PLAN = {
+  cafe: 'melt-hand deep-clean close-man dark-hand warm-night third-hand melt-kit dark-clean warm-man',
+  portrait: 'look-hand melt-man close-hand third-clean airy-hand deep-hand warm-man look-fast melt-kit third-man',
+  fox: 'freeze-hand pan-hand close-fast third-fast warm-fast pan-man freeze-clean close-kit third-hand',
+  sea: 'glass-wide deep-hand warm-hand dark-hand glass-man deep-clean warm-man glass-kit',
+  night: 'river-wide stars-clean dark-hand warm-night river-man stars-man dark-man',
+  birthday: 'melt-hand close-night dark-hand warm-hand third-night melt-man dark-man close-man',
+  window: 'airy-hand airy-clean melt-hand deep-clean third-hand airy-man warm-hand close-clean',
+  pet: 'third-hand close-hand airy-hand melt-man warm-hand close-fast third-clean melt-hand'
+};
+export const dailyList = () => {
+  const L = Object.entries(DAILY_PLAN).map(([s, t]) =>
+    t
+      .split(' ')
+      .filter(Boolean)
+      .map(p => [s, ...p.split('-')])
+  );
+  const o = [];
+  for (let i = 0; L.some(l => i < l.length); i++) {
+    for (const l of L) {
+      if (i < l.length) {
+        o.push(l[i]);
+      }
+    }
+  }
+  return o;
+}; // one scene after the other, so the same place never comes twice in a row
+export function dailyPhoto(d) {
+  const L = dailyList();
+  if (!L.length) {
+    return null;
+  }
+  const [y, m, dd] = (d || dayKey()).split('-').map(Number);
+  const [s, i, l] = L[((Math.round(Date.UTC(y, m - 1, dd) / 864e5) % L.length) + L.length) % L.length];
+  const S0 = Sim.scenes[s];
+  const I = IDEAS[i];
+  const K = DAILY_LIMITS[l];
+  const k = [I[2], K[1], [`Sharp ${S0.subj.of || 'subject'}`, x => x.at('main') < 3], ['No camera shake', GOALS.steady]];
+  if (!I[3]) {
+    k.push(['Correct brightness', GOALS.bright]);
+  }
+  return { id: s + '-' + i + '-' + l, s, t: I[0], d: I[1](S0), lim: K[0], k, i, l, cam: { mode: 'P', subj: 'main' } };
+}
+export const dailyDone = () => !!(progress.chk.photo && progress.chk.photo.d === dayKey() && progress.chk.photo.v);

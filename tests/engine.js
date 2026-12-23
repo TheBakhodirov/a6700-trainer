@@ -1,0 +1,580 @@
+// The simulator and the camera component. node engine.js [part]; parts: sim, ui, reset, cloud
+import { go } from './lib.js';
+
+const part = process.argv[2] || '';
+let bad = 0;
+const ok = (n, v, x) => {
+  if (!v) {
+    bad++;
+  }
+  console.log(v ? 'ok  ' : 'FAIL', n, v ? '' : JSON.stringify(x === undefined ? '' : x).slice(0, 600));
+};
+const w = (p, t) => p.waitForTimeout(t || 250);
+const studio = async (p, scene) => {
+  await p.evaluate(() => (location.hash = 'studio'));
+  await p.waitForSelector('.cam');
+  await w(p, 900);
+  if (scene) {
+    await p.click(`.sc[data-s=${scene}]`);
+    await w(p, 900);
+  }
+};
+const foc = p =>
+  p.evaluate(() => {
+    const a = document.activeElement;
+    return a.dataset.f || a.getAttribute('aria-label') || a.className || a.tagName;
+  });
+const P = {
+  async sim(p) {
+    const r = await p.evaluate(async () => {
+      const o = {};
+      for (const k in Sim.scenes) {
+        await Sim.load(k);
+      }
+      await Sim.load('cafe');
+      const s = Sim.scenes.cafe.subs;
+      const foc = c => {
+        const x = Sim.look(Sim.make(Object.assign({ scene: 'cafe', mode: 'A', N: 3 }, c)));
+        const l = x.rev.list.find(l => l.k === 'Focus');
+        return [l.v, l.m, l.fix, x.rev.stars, +(x.b.defocus * 1080).toFixed(1)];
+      };
+      o.tap = {};
+      for (const f of [24, 50, 70]) {
+        for (const area of ['spot', 'zone']) {
+          for (const k in s) {
+            const c = { f, area, fx: s[k].x, fy: s[k].y, subj: k };
+            o.tap[[k, f, area]] = [foc(c), f === 24 ? foc(Object.assign({}, c, { subj: null })) : 0, s[k].n];
+          }
+        }
+      }
+      o.wide = foc({ subj: 'cup' });
+      o.blind = foc({ subj: 'cup', eye: false, area: 'wide', f: 24 });
+      o.guess = foc({ eye: false });
+      o.cross = foc({ subj: 'camera', area: 'spot', fx: s.flowers.x, fy: s.flowers.y });
+      o.mf = ['cup', 'camera', 'flowers', 'candle'].map(k =>
+        foc({ af: 'M', mf: Math.sqrt(Sim.scenes.cafe.zmin / s[k].z) })
+          .slice(0, 2)
+          .join()
+      );
+      o.mfNear = foc({ af: 'M', mf: 1, subj: 'camera' });
+      o.mfFar = foc({ af: 'M', mf: 0 });
+      o.mfCup = foc({ af: 'M', mf: 0, subj: 'cup' });
+      let hit = 0;
+      let n = 0;
+      for (let a = 0; a < 6.28; a += 0.13) {
+        for (const q of [0.01, 0.03, 0.05, 0.07, 0.09]) {
+          n++;
+          const l = foc({ area: 'spot', fx: s.flowers.x + Math.cos(a) * q, fy: s.flowers.y + Math.sin(a) * q * 0.9 });
+          if (/flowers/.test(l[1]) && l[0] === 1) {
+            hit++;
+          }
+        }
+      }
+      o.petals = [hit, n];
+      o.saucer = foc({ area: 'spot', fx: 0.79, fy: 0.93 });
+      await Sim.load('fox');
+      const fx = c => {
+        const x = Sim.look(Sim.make(Object.assign({ scene: 'fox', mode: 'S', T: 30, f: 85, N: 3 }, c)));
+        return x.rev.list
+          .slice(1, 3)
+          .map(l => l.m + ' ' + l.fix)
+          .join(' | ');
+      };
+      o.fox = [fx({ af: 'S' }), fx({ af: 'C' }), fx({ af: 'S', area: 'spot', fx: 0.1, fy: 0.2 }), fx({ af: 'C', T: 12 })];
+      // depth maps
+      o.z = [];
+      for (const id in Sim.scenes) {
+        await Sim.load(id);
+        const q = Sim.scenes[id];
+        for (const u of [q.subj].concat(Object.values(q.subs || {}))) {
+          let best = 9;
+          for (let dx = -0.03; dx <= 0.03; dx += 0.005) {
+            for (let dy = -0.04; dy <= 0.04; dy += 0.005) {
+              best = Math.min(best, Math.abs(Sim.depthAt(id, u.x + dx, u.y + dy) - q.zmin / u.z));
+            }
+          }
+          if (best > 0.012) {
+            o.z.push([id, u.n, +best.toFixed(3)]);
+          }
+        }
+      }
+      // hand shake against the pocket calculator
+      o.shake = [];
+      for (const f of [16, 24, 30, 35, 50, 70, 85, 105, 135]) {
+        for (const st of [0, 1]) {
+          const need = (f * 1.5) / (st ? 8 : 1);
+          const calc = Sim.shutters.filter(x => 1 / x.v >= need - 0.01)[0].s;
+          const mine = Sim.shutters.find(
+            t => Sim.look(Sim.make({ scene: 'fox', mode: 'M', auto: false, f, stab: !!st, T: t.i })).b.shake * 1080 < 1.6
+          ).s;
+          if (mine !== calc) {
+            o.shake.push([f, st, calc, mine]);
+          }
+        }
+      }
+      // blinking values
+      const bl = c => {
+        const r = Sim.resolve(Sim.make(c));
+        return r.blink + ':' + r.warn.split(':')[0];
+      };
+      o.blink = [
+        bl({ scene: 'fox', mode: 'A', N: 3, auto: false, S: 20 }),
+        bl({ scene: 'fox', mode: 'S', T: 36, auto: false, S: 0, lens: 'kit' }),
+        bl({ scene: 'fox', mode: 'P', auto: false, S: 25, ec: -9 }),
+        bl({ scene: 'cafe', mode: 'M', N: 21, T: 30 }),
+        bl({ scene: 'fox', mode: 'M', N: 3, T: 0 }),
+        bl({ scene: 'fox', mode: 'M', N: 9, T: 33 }),
+        bl({ scene: 'cafe', mode: 'M', auto: false, N: 27, T: 36, S: 0 }),
+        bl({ scene: 'cafe', mode: 'A', N: 9 })
+      ];
+      o.prime = {};
+      for (const id in Sim.scenes) {
+        o.prime[id] = focalsFor(Sim.make({ scene: id })).join();
+      }
+      o.zoom = focalsFor(Sim.make({ scene: 'cafe', lens: 'zoom28' })).join();
+      o.odd = focalsFor(Sim.make({ scene: 'cafe', f: 60 })).join();
+      o.unknown = Sim.make({ scene: 'nope', lens: 'x' }).scene;
+      try {
+        await Sim.load('nope');
+        o.load = 'loaded';
+      } catch (e) {
+        o.load = 'error';
+      }
+      const g = Sim.look(Sim.make({ scene: 'portrait', mode: 'A', N: 3, area: 'spot', fx: 0.181, fy: 0.18 }));
+      const h = Sim.look(g.c, true);
+      o.goal = [g.b.defocus * 1080 < 3, h.b.defocus * 1080 < 3];
+      const B = Sim.scenes.portrait.subs.lamp;
+      const ex = c => {
+        const x = Sim.look(Sim.make(Object.assign({ scene: 'portrait', mode: 'A', bias: 0, N: 9 }, c)));
+        return [x.r.off, x.r.meter, x.rev.list[0].v].join();
+      };
+      o.ev = [ex({ subj: 'lamp', ec: -8 })];
+      B.ev = 8;
+      o.ev.push(ex({ subj: 'lamp', ec: -8 }), ex({ subj: 'lamp' }), ex({ ec: -8 }));
+      delete B.ev;
+      o.nolamp = {};
+      for (const k of ['window', 'pet']) {
+        await Sim.load(k);
+      }
+      for (const k of ['window', 'pet']) {
+        o.nolamp[k] = Sim.look(Sim.make({ scene: k, mode: 'A', N: 24, tripod: true })).rev.list.some(l => l.k === 'Star rays');
+      }
+      await Sim.load('night');
+      o.nolamp.night = !Sim.look(Sim.make({ scene: 'night', mode: 'A', N: 24, tripod: true })).rev.list.some(l => l.k === 'Star rays');
+      await Sim.load('cafe');
+      const star = c => {
+        const x = Sim.look(Sim.make(Object.assign({ scene: 'night', mode: 'A', tripod: true, auto: false, S: 0 }, c)));
+        return (x.rev.list.find(l => l.k === 'Star rays') || { m: '-' }).m.match(/\d+ rays|-/)[0];
+      };
+      await Sim.load('night');
+      o.star = [star({ N: 15 }), star({ N: 24 }), star({ N: 24, lens: 'kit' })];
+      return o;
+    });
+    const t = Object.entries(r.tap).filter(
+      ([, [a, b, n]]) => a[0] !== 1 || !a[1].includes(n) || a[4] > 1 || (b && (b[0] !== 1 || !b[1].includes(n)))
+    );
+    ok('tapping cup, flowers, candle, camera: sharp and named, with and without subj', !t.length, t);
+    ok(
+      'advice for the wrong subject',
+      /Recognition chose the old camera\. Place a Spot on the teacup/.test(r.wide[2]) &&
+        /Turn on subject recognition/.test(r.guess[2]) &&
+        !/Turn on/.test(r.blind[2]) &&
+        /Put the focus point on the old camera/.test(r.cross[2]) &&
+        /missed the old camera/.test(r.cross[1]),
+      [r.wide, r.blind, r.guess, r.cross]
+    );
+    ok(
+      'manual focus names what is sharp',
+      ['teacup', 'old camera', 'flowers', 'candle'].every((n, i) => r.mf[i] === '1,Sharp on the ' + n + '.'),
+      r.mf
+    );
+    ok(
+      'manual focus advice',
+      /too near.*longer/.test(r.mfNear[2]) && /too far.*shorter/.test(r.mfFar[2]) && /missed the teacup/.test(r.mfCup[1]),
+      [r.mfNear, r.mfFar, r.mfCup]
+    );
+    ok('taps between the petals: ' + r.petals.join(' of '), r.petals[0] / r.petals[1] > 0.97, r.petals);
+    ok('a tap on the saucer means the cup', /Sharp on the teacup/.test(r.saucer[1]), r.saucer);
+    ok(
+      'gull advice',
+      /AF-S locked, then the gull moved/.test(r.fox[0]) &&
+        /Sharp on the gull/.test(r.fox[1]) &&
+        /Put the focus point on the gull/.test(r.fox[2]) &&
+        /faster shutter: 1\/800 s/.test(r.fox[3]),
+      r.fox
+    );
+    ok('scene distances match the depth maps', !r.z.length, r.z);
+    ok('hand shake agrees with the pocket calculator', !r.shake.length, r.shake);
+    ok('blinking values', r.blink.join('|') === 'T:Too bright|N:Too dark|TN:Too bright|S:Too dark|S:Too bright|:|:|:', r.blink);
+    ok('star rays only where there are lamps', !r.nolamp.window && !r.nolamp.pet && !r.nolamp.night, r.nolamp);
+    ok(
+      'prime lengths',
+      r.prime.cafe === '24,30,35,50,85' &&
+        r.prime.portrait === '35,50,85,105,135' &&
+        r.prime.fox === '50,85,105,135' &&
+        /28.*40.*70/.test(r.zoom) &&
+        r.odd.includes('60'),
+      [r.prime, r.zoom, r.odd]
+    );
+    ok('unknown scene', r.unknown === 'portrait' && r.load === 'error', [r.unknown, r.load]);
+    ok('a goal judges the main subject, a free photo the tapped thing', r.goal.join() === 'true,false', r.goal);
+    ok('a brighter thing (ev) is judged on its own light', r.ev.join('|') === '-8,-8,0|0,-8,1|8,0,0|-8,-8,0', r.ev);
+    ok('star rays', r.star.join() === '-,18 rays,14 rays', r.star);
+  },
+  async ui(p) {
+    await studio(p, 'cafe');
+    const dial = n => p.locator(`.wh[aria-label="${n}"]`);
+    const val = async n => dial(n).getAttribute('aria-valuetext');
+    const toastText = () => p.$eval('#toast', e => e.textContent);
+    // wheel and keys
+    const A = dial('Aperture');
+    const v0 = await val('Aperture');
+    await A.scrollIntoViewIfNeeded();
+    const b = await A.boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + 20);
+    await p.mouse.wheel(0, 120);
+    await w(p);
+    ok('wheel over a dial leaves it alone', (await val('Aperture')) === v0, [v0, await val('Aperture')]);
+    const b2 = await A.boundingBox();
+    await p.mouse.move(b2.x + b2.width / 2, b2.y + 20);
+    await p.mouse.down();
+    await p.mouse.up();
+    await p.mouse.wheel(0, 120);
+    await w(p);
+    const v1 = await val('Aperture');
+    ok('after a click the wheel turns it', v1 !== v0, v1);
+    await p.mouse.move(5, 5);
+    await p.mouse.move(b2.x + b2.width / 2, b2.y + 20);
+    await p.mouse.wheel(0, 60);
+    await w(p);
+    ok('leaving the dial frees the wheel', (await val('Aperture')) === v1);
+    await A.focus();
+    const seq = [];
+    for (const k of ['Home', 'PageUp', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'PageDown', 'End', 'Home']) {
+      await p.keyboard.press(k);
+      seq.push(await val('Aperture'));
+    }
+    ok('dial keys', seq.join() === 'f/1.4,f/2,f/2.2,f/2.5,f/2.2,f/1.6,f/22,f/1.4', seq);
+    ok('shutter is read out', /of a second, auto|seconds?, auto/.test(await val('Shutter speed')), await val('Shutter speed'));
+    // messages for dials that do nothing
+    await dial('Shutter speed').click({ force: true });
+    await w(p);
+    ok('auto dial says why', /Shutter speed is set by the camera/.test(await toastText()), await toastText());
+    await p.click('.md button:nth-child(4)');
+    const I = dial('ISO');
+    await I.focus();
+    await p.keyboard.press('Home');
+    await p.keyboard.press('ArrowRight');
+    await w(p, 2800);
+    await dial('Exposure compensation').focus();
+    await p.keyboard.press('ArrowRight');
+    await w(p);
+    ok(
+      'compensation in M with a fixed ISO',
+      /not used in M with a fixed ISO/.test(await toastText()) &&
+        (await dial('Exposure compensation').getAttribute('aria-disabled')) === 'true',
+      await toastText()
+    );
+    await I.focus();
+    await p.keyboard.press('Home');
+    await A.focus();
+    await p.keyboard.press('End');
+    await dial('Shutter speed').focus();
+    await p.keyboard.press('End');
+    await w(p);
+    const bl = await p.$$eval('.osd .b span', l => l.map(e => e.className.includes('w')));
+    ok(
+      'M with Auto ISO: ISO blinks and the message shows',
+      bl.join() === 'false,false,false,true' && /out of range/.test(await p.$eval('.osd .s', e => e.textContent)),
+      bl
+    );
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    ok(
+      'reduced motion: colour, no blinking',
+      await p.$eval('.osd .b .w', e => {
+        const s = getComputedStyle(e);
+        return s.animationName === 'none' && s.color === 'rgb(255, 141, 127)';
+      })
+    );
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    // keyboard place
+    const press = async f => {
+      const e = p.locator(`.ctl [data-f="${f}"]`);
+      await e.focus();
+      await p.keyboard.press('Enter');
+      await w(p);
+      return foc(p);
+    };
+    const pl = {};
+    for (const f of ['mode A', 'tab foc', 'Manual', 'AF-S', 'tab len', 'tab dis', 'Histogram', 'tab exp']) {
+      pl[f] = await press(f);
+    }
+    await press('tab len');
+    const sel = p.locator('.ctl select');
+    for (const v of ['t1770', 'zoom28', 'p1020', 'prime', 's1850']) {
+      if (await sel.locator(`option[value=${v}]`).isEnabled()) {
+        await sel.selectOption(v);
+      }
+    }
+    await w(p);
+    ok(
+      'a real lens in the studio',
+      (await sel.inputValue()) === 's1850' && (await p.evaluate(() => progress.set.lens)) === 's1850',
+      await sel.inputValue()
+    );
+    await press('tab exp');
+    ok(
+      'its aperture ring starts at f/2.8',
+      (await p.locator('.ctl [data-f="dial A"] .wh b').first().innerText()) === 'f/2.8',
+      await p.locator('.ctl [data-f="dial A"] .wh').innerText()
+    );
+    await press('tab len');
+    await sel.selectOption('prime');
+    await press('tab exp');
+    ok(
+      'controls keep the keyboard focus',
+      Object.entries(pl).every(([a, c]) => a === c),
+      pl
+    );
+    await p.locator('.ctl .shut').focus();
+    const c0 = await p.evaluate(() => progress.cnt.shot || 0);
+    await p.keyboard.press('Enter');
+    await w(p, 2200);
+    ok(
+      'studio: after a photo the shutter keeps the focus, the note speaks',
+      (await foc(p)) === 'shut' &&
+        (await p.evaluate(() => progress.cnt.shot)) === c0 + 1 &&
+        /\w/.test(await p.$eval('.stu [role=status], .stu [aria-live]', e => e.textContent)),
+      await foc(p)
+    );
+    const V = p.locator('.stu .vf canvas.v');
+    await p.locator('.ctl [data-f="tab foc"]').click();
+    await V.focus();
+    for (let i = 0; i < 4; i++) {
+      await p.keyboard.press('ArrowRight');
+    }
+    for (let i = 0; i < 4; i++) {
+      await p.keyboard.press('ArrowDown');
+    }
+    await w(p);
+    const a = await p.evaluate(() => [document.activeElement.getAttribute('aria-label'), document.querySelector('.osd .af').style.left]);
+    ok('arrow keys move the focus point', /^Viewfinder/.test(a[0]) && parseFloat(a[1]) > 45, a);
+    // the camera inside a lesson shows a result panel
+    await p.evaluate(() => {
+      const h = document.createElement('div');
+      h.id = 'LC';
+      document.body.append(h);
+      window.LC = mountCamera(h, { scene: 'cafe', dials: ['A'], cam: { mode: 'A', N: 9 } });
+    });
+    await w(p, 900);
+    await p.locator('#LC .shut').focus();
+    await p.keyboard.press('Enter');
+    await w(p, 1500);
+    const f1 = await foc(p);
+    ok('after a photo the result has the focus', /^Your photo: \d of 3 stars/.test(f1), f1);
+    await p.click('#LC .res .btn:has-text("Zoom")');
+    ok('zoom keeps focus', (await p.evaluate(() => document.activeElement.textContent)) === 'Zoom out');
+    await p.locator('#LC .res .btn:has-text("again")').focus();
+    await p.keyboard.press('Enter');
+    await w(p);
+    ok('shoot again returns to the shutter button', (await foc(p)) === 'shut', await foc(p));
+    await p.evaluate(() => {
+      window.LC.kill();
+      document.getElementById('LC').remove();
+    });
+    // zoom in goes to the subject; primes
+    const K = await p.evaluate(async () => {
+      const h = document.createElement('div');
+      document.body.append(h);
+      window.K = mountCamera(h, { scene: 'cafe', groups: true, dials: ['A'], cam: { mode: 'A', N: 3 } });
+      await new Promise(r => setTimeout(r, 500));
+      K.set({ area: 'spot', fx: 0.781, fy: 0.212 });
+      await K.shoot();
+      await new Promise(r => setTimeout(r, 300));
+      [...h.querySelectorAll('.res button')].find(b => /Zoom/.test(b.textContent)).click();
+      const o = h.querySelector('canvas.v').style.transformOrigin;
+      K.set({ f: 60, lens: 'zoom28' });
+      h.querySelector('[data-f="tab len"]').click();
+      h.querySelector('[data-f="Primes, f/1.4"]').click();
+      const f = K.cam.f;
+      const n = h.querySelector('.dial span').textContent;
+      K.goal({ text: 'x', checks: [] });
+      K.set({ subj: 'cup' });
+      K.goal(null);
+      const s = K.cam.subj;
+      K.kill();
+      h.remove();
+      return [o, f, n, s];
+    });
+    ok(
+      'zoom follows the subject, primes snap, leaving a goal frees the subject',
+      /^78\.\d+% 21\.\d+%/.test(K[0]) && K[1] === 50 && /Swap prime/.test(K[2]) && K[3] === null,
+      K
+    );
+  },
+  async reset(p) {
+    const r = await p.evaluate(async () => {
+      const o = [];
+      const real = HTMLCanvasElement.prototype.getContext;
+      let L = null;
+      HTMLCanvasElement.prototype.getContext = function (k, a) {
+        const g = real.call(this, k, a);
+        if (k === 'webgl2') {
+          L = g;
+        }
+        return g;
+      };
+      const h = document.createElement('div');
+      document.body.append(h);
+      const wait = t => new Promise(r => setTimeout(r, t));
+      const K = mountCamera(h, { scene: 'cafe', groups: true, dials: ['A'], cam: { mode: 'A', N: 9 } });
+      const cv = h.querySelector('canvas.v');
+      const mean = () => Math.round(Sim.histogram(cv).mean);
+      await wait(900);
+      const m0 = mean();
+      const lose = () => L.getExtension('WEBGL_lose_context').loseContext();
+      o.push(m0 > 20);
+      lose();
+      K.set({ N: 12 });
+      await wait(1200);
+      o.push(Math.abs(mean() - m0) < 25);
+      lose();
+      const n = progress.cnt.shot || 0;
+      await K.shoot();
+      o.push(Math.abs(mean() - m0) < 25, (progress.cnt.shot || 0) === n + 1, !!h.querySelector('.res'));
+      K.resume();
+      await wait(500);
+      const sh = K.shoot();
+      lose();
+      await sh;
+      o.push(Math.abs(mean() - m0) < 25);
+      K.resume();
+      const pr = Sim.load('sea');
+      lose();
+      await pr;
+      K.set({ scene: 'sea' });
+      await wait(900);
+      o.push(mean() > 20);
+      lose();
+      HTMLCanvasElement.prototype.getContext = function (k, a) {
+        return k === 'webgl2' ? null : real.call(this, k, a);
+      };
+      const m = progress.cnt.shot;
+      const keep = Sim.load;
+      Sim.load = () => Promise.reject(Error('test'));
+      await K.shoot();
+      o.push(progress.cnt.shot === m, !h.querySelector('.res'));
+      Sim.load = keep;
+      HTMLCanvasElement.prototype.getContext = real;
+      K.set({ N: 9 });
+      await wait(1500);
+      o.push(mean() > 20);
+      await K.shoot();
+      o.push(!!h.querySelector('.res') && mean() > 20);
+      K.kill();
+      return o;
+    });
+    ok('graphics reset: live view, photo, photo in progress, loading, no context for a while', r.every(Boolean), r);
+  },
+  async cloud(p) {
+    const r = await p.evaluate(async () => {
+      const o = {};
+      const wait = t => new Promise(r => setTimeout(r, t));
+      let cb;
+      let store = null;
+      let n = 0;
+      const fire = () => cb({ exists: !!store, metadata: { fromCache: false }, data: () => ({ data: store }) });
+      window.claude = {
+        use: async k =>
+          k === 'db'
+            ? {
+                doc: () => ({
+                  onSnapshot(f) {
+                    cb = f;
+                    return () => {};
+                  },
+                  set: async d => {
+                    store = d.data;
+                    n++;
+                    await wait(5);
+                    fire();
+                    if (o.peer) {
+                      setTimeout(() => {
+                        store = o.peer;
+                        fire();
+                      }, 100);
+                    }
+                  }
+                })
+              }
+            : k === 'user'
+              ? { id: async () => 'u' }
+              : null
+      };
+      await startSync();
+      progress.set.snd = 0;
+      progress.chk.set0 = { v: 1, t: 1 };
+      fire();
+      await wait(2700);
+      o.first = n === 1 && JSON.parse(store).chk.set0.v === 1;
+      progress.chk.set0 = { v: 0, t: 2 };
+      saveProgress();
+      await wait(2700);
+      fire();
+      o.untick = progress.chk.set0.v === 0 && JSON.parse(store).chk.set0.v === 0;
+      let news = 0;
+      whenProgressChanges(() => news++);
+      const T = dayKey();
+      const far = blankProgress();
+      progress.chk.day = { d: T, v: 1, t: 5, m: 'm1', b: 'b1', a: 1 };
+      saveProgress();
+      await wait(2700);
+      far.chk.day = { d: addDays(T, 1), v: 1, t: 9, m: 'm2', b: 'b2' };
+      far.xp = { 'z:1': 7 };
+      store = packProgress(mergeProgress(far, progress));
+      const n0 = n;
+      fire();
+      await wait(2700);
+      o.tomorrow = progress.chk.day.d === T && progress.chk.day.a === 1 && n === n0;
+      o.news = news === 1 && progress.xp['z:1'] === 7;
+      localStorage.setItem(STORE_KEY + '.at', '{}');
+      const w = blankProgress();
+      w.ep = progress.ep + 1;
+      store = packProgress(w);
+      fire();
+      await wait(100);
+      o.wipe = !xpTotal() && localStorage.getItem(STORE_KEY + '.at') === null;
+      const old = blankProgress();
+      old.ep = progress.ep;
+      progress.les.tri = 3;
+      const n1 = n;
+      o.peer = packProgress(old);
+      saveProgress();
+      await wait(16000);
+      o.pushes = n - n1;
+      return o;
+    });
+    ok(
+      'cloud: first write, removed tick, another date, news, start over elsewhere',
+      r.first && r.untick && r.tomorrow && r.news && r.wipe,
+      r
+    );
+    ok('a device with an old version cannot cause endless writing: ' + r.pushes + ' in 16 s', r.pushes > 0 && r.pushes <= 3, r);
+  }
+};
+(async () => {
+  for (const k in P) {
+    if (!part || part === k) {
+      await go({ n: k, w: 1200, h: 900, hash: '#progress', expected: /scenes\/nope/ }, async (p, errs) => {
+        await w(p, 300);
+        await P[k](p);
+        ok(k + ': no page errors', !errs.length, errs);
+      }).catch(e => {
+        bad++;
+        console.log('FAIL', k, e.message.slice(0, 400));
+      });
+    }
+  }
+  console.log(bad ? bad + ' FAILED' : 'all passed');
+  process.exit(bad ? 1 : 0);
+})();

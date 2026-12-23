@@ -1,0 +1,32 @@
+{
+  "zmin": 0.809,
+  "layers": [
+    {
+      "n": "bg",
+      "p": [
+        [
+          { "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.18653, "hi": 0.19889 },
+          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.55, 0.42, 2.2], "lo": 0.18846, "hi": 0.19872 }
+        ]
+      ]
+    },
+    {
+      "n": "guest",
+      "p": [
+        [
+          { "c": "guest.webp", "d": "guest-depth.webp", "k": [0.575, 0.57685, 1.43236], "lo": 0, "hi": 0.55182, "whole": 1 },
+          { "c": "guest-close1.webp", "d": "guest-close1-depth.webp", "k": [0.60168, 0.44821, 2.28169], "lo": 0, "hi": 0.51553 }
+        ]
+      ]
+    },
+    {
+      "n": "cake",
+      "p": [
+        [
+          { "c": "cake.webp", "d": "cake-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0, "hi": 0.98208 },
+          { "c": "cake-close1.webp", "d": "cake-close1-depth.webp", "k": [0.36, 0.68, 2.0], "lo": 0, "hi": 0.95279 }
+        ]
+      ]
+    }
+  ]
+}

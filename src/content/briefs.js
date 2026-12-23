@@ -1,0 +1,300 @@
+/* Studio briefs: small assignments with checks. */
+
+import { CHECKS, GOALS } from './goals.js';
+
+export const BRIEFS = [
+  {
+    id: 'b1',
+    t: 'Glow',
+    s: 'portrait',
+    d: 'A magazine wants Ella bright against a melting background.',
+    cam: { subj: 'ella', mode: 'A', N: 18 },
+    k: [['Bright Ella', x => Math.abs(x.r.off) <= 1], ['f/2 or wider', x => x.r.N <= 6], ['Eye sharp', GOALS.at('eye')], CHECKS.steady],
+    h: 'The bright park fools the meter, so Ella comes out dark. Open the aperture and dial exposure compensation to about +0.7.'
+  },
+  {
+    id: 'b2',
+    t: 'Mid-flight',
+    s: 'fox',
+    d: 'Every feather of the flying gull must be crisp.',
+    cam: { mode: 'P', af: 'S', f: 105 },
+    k: [['Movement frozen', GOALS.frozen], ['Eye sharp', GOALS.sharp], CHECKS.steady, CHECKS.bright],
+    h: 'Two things: AF-C, because the gull keeps moving, and S mode at 1/1000 or faster.'
+  },
+  {
+    id: 'b3',
+    t: 'Quiet corner',
+    s: 'cafe',
+    d: 'The café wants a cosy handheld shot for its menu. No visible grain.',
+    cam: { mode: 'A', N: 15 },
+    k: [CHECKS.hand, CHECKS.focus, CHECKS.steady, ['ISO 1000 or lower', x => x.r.S <= 10], CHECKS.bright],
+    h: 'Nothing here moves and SteadyShot helps you, so ISO can stay low. Start by opening the aperture.'
+  },
+  {
+    id: 'b4',
+    t: 'Glass sea',
+    s: 'sea',
+    d: 'A gallery print: water like frosted glass, posts like needles.',
+    cam: { subj: 'posts', mode: 'A', N: 9 },
+    k: [['8 seconds or longer', x => x.r.Tv >= 7.9], ['Posts sharp', GOALS.at('posts')], CHECKS.steady, CHECKS.bright],
+    h: 'Under Lens and support, add the tripod and the 6-stop ND filter. Then use S mode at 8 seconds or longer.'
+  },
+  {
+    id: 'b5',
+    t: 'Red river',
+    s: 'night',
+    d: 'Unbroken trails of light down the street.',
+    cam: { mode: 'A', N: 6 },
+    k: [['10 seconds or longer', x => x.r.Tv >= 9.9], ['Street sharp', GOALS.sharp], CHECKS.steady, CHECKS.bright],
+    h: 'Tripod first. Then S mode at 10 seconds or longer: the camera closes the aperture to balance the time.'
+  },
+  {
+    id: 'b6',
+    t: 'Need for speed',
+    s: 'fox',
+    d: 'Show how fast the gull flies, in one frame: gull sharp, harbour streaked.',
+    cam: { mode: 'S', T: 30, af: 'C' },
+    k: [
+      ['Panning', x => x.c.pan],
+      ['Strong streaks behind', x => x.b.bgMotion > 0.05],
+      ['Gull sharp', x => GOALS.frozen(x) && GOALS.sharp(x)],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Under Lens and support, pan with the gull. Then slow the shutter to between 1/40 and 1/20.'
+  },
+  {
+    id: 'b7',
+    t: 'Teacup detail',
+    s: 'cafe',
+    d: 'The potter only cares about the cup. Everything else can go.',
+    cam: { subj: 'cup', mode: 'A', N: 12, area: 'wide' },
+    k: [['Cup sharp', GOALS.at('cup')], ['f/2 or wider', x => x.r.N <= 6], CHECKS.steady, CHECKS.bright],
+    h: 'The camera likes the old camera better. Tap the cup in the picture to put the focus point there, then open the aperture.'
+  },
+  {
+    id: 'b8',
+    t: 'Everything matters',
+    s: 'cafe',
+    d: 'A catalogue shot with cup, camera and flowers all sharp, and a clean file.',
+    cam: { subj: 'camera', mode: 'A', N: 3 },
+    k: [
+      ['Cup sharp', GOALS.at('cup', 1.3)],
+      ['Old camera sharp', GOALS.at('camera', 1.3)],
+      ['Flowers sharp', GOALS.at('flowers', 1.3)],
+      ['ISO 200 or lower', x => x.r.S <= 3],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Focus on the middle one, the old camera, and stay at 24 mm. Use A mode at f/16 and ISO 100. That takes seconds, so use the tripod.'
+  },
+  {
+    id: 'b9',
+    t: 'City mood',
+    s: 'night',
+    d: 'Handheld street photo that still feels like night.',
+    cam: { mode: 'P' },
+    k: [
+      CHECKS.hand,
+      CHECKS.focus,
+      CHECKS.steady,
+      ['Dark but readable', x => x.r.off <= 0 && x.r.off >= -2],
+      ['ISO 6400 or lower', x => x.r.S <= 18]
+    ],
+    h: 'The meter wants to turn night into day. Dial exposure compensation to about −1.'
+  },
+  {
+    id: 'b10',
+    t: 'Postcard',
+    s: 'sea',
+    d: 'A tourist board needs front-to-back sharpness and a warm sky.',
+    cam: { subj: 'posts', mode: 'A', N: 6 },
+    k: [
+      ['f/8 to f/11', x => x.r.N >= 18 && x.r.N <= 21],
+      ['ISO 100', x => x.r.S === 0],
+      ['Posts and green marker sharp', x => x.at('posts') < 1 && x.at('light') < 1],
+      CHECKS.steady,
+      ['Warm white balance', x => x.c.wb >= 2],
+      ['Sky kept', x => x.r.off <= 1 && x.r.off >= -2]
+    ],
+    h: 'A mode at f/8 and ISO 100, zoomed out to 24 mm. Cloudy or Shade warms the picture. Use the tripod if the shutter gets slow.'
+  },
+  {
+    id: 'b11',
+    t: 'Long lens portrait',
+    s: 'portrait',
+    d: 'Tight framing, 85 mm or longer, handheld.',
+    cam: { subj: 'ella', mode: 'A', N: 12, stab: false },
+    k: [
+      ['85 mm or longer', x => x.c.f >= 85],
+      CHECKS.hand,
+      ['Eye sharp', GOALS.at('eye')],
+      CHECKS.steady,
+      ['Bright Ella', x => Math.abs(x.r.off) <= 1]
+    ],
+    h: 'A long lens magnifies your shake as well. Turn SteadyShot on, and lift the brightness with a little compensation.'
+  },
+  {
+    id: 'b12',
+    t: 'Kit lens challenge',
+    s: 'cafe',
+    d: 'You only have the kit zoom. Make it work handheld.',
+    cam: { mode: 'A', N: 15, lens: 'kit' },
+    k: [
+      ['Kit zoom', x => x.c.lens === 'kit'],
+      CHECKS.hand,
+      CHECKS.focus,
+      CHECKS.steady,
+      ['ISO 1600 or lower', x => x.r.S <= 12],
+      CHECKS.bright
+    ],
+    h: 'Stay at 24 mm, where this lens opens widest. Nothing moves, so use S mode at 1/15 and let SteadyShot hold the camera still.'
+  },
+  {
+    id: 'b13',
+    t: 'By hand',
+    s: 'cafe',
+    d: 'Focus by hand on the old camera with peaking.',
+    cam: { subj: 'camera', mode: 'A', N: 3, af: 'M', mf: 0.4, peak: true },
+    k: [
+      ['Manual focus', x => x.c.af === 'M'],
+      ['Old camera sharp', GOALS.at('camera')],
+      ['f/2.8 or wider', x => x.r.N <= 9],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Focus tab: turn the focus ring until the red outlines sit on the old camera, just under 0.9 m.'
+  },
+  {
+    id: 'b14',
+    t: 'No autopilot',
+    s: 'fox',
+    d: 'Mode M, fixed ISO, flying gull, three stars.',
+    cam: { mode: 'M', auto: false, N: 21, T: 9, S: 12, af: 'S', f: 85 },
+    k: [
+      ['Mode M, fixed ISO', x => x.c.mode === 'M' && !x.c.auto],
+      ['Three stars', x => x.rev.stars === 3]
+    ],
+    h: 'AF-C first. Then the shutter, 1/1000 or faster. Then the aperture. Use ISO last, to bring the meter to zero.'
+  },
+  {
+    id: 'b15',
+    t: 'Starbursts',
+    s: 'night',
+    d: 'A clean, deep night view for a calendar, from a tripod, with the lamps drawn as stars.',
+    cam: { mode: 'P', auto: true },
+    k: [
+      ['Tripod', x => x.c.tripod],
+      ['f/11 to f/16', x => x.r.N >= 21 && x.r.N <= 24],
+      ['ISO 100', x => x.r.S === 0],
+      ['Street sharp', GOALS.sharp],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'A small aperture draws the stars: tripod, A mode at f/16, ISO 100. Count the stops, it needs several more seconds.'
+  },
+  {
+    id: 'b16',
+    t: 'Texture in the tide',
+    s: 'sea',
+    d: 'Moving water that still has shape: not frozen, not fog.',
+    cam: { subj: 'posts', mode: 'S', T: 21 },
+    k: [['1/4 to 1 second', x => x.r.Tv >= 0.24 && x.r.Tv <= 1.01], ['Posts sharp', GOALS.at('posts')], CHECKS.steady, CHECKS.bright],
+    h: 'S mode at about half a second, on the tripod. If it gets too bright, add the 3-stop ND filter.'
+  },
+  {
+    id: 'b17',
+    t: 'Guest of honour',
+    s: 'birthday',
+    d: 'The family wants the guest sharp and the candles soft, in the light of the evening. No flash. Guests move, so keep the shutter at 1/125 or faster.',
+    cam: { subj: 'guest', mode: 'A', N: 15, eye: false },
+    k: [
+      ['Guest’s eyes sharp', x => x.at('guest') < 3],
+      ['Candles clearly soft', x => x.at('candles') > 7],
+      CHECKS.hand,
+      ['1/125 or faster', x => x.r.T >= 21],
+      ['ISO 3200 or lower', x => x.r.S <= 15],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'The camera grabs the candles, because they are nearer. Turn on subject recognition. Then use S mode at 1/125: the camera opens the aperture for you, and Auto ISO does the rest.'
+  },
+  {
+    id: 'b18',
+    t: 'Not a silhouette',
+    s: 'window',
+    d: 'The florist wants to see the leaves and the pot, not a dark outline. The garden may turn white.',
+    cam: { subj: 'plant', mode: 'A', N: 12 },
+    k: [
+      ['Plant bright enough', x => Math.abs(x.r.off) <= 1],
+      ['Plant sharp', x => x.at('plant') < 3],
+      CHECKS.hand,
+      CHECKS.steady,
+      ['ISO 400 or lower', x => x.r.S <= 6]
+    ],
+    h: 'The bright window fools the meter, so the plant comes out far too dark. Dial exposure compensation to about +1.7.'
+  },
+  {
+    id: 'b19',
+    t: 'Walkies',
+    s: 'pet',
+    d: 'Tibu just heard the lead and cannot sit still. Take a sharp photo before you go. No smeared face, no heavy grain.',
+    cam: { subj: 'dog', mode: 'P', af: 'S' },
+    k: [
+      ['1/250 or faster', x => x.r.T >= 24],
+      ['Movement frozen', x => GOALS.frozen(x)],
+      ['Eye sharp', x => x.at('eye') < 3],
+      ['ISO 3200 or lower', x => x.r.S <= 15],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'S mode at 1/250, and AF-C because the dog keeps shifting. A fidget needs less speed than a run, so ISO can stay lower.'
+  },
+  {
+    id: 'b20',
+    t: 'True colours',
+    s: 'birthday',
+    d: 'The baker wants the cake as it really looks: no orange cast, and sharp from the front to the candles.',
+    cam: { subj: 'cake', mode: 'A', N: 3 },
+    k: [
+      ['Orange cast removed', x => x.c.wb <= -4],
+      ['Cake sharp', x => x.at('cake') < 1],
+      ['Candles sharp', x => x.at('candles') < 1],
+      ['ISO 800 or lower', x => x.r.S <= 9],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Set white balance to Tungsten and tap the cake. f/5.6 keeps everything sharp through to the candles. A cake keeps still, so use the tripod and set ISO to 200 yourself.'
+  },
+  {
+    id: 'b21',
+    t: 'Shape and garden',
+    s: 'window',
+    d: 'A poster: the plant as a dark shape, the garden behind it sharp and full of colour.',
+    cam: { subj: 'garden', mode: 'A', N: 6 },
+    k: [
+      ['Garden correctly bright', x => GOALS.bright(x)],
+      ['Plant outline sharp', x => x.at('plant') < 3],
+      ['Garden sharp', x => x.at('garden') < 3],
+      ['ISO 400 or lower', x => x.r.S <= 6],
+      CHECKS.steady
+    ],
+    h: 'This time expose for the garden: exposure compensation of about −0.7. Two distances have to be sharp, so use f/16.'
+  },
+  {
+    id: 'b22',
+    t: 'Kit zoom indoors',
+    s: 'pet',
+    d: 'You only have the kit zoom, and the room is dim for it. Keep the dog sharp, without strong grain.',
+    cam: { subj: 'dog', mode: 'S', T: 24, lens: 'kit', af: 'C' },
+    k: [
+      ['Kit zoom', x => x.c.lens === 'kit'],
+      ['Dog not smeared', x => GOALS.frozen(x)],
+      ['Eye sharp', x => x.at('eye') < 3],
+      ['ISO 3200 or lower', x => x.r.S <= 15],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'At 1/250 this lens needs ISO 6400. Follow the dog’s head with the camera instead: pan, and 1/60 is enough. With a real dog the paws still blur a little, and that looks right.'
+  }
+];
