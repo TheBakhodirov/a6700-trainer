@@ -171,7 +171,7 @@ export function mountCamera(host, o) {
     /* A list in one row, because the Studio has no room for five more buttons. On a phone it stands under the dial it belongs to. */
     const selectRow = (title, names, key, dial) => {
       const m = fromHtml(
-        `<label class="opts mtr" data-with="${dial}"><em>${title}</em><select data-f="${key}">${names
+        `<label class="opts mtr" data-with="${dial}"><em>${title}</em><select data-f="${title.toLowerCase().split(' ')[0]}">${names
           .map(([k, n]) => `<option value="${k}">${n}</option>`)
           .join('')}</select></label>`
       );
