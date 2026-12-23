@@ -320,7 +320,7 @@ export const BRIEFS = [
     cam: { subj: 'owl', lens: 'p70350', f: 70, mode: 'S', T: 18 },
     k: [
       ['300 mm or longer', x => x.c.f >= 300],
-      ['Owl looks at you', x => !x.c.pose],
+      ['Face turned to you', x => !x.c.pose],
       ['Eyes sharp', GOALS.at('owl')],
       ['1/500 or faster', x => x.r.T >= 27],
       ['ISO 800 or lower', x => x.r.S <= 9],
