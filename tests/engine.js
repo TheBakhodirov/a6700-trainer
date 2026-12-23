@@ -220,6 +220,61 @@ const P = {
     ok('a goal judges the main subject, a free photo the tapped thing', r.goal.join() === 'true,false', r.goal);
     ok('a brighter thing (ev) is judged on its own light', r.ev.join('|') === '-8,-8,0|0,-8,1|8,0,0|-8,-8,0', r.ev);
     ok('star rays', r.star.join() === '-,18 rays,14 rays', r.star);
+    // Whatever is outside the photo: no comment, no goal and no burst may call it sharp. `quality empty` asks the same of every brief and photo of the day.
+    const empty = await p.evaluate(async () => {
+      const bad = [];
+      let n = 0;
+      const FOCUS = [
+        { af: 'S' },
+        { af: 'C' },
+        { af: 'S', area: 'spot' },
+        ...Array.from({ length: 21 }, (_, i) => ({ af: 'M', mf: i / 20 })) // by hand it can be at the right distance all the same
+      ];
+      const LENGTHS = [0.3, 0.6, 1];
+      for (const scene of Object.keys(Sim.scenes).filter(k => inStudio(Sim.scenes[k]))) {
+        await Sim.load(scene);
+        const s = Sim.scenes[scene];
+        for (const subj of [null, 'main', ...Object.keys(s.subs || {})]) {
+          for (const at of [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4]) {
+            const c = Sim.make({ scene, subj, mode: 'A', N: 9, tripod: true, cx: Math.floor(at) / 4, cy: at % 1 ? 1 : 0 });
+            const dial = reachFor(c);
+            for (const part of LENGTHS) {
+              c[reachKey(c)] = dial[Math.round((dial.length - 1) * part)];
+              for (const focus of FOCUS) {
+                const cfg = Object.assign({}, c, focus);
+                const x = Sim.look(cfg);
+                const u = x.sub;
+                const far = 0.13 * Sim.crop(cfg).z; // no named thing is larger
+                const [left, top] = Sim.toView(cfg, u.x, u.y);
+                if (
+                  u.points ||
+                  (left > -far && left < 1 + far && top > -1.5 * far && top < 1 + 1.5 * far) ||
+                  (s.place && u.n === s.subj.n)
+                ) {
+                  continue; // it may be there, at least a part of it
+                }
+                n++;
+                const said = [reviewWords(x), x.rev.list.map(l => l.m)].flat().join(' ');
+                const frame = () => ({ x, ok: null, ticks: null, step: null, pic: document.createElement('canvas') });
+                const burst = chooser([frame(), frame()], { show() {}, keep() {}, drop() {} }).textContent;
+                if (
+                  x.here ||
+                  GOALS.sharp(x) ||
+                  GOALS.at(subj || 'main')(x) ||
+                  /sharp on |(is|are) sharp( and|\.)|melts/i.test(said) ||
+                  !/in none of them/.test(burst) ||
+                  /sharp/i.test(burst)
+                ) {
+                  bad.push([scene, u.n, cfg.f, cfg.cx, cfg.cy, focus, said, burst]);
+                }
+              }
+            }
+          }
+        }
+      }
+      return { bad: bad.slice(0, 3), count: bad.length, n };
+    });
+    ok(`nothing is sharp in a photo that does not show it: ${empty.n} photos`, !empty.count && empty.n > 5000, empty);
   },
   async meter(p) {
     const r = await p.evaluate(async () => {
