@@ -11,7 +11,7 @@ export const CREDITS = [
   ],
   [
     'Kana, the woman in the market',
-    '<a href="https://sketchfab.com/3d-models/f465652729944a66aed790cd88fa0b0f">Free 018 Kana Walk</a> by ddd, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Nine moments of her walk, and her head turned for the one in which she looks at you'
+    '<a href="https://sketchfab.com/3d-models/f465652729944a66aed790cd88fa0b0f">Free 018 Kana Walk</a> by ddd, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Nine moments of the walk, and the head turned for the one in which Kana looks at you'
   ],
   [
     'The gull',
