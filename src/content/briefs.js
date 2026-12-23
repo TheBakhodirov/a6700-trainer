@@ -535,5 +535,46 @@ export const BRIEFS = [
       CHECKS.bright
     ],
     h: 'Close the aperture to f/2 and focus by hand between the two, at about 5 m. 20 seconds win back some of the light, and at 16 mm the stars are still points.'
+  },
+  {
+    id: 'b42',
+    t: 'A circle on the face',
+    s: 'stage',
+    d: 'The poster for the next festival: Kana’s face with all its colour, in a black hall. The light changes all the time, so let the camera measure the face itself, without compensation.',
+    cam: { mode: 'A', N: 9, lens: 'zoom28', f: 50, af: 'C' },
+    k: [
+      ['Spot metering', x => x.c.meter === 'spot'],
+      ['Compensation at zero', x => !x.c.ec],
+      ['Face right', GOALS.bright],
+      ['Eye sharp', GOALS.at('eye')],
+      ['Movement frozen', GOALS.frozen],
+      CHECKS.steady
+    ],
+    h: 'At 50 mm the circle is larger than the face, so it reads dark hair and curtain as well. Zoom to 135 mm, choose Spot under Exp. comp. and tap between the eyes and the mouth.'
+  },
+  {
+    id: 'b43',
+    t: 'Arms wide open',
+    s: 'stage',
+    d: 'The organisers want the moment in which Kana opens both arms. You sit in the second row, by hand and without a flash.',
+    cam: { mode: 'M', N: 18, T: 18, lens: 'zoom28', f: 135, af: 'C', ec: -5, pose: 2 },
+    k: [
+      ['Both arms open', x => x.c.pose === 2],
+      [
+        'Both hands in the photo',
+        x => {
+          const zoom = x.c.f / x.s.f0;
+          const eye = x.across('main');
+          return eye - 0.055 * zoom > 0.02 && eye + 0.062 * zoom < 0.98;
+        }
+      ],
+      ['Hands frozen', GOALS.frozen],
+      ['ISO 1600 or lower', x => x.r.S <= 12],
+      ['Handheld', x => !x.c.tripod],
+      CHECKS.focus,
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Open to f/2.8 first, then set 1/200. Zoom out to 70 mm, so that the hands have room. Now wait, and press when the arms go up.'
   }
 ];

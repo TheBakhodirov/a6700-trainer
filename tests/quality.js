@@ -38,7 +38,9 @@ const HINT = {
   b34: { f: 16, N: 18, auto: false, S: 0, ec: -2, tripod: true },
   b35: { f: 16, N: 21, auto: false, S: 0, tripod: true },
   b40: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
-  b41: { N: 6, T: -13, mf: 0.475 }
+  b41: { N: 6, T: -13, mf: 0.475 },
+  b42: { meter: 'spot', area: 'spot', fx: 0.5865, fy: 0.45, f: 135 },
+  b43: { N: 9, T: 23, f: 70 }
 };
 go({ n: 'quality' }, async p => {
   await p.waitForTimeout(800);
@@ -144,6 +146,11 @@ go({ n: 'quality' }, async p => {
         const q = Math.random() < 0.8 ? P(Object.values(s.subs || {}).concat(s.subj)) : { x: Math.random(), y: Math.random() };
         c.fx = q.x + (Math.random() - 0.5) * 0.06;
         c.fy = q.y + (Math.random() - 0.5) * 0.06;
+      }
+      if (g && c0.scene === 'stage' && Math.random() < 0.3) {
+        // the circle has to fit on a small face, and chance alone almost never puts it there
+        const face = { x: s.subj.x + 0.01 * Math.random(), y: s.subj.y + 0.015 * Math.random() };
+        Object.assign(c, { meter: 'spot', area: 'spot', fx: face.x, fy: face.y, f: P([85, 105, 135]), ec: P([0, c.ec]) });
       }
       if (g && s.sky && Math.random() < 0.95) {
         // starlight asks for all of this at once, and chance alone almost never finds it

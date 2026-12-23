@@ -44,6 +44,7 @@ Lessons live in `src/content/lessons/`, one file for each unit. Their order in t
     modes: false,                                    // hide the mode buttons
     tap: true,                                       // tapping moves the focus
     meters: ['multi', 'spot'],                       // metering modes to choose from. Without it there is only Multi
+    live: true,                                      // the people and animals move by themselves, as in the Studio
     cam: { subj: 'flowers', mode: 'A', N: 3 },       // the settings it starts with, in third-stops (AGENTS.md)
     goal: {
       text: 'Make the flowers the hero.',

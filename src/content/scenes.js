@@ -255,6 +255,33 @@ export const SCENES = {
     own: 'their',
     moment: [2, 'You pressed just as Kana looked at you.']
   },
+  stage: {
+    name: 'Talk on a stage',
+    lamps: 0,
+    tag: 'Dark room, bright face',
+    ev: 7,
+    f0: 24,
+    fmax: 135,
+    zmin: 2.03,
+    k: 8000,
+    bias: -5,
+    wbm: { '-6': -1, '-4': 1.5, '-1': 5, 0: 0, 2: 7, 4: 9 },
+    subj: { n: 'Kana’s eye', of: 'eye', short: 'Kana', x: 0.5825, y: 0.4459, z: 7.786 },
+    whole: { x: 0.59, y: 0.56, zoom: 2.3 },
+    poses: [{ z: 7.786 }, { x: 0.5885, y: 0.4428, z: 7.778 }, { x: 0.5899, y: 0.4428, z: 7.75 }],
+    trap: { x: 0.3556, y: 0.85, z: 2.26 },
+    subs: {
+      mic: { n: 'the microphone', x: 0.5965, y: 0.4768, z: 7.68, r: 0.006 },
+      curtain: { n: 'the curtain', x: 0.25, y: 0.64, z: 9.07, r: 0.09 },
+      row: { n: 'the person in front', x: 0.3556, y: 0.85, z: 2.2, r: 0.07 }
+    },
+    move: 1,
+    drift: 0.06,
+    mover: 'kana',
+    who: 'Kana',
+    own: 'their',
+    moment: [2, 'You pressed just as Kana opened both arms.']
+  },
   /* Nothing here is brighter than starlight. Below −3 EV autofocus and light meter find nothing, see src/engine/night.js. The pole was measured from 17 known stars in the panorama. */
   stars: {
     name: 'Milky Way in the desert',

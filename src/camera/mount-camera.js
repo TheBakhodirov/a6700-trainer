@@ -719,7 +719,7 @@ export function mountCamera(host, o) {
   let slowF = 0;
   let spf = 42;
   const wake = () => (stir = Date.now());
-  if (quick) {
+  if (quick || o.step) {
     const io = new IntersectionObserver(e => (seenEl = e[0].isIntersecting));
     io.observe($('.vf', el));
     el.addEventListener('pointerdown', wake);

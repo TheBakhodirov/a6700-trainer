@@ -60,6 +60,28 @@ const walking = () => {
     return 2;
   };
 };
+/* Kana talks with both hands: [pose, seconds]. In the third pose (2) both arms are open. */
+const TALK = [
+  [2, 1.2],
+  [1, 0.8],
+  [0, 1.6],
+  [1, 1],
+  [0, 1.3],
+  [1, 0.7]
+];
+const talking = () => {
+  let at = 0;
+  let i = -1;
+  return (c, t) => {
+    if (t < at) {
+      return 0;
+    }
+    i = (i + 1) % TALK.length;
+    c.pose = TALK[i][0];
+    at = t + TALK[i][1] * (0.8 + Math.random() * 0.5);
+    return 2;
+  };
+};
 const MOVES = {
   portrait: () => {
     const g = glance(2.2, 6.5);
@@ -75,6 +97,7 @@ const MOVES = {
   },
   pet: () => glance(1.8, 5.5),
   market: walking,
+  stage: talking,
   snow: () => glance(2.4, 6),
   fox: () => {
     let n = 0;
