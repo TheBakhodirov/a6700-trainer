@@ -6,6 +6,7 @@ import os
 from kit import *
 import pano
 import depth
+import harbour as quay
 import ph
 import cv2
 
@@ -18,19 +19,20 @@ SNOW = (0.93, 0.95, 0.97)
 
 
 class Cam:
-    def __init__(s, yaw, pitch, f0):
+    def __init__(s, yaw, pitch, f0, rise=0):
         s.B = [np.array(v) for v in pano.basis(yaw, pitch)]
         s.f0 = f0
+        s.rise = rise  # the picture is a cut from higher up, by this part of its height: what a shift lens does
 
     def at(s, u, v, z):
         r, up, f = s.B
-        return tuple(f * z + r * (u - 0.5) * 23.3 / s.f0 * z + up * (0.5 - v) * 23.3 / 1.5 / s.f0 * z)
+        return tuple(f * z + r * (u - 0.5) * 23.3 / s.f0 * z + up * (0.5 - v + s.rise) * 23.3 / 1.5 / s.f0 * z)
 
     def uvz(s, p):
         p = np.array(p)
         r, up, f = s.B
         z = p @ f
-        return round(float(0.5 + (p @ r) / z * s.f0 / 23.3), 4), round(float(0.5 - (p @ up) / z * s.f0 / 23.3 * 1.5), 4), round(float(z), 3)
+        return round(float(0.5 + (p @ r) / z * s.f0 / 23.3), 4), round(float(0.5 + s.rise - (p @ up) / z * s.f0 / 23.3 * 1.5), 4), round(float(z), 3)
 
     def ground(s, u, v, h):  # the point of the ground, h below the camera, seen at u,v
         d = np.array(s.at(u, v, 1))
@@ -54,12 +56,12 @@ def world(i, st=1, res='2k'):
     n.links.new(bg.outputs[0], out.inputs[0])
 
 
-def start(i, yaw, pitch, f0, st=1):
+def start(i, yaw, pitch, f0, st=1, rise=0):
     global CAM
     s = reset()
     s.cycles.samples = SPP
     world(i, st)
-    CAM = Cam(yaw, pitch, f0)
+    CAM = Cam(yaw, pitch, f0, rise)
     c = bpy.data.cameras.new('C')
     c.sensor_width = 23.3
     c.clip_start = 0.01
@@ -77,7 +79,7 @@ def tilecam(t):
     x, y, z = t
     c.lens = CAM.f0 * z
     c.shift_x = (x - 0.5) * z
-    c.shift_y = (0.5 - y) * z / 1.5
+    c.shift_y = (0.5 + CAM.rise - y) * z / 1.5
 
 
 def catcher(z=None, size=8, loc=(0, 0), rz=0):
@@ -900,6 +902,44 @@ def sea():
     start('lake_pier', 35, -2, 24, st=1)
     if want('bg'):
         back('sea', 'lake_pier', [(0.5, 0.5, 1)], 2.6, (0.55, 0.8, 0.75, 0.99))
+
+
+def harbour():
+    folder = RS + 'harbour/'
+    os.makedirs(folder, exist_ok=True)
+    if want('bg'):
+        quay.place(folder, depth.est)
+    if not want('rail'):
+        return
+    start('golden_bay', quay.YAW, 0, quay.F0, rise=quay.RISE)
+    at = lambda x, y: CAM.ground(x / quay.W, y / quay.H, quay.TOP)
+    p = np.array(at(1000, 3350))
+    along = np.array(at(1960, quay.edge(1960))) - np.array(at(0, quay.edge(0)))
+    turn = math.atan2(along[1], along[0])
+    # binoculars, put down on their large ends
+    o = ph3('vintage_binocular')
+    e = place(o, (0, 0, 0), 0.062)
+    e.rotation_euler = (math.radians(90), 0, 0)
+    bpy.context.view_layer.update()
+    g = link(bpy.data.objects.new('turn', None))
+    e.parent = g
+    g.rotation_euler = (0, 0, turn + float(os.environ.get('RZ', '0.8')))
+    bpy.context.view_layer.update()
+    ms = meshes([g])
+    a, b = bounds(ms)
+    g.location = Vector((p[0] - (a[0] + b[0]) / 2, p[1] - (a[1] + b[1]) / 2, p[2] - a[2]))
+    bpy.context.view_layer.update()
+    a, b = bounds(ms)
+    print('binoculars', (b - a).round(3))
+    sub('glass', (a + b) / 2)
+    # only the upper side of the rail takes their shadow
+    c = mesh('top', [at(-900, quay.edge(-900)), at(2300, quay.edge(2300)), at(1500, 2905 + 0.655 * 1500), at(-900, 2905 - 0.655 * 900)], [(0, 1, 2, 3)])
+    c.is_shadow_catcher = True
+    from pictures import load
+
+    for k, t in enumerate(quay.RAIL):
+        out('harbour', 'glass', k, t[:3], ms | {c}, t[3], t[3] * 2 // 3)
+    quay.join(folder, load)
 
 
 def walk():

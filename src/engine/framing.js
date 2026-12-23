@@ -21,7 +21,7 @@ export function cropOf(c) {
     const e = s.lab ? Math.min(0.06, 0.13 / z) : 0.06;
     cx = clamp(u.x + e * (u.x < 0.5 ? 1 : -1), h, 1 - h);
     cy = clamp(u.y + (s.lab ? s.aim || 0 : 0.02), h, 1 - h);
-    if (!o && (s.water || s.cars)) {
+    if (!o && (s.water === 1 || s.cars)) {
       cy = clamp(0.5, h, 1 - h);
     }
   }
