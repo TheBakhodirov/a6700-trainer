@@ -75,7 +75,7 @@ export default {
             scene: 'market',
             dials: ['A', 'T'],
             modes: false,
-            cam: { subj: 'kana', mode: 'M', auto: true, N: 3, T: 12, f: 35, af: 'C' },
+            cam: { subj: 'kana', mode: 'M', auto: true, N: 13, T: 18, f: 35, af: 'C' },
             goal: {
               text: 'Kana in mid-step, and the street behind her sharp too.',
               checks: [
@@ -124,7 +124,7 @@ export default {
             scene: 'market',
             dials: ['T'],
             modes: false,
-            cam: { subj: 'kana', mode: 'S', T: 24, f: 35, af: 'C' },
+            cam: { subj: 'column', mode: 'S', T: 24, f: 35, af: 'C' },
             goal: {
               text: 'Kana a soft blur, the street sharp.',
               checks: [
