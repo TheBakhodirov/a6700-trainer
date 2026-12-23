@@ -152,12 +152,11 @@ export function mountCamera(host, o) {
           }
         )
       );
-    const metering = l => {
+    const meterChips = l => {
       const d = opts(
         'Metering',
         l.map(k => [Sim.meters[k], () => c.meter === k, () => (c.meter = k)])
       );
-      d.classList.add('mtr');
       $$('.chip', d).forEach(b => (b.dataset.f = 'meter ' + b.textContent)); // the focus areas have a Spot, too
       ctl.append(d);
     };
@@ -222,7 +221,21 @@ export function mountCamera(host, o) {
         wb();
       }
       if (full) {
-        metering(Object.keys(Sim.meters));
+        // one row, because the Studio has no room for five more buttons
+        const m = fromHtml(
+          `<label class="opts mtr"><em>Metering</em><select data-f="metering">${Object.entries(Sim.meters)
+            .map(([k, n]) => `<option value="${k}">${n}</option>`)
+            .join('')}</select></label>`
+        );
+        const q = $('select', m);
+        q.onchange = () => {
+          c.meter = q.value;
+          playSound('tick');
+          upd();
+        };
+        q.sync = () => (q.value = c.meter);
+        chips.push(q);
+        ctl.append(m);
       }
     }
     if ((full && !quick && tab === 'len') || (quick && tab === 'exp') || (!full && has('F'))) {
@@ -358,7 +371,7 @@ export function mountCamera(host, o) {
       );
     }
     if (o.meters) {
-      metering(o.meters);
+      meterChips(o.meters);
     }
     if (o.lensUI) {
       ctl.append(

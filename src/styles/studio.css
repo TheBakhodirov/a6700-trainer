@@ -166,6 +166,17 @@
   width: 100%;
   color: var(--soft);
 }
+.stu .mtr {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.stu .mtr > em {
+  width: 92px;
+}
+.stu .mtr select {
+  flex-basis: 0;
+  min-width: 0;
+}
 .stu .wh div b {
   font-size: 18px;
 }

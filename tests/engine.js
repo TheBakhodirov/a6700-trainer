@@ -387,7 +387,7 @@ const P = {
           .concat(document.querySelector('.stu .osd .mm').getAttribute('aria-label'))
       );
     ok('Multi has no symbol', (await see()).slice(0, 2).join() === 'false,false', await see());
-    await p.click('.ctl [data-f="meter Spot"]');
+    await p.selectOption('.ctl [data-f="metering"]', { label: 'Spot' });
     await w(p);
     const at = () => p.$eval('.stu .osd .mc', e => [parseFloat(e.style.left), parseFloat(e.style.top)]);
     ok(
@@ -407,7 +407,7 @@ const P = {
       s[0] === 'spot' && Math.abs(s[1]) < 4 && /Spot metering read the plant/.test(s[2]),
       s
     );
-    await p.click('.ctl [data-f="meter Multi"]');
+    await p.selectOption('.ctl [data-f="metering"]', { label: 'Multi' });
     await w(p);
     ok('back in Multi both are gone', (await see()).slice(0, 2).join() === 'false,false', await see());
     await p.click('.alb .roll button');
@@ -416,7 +416,7 @@ const P = {
     await w(p, 900);
     ok(
       '“Use these settings” brings the mode back, without the old reading',
-      (await see())[0] && (await p.locator('.ctl [data-f="meter Spot"]').getAttribute('aria-pressed')) === 'true',
+      (await see())[0] && (await p.inputValue('.ctl [data-f="metering"]')) === 'spot',
       await see()
     );
   },
