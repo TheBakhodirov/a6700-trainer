@@ -34,6 +34,8 @@ P = {
     'bike': dict(l=['bg', 'shadow', 'wheels', 'cyclist'], mid=0.20, wb=(1.02, 1.02, 0.95), dark={'shadow': 2.2}, q=86, close=88),
     # wide: the panorama has 24k, so one large picture serves for every place that no close tile covers
     'harbour': dict(l=['bg', ['water', 'waterb'], 'rail'], mid=0.12, wide={'bg': 3240, 'water': 2700}, grain=1.1, detail=88),
+    # dark rocks around white water: a meter makes the water too bright (bias in scenes.js). The white itself is held in falls.py
+    'falls': dict(l=['bg', 'pool', ['fall', 'fallb', 'fallc'], 'near'], mid=0.115, wide={'bg': 2430, 'pool': 2430}, q=74, detail=76, close=80),
     # white houses stand behind Kana, so a meter makes the face 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
     'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0, q=80, detail=80, wide={n: 1170 for n in ['near', 'kana'] + ['kana' + x for x in 'bcdefghi']}),
 }

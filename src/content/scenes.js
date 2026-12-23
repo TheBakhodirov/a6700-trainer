@@ -4,6 +4,8 @@
    ev: how bright the light is. f0, fmax: shortest and longest focal length that the picture allows, in mm. zmin: distance of the nearest thing, in m.
    k: sharpness of the picture itself (pixels across). bias: how far Multi metering is fooled, in third-stops. The other metering modes read the pictures themselves. subj: the main subject; x and y are places in the full picture, z is the distance in m. subs: other things to focus on.
    water: 1 when the whole place has pictures of smoother water, or the name of the layer with the ripples, which goes away with time.
+      For falling water {layer: times}: the shutter time that each of its pictures shows, and the time when the layer is gone, as powers of two in seconds (−3 is 1/8 s, 0 is 1 s).
+   looks: what a comment says about the water, [up to this shutter time in seconds, words].
    trap: where Wide area looks when recognition is off. move: how fast the subject moves, in m/s. mover: the layer that moves, or several. poses: where the subject is in each pose, still: here it stands.
    white: what is white and turns grey when the photo is too dark. The comment on a photo names it. Such a scene needs wbm.
    who: what a comment calls the subject. own: "their", "her" or "his" for a person, otherwise it says "its".
@@ -216,6 +218,31 @@ export const SCENES = {
       mirror: { n: 'the reflection of the tower', x: 0.452, y: 0.87, z: 240, r: 0.06 }
     },
     water: 'water'
+  },
+  /* The pictures show the fall in an instant, in 1/60 s and in 1/8 s. From one second on it is silk. Dark rocks stand around the white water, so Multi metering makes it too bright. */
+  falls: {
+    name: 'Waterfall in the shade',
+    lamps: 0,
+    tag: 'ND filter by day',
+    ev: 11,
+    f0: 16,
+    fmax: 85,
+    zmin: 1.4,
+    k: 4000,
+    bias: -2,
+    wbm: { '-6': -7, '-4': -5, '-1': -2.6, 0: -1, 2: -0.6, 4: 0.6 },
+    subj: { n: 'the waterfall', x: 0.6, y: 0.53, z: 14.4 },
+    trap: { x: 0.94, y: 0.88, z: 1.75 },
+    subs: {
+      fern: { n: 'the fern', x: 0.9, y: 0.78, z: 2, r: 0.07 }
+    },
+    water: { pool: [-4, 1.5], fall: [-10, -6, -3, 0] },
+    looks: [
+      [1 / 200, 'The water stands still in the air, drop by drop.'],
+      [1 / 25, 'The drops became short strokes. The water looks fast.'],
+      [0.41, 'The water flows and still has shape.'],
+      [Infinity, 'The water turned to silk.']
+    ]
   },
   /* Kana walks towards us. The nine poses are eight moments of one walk and, third, the one in which Kana stands and looks at us.
      White houses stand at the far end, so Multi metering makes Kana 2/3 of a stop too dark. */
