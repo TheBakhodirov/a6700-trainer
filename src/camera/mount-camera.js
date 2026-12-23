@@ -794,7 +794,7 @@ export function mountCamera(host, o) {
         c.ec + 9,
         c.mode === 'M' && !c.auto,
         c.mode === 'M' && !c.auto ? 'not used in M' : '',
-        'Exposure compensation is not used in M with a fixed ISO. Set ISO to AUTO to use it.'
+        'Compensation is not used in M with a fixed ISO. Set ISO to AUTO.'
       );
     }
     if (D.F && reachKey(c) === 'mag') {

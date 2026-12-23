@@ -136,7 +136,7 @@ export function studioPage(bid) {
   const enter = () => {
     root.classList.add('shoot');
     try {
-      const r = sec.requestFullscreen && sec.requestFullscreen();
+      const r = root.requestFullscreen && root.requestFullscreen(); // the whole page, or the short messages would stay behind
       if (r) {
         r.catch(() => {});
       }

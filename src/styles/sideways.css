@@ -52,7 +52,11 @@
     margin-left: 0;
   }
   #toast {
-    bottom: calc(14px + env(safe-area-inset-bottom));
+    top: calc(var(--head) / 2);
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    width: max-content;
+    min-height: 38px;
   }
   .cam:not(.stc) {
     padding-bottom: 8px;
