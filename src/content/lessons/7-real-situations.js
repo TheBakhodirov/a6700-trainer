@@ -61,12 +61,37 @@ export default {
     {
       id: 'action',
       title: 'Kids, pets and action',
-      minutes: 4,
+      minutes: 5,
       cards: [
         `<p><b>Recipe:</b> S mode at 1/1000 (or M with Auto ISO), AF-C, Wide or Tracking, recognition on, Continuous Shooting Hi.</p><ul><li>Get down to their eye level.</li><li>Pre-focus where they <em>will</em> be and let them run into the frame.</li><li>Shoot short bursts of three to five frames, not one endless one.</li></ul><p><b>How long can a burst last?</b> Photos wait in the camera’s memory, the <b>buffer</b>, until the card has saved them. When it is full, the camera slows down. Sony’s figures at top speed: about 59 photos with compressed RAW, 44 with RAW & JPEG, and only 23 with lossless compressed RAW. JPEG alone runs to 1000 or more. So RAW & JPEG gives you about four seconds, which is another reason for short bursts.</p>`,
         {
           w: 'cam',
-          text: '<p>Everything is set wrong. Fix it.</p>',
+          text: '<p>Tibu the husky never sits still. He needs a faster shutter, and a focus that follows him.</p>',
+          o: {
+            scene: 'pet',
+            dials: ['T'],
+            modes: false,
+            toggles: ['afc'],
+            cam: { mode: 'S', T: 15, af: 'S', f: 85 },
+            goal: {
+              text: 'A sharp Tibu, with no more ISO than he needs.',
+              checks: [
+                ['Frozen', GOALS.frozen],
+                ['Sharp on the eye', GOALS.sharp],
+                ['ISO 1600 or lower', x => x.r.S <= 12]
+              ],
+              fail: x =>
+                !GOALS.sharp(x)
+                  ? 'Tibu moved after the focus had locked. Switch on AF-C, so that it follows him.'
+                  : !GOALS.frozen(x)
+                    ? 'He is still smeared. Turn the shutter speed towards 1/500.'
+                    : 'Faster than he needs. A slower shutter lets in more light, and the ISO goes down.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>Now a gull, with everything set wrong. Fix it.</p>',
           o: {
             scene: 'fox',
             groups: true,
@@ -216,9 +241,9 @@ export default {
         `<p>Restaurants, birthdays and concerts are the hardest everyday light. Work through this list:</p><ol><li>Open the aperture all the way.</li><li>Choose the <b>slowest shutter that is safe for the subject</b>: 1/60 for people sitting, 1/200 for people dancing.</li><li>Let ISO go where it must. Auto ISO stops at 6400 until you raise its maximum.</li><li>Move the subject towards the light. One step can win two stops.</li></ol>`,
         {
           w: 'cam',
-          text: '<p>Someone at this table is talking with their hands, so 1/60 is your limit.</p>',
+          text: '<p>Today the guest of honour is a bear. A real guest would move, so 1/60 is your limit.</p>',
           o: {
-            scene: 'cafe',
+            scene: 'birthday',
             groups: true,
             dials: ['A', 'T', 'S', 'EC'],
             cam: { mode: 'A', N: 15, lens: 'prime', isoMax: 21 },
@@ -233,8 +258,16 @@ export default {
               ],
               fail: x =>
                 !GOALS.sharp(x)
-                  ? 'Focus missed. Tap something on the table, or use recognition.'
-                  : 'The only free light left is in the aperture. Open it up.'
+                  ? 'Focus missed. Tap the bear’s eyes, or switch recognition on.'
+                  : x.c.tripod
+                    ? 'Guests move, tripod or not. Hold the camera by hand.'
+                    : x.r.T < 18
+                      ? 'Slower than 1/60. Choose S mode and set the shutter yourself.'
+                      : !GOALS.steady(x)
+                        ? 'The camera shook. Switch SteadyShot on.'
+                        : x.r.S > 15
+                          ? 'Too much grain. Open the aperture first, then use no more speed than you need.'
+                          : 'Check the brightness.'
             }
           }
         }
