@@ -503,5 +503,39 @@ export const BRIEFS = [
       CHECKS.bright
     ],
     h: 'Zoom out to 16 mm. So little light is left that you need no filter: on the tripod, ISO 100 and f/11 take about six seconds. In that time every ripple evens out.'
+  },
+  {
+    id: 'b44',
+    t: 'Wings up',
+    s: 'fox',
+    d: 'A sailing club wants the gull for its flag: wings at the very top, every feather crisp. One press is too slow for that, so choose from a burst.',
+    cam: { mode: 'A', N: 18, af: 'S', f: 85 },
+    k: [
+      ['Chosen from a burst', x => ['hi', 'lo'].includes(x.c.drive)],
+      ['Wings at the top', x => x.c.pose === 0],
+      ['Movement frozen', GOALS.frozen],
+      ['Eye sharp', GOALS.sharp],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'S mode at 1/2000 and AF-C. Under Shutter, set the drive mode to Continuous Hi. Hold the button while the wings beat, then keep the photo with the wings up.'
+  },
+  {
+    id: 'b45',
+    t: 'Eight steps',
+    s: 'market',
+    d: 'A tailor wants Kana from close by, walking, the eye sharp and the street soft. Kana crosses the whole frame, so the focus has to go along.',
+    cam: { subj: 'kana', mode: 'A', N: 18, af: 'S', eye: false, f: 35 },
+    k: [
+      ['Tracking follows Kana', GOALS.tracks],
+      ['50 mm or longer', x => x.c.f >= 50],
+      ['Kana in the photo, walking', x => x.seen('kana') && x.c.pose !== 2],
+      ['Eye sharp', GOALS.at('kana')],
+      ['Soft street behind', x => x.b.bg * 1080 > 12],
+      ['Step frozen', GOALS.frozen],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Under Focus, choose AF-C and Tracking. Zoom to 50 mm, open to f/2 and use 1/250 or faster in mode M with Auto ISO. Tap Kana when the walk begins, and press while the frame goes along.'
   }
 ];

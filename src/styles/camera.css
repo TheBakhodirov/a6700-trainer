@@ -80,7 +80,7 @@
   stroke-linecap: round;
   filter: drop-shadow(0 1px 2px #000);
 }
-.osd .m:not(:empty) + .mm svg {
+.osd .m:not(:empty) ~ .mm svg {
   margin-left: 12px;
 }
 .osd .b {
@@ -135,6 +135,15 @@
   height: 42%;
   margin: 0;
   transform: translate(-50%, -50%);
+}
+/* Tracking: white while it waits for a start, and a frame in a frame while it follows */
+.osd .af.waits {
+  border-color: #fff;
+}
+.osd .af.follows {
+  outline: 2px solid #4fe08a;
+  outline-offset: 3px;
+  transition: none;
 }
 .osd .af.lock {
   border-color: #4fe08a;
@@ -434,8 +443,56 @@
   fill: currentColor;
   stroke: currentColor;
 }
-.cam.done:not(.quick) .ctl {
+.cam.done:not(.quick) .ctl,
+.cam.picking:not(.quick) .ctl {
   display: none;
+}
+/* the photos of one burst or bracket */
+.pick {
+  display: grid;
+  gap: 8px;
+}
+.cam .pick p {
+  display: block;
+  margin: 0;
+  max-width: none;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.cam .pick .one {
+  color: var(--soft);
+}
+.few {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 6px;
+  max-width: 460px;
+}
+.few button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--soft);
+  min-height: 44px;
+}
+.few canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/2;
+}
+.few small {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+}
+.few button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.few button[aria-pressed='true'] canvas {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
 }
 .cmp {
   position: relative;

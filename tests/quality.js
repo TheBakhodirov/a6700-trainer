@@ -36,7 +36,9 @@ const HINT = {
   b32: { pan: true, T: 12 },
   b33: { f: 18, T: 24 },
   b34: { f: 16, N: 18, auto: false, S: 0, ec: -2, tripod: true },
-  b35: { f: 16, N: 21, auto: false, S: 0, tripod: true }
+  b35: { f: 16, N: 21, auto: false, S: 0, tripod: true },
+  b44: { drive: 'hi', mode: 'S', T: 33, af: 'C' },
+  b45: { area: 'track', track: 'main', tx: 0.6614, ty: 0.424, af: 'C', f: 50, N: 6, mode: 'M', auto: true, T: 27 }
 };
 go({ n: 'quality' }, async p => {
   await p.waitForTimeout(800);
@@ -129,6 +131,12 @@ go({ n: 'quality' }, async p => {
       if (o.meters || (g && Math.random() < 0.3)) {
         c.meter = P(o.meters || Object.keys(Sim.meters));
       }
+      if (o.drives || (g && Math.random() < 0.3)) {
+        c.drive = P(o.drives || Object.keys(Sim.drives));
+        if (Sim.drives[c.drive].steps) {
+          Object.assign(c, Sim.bracketed(c, P(Sim.drives[c.drive].steps)));
+        }
+      }
       if (g || o.lensUI) {
         c.lens = P(Object.keys(Sim.simpleLenses));
       }
@@ -138,10 +146,13 @@ go({ n: 'quality' }, async p => {
         c.f = P(focalsFor(c));
       }
       if ((g || o.tap || o.focusUI) && c.af !== 'M' && Math.random() < 0.6) {
-        c.area = P(['spot', 'zone']);
+        c.area = P(o.tap ? ['spot', 'zone'] : ['spot', 'zone', 'track']);
         const q = Math.random() < 0.8 ? P(Object.values(s.subs || {}).concat(s.subj)) : { x: Math.random(), y: Math.random() };
         c.fx = q.x + (Math.random() - 0.5) * 0.06;
         c.fy = q.y + (Math.random() - 0.5) * 0.06;
+        if (c.area === 'track') {
+          Sim.startTracking(c, c.fx, c.fy);
+        }
       }
       return c;
     };

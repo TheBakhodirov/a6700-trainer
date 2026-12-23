@@ -66,7 +66,7 @@ export function tileFor(l, k, p) {
   return b;
 }
 export function layerAt(id, x, y, pose, m) {
-  // the nearest layer at this point: its name and inverse distance. m: how the mover moved, [mx, my, ms]
+  // the nearest layer at this point: its name, its inverse distance, and whether it is the background. m: how the mover moved, [mx, my, ms]
   const L = loadedScenes[id];
   if (!L) {
     return null;
@@ -91,7 +91,7 @@ export function layerAt(id, x, y, pose, m) {
       }
     }
     if (g && (i === 0 || g.a[o] > 120)) {
-      return { n: l.n, q: Math.max((g.lo + (g.q[o] / 255) * (g.hi - g.lo)) * size, 0.0008) };
+      return { n: l.n, q: Math.max((g.lo + (g.q[o] / 255) * (g.hi - g.lo)) * size, 0.0008), back: !i };
     }
   }
   return null;

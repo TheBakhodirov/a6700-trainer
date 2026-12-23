@@ -20,8 +20,9 @@ const ROWS = 24;
 const BLACK = 0.003; // nothing counts as darker than this
 const thirds = x => 3 * Math.log2(Math.max(x, BLACK));
 
-/* Where Spot measures, as a place in the picture. With Spot as the focus area it follows the focus point, like Spot Metering Point on Focus Point Link. With Wide and Zone the camera keeps it in the middle. */
-export const spotPoint = c => (c.area === 'spot' && c.fx != null ? clampToView(c, c.fx, c.fy) : viewToPicture(c, 0.5, 0.5));
+/* Where Spot measures, as a place in the picture. With Spot as the focus area it follows the focus point, like Spot Metering Point on Focus Point Link. With Tracking it stays where that began. With Wide and Zone the camera keeps it in the middle. */
+export const spotPoint = c =>
+  (c.area === 'spot' || c.area === 'track') && c.fx != null ? clampToView(c, c.fx, c.fy) : viewToPicture(c, 0.5, 0.5);
 
 /* The places that are measured. Center counts the middle of the frame most. */
 const GRID = [];

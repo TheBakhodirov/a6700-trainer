@@ -20,4 +20,3 @@ export const nearText = l =>
   isZoom(l) && l.nr[0] !== l.nr[1]
     ? `${distanceText(l.nr[0])} at ${l.f[0]} mm, ${distanceText(l.nr[1])} at ${l.f[1]} mm`
     : distanceText(l.nr[0]);
-export const lowerFirst = t => (/^(f\/|ISO|\d)/.test(t) ? t : t[0].toLowerCase() + t.slice(1));

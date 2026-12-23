@@ -62,6 +62,14 @@ go({ n: 'goals' }, async p => {
         if (o.modes) {
           c.mode = o.modes[R(0, o.modes.length - 1)];
         }
+        if (o.drives || o.groups) {
+          const d = o.drives || Object.keys(Sim.drives);
+          c.drive = d[R(0, d.length - 1)];
+          const l = Sim.drives[c.drive].steps;
+          if (l) {
+            Object.assign(c, Sim.bracketed(c, l[R(0, 2)]));
+          }
+        }
         for (const t of tg) {
           if (t == 'nd') {
             c.nd = R(0, 1) * 6;
@@ -91,6 +99,10 @@ go({ n: 'goals' }, async p => {
             const q = sb[R(0, sb.length - 1)];
             c.fx = q.x;
             c.fy = q.y;
+          }
+          if (!o.tap && Math.random() < 0.3) {
+            c.area = 'track';
+            Sim.startTracking(c, c.fx, c.fy);
           }
         }
         if (checks.every(k => k[1](X(c)))) {

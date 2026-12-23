@@ -219,6 +219,36 @@ export default {
                     : 'Check the brightness.'
             }
           }
+        },
+        {
+          w: 'cam',
+          text: '<p>Now a <b>burst</b>: eight photos a second. Press once for four photos, or hold the button for up to eight. Then keep the best one. Look at the last photo while the camera is still on AF-S.</p>',
+          o: {
+            scene: 'bike',
+            live: true,
+            dials: ['T'],
+            modes: false,
+            toggles: ['afc'],
+            drives: ['single', 'hi'],
+            cam: { mode: 'S', T: 30, af: 'S', f: 35 },
+            goal: {
+              text: 'The best photo of a burst: the cyclist sharp, and free road ahead.',
+              checks: [
+                ['Continuous Hi', x => x.c.drive === 'hi'],
+                ['Sharp on the head', GOALS.sharp],
+                ['Frozen', GOALS.frozen],
+                ['Cyclist in the left half', x => x.seen('main') && x.across('main') < 0.5]
+              ],
+              fail: x =>
+                x.c.drive !== 'hi'
+                  ? 'Set the drive mode to Continuous Hi. Then hold the button while the cyclist rides past.'
+                  : !GOALS.sharp(x)
+                    ? 'AF-S keeps the distance of the first photo, and the cyclist rides on. Switch to AF-C.'
+                    : !GOALS.frozen(x)
+                      ? 'Eight photos a second do not make the shutter faster. Go back to 1/1000.'
+                      : 'Begin when the cyclist comes in on the left, and keep one of the first photos.'
+            }
+          }
         }
       ],
       quiz: [
@@ -233,6 +263,16 @@ export default {
           ['Each photo gets a faster shutter', 'You react better and have less to sort', 'Autofocus works only in short bursts'],
           1,
           'Long bursts are hard to time and slow to sort.'
+        ],
+        [
+          'A burst with AF-S while a dog runs towards you. You get…',
+          [
+            'Sharp photos, because eight a second is fast',
+            'Photos that get softer one after the other',
+            'Photos that are all equally soft'
+          ],
+          1,
+          'The focus stays where it was for the first photo. AF-C measures again for each one.'
         ]
       ],
       onCamera: 'Hi+ reaches about 11 frames per second, but the screen does not show the subject live. Hi gives about 8.',

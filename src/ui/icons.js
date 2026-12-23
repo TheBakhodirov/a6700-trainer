@@ -18,5 +18,15 @@ export const METER_ICONS = {
   average: meterIcon('<rect x="6" y="8.5" width="12" height="7"/>'),
   highlight: meterIcon('<path stroke-width="4.5" d="M9.5 12h.01"/><path d="M15.5 8v4M13.800 9l3.400 2M17.200 9l-3.400 2"/>')
 };
+/* The same for the drive mode: a stack of photos with H or L, and for a bracket one with plus and minus. Single has no icon, because nothing is unusual then. */
+const stackIcon = part =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8V4.5h15v10.5H18"/><rect x="2.5" y="8" width="15.5" height="11.5" rx="1"/>${part}</svg>`;
+const bracketIcon = stackIcon('<path d="M5 13.8h4M7 11.8v4M11.5 13.8h4"/>');
+export const DRIVE_ICONS = {
+  hi: stackIcon('<path d="M8 11v5.5M12.5 11v5.5M8 13.8h4.5"/>'),
+  lo: stackIcon('<path d="M8.5 11v5.5h4"/>'),
+  bracket1: bracketIcon,
+  bracket2: bracketIcon
+};
 export const stars = n =>
   `<span class="stars" role="img" aria-label="${n} of 3 stars">${[1, 2, 3].map(i => ICONS.star.replace('<svg', `<svg class="${i <= n ? 'y' : ''}"`)).join('')}</span>`;

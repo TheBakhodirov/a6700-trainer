@@ -5,8 +5,9 @@ import { loadPictures } from '#assets';
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
+import { DRIVES, bracketed, isDrive } from './drive.js';
 import { makeSettings, resolveExposure } from './exposure.js';
-import { blurScale, focusOf, nearLimit, subjectOf, toMetres } from './focus.js';
+import { blurScale, focusOf, isTracking, nearLimit, startTracking, subjectOf, toMetres, watchTracking } from './focus.js';
 import { cropOf, depthAt, follow, mainSubject, pictureToView, viewToPicture } from './framing.js';
 import { SIMPLE_LENSES, fitsScene, lensOf, starRaysOf } from './lenses.js';
 import { loadedScenes } from './loaded.js';
@@ -39,6 +40,12 @@ export const Sim = {
   isMeter,
   spotPoint,
   spotRadius: SPOT_RADIUS,
+  drives: DRIVES,
+  isDrive,
+  bracketed,
+  isTracking,
+  startTracking,
+  watchTracking,
   blurs: blursOf,
   focus: focusOf,
   crop: cropOf,

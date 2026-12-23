@@ -118,6 +118,9 @@
 .stu .goal ul {
   gap: 5px 16px;
 }
+.stu .goal .tk {
+  display: none; /* only where text and checks share one place, see sideways.css */
+}
 .stu .ctl {
   flex: 1;
   display: flex;
@@ -165,6 +168,9 @@
 .stu .opts > em {
   width: 100%;
   color: var(--soft);
+}
+.stu .areas > em span:not(:empty):before {
+  content: '. ';
 }
 .stu .mtr {
   flex-wrap: nowrap;
@@ -236,6 +242,15 @@
 }
 .vals {
   display: none;
+}
+/* while one photo of a burst is chosen, the camera waits */
+.picking.quick .ctl,
+.stu .picking .vals,
+.stu .picking .side .goalbox > p {
+  display: none;
+}
+.stu .picking > .note {
+  visibility: hidden;
 }
 .fsb {
   position: absolute;
@@ -320,7 +335,7 @@
   .stu .side .goalbox p {
     display: none;
   }
-  .stu .side .goalbox p:has(button) {
+  .stu .side .goalbox > p {
     display: block;
   }
   .vals {
@@ -420,6 +435,12 @@
   }
   .stu .told .note {
     display: block;
+  }
+  .stu .picking > .note {
+    display: none;
+  }
+  .stu .picking > .side {
+    padding-top: 12px;
   }
   .stu .told .note p:not(.sm):not(.row) {
     display: inline;
