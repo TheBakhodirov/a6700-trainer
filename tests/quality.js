@@ -118,14 +118,14 @@ async function empty(p) {
       const start = Sim.make({ scene, ...photo.cam, lens });
       const settings = [];
       for (const [T, N] of [-9, -8, 9, 15, 18, 24, 27, 33].flatMap(T => [3, 9, 18, 21, 24].map(N => [T, N]))) {
-        for (const ec of [0, -4, 3, 8]) {
+        for (const ec of [0, -4, 3, 8, -7]) {
           settings.push({
             mode: 'M',
             T,
             N,
             ec: limit === 'man' ? 0 : ec,
             auto: limit !== 'man',
-            S: { 0: 0, '-4': 6, 3: 12, 8: 9 }[ec],
+            S: { 0: 0, '-4': 6, 3: 12, 8: 9, '-7': 3 }[ec],
             tripod: limit !== 'hand',
             nd: T < 0 && s.water && s.lamps === 0 ? 6 : 0,
             wb: idea === 'warm' ? 4 : 0,
