@@ -3,6 +3,7 @@
 /* The places you can photograph. Pictures: src/assets/scenes/<id>/.
    ev: how bright the light is. f0, fmax: shortest and longest focal length that the picture allows, in mm. zmin: distance of the nearest thing, in m.
    k: sharpness of the picture itself (pixels across). bias: how far Multi metering is fooled, in third-stops. The other metering modes read the pictures themselves. subj: the main subject; x and y are places in the full picture, z is the distance in m. subs: other things to focus on.
+   water: 1 when the whole place has pictures of smoother water, or the name of the layer with the ripples, which goes away with time.
    trap: where Wide area looks when recognition is off. move: how fast the subject moves, in m/s. mover: the layer that moves, or several.
    white: what is white and turns grey when the photo is too dark. The comment on a photo names it. Such a scene needs wbm.
    who: what a comment calls the subject. own: "their", "her" or "his" for a person, otherwise it says "its".
@@ -197,6 +198,25 @@ export const SCENES = {
     },
     who: 'the cyclist',
     own: 'their'
+  },
+  harbour: {
+    name: 'Harbour at the blue hour',
+    tag: 'City, buildings, tripod',
+    ev: 5,
+    f0: 16,
+    fmax: 85,
+    zmin: 1.34,
+    k: 4200,
+    bias: -2,
+    subj: { n: 'the church tower', short: 'the tower', x: 0.455, y: 0.37, z: 240 },
+    trap: { x: 0.185, y: 0.874, z: 1.61 },
+    subs: {
+      binoculars: { n: 'the binoculars', x: 0.185, y: 0.874, z: 1.61, r: 0.05, pl: 1 },
+      boats: { n: 'the boats', x: 0.78, y: 0.705, z: 23.4, r: 0.06, pl: 1 },
+      duck: { n: 'the red duck', x: 0.867, y: 0.632, z: 47, r: 0.03 },
+      mirror: { n: 'the reflection of the tower', x: 0.452, y: 0.87, z: 240, r: 0.06 }
+    },
+    water: 'water'
   },
   /* Nothing here is brighter than starlight. Below −3 EV autofocus and light meter find nothing, see src/engine/night.js. The pole was measured from 17 known stars in the panorama. */
   stars: {

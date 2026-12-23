@@ -36,14 +36,15 @@ go({ n: 'daily' }, async p => {
             if (
               ((i === 'freeze' || i === 'pan') && !/fox|bike/.test(s)) ||
               (i === 'glass' && !S0.water) ||
-              ((i === 'river' || i === 'stars') && !S0.cars) ||
+              (i === 'river' && !S0.cars) ||
+              (i === 'stars' && !/night|harbour/.test(s)) ||
               ((i === 'points' || i === 'trails') && !S0.sky) ||
               (S0.sky && !/points|trails/.test(i)) ||
               (i === 'look' && !S0.moment) ||
               (i === 'airy' && !/portrait|window|pet/.test(s)) ||
-              (i === 'dark' && !/cafe|night|birthday|sea|window|lookout|lounge/.test(s)) ||
+              (i === 'dark' && !/cafe|night|birthday|sea|window|lookout|lounge|harbour/.test(s)) ||
               (i === 'third' && /night|sea/.test(s)) ||
-              (i === 'melt' && /night|sea|fox|bike/.test(s)) ||
+              (i === 'melt' && /night|sea|fox|bike|harbour/.test(s)) ||
               (i === 'deep' && /fox|pet|birthday/.test(s)) ||
               (i === 'close' && /night|sea/.test(s)) ||
               (l === 'kit' && !Object.keys(Sim.simpleLenses).includes('kit'))

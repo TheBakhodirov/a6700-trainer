@@ -13,7 +13,9 @@ S = os.environ.get('TRAINER_RENDER', os.path.abspath('render-work'))
 RS = S + '/rs/'
 OUT = S + '/packs/'
 # id: layers (a list inside = poses of one layer), mid: brightness of the scene (log average) or (layer, median)
-# q: quality of the place (76), close: quality of the close tiles of the things in front (80), far: of their first view (80)
+# grain: a little noise in smooth places, or an even sky shows the steps of 8 bits as lines
+# wide: how many pixels wide the first tile of a layer may be (1620)
+# q: quality of the place (76), detail: of its close tiles (as q), close: quality of the close tiles of the things in front (80), far: of their first view (80)
 P = {
     'cafe': dict(l=['bg', 'table', 'flowers', 'camera', 'cup'], mid=0.10),
     'portrait': dict(l=['bg', 'table', ['dog', 'dogb', 'dogc']], mid=0.20),
@@ -30,6 +32,8 @@ P = {
     'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=90),
     # dark: a layer that holds only a shadow, and how much stronger it gets
     'bike': dict(l=['bg', 'shadow', 'wheels', 'cyclist'], mid=0.20, wb=(1.02, 1.02, 0.95), dark={'shadow': 2.2}, q=86, close=88),
+    # wide: the panorama has 24k, so one large picture serves for every place that no close tile covers
+    'harbour': dict(l=['bg', ['water', 'waterb'], 'rail'], mid=0.12, wide={'bg': 3240, 'water': 2700}, grain=1.1, detail=88),
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {
@@ -48,6 +52,12 @@ for i in range(8):
 g3 = lambda im, s: cv2.GaussianBlur(im, (0, 0), s)
 
 
+def shine(e):
+    """the light of a lamp for its star rays, softened like the picture itself: less range and a paler colour"""
+    m = max(e)
+    return [round(float(os.environ.get('RAYS', '1')) * m**0.7 * (v / m) ** 0.5, 1) for v in e]
+
+
 def tiles(name, l):
     r = []
     bg = os.path.exists(f'{RS}{name}/{l}_0.npz')
@@ -56,7 +66,10 @@ def tiles(name, l):
         if bg and os.path.exists(f + '.npz'):
             d = np.load(f + '.npz')
             c = d['c']
-            r.append((c, d['a'] if 'a' in d else np.ones(c.shape[:2], 'f4'), 1 / d['q'], d['t'], 1))
+            if 'a' in d:  # cut out of the panorama: water, the rail of the harbour
+                r.append((c, d['a'], 1 / d['q'], d['t'], 0))
+            else:
+                r.append((c, np.ones(c.shape[:2], 'f4'), 1 / d['q'], d['t'], 1))
         elif not bg and os.path.exists(f + '.exr'):
             c, a, z = load(f + '.exr')
             r.append((c, a, z, np.load(f + '_t.npy'), 0))
@@ -220,12 +233,19 @@ def pack(name):
                 lo, hi = float(q[ok].min()), float(q[ok].max())
                 lo = max(0, lo - 0.002) if lo > 0.01 else 0
                 hi = min(1, hi + 0.002)
-                sc = min(1, 1620 / W) if not (name == 'lookout' and n.startswith('owl') and k == 1) else min(1, 1800 / W)
+                most = p.get('wide', {}).get(n, 1620) if k == 0 else 1620
+                sc = min(1, most / W) if not (name == 'lookout' and n.startswith('owl') and k == 1) else min(1, 1800 / W)
                 sz = (max(2, int(W * sc)), max(2, int(H * sc)))
-                e = np.clip(enc(cc) * 255 + 0.5, 0, 255).astype('u1')
+                e = enc(cc) * 255
+                if solid and p.get('grain'):
+                    e = cv2.resize(e, sz, interpolation=cv2.INTER_AREA) if sc < 1 else e
+                    even = np.exp(-g3(np.abs(e - g3(e, 2)).mean(-1), 3) / 0.8)
+                    fine = g3(np.random.default_rng(k).normal(size=e.shape[:2]).astype('f4'), 2)
+                    e = e + (fine / fine.std() * even * p['grain'])[..., None]
+                e = np.clip(e + 0.5, 0, 255).astype('u1')
                 im = Image.fromarray(e if solid else np.dstack([e, (a * 255 + 0.5).astype('u1')]))
-                im = im if sc == 1 else im.resize(sz, Image.LANCZOS)
-                cb = webp(im, p.get('q', 76) if solid else p.get('close', 80) if k else p.get('far', 80), **({} if solid else {'exact': True, 'alpha_quality': 92}))
+                im = im if im.size == sz else im.resize(sz, Image.LANCZOS)
+                cb = webp(im, p.get('detail' if k and 'detail' in p else 'q', 76) if solid else p.get('close', 80) if k else p.get('far', 80), **({} if solid else {'exact': True, 'alpha_quality': 92}))
                 dz = (max(2, sz[0] // 2), max(2, sz[1] // 2))
                 db = webp(
                     Image.fromarray((np.clip((q - lo) / (hi - lo), 0, 1) * 255 + 0.5).astype('u1'))
@@ -249,6 +269,13 @@ def pack(name):
                 )
             poses.append(ts)
         o['layers'].append({'n': l if isinstance(l, str) else l[0], 'p': poses})
+    if os.path.exists(f'{RS}{name}/lights.npy'):  # lamps with their true light
+        L = np.load(f'{RS}{name}/lights.npy')
+        area = 4e-6
+        o['lights'] = [
+            {'x': round(x, 5), 'y': round(y, 5), 'q': round(min(1, zmin * q), 5), 'a': area, 'L': shine([v * g / area / 5400**2 for v in e])} for x, y, q, *e in L.tolist()
+        ]
+        print('  lights', [round(max(l['L'])) for l in o['lights']])
     if name == 'sea':
         c, _, z, _, _ = T['bg'][0]
         q = zmin / z

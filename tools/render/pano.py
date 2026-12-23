@@ -14,7 +14,10 @@ def load(i, res='16k'):
     p = f'{H}{i}_{res}.npy'
     if not os.path.exists(p):
         a = cv2.imread(f'{H}{i}_{res}.hdr', cv2.IMREAD_UNCHANGED)[..., ::-1]
-        np.save(p, np.minimum(a, 60000).astype('f2'))
+        o = np.lib.format.open_memmap(p, 'w+', 'f2', a.shape)
+        for y in range(0, len(a), 256):  # in strips: 24k takes 3.6 GB once, and must not take it twice
+            o[y : y + 256] = np.minimum(a[y : y + 256], 60000)
+        o.flush()
     return np.load(p, mmap_mode='r')
 
 

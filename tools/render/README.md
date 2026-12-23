@@ -15,6 +15,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `scenes.py` | one function for each scene: what stands where, and which tiles are rendered |
 | `husky.py` | takes the husky off the disc he was scanned on |
 | `cyclist.py` | takes the cyclist off his street, and his wheels out of the bike |
+| `harbour.py` | makes the harbour's water: takes the lamps' streaks and rays out of the panorama, and tilts its mirror image with computed ripples |
 | `skyline.py` | cuts the land off a night sky, and takes satellites and grain out between the stars |
 | `pictures.py` | reads renders, applies the tone curve, writes WebP |
 | `pack.py` | joins a scene's renders into one pack |
@@ -27,7 +28,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 - A working folder, given as `TRAINER_RENDER`. It is not part of the repository, because it grows to several gigabytes:
 
 ```
-ph/h/<name>_2k.hdr, <name>_16k.hdr    panoramas from polyhaven.com
+ph/h/<name>_2k.hdr, <name>_16k.hdr    panoramas from polyhaven.com, some in 24k
 ph/m/                                 models from polyhaven.com
 obj/g/<first 8 letters of the id>.glb models from Sketchfab, for example obj/g/dddedb7d.glb
 depth/model.onnx                      Depth Anything V2 Small
@@ -68,5 +69,9 @@ What cost time to find out:
 - The camera of a panorama stood at about 1.6 m, but a smaller height in `back()` and `onplane()` works as well: everything becomes nearer by the same factor, and nobody can see that. This is how the camera comes down to the eyes of a dog.
 - Wheels are a layer of their own, drawn below the rider. The simulator turns them by `wheels` in `src/content/scenes.js`, whose numbers `bike()` prints as `WHEEL`. Render them without the bike: the shadow of a brake would turn with the tyre.
 - A subject that crosses the picture needs level ground, a road that runs straight across, and a `shadow` layer that rides along.
+- A panorama taken at night is a long exposure itself: its water is already smooth, and its lamps have rays. `harbour.py` therefore keeps the smooth water as the place and computes the short exposure as a layer above it. The scene names that layer as `water`, with a sharp instant as pose 0 and about 1/3 s as pose 1.
+- Straight walls need a level camera. `pano.view` then shows more sky by moving the crop up, not by tilting (`rise` in `scenes.py`).
+- An even sky shows the steps of 8 bits as lines. `grain` in `P` hides them.
+- A panorama in 24k needs about 8 GB of free memory to read. It is sharp up to about 85 mm.
 - To let something sink into snow, sand or grass, put it a little below an uneven shadow catcher (`drift()`).
 - When a scene has a pose that looks at the camera, it is the last of three. "Wait for the look" in the photo of the day counts on that.

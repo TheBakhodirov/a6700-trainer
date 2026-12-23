@@ -32,7 +32,7 @@ export function cropOf(c) {
     } // all of it as long as it fits, then closer to the main subject
     cx = clamp(x + e * (u.x < 0.5 ? 1 : -1) + follow(c), h, 1 - h);
     cy = clamp(y, h, 1 - h);
-    if (!o && (s.water || s.cars)) {
+    if (!o && (s.water === 1 || s.cars)) {
       cy = clamp(0.5, h, 1 - h);
     }
   }
