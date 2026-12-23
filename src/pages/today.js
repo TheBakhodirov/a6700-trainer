@@ -26,7 +26,8 @@ const HERO_SETTINGS = {
   lookout: { mode: 'A', N: 9, lens: 'zoom28', f: 200 },
   lounge: { mode: 'A', N: 15, auto: false, lens: 's1018', f: 10, tripod: true },
   snow: { mode: 'A', N: 3, ec: 5 },
-  bike: { mode: 'S', T: 30, af: 'C', f: 50 }
+  bike: { mode: 'S', T: 30, af: 'C', f: 50 },
+  stars: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 }
 };
 export function todayPage() {
   const n = nextLesson();

@@ -5,6 +5,7 @@ import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { SIMPLE_LENSES, fitsScene, lensOf } from './lenses.js';
 import { isMeter, readMeter } from './metering.js';
+import { beyondReach } from './night.js';
 import { apertureAt, clamp, isoAt, shutterAt } from './scales.js';
 
 const START_SETTINGS = {
@@ -44,6 +45,7 @@ const START_SETTINGS = {
   subj: null,
   zebra: false,
   peak: false,
+  loupe: false,
   seed: 1
 };
 /* What changes by itself in the studio: pose (which position the subject is in), mx, my (how far it moved in the picture), lt (light gained or lost, in third-stops), ct (seconds the traffic has driven). */
@@ -94,7 +96,8 @@ export function resolveExposure(c) {
   let warn = '';
   const multi = c.bias != null ? c.bias : s.bias; // how far Multi metering is fooled by this scene
   const read = readMeter(c, multi, sceneLift(c)); // the same for the other metering modes, measured in the frame
-  const b = read == null ? multi : read;
+  const blind = beyondReach(c); // too dark for the meter: it takes the light for the darkest it knows, and automatic exposure stops there
+  const b = (read == null ? multi : read) + blind;
   const need = E + b - want; // n + t - S must equal this for the meter to read 0
   const autoS = () => {
     S = clamp(n + t - need, 0, smax);
@@ -151,6 +154,7 @@ export function resolveExposure(c) {
     meter,
     read,
     multi,
+    blind,
     warn,
     blink,
     fN: (ln.say && ln.say(n, c.f)) || apertureAt(n).s,

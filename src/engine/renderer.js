@@ -4,7 +4,7 @@ import { loadSceneData } from '#assets';
 import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
 import { resolveExposure, sceneLift } from './exposure.js';
-import { cropOf, moves, tileFor } from './framing.js';
+import { cropOf, mainSubject, moves, tileFor } from './framing.js';
 import { keepLightMap, lightCells } from './light-map.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
@@ -450,6 +450,9 @@ function drawTrails(L, sec, ct) {
   }
   return (L.tr = { key, t: makeTexture(c) });
 }
+/* The focus magnifier shows the subject this many times larger. */
+const LOUPE = 6;
+const magnified = c => (c.subj && (SCENES[c.scene].subs || {})[c.subj]) || mainSubject(c);
 /* draw the scene as the camera would record it, then copy it onto a 2D canvas */
 /* Is the graphics chip still busy with the last picture? Drawing calls return at once, so without this question a weak chip collects a long queue and the shutter button waits behind it. */
 let fence = null;
@@ -479,8 +482,15 @@ export function drawPhoto(out, c, o) {
   }
   const s = SCENES[c.scene];
   const r = resolveExposure(c);
-  const b = blursOf(c, r);
-  const k = cropOf(c);
+  let b = blursOf(c, r);
+  let k = cropOf(c);
+  if (c.loupe && c.af === 'M' && !o.shot) {
+    // the focus magnifier: a small part of the view, with everything in it as much larger
+    const u = magnified(c);
+    k = { z: k.z * LOUPE, cx: u.x, cy: u.y };
+    b = Object.assign({}, b, { star: 0 });
+    ['k', 'motion', 'bgMotion', 'shake', 'trail'].forEach(n => (b[n] *= LOUPE));
+  }
   const w = window.SIMQ ? 300 : o.w || out.width;
   const h = Math.round(w / 1.5);
   const hi = o.q !== 'live';
@@ -556,6 +566,12 @@ export function drawPhoto(out, c, o) {
       px = Math.max(px, turn * wh.at[0][2] * k.z * w);
     }
     gl.uniform1i(u.wn, wh ? 1 : 0);
+    const turns = s.sky && s.sky.n === L0.n && b.turn;
+    if (turns) {
+      px = b.trail * w * 3; // a star is so small that the steps have to be close together
+    }
+    gl.uniform4f(u.sk, ...(turns ? s.sky.pole : [0, 0, 0]), turns || 0);
+    gl.uniform2f(u.fr, 23.3 / s.f0, -23.3 / 1.5 / s.f0);
     gl.uniform1i(u.n, px < 0.8 ? 1 : clamp(Math.ceil(px / (hi ? 1.6 : 4)), 4, hi ? 110 : 30));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);

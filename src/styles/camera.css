@@ -136,6 +136,9 @@
   margin: 0;
   transform: translate(-50%, -50%);
 }
+.osd .af.lost {
+  border-color: #fff;
+}
 .osd .af.lock {
   border-color: #4fe08a;
   box-shadow: 0 0 0 1.5px #4fe08a;

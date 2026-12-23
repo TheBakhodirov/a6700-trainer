@@ -76,6 +76,12 @@ const NEXT_TRIES = {
     'Wait until Tibu looks at you, then press.',
     'Under Picture, try Daylight: in the shade, snow turns blue.',
     'Zoom to 85 mm at f/2 and let the forest melt behind him.'
+  ],
+  stars: [
+    'Under Focus, switch to manual, turn the magnifier on and see what the ring does to a star.',
+    'Go to 35 mm and 30 seconds. The stars become short lines.',
+    'Under Lens, choose the f/2.8 zoom and go to 10 mm. More of the Milky Way fits.',
+    'At 16 mm and f/2, find the focus that keeps both the tree and the stars sharp.'
   ]
 };
 const nextTryAt = {};
@@ -110,6 +116,9 @@ export function reviewWords(x, sh) {
   }
   if (by('Star rays')) {
     W.push(`The lamps became stars with ${x.b.rays} rays.`);
+  }
+  if (by('Stars') && by('Stars').v === 1 && sharp) {
+    W.push('Every star is a point.');
   }
   if (s.water && x.r.Tv > 5) {
     W.push('The waves have melted into mist.');

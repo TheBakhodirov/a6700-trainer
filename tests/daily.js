@@ -1,5 +1,5 @@
 // Photo of the day: every pair in DAILY can be reached, and is not reached by the settings it starts with. `node daily.js list` prints all pairs that are possible.
-// And a day keeps its photo when scenes are added: these were the photos before the owl lookout and the evening room joined on 1 January 2027.
+// And a day keeps its photo when scenes are added: these were the photos before the owl lookout, the evening room and the scenes after them joined on 1 January 2027.
 import { go } from './lib.js';
 
 const KEPT = {
@@ -37,6 +37,8 @@ go({ n: 'daily' }, async p => {
               ((i === 'freeze' || i === 'pan') && !/fox|bike/.test(s)) ||
               (i === 'glass' && !S0.water) ||
               ((i === 'river' || i === 'stars') && !S0.cars) ||
+              ((i === 'points' || i === 'trails') && !S0.sky) ||
+              (S0.sky && !/points|trails/.test(i)) ||
               (i === 'look' && !S0.moment) ||
               (i === 'airy' && !/portrait|window|pet/.test(s)) ||
               (i === 'dark' && !/cafe|night|birthday|sea|window|lookout|lounge/.test(s)) ||
@@ -89,6 +91,10 @@ go({ n: 'daily' }, async p => {
               if (c.mode === 'M') {
                 c.auto = Math.random() < 0.4;
                 c.S = R(0, 18);
+              }
+              if (S0.sky && Math.random() < 0.9) {
+                // autofocus and the light meter see nothing here
+                Object.assign(c, { af: 'M', mf: 0, mode: 'M', auto: false, tripod: true, nd: 0, N: R(3, 9), T: R(-15, -9) });
               }
               if (i === 'third') {
                 const h = 0.5 / (c.f / S0.f0);

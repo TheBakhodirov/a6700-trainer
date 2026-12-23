@@ -7,6 +7,7 @@
    white: what is white and turns grey when the photo is too dark. The comment on a photo names it. Such a scene needs wbm.
    who: what a comment calls the subject. own: "their", "her" or "his" for a person, otherwise it says "its".
    For someone who rides past: passes: they enter and leave the picture, and the frame goes along when you pan. drift: how much their distance changes while the focus is locked, in m.
+   sky: the layer n that turns while the shutter is open, and the way to the pole of the sky from the camera: right, up, ahead. points in subj: a star is a point, so less blur is allowed.
    whole: the middle of the whole subject, and the zoom up to which all of it fits. wheels: the layer n with wheels of the radius r in m; at holds for each its middle and the way from there to the tyre, forward and up. */
 /* wbm (optional): how each white balance setting looks under this scene's light, {setting: strength}. In lamp light Daylight looks warm and Tungsten neutral. */
 export const SCENES = {
@@ -196,6 +197,26 @@ export const SCENES = {
     },
     who: 'the cyclist',
     own: 'their'
+  },
+  /* Nothing here is brighter than starlight. Below −3 EV autofocus and light meter find nothing, see src/engine/night.js. The pole was measured from 17 known stars in the panorama. */
+  stars: {
+    name: 'Milky Way in the desert',
+    lamps: 0,
+    tag: 'Stars and long exposure',
+    ev: -8,
+    f0: 10,
+    fmax: 35,
+    zmin: 1.14,
+    k: 3200,
+    bias: -2,
+    subj: { n: 'the stars', of: 'stars', pl: 1, points: 1, x: 0.6026, y: 0.2561, z: 1e6 },
+    whole: { x: 0.67, y: 0.53, zoom: 1.6 },
+    trap: { x: 0.5, y: 0.5, z: 1e6 },
+    subs: {
+      tree: { n: 'the quiver tree', x: 0.7718, y: 0.3117, z: 2.08, r: 0.1 },
+      hill: { n: 'the rocky hill', x: 0.454, y: 0.795, z: 10.8, r: 0.1 }
+    },
+    sky: { n: 'bg', pole: [0.77473, -0.23302, -0.58779] }
   },
   /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by c.mag, not by the focal length. */
   lookout: {
