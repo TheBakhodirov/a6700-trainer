@@ -16,7 +16,8 @@ go({ n: 'goals' }, async p => {
       const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
       const s = Sim.scenes[scene];
       const tg = o.toggles || [];
-      for (; n < 40000 && !sol; n++) {
+      /* It stops at the first one found. Some goals are met by one guess in ten thousand, so the end has to be far away. */
+      for (; n < 400000 && !sol; n++) {
         const c = Object.assign({}, c0);
         if (dials.includes('A')) {
           c.N = R(3, 27);

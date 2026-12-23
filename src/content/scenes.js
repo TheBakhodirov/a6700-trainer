@@ -109,7 +109,7 @@ export const SCENES = {
     k: 2900,
     bias: 0,
     wbm: { '-6': -6, '-4': -3, '-1': 4, 0: 0, 2: 6, 4: 8 },
-    subj: { n: 'the guest’s eyes', of: 'eyes', short: 'the bear', x: 0.617, y: 0.352, z: 1.64 },
+    subj: { n: 'the guest’s eyes', pl: 1, of: 'eyes', short: 'the bear', x: 0.617, y: 0.352, z: 1.64 },
     trap: { x: 0.3052, y: 0.5726, z: 0.93 },
     subs: {
       cake: { n: 'the cake', x: 0.3086, y: 0.85, z: 0.9, r: 0.1 },

@@ -78,7 +78,7 @@ Add to the end of `src/content/briefs.js`:
 }
 ```
 
-Add the settings that your hint leads to in `HINT` in `tests/quality.js`. The check then proves that the hint works and that a passed brief never gets a critical comment.
+Add the settings that your hint leads to in `HINT` in `tests/quality.js`. The check then proves that the hint works, that a passed brief never gets a critical comment, and that a photo without the subject does not pass. Keep the hint under about 170 characters: it has to fit above the dial of a small phone, and `fit briefs` checks that.
 
 ## A photo of the day
 
