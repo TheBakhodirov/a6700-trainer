@@ -222,6 +222,7 @@ mountCamera(host, {
 | `.cam`         | the whole camera, dark                                                                          |
 | `.vf`          | viewfinder. With `.xp` the settings stand in a black strip under the picture                    |
 | `.osd`         | what the camera draws on its screen: `.t` top line, `.b` settings, `.af` focus frame, `.g` grid |
+| `.mc`, `.mm`   | on the screen: the circle that Spot metering reads, and the symbol of a mode other than Multi   |
 | `.dial`, `.wh` | a dial, and its wheel (`role="slider"`)                                                         |
 | `.shut`        | the shutter button. Green (`.go`) when the goal is met                                          |
 | `.goal`        | the task and its checks                                                                         |

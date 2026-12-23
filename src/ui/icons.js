@@ -10,5 +10,13 @@ export const ICONS = {
   small: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
   shut: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
+/* What the viewfinder shows for a metering mode, in the manner of the camera: the frame, and which part of it counts. */
+const meterIcon = part => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/>${part}</svg>`;
+export const METER_ICONS = {
+  center: meterIcon('<circle cx="12" cy="12" r="4"/><path stroke-width="4.5" d="M12 12h.01"/>'),
+  spot: meterIcon('<path stroke-width="4.5" d="M12 12h.01"/>'),
+  average: meterIcon('<rect x="6" y="8.5" width="12" height="7"/>'),
+  highlight: meterIcon('<path stroke-width="4.5" d="M9.5 12h.01"/><path d="M15.5 8v4M13.800 9l3.400 2M17.200 9l-3.400 2"/>')
+};
 export const stars = n =>
   `<span class="stars" role="img" aria-label="${n} of 3 stars">${[1, 2, 3].map(i => ICONS.star.replace('<svg', `<svg class="${i <= n ? 'y' : ''}"`)).join('')}</span>`;

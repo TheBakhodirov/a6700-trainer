@@ -20,7 +20,7 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 
 ## Phase 3: metering, close-ups and blue hour
 
-- [ ] Metering modes in the simulator (Multi, Center, Spot, Highlight), as on the a6700
+- [x] Metering modes in the simulator (Multi, Center, Spot, Highlight), as on the a6700
 - [ ] Butterfly on a flower: macro in the Studio. "Melitaea britomartis" (`20a41658fa284141815977b277a08520`, DiNArDa)
 - [ ] Blue hour harbour: city, landscape, buildings. `golden_bay`
 

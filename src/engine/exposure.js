@@ -4,6 +4,7 @@
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { SIMPLE_LENSES, fitsScene, lensOf } from './lenses.js';
+import { isMeter, readMeter } from './metering.js';
 import { apertureAt, clamp, isoAt, shutterAt } from './scales.js';
 
 const START_SETTINGS = {
@@ -23,6 +24,8 @@ const START_SETTINGS = {
   isoMax: 18,
   minT: null,
   ec: 0,
+  meter: 'multi',
+  read: null,
   wb: 0,
   f: null,
   lens: 'prime',
@@ -51,6 +54,9 @@ export const makeSettings = o => {
   }
   if (!lensOf(c)) {
     c.lens = START_SETTINGS.lens;
+  }
+  if (!isMeter(c.meter)) {
+    c.meter = START_SETTINGS.meter;
   }
   const s = SCENES[c.scene];
   if (REAL_LENSES[c.lens] && (!s.lab || s.studio) && !fitsScene(c.lens, c.scene)) {
@@ -86,7 +92,9 @@ export function resolveExposure(c) {
   let t = clamp(c.T, tmin, tmax);
   let S = c.S;
   let warn = '';
-  const b = c.bias != null ? c.bias : s.bias; // how far the meter is fooled by this scene
+  const multi = c.bias != null ? c.bias : s.bias; // how far Multi metering is fooled by this scene
+  const read = readMeter(c, multi, sceneLift(c)); // the same for the other metering modes, measured in the frame
+  const b = read == null ? multi : read;
   const need = E + b - want; // n + t - S must equal this for the meter to read 0
   const autoS = () => {
     S = clamp(n + t - need, 0, smax);
@@ -141,6 +149,8 @@ export function resolveExposure(c) {
     S,
     off,
     meter,
+    read,
+    multi,
     warn,
     blink,
     fN: (ln.say && ln.say(n, c.f)) || apertureAt(n).s,

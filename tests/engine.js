@@ -1,4 +1,4 @@
-// The simulator and the camera component. node engine.js [part]; parts: sim, ui, reset, cloud
+// The simulator and the camera component. node engine.js [part]; parts: sim, meter, ui, reset, cloud
 import { go } from './lib.js';
 
 const part = process.argv[2] || '';
@@ -220,6 +220,205 @@ const P = {
     ok('a goal judges the main subject, a free photo the tapped thing', r.goal.join() === 'true,false', r.goal);
     ok('a brighter thing (ev) is judged on its own light', r.ev.join('|') === '-8,-8,0|0,-8,1|8,0,0|-8,-8,0', r.ev);
     ok('star rays', r.star.join() === '-,18 rays,14 rays', r.star);
+  },
+  async meter(p) {
+    const r = await p.evaluate(async () => {
+      const o = {};
+      const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+      const text = x => JSON.stringify([x.r, x.b, x.rev]);
+      // Multi: the bias of the scene and nothing else, before a scene is loaded and after
+      o.multi = [];
+      o.known = ['before'].concat(Object.keys(Sim.scenes));
+      for (const id of o.known) {
+        if (id !== 'before') {
+          await Sim.load(id);
+        }
+        for (let i = 0; i < 200; i++) {
+          const scene = id === 'before' ? o.known[R(1, o.known.length - 1)] : id;
+          const s = Sim.scenes[scene];
+          const c = {
+            scene,
+            mode: 'PASM'[R(0, 3)],
+            N: R(3, 27),
+            T: R(-15, 36),
+            S: R(0, 25),
+            auto: R(0, 1) > 0,
+            ec: R(-9, 9),
+            f: R(s.f0, s.fmax),
+            area: 'spot'
+          };
+          c.fx = Math.random();
+          c.fy = Math.random();
+          if (R(0, 5) === 0) {
+            c.bias = R(-6, 6);
+          }
+          const x = Sim.look(Sim.make(c));
+          const same = [{ meter: 'multi' }, { meter: 'nonsense' }, { meter: 7 }].every(
+            m => text(Sim.look(Sim.make(Object.assign({}, c, m)))) === text(x)
+          );
+          if (
+            !same ||
+            x.r.read !== null ||
+            Math.abs(x.r.meter - x.r.off + (x.sub.ev || 0) - (c.bias === undefined ? s.bias : c.bias)) > 1e-6
+          ) {
+            o.multi.push(c);
+          }
+        }
+      }
+      // what the modes make of the window
+      await Sim.load('window');
+      const look = c => Sim.look(Sim.make(Object.assign({ scene: 'window', mode: 'A', N: 12, subj: 'plant' }, c)));
+      const pot = { meter: 'spot', area: 'spot', fx: 0.68, fy: 0.72 };
+      const garden = Object.assign({}, pot, { fx: 0.3, fy: 0.45 });
+      const light = c => look(c).rev.list[0];
+      o.off = Object.fromEntries(Object.keys(Sim.meters).map(meter => [meter, look({ meter }).r.off]));
+      o.pot = look(pot).r.off;
+      o.leaf = look(Object.assign({}, pot, { fx: 0.565, fy: 0.27 })).r.off;
+      o.garden = look(garden).r.off;
+      // on Wide and Zone the circle stays in the middle
+      o.middle = ['wide', 'zone'].map(area => look(Object.assign({}, pot, { area })).r.off === o.off.spot);
+      o.said = {
+        window: light({ meter: 'spot' }),
+        garden: light(garden),
+        pot: light(pot),
+        highlight: light({ meter: 'highlight' }),
+        up: light({ meter: 'multi' }),
+        noSpot: light(Object.assign({}, pot, { ec: 9 }))
+      };
+      // the frame decides: only the table and the pot, then only the window
+      const near = m => look({ meter: m, f: 105, lens: 'zoom28', cx: 0.66, cy: 0.78 }).r.off;
+      const far = m => look({ meter: m, f: 105, lens: 'zoom28', cx: 0.3, cy: 0.3 }).r.off;
+      o.frame = ['center', 'average', 'highlight', 'spot'].map(m => [m, near(m), far(m)]);
+      // the meter in M, automatic ISO and compensation agree with it
+      const m = look(Object.assign({ mode: 'M', auto: false, T: 21, S: 0 }, garden));
+      const m0 = look({ mode: 'M', auto: false, T: 21, S: 0 });
+      o.manual = [m.r.off === m0.r.off, m.r.meter - m0.r.meter, m.r.read - m0.r.multi, m.rev.list[0].m === m0.rev.list[0].m];
+      o.iso = [
+        look(Object.assign({ mode: 'M', auto: true, T: 30 }, pot)).r,
+        look(Object.assign({ mode: 'M', auto: true, T: 30, ec: 3 }, pot)).r
+      ].map(x => [x.S, x.meter]);
+      o.comp = look(Object.assign({}, pot, { ec: 2 })).r.off - o.pot;
+      const seen = c => {
+        const cv = document.createElement('canvas');
+        cv.width = 300;
+        cv.height = 200;
+        Sim.draw(cv, Sim.make(Object.assign({ scene: 'window', mode: 'A', N: 12 }, c)), { shot: true, clean: true });
+        return Sim.histogram(cv);
+      };
+      o.histogram = [seen(garden), seen({}), seen(pot)].map(h => h.mean);
+      o.white = [seen({ meter: 'highlight' }).hi, seen({}).hi];
+      // Spot makes black things grey
+      await Sim.load('cafe');
+      const black = Sim.look(Sim.make({ scene: 'cafe', mode: 'A', N: 9, meter: 'spot', area: 'spot', fx: 0.4, fy: 0.605 }));
+      o.black = [black.r.off, black.rev.list[0].m, black.rev.list[0].fix];
+      // no mode is far from Multi without a reason, and Highlight never makes a photo brighter
+      o.wild = [];
+      for (const id in Sim.scenes) {
+        await Sim.load(id);
+        for (const meter of ['center', 'average', 'highlight']) {
+          const { read, multi } = Sim.resolve(Sim.make({ scene: id, meter }));
+          if (!Number.isInteger(read) || (meter === 'highlight' ? read < multi : Math.abs(read - multi) > 6)) {
+            o.wild.push([id, meter, read, multi]);
+          }
+        }
+      }
+      // a photo keeps its reading, also before its scene is there, and also when the scene has made room for others
+      const shot = Object.assign({ scene: 'window', mode: 'A', N: 12, subj: 'plant' }, garden, { read: look(garden).r.read });
+      o.kept = [look(garden).r.off === o.garden, Sim.look(Sim.make(shot)).r.off === o.garden, Sim.isLoaded('window')];
+      o.clean = [{}, { meter: 'spot' }, { meter: 'x', read: 3 }].map(c => {
+        const q = cleanPhoto({ c: Object.assign({ scene: 'window' }, c), i: 'data:image/' }).c;
+        return [q.meter, q.read];
+      });
+      const t0 = performance.now();
+      for (let i = 0; i < 300; i++) {
+        look({ meter: 'average', f: 50, lens: 'zoom28', cx: Math.random(), cy: 0.5 });
+      }
+      o.ms = (performance.now() - t0) / 300;
+      return o;
+    });
+    ok('Multi is as before in every scene, and unknown modes are Multi', !r.multi.length, r.multi);
+    ok('Spot on the window makes the room dark', r.off.spot <= -9 && r.garden <= -9 && r.off.multi === -5, r.off);
+    ok('Spot on the plant saves it', Math.abs(r.pot) <= 2 && Math.abs(r.leaf) <= 2, [r.pot, r.leaf]);
+    ok('with Wide and Zone the circle stays in the middle', r.middle.every(Boolean), r.middle);
+    ok('Highlight keeps the curtains', r.off.highlight < -8 && r.white[0] < 0.02 && r.white[1] > 0.2, [r.off, r.white]);
+    ok('Center and the average count the window, too', r.off.center < -6 && r.off.average < -6, r.off);
+    ok(
+      'Spot makes black things grey',
+      r.black[0] > 6 && /old camera is darker than that/.test(r.black[1]) && /down/.test(r.black[2]),
+      r.black
+    );
+    ok(
+      'the frame decides',
+      r.frame.every(([, a, b]) => a - b >= 6),
+      r.frame
+    );
+    ok('no mode is wild without a reason', !r.wild.length, r.wild);
+    ok('M: only the scale changes', r.manual[0] && r.manual[1] === r.manual[2] && r.manual[1] > 5 && r.manual[3], r.manual);
+    ok(
+      'automatic ISO and compensation follow it',
+      r.iso[0][1] === 0 && r.iso[1][1] === 3 && r.iso[1][0] - r.iso[0][0] === 3 && r.comp === 2,
+      [r.iso, r.comp]
+    );
+    ok('the histogram shows it', r.histogram[0] + 30 < r.histogram[1] && r.histogram[1] + 15 < r.histogram[2], r.histogram);
+    ok(
+      'the comment names what the mode did, and only then',
+      /Spot metering read something bright, not the plant\./.test(r.said.window.m) &&
+        /Put the spot on the plant/.test(r.said.window.fix) &&
+        /read the garden, not the plant/.test(r.said.garden.m) &&
+        /looks right\. Spot metering read the plant/.test(r.said.pot.m) &&
+        /Highlight metering looked after/.test(r.said.highlight.m) &&
+        !/etering/.test(r.said.up.m + r.said.up.fix + r.said.noSpot.m),
+      r.said
+    );
+    ok('a photo keeps its reading', r.kept.join() === 'true,true,false', r.kept);
+    ok(
+      'old photos stay as they are, a mode that does not exist becomes Multi',
+      JSON.stringify(r.clean) === '[[null,null],["spot",null],["multi",null]]',
+      r.clean
+    );
+    ok(`measuring is quick: ${r.ms.toFixed(2)} ms`, r.ms < 6, r.ms);
+    // in the Studio
+    await studio(p, 'window');
+    const vf = p.locator('.stu .vf canvas.v');
+    const see = () =>
+      p.evaluate(() =>
+        ['.mm', '.mc']
+          .map(q => !document.querySelector('.stu .osd ' + q).hidden)
+          .concat(document.querySelector('.stu .osd .mm').getAttribute('aria-label'))
+      );
+    ok('Multi has no symbol', (await see()).slice(0, 2).join() === 'false,false', await see());
+    await p.selectOption('.ctl [data-f="metering"]', { label: 'Spot' });
+    await w(p);
+    const at = () => p.$eval('.stu .osd .mc', e => [parseFloat(e.style.left), parseFloat(e.style.top)]);
+    ok(
+      'Spot shows its symbol and its circle in the middle',
+      (await see()).join() === 'true,true,Metering: Spot' && (await at()).join() === '50,50',
+      [await see(), await at()]
+    );
+    const b = await vf.boundingBox();
+    await p.mouse.click(b.x + b.width * 0.68, b.y + b.height * 0.72);
+    await w(p);
+    ok('the circle follows a tap', Math.abs((await at())[0] - 68) < 1 && Math.abs((await at())[1] - 72) < 1, await at());
+    await p.click('.stu .shut');
+    await w(p, 1200);
+    const s = await p.evaluate(() => [photoRoll[0].c.meter, photoRoll[0].c.read, document.querySelector('.stu .note').textContent]);
+    ok(
+      'the photo remembers the mode, and the comment knows it',
+      s[0] === 'spot' && Math.abs(s[1]) < 4 && /Spot metering read the plant/.test(s[2]),
+      s
+    );
+    await p.selectOption('.ctl [data-f="metering"]', { label: 'Multi' });
+    await w(p);
+    ok('back in Multi both are gone', (await see()).slice(0, 2).join() === 'false,false', await see());
+    await p.click('.alb .roll button');
+    await w(p);
+    await p.click('dialog.view .use');
+    await w(p, 900);
+    ok(
+      '“Use these settings” brings the mode back, without the old reading',
+      (await see())[0] && (await p.inputValue('.ctl [data-f="metering"]')) === 'spot',
+      await see()
+    );
   },
   async ui(p) {
     await studio(p, 'cafe');

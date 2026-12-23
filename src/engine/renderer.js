@@ -5,6 +5,7 @@ import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
 import { resolveExposure, sceneLift } from './exposure.js';
 import { cropOf, tileFor } from './framing.js';
+import { keepLightMap, lightCells } from './light-map.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
 import { DEPTH_SHADER, FINISH_SHADER, LAYER_SHADER, RAYS_SHADER, VERTEX_SHADER } from './shaders.js';
@@ -163,6 +164,7 @@ export async function loadScene(id) {
       const L = initWebgl() && uploadScene(d, ims, SCENES[id].lamps === 0);
       if (L && !gl.isContextLost()) {
         loadedScenes[id] = L;
+        keepLightMap(id, L.light);
         break;
       }
       if (noWebgl || n > 5) {
@@ -202,7 +204,7 @@ const pictureList = d =>
       .flatMap(t => [t.c, t.d])
   );
 function uploadScene(d, ims, dark) {
-  const L = { layers: [], gw: 270, gh: 180 };
+  const L = { layers: [], light: [], gw: 270, gh: 180 };
   const g = document.createElement('canvas');
   g.width = L.gw;
   g.height = L.gh;
@@ -211,8 +213,11 @@ function uploadScene(d, ims, dark) {
   d.layers.forEach((l, i) => {
     let lo = 1;
     let hi = 0;
-    const p = tilesOf(l).map(P =>
-      P.map(t => {
+    const cells = [];
+    const p = tilesOf(l).map(P => {
+      const views = [];
+      cells.push(views);
+      return P.map(t => {
         const c = ims[n++];
         const z = ims[n++];
         const rd = m => {
@@ -224,6 +229,7 @@ function uploadScene(d, ims, dark) {
         const q = rd(z);
         const A = new Uint8Array(L.gw * L.gh);
         const Q = new Uint8Array(L.gw * L.gh);
+        views.push({ k: t.k || [0.5, 0.5, 1], ...lightCells(a) });
         const l0 = t.lo || 0;
         const h0 = t.hi || 1;
         for (let j = 0; j < A.length; j++) {
@@ -250,9 +256,10 @@ function uploadScene(d, ims, dark) {
           whole: i > 0 && t.whole,
           im: c
         };
-      })
-    );
+      });
+    });
     L.layers.push({ n: l.n, p, lo, hi });
+    L.light.push({ n: l.n, p: cells });
   });
   if (d.mid) {
     L.mid = makeTexture(ims[ims.length - 2]);

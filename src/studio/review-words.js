@@ -44,7 +44,8 @@ const NEXT_TRIES = {
     'Expose for the garden and let the plant become a shape.',
     'Dial exposure compensation to +1.7 and see the leaves again.',
     'Tap the teacup at f/1.4.',
-    'Wait for a cloud. The contrast gets easier.'
+    'Wait for a cloud. The contrast gets easier.',
+    'Under Exp. comp., set metering to Spot. Tap the garden, then the pot, and compare.'
   ],
   lookout: [
     'Under Lens, mount a real 70-350 or 200-600 and look for the owl again.',
@@ -88,6 +89,9 @@ export function reviewWords(x, sh) {
   const T = [];
   if (main && s.moment && c.pose === s.moment[0] && by('Focus').v === 1) {
     W.push(s.moment[1]);
+  }
+  if (by('Brightness').why) {
+    W.push(by('Brightness').why);
   }
   if (by('Motion') && by('Motion').v === 1 && (c.pan || c.scene === 'fox')) {
     W.push(by('Motion').m);

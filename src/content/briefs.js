@@ -362,6 +362,21 @@ export const BRIEFS = [
     h: 'White balance is still set to Tungsten, which takes the warmth away: go back to Auto. Zooming in would lose the lamp, so open the aperture instead.'
   },
   {
+    id: 'b27',
+    t: 'Ten plants',
+    s: 'window',
+    d: 'The florist has ten plants to photograph while the sun comes and goes. Let the camera measure the plant itself, without compensation.',
+    cam: { subj: 'plant', mode: 'A', N: 9 },
+    k: [
+      ['Compensation at zero', x => !x.c.ec],
+      ['Brightness set by the camera', x => x.c.mode !== 'M' || x.c.auto],
+      ['Plant bright enough', GOALS.bright],
+      ['Plant sharp', GOALS.at('plant')],
+      CHECKS.steady
+    ],
+    h: 'Under Exp. comp., set metering to Spot and tap the pot. The circle leaves out the window. For real, use it when everything around your subject is much brighter or darker, like a singer on a black stage.'
+  },
+  {
     id: 'b28',
     t: 'Fresh snow',
     s: 'snow',
