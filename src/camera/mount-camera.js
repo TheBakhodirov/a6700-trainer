@@ -1417,6 +1417,7 @@ export function mountCamera(host, o) {
       stopPicking();
       refocus('shut');
     };
+    const live = () => (quick ? thaw() : resume()); // no photo was kept, so the camera goes on
     picking = true;
     hideFrame();
     $$('.goal', gb).forEach(g => g.classList.remove('task'));
@@ -1436,18 +1437,14 @@ export function mountCamera(host, o) {
         done();
         if (!ok) {
           failedPhoto();
-          thaw();
+          live();
           return;
         }
         const f = frames[i];
         keepPhoto(f.cfg, f.x, f.ok, f.g);
       },
       drop() {
-        if (quick) {
-          thaw();
-        } else {
-          resume();
-        }
+        live();
         refocus('shut');
       }
     });

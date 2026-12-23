@@ -164,6 +164,37 @@ await go({ n: 'orders', ...size }, async (p, errs) => {
   ok('no page errors', !errs.length, errs);
 }).catch(failed);
 
+/* In a lesson, when the graphics chip gives up just as a photo of a burst is kept. */
+await go({ n: 'orders, a lesson', ...size, hash: '#lesson-action' }, async (p, errs) => {
+  const hi = '.cam .chip[data-f*="Continuous"]';
+  await p.waitForFunction(() => document.querySelector('.foot .btn'));
+  for (let i = 0; i < 20 && !(await p.$(hi)); i++) {
+    await p.evaluate(() => [...document.querySelectorAll('.foot .btn')].pop().click());
+    await p.waitForTimeout(250);
+  }
+  await p.waitForFunction(() => Sim.isLoaded('market') && !document.querySelector('.cam .msg').textContent);
+  await p.click(hi);
+  await p.click('.cam .shut');
+  await p.waitForSelector('.pick');
+  await p.evaluate(() => {
+    const draw = Sim.draw;
+    window.live = 0;
+    window.broken = true;
+    Sim.draw = (cv, c, o) => {
+      window.live += !window.broken;
+      return window.broken && o.shot ? null : draw(cv, c, o);
+    };
+  });
+  await p.click('.pick .few button:nth-child(2)');
+  await p.click('.pick .btn:not(.q)');
+  await p.waitForFunction(() => !document.querySelector('.pick'));
+  await p.evaluate(() => (window.broken = false));
+  await p.waitForTimeout(1500);
+  const live = await p.evaluate(() => window.live);
+  ok('the camera goes on after a photo that could not be drawn', live > 0 && (await p.isVisible('.cam .shut')), live);
+  ok('no page errors', !errs.length, errs);
+}).catch(failed);
+
 /* With less movement nobody turns the head. So a photo of the day that asks for the look begins with it. */
 await go({ n: 'orders, less movement', ...size, calm: true }, async (p, errs) => {
   const never = await p.evaluate(() => {
