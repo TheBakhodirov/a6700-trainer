@@ -75,7 +75,7 @@ export default {
             dials: ['A', 'T', 'S', 'EC'],
             cam: { subj: 'tower', mode: 'A', N: 9 },
             goal: {
-              text: 'A clean photo with a deep blue sky, in which the water lies still.',
+              text: 'A clean photo with a deep blue sky and still water.',
               checks: [
                 ['2 seconds or longer', x => x.r.Tv >= 1.9],
                 ['ISO 100', x => x.r.S === 0],
@@ -91,7 +91,7 @@ export default {
                     : x.r.Tv < 1.9
                       ? 'The ripples are still there. f/8 makes the exposure longer.'
                       : x.r.off > 0
-                        ? 'The camera makes day out of evening. Dial compensation to about −0.7.'
+                        ? 'The camera turns evening into day. Dial compensation to about −0.7.'
                         : 'Check the brightness and the focus.'
             }
           }

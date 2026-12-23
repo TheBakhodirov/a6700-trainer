@@ -219,7 +219,7 @@ export default {
                 x.r.T > 0
                   ? 'Go slower, to 1 second or more.'
                   : !GOALS.steady(x)
-                    ? 'The rocks shook too. Put it on a tripod.'
+                    ? 'The rocks are blurred too. Put the camera on the tripod.'
                     : x.c.nd
                       ? 'Too bright even with the filter. Go a little faster.'
                       : 'Too bright: the aperture cannot close any further. Add the ND filter.'

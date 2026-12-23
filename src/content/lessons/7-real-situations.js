@@ -71,7 +71,7 @@ export default {
         `<p><b>Recipe:</b> A mode at f/8, Auto ISO with a minimum shutter of 1/250, 24 to 35 mm, AF-C with recognition set to Human.</p><p>In the street, the moment is over before you have turned a dial. So work in this order: first the settings, then a good place, then wait until someone walks into it.</p>`,
         {
           w: 'cam',
-          text: '<p>Kana is on the way. Get ready: aperture and shutter are yours, and Auto ISO takes care of the light.</p>',
+          text: '<p>Kana is on the way. Get ready: aperture and shutter are yours, and Auto ISO takes care of the brightness.</p>',
           o: {
             scene: 'market',
             dials: ['A', 'T'],
@@ -89,13 +89,13 @@ export default {
                   ? 'The step is smeared. Choose 1/250.'
                   : x.b.bg * 1080 >= 2
                     ? 'Only Kana is sharp. Close the aperture to about f/8.'
-                    : 'More than a step needs. Stay near f/8 and 1/250, and the ISO goes down.'
+                    : 'The ISO is too high. f/8 and 1/250 are enough for a step.'
             }
           }
         },
         {
           w: 'cam',
-          text: '<p>You can even do without autofocus. Set a distance by hand, close the aperture, and press when someone is inside the part that is sharp. This is <b>zone focus</b>. The camera has nothing to look for, so it never looks in the wrong place.</p>',
+          text: '<p>You can even do without autofocus. Set a distance by hand, close the aperture, and press when someone walks into the part that is sharp. This is <b>zone focus</b>. The camera cannot pick the wrong thing, because it does not search. (The focus area called Zone is something else.)</p>',
           o: {
             scene: 'market',
             dials: ['MF', 'A'],
@@ -120,7 +120,7 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>Now let Kana blur on purpose. A slow shutter shows the walk, and the still street shows how fast it is.</p>',
+          text: '<p>Now let Kana blur on purpose. A slow shutter shows the movement, as long as the street around it stays sharp.</p>',
           o: {
             scene: 'market',
             dials: ['T'],
@@ -161,8 +161,7 @@ export default {
           'That was a no. The next moment comes soon.'
         ]
       ],
-      onCamera:
-        'MENU → Exposure/Color → Exposure → ISO AUTO Min. SS → 1/250. Save it with A mode, f/8 and AF-C as memory 2 on the mode dial.',
+      onCamera: 'MENU → Exposure/Color → Exposure → ISO AUTO Min. SS → 1/250.',
       onPhone: 'Find a wall in good light and stand still. Frame it first, then wait until someone walks into the frame.'
     },
     {
@@ -173,7 +172,7 @@ export default {
         `<p>Restaurants, birthdays and concerts are the hardest everyday light. Work through this list:</p><ol><li>Open the aperture all the way.</li><li>Choose the <b>slowest shutter that is safe for the subject</b>: 1/60 for people sitting, 1/200 for people dancing.</li><li>Let ISO go where it must. Auto ISO stops at 6400 until you raise its maximum.</li><li>Move the subject towards the light. One step can win two stops.</li></ol>`,
         {
           w: 'cam',
-          text: '<p>Today the guest of honour is a bear. A real guest would move, so 1/60 is your limit.</p>',
+          text: '<p>Today the guest of honour is a bear. A real guest would move, so go no slower than 1/60.</p>',
           o: {
             scene: 'birthday',
             groups: true,
@@ -328,10 +327,10 @@ export default {
       title: 'Kids, pets and action',
       minutes: 5,
       cards: [
-        `<p><b>Recipe:</b> S mode at 1/1000 (or M with Auto ISO), AF-C, Wide or Tracking, recognition on, Continuous Shooting Hi.</p><ul><li>Get down to their eye level.</li><li>Pre-focus where they <em>will</em> be and let them run into the frame.</li><li>Shoot short bursts of three to five frames, not one endless one.</li></ul><p><b>How long can a burst last?</b> Photos wait in the camera’s memory, the <b>buffer</b>, until the card has saved them. When it is full, the camera slows down. Sony’s figures at top speed: about 59 photos with compressed RAW, 44 with RAW & JPEG, and only 23 with lossless compressed RAW. JPEG alone runs to 1000 or more. So RAW & JPEG gives you about four seconds, which is another reason for short bursts.</p>`,
+        `<p><b>Recipe:</b> S mode at 1/1000 (or M with Auto ISO), AF-C, Wide or Tracking, recognition on, Continuous Shooting Hi.</p><ul><li>Get down to their eye level.</li><li>Pre-focus where they <em>will</em> be and let them run into the frame.</li><li>Hold the button for a short <b>burst</b> of three to five photos, not for an endless one.</li></ul><p><b>How long can a burst last?</b> Photos wait in the camera’s memory, the <b>buffer</b>, until the card has saved them. When it is full, the camera slows down. Sony’s figures at top speed: about 59 photos with compressed RAW, 44 with RAW & JPEG, and only 23 with lossless compressed RAW. JPEG alone runs to 1000 or more. So RAW & JPEG gives you about four seconds, which is another reason for short bursts.</p>`,
         {
           w: 'cam',
-          text: '<p>Tibu the husky never sits still. He needs a faster shutter, and a focus that follows him.</p>',
+          text: '<p>Tibu the husky never sits still. Use a faster shutter, and a focus that follows him.</p>',
           o: {
             scene: 'pet',
             dials: ['T'],
@@ -356,14 +355,14 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>Now a cyclist who rides past, with everything set wrong. Fix it.</p>',
+          text: '<p>Now a cyclist rides past, and everything on your camera is set wrong. Fix it.</p>',
           o: {
             scene: 'bike',
             groups: true,
             dials: ['A', 'T', 'S', 'EC'],
             cam: { mode: 'A', N: 21, auto: false, S: 0, af: 'S', eye: false, area: 'wide', f: 85, cx: 0.35, cy: 0.54 },
             goal: {
-              text: 'A keeper of the cyclist.',
+              text: 'A photo of the cyclist that is worth keeping.',
               checks: [
                 ['Frozen', GOALS.frozen],
                 ['Sharp on the head', GOALS.sharp],
@@ -381,7 +380,7 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>Now a <b>burst</b>: eight photos a second. Kana comes towards you. Press once for four photos, or hold the button for up to eight. Then tap through them: with AF-S each one is softer than the one before.</p>',
+          text: '<p>Now a burst: eight photos a second. Kana comes towards you. Press once for four photos, or hold the button for up to eight. Then tap through them: with AF-S each one is softer than the one before.</p>',
           o: {
             scene: 'market',
             live: true,
@@ -394,7 +393,7 @@ export default {
               text: 'Keep the best photo of a burst: Kana walking, the eye sharp.',
               checks: [
                 ['Continuous Shooting Hi', x => x.c.drive === 'hi'],
-                ['Focus goes along: AF-C', x => x.c.af === 'C'],
+                ['Focus follows: AF-C', x => x.c.af === 'C'],
                 ['Kana walking', x => x.seen('kana') && x.c.pose !== 2],
                 ['Sharp on the eye', GOALS.sharp]
               ],
@@ -465,7 +464,7 @@ export default {
                     ? 'Slower, so the background has time to streak.'
                     : !GOALS.frozen(x)
                       ? 'A little too slow. The cyclist is breaking up.'
-                      : 'Too bright for this speed.'
+                      : 'Too bright: the aperture cannot close any further. Go a little faster.'
             }
           }
         },
@@ -506,7 +505,7 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>600 mm, by hand. A long lens enlarges the trembling of your hands too. <b>SteadyShot</b> calms that, but it cannot stop a bird that turns its head. Only a fast shutter can.</p>',
+          text: '<p>600 mm, by hand. A long lens enlarges the trembling of your hands too. SteadyShot calms that, but it cannot stop a bird that turns its head. Only a fast shutter can.</p>',
           o: {
             scene: 'lookout',
             dials: ['T'],
@@ -546,7 +545,7 @@ export default {
             }
           }
         },
-        `<p><b>The animal comes before the photo.</b></p><ul><li>Let the lens go closer, not your feet.</li><li>No flash, and stay away from nests.</li><li>If it stops eating, stares at you or moves off, you are too close. Step back slowly, or leave.</li></ul>`
+        `<p><b>The animal comes before the photo.</b></p><ul><li>Let the lens go closer, not your feet.</li><li>No flash, and stay away from nests.</li><li>A short look at you is normal. If it keeps staring, stops eating or moves off, you are too close. Step back slowly, or leave.</li></ul>`
       ],
       quiz: [
         [
@@ -566,10 +565,10 @@ export default {
           'SteadyShot calms your hands. It cannot calm the bird.'
         ],
         [
-          'A deer stops eating and stares at you. You…',
+          'A deer stops eating and keeps staring at you. You…',
           ['Take two quick steps closer', 'Step back slowly and wait', 'Use the flash to light its eyes'],
           1,
-          'It has noticed you. With more room it goes back to eating, and that is the better photo.'
+          'It no longer feels safe. With more room it goes back to eating, and that is the better photo.'
         ]
       ],
       onCamera:
@@ -581,7 +580,7 @@ export default {
       title: 'Close-ups',
       minutes: 5,
       cards: [
-        `<p><b>Recipe:</b> M mode at f/8 and 1/500 with Auto ISO, AF-C, recognition set to Insect.</p><p>Every lens has a nearest distance. Closer than that, it cannot focus. A <b>macro lens</b> gets so near that an insect lands on the sensor in its real size. That is called life size, or <b>1:1</b>. At 1:2 it lands there half as large. Most other lenses end between 1:3 and 1:10.</p>`,
+        `<p><b>Recipe:</b> M mode at f/8 and 1/500 with Auto ISO, AF-C, recognition set to Insect.</p><p>Every lens has a nearest distance. Closer than that, it cannot focus. A <b>macro lens</b> gets so near that the picture of an insect on the sensor is as large as the insect itself. That is called life size, or <b>1:1</b>. At 1:2 the picture is half as large. Most other lenses end between 1:3 and 1:10.</p>`,
         {
           w: 'cam',
           text: '<p>A butterfly, not two centimetres long. The kit zoom stands as near as it can focus. Put the macro lens on and turn the Distance dial.</p>',
@@ -634,7 +633,7 @@ export default {
             showAF: true,
             cam: { mag: 1, mode: 'M', N: 18, T: 18, af: 'C' },
             goal: {
-              text: 'No blur from the wind or from your hands. Auto ISO pays for the light.',
+              text: 'No blur from the wind or from your hands. Auto ISO keeps the photo bright.',
               checks: [
                 ['Flower frozen', GOALS.frozen],
                 ['No shake', GOALS.steady],
@@ -647,16 +646,12 @@ export default {
             }
           }
         },
-        `<p><b>Focus with your body.</b> If autofocus hunts, set the distance by hand. Then lean forward very slowly and take a burst while the eye passes through the sharp zone.</p><ul><li>Come early. On a cool morning insects sit still until the sun has warmed them.</li><li>Move slowly, and keep your shadow off the flower.</li><li>Do not catch or chill an insect for a photo, and do not pick its flower.</li></ul>`
+        `<p><b>Focus with your body.</b> If autofocus goes back and forth and finds nothing, set the distance by hand. Then lean forward very slowly and take a burst while the eye passes through the sharp zone.</p><ul><li>Come early. On a cool morning insects sit still until the sun has warmed them.</li><li>Move slowly, and keep your shadow off the flower.</li><li>Do not catch or chill an insect for a photo, and do not pick its flower.</li></ul>`
       ],
       quiz: [
         [
           'A lens goes to 1:1. What does that mean?',
-          [
-            'Its picture is as high as it is wide',
-            'A small thing lands on the sensor in its real size',
-            'It focuses down to exactly one metre'
-          ],
+          ['Its picture is as high as it is wide', 'A thing is life size on the sensor', 'It focuses down to exactly one metre'],
           1,
           'A butterfly of 18 mm is then 18 mm long on a sensor that is 23 mm wide.'
         ],
@@ -828,7 +823,7 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>f/3.5 for 20 seconds needs ISO 20000 here, and the hill is full of <b>noise</b>. Open the aperture and take the ISO down.</p>',
+          text: '<p>f/3.5 for 20 seconds needs ISO 20000 here, and the hill is full of noise. Open the aperture and take the ISO down.</p>',
           o: {
             scene: 'stars',
             dials: ['A', 'S'],
