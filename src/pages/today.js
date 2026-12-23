@@ -24,7 +24,8 @@ const HERO_SETTINGS = {
   window: { mode: 'A', N: 5, ec: 4 },
   pet: { mode: 'S', T: 24, af: 'C', lens: 'zoom28', f: 70 },
   lookout: { mode: 'A', N: 9, lens: 'zoom28', f: 200 },
-  lounge: { mode: 'A', N: 15, auto: false, lens: 's1018', f: 10, tripod: true }
+  lounge: { mode: 'A', N: 15, auto: false, lens: 's1018', f: 10, tripod: true },
+  market: { mode: 'A', N: 3, f: 35, af: 'C', ec: 2 }
 };
 export function todayPage() {
   const n = nextLesson();

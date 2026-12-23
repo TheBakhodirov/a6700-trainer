@@ -66,22 +66,24 @@ export function reviewPhoto(c) {
   add(
     'Focus',
     df < 3 ? 1 : df < 8 ? 0.5 : 0,
-    df < 3 ? `Sharp on ${S}.` : `Focus missed ${S}.`,
-    df < 3
-      ? ''
-      : f.close
-        ? `This lens cannot focus nearer than ${nearLimit(c) < 1 ? Math.round(nearLimit(c) * 100) + ' cm' : nearLimit(c).toFixed(1) + ' m'}. Step back, or use one that can.`
-        : f.manual
-          ? `The ring is set too ${f.q > b.qs ? 'near. Turn it to a longer' : 'far. Turn it to a shorter'} distance. Peaking outlines what is sharp.`
-          : f.moved && main
-            ? `AF-S locked, then ${who} moved. Use AF-C for anything that moves.`
-            : c.area === 'wide' && !c.eye
-              ? `The camera guessed. ${main ? 'Turn on subject recognition, or place a Spot yourself.' : `Place a Spot on ${S}.`}`
-              : c.area === 'wide' && !main
-                ? `Recognition chose ${s.subj.n}. Place a Spot on ${S}.`
-                : `Put the focus point on ${S}.`
+    b.gone ? `${Who} is not in the photo.` : df < 3 ? `Sharp on ${S}.` : `Focus missed ${S}.`,
+    b.gone
+      ? `Wait until ${who} is in the frame, then press.`
+      : df < 3
+        ? ''
+        : f.close
+          ? `This lens cannot focus nearer than ${nearLimit(c) < 1 ? Math.round(nearLimit(c) * 100) + ' cm' : nearLimit(c).toFixed(1) + ' m'}. Step back, or use one that can.`
+          : f.manual
+            ? `The ring is set too ${f.q > b.qs ? 'near. Turn it to a longer' : 'far. Turn it to a shorter'} distance. Peaking outlines what is sharp.`
+            : f.moved && main
+              ? `AF-S locked, then ${who} moved. Use AF-C for anything that moves.`
+              : c.area === 'wide' && !c.eye
+                ? `The camera guessed. ${main ? 'Turn on subject recognition, or place a Spot yourself.' : `Place a Spot on ${S}.`}`
+                : c.area === 'wide' && !main
+                  ? `Recognition chose ${s.subj.n}. Place a Spot on ${S}.`
+                  : `Put the focus point on ${S}.`
   );
-  if (s.move) {
+  if (s.move && main && !b.gone) {
     const m = b.motion * 1080;
     const t = SHUTTERS.find(x => (m / r.Tv) * x.v < 5) || SHUTTERS[SHUTTERS.length - 1];
     add(
@@ -148,7 +150,7 @@ export function lookAt(c, goal) {
     s,
     rev: reviewPhoto(c),
     sub,
-    at: k => Math.abs(s.zmin / named(k).z - b.fo.q) * b.k * 1080,
+    at: k => (b.gone && !(s.subs || {})[k] ? 1 : Math.abs(s.zmin / named(k).z - b.fo.q) * b.k) * 1080,
     seen: k => pictureToView(c, named(k).x, named(k).y).every(p => p > 0.03 && p < 0.97)
   };
 }

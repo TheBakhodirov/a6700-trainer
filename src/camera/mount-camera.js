@@ -1192,6 +1192,7 @@ export function mountCamera(host, o) {
               pose: 0,
               mx: 0,
               my: 0,
+              ms: 1,
               lt: 0,
               ct: 0
             },

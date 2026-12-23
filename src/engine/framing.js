@@ -55,7 +55,7 @@ export function tileFor(l, k, p) {
   return b;
 }
 export function layerAt(id, x, y, pose, m) {
-  // the nearest layer at this point: its name and inverse distance
+  // the nearest layer at this point: its name and inverse distance. m: how the mover moved, [mx, my, ms]
   const L = loadedScenes[id];
   if (!L) {
     return null;
@@ -63,12 +63,14 @@ export function layerAt(id, x, y, pose, m) {
   for (let i = L.layers.length - 1; i >= 0; i--) {
     const l = L.layers[i];
     const P = tilesOfPose(l, pose);
-    const [dx, dy] = m && l.n === SCENES[id].mover ? m : [0, 0];
+    const [dx, dy, size = 1] = m && l.n === SCENES[id].mover ? m : [0, 0];
+    const x0 = 0.5 + (x - 0.5 - dx) / size;
+    const y0 = 0.5 + (y - 0.5 - dy) / size;
     let g = null;
     let o = 0;
     for (const t of P) {
-      const u = (x - dx - t.k[0]) * t.k[2] + 0.5;
-      const v = (y - dy - t.k[1]) * t.k[2] + 0.5;
+      const u = (x0 - t.k[0]) * t.k[2] + 0.5;
+      const v = (y0 - t.k[1]) * t.k[2] + 0.5;
       if (u < 0 || u > 1 || v < 0 || v > 1) {
         continue;
       }
@@ -78,7 +80,7 @@ export function layerAt(id, x, y, pose, m) {
       }
     }
     if (g && (i === 0 || g.a[o] > 120)) {
-      return { n: l.n, q: Math.max(g.lo + (g.q[o] / 255) * (g.hi - g.lo), 0.0008) };
+      return { n: l.n, q: Math.max((g.lo + (g.q[o] / 255) * (g.hi - g.lo)) * size, 0.0008) };
     }
   }
   return null;
@@ -97,5 +99,10 @@ export const mainSubject = c => {
   const s = SCENES[c.scene];
   const p = s.poses && s.poses[(c.pose || 0) % s.poses.length];
   const u = p ? p._ || (p._ = Object.assign({}, s.subj, p)) : s.subj;
-  return c.mx || c.my ? Object.assign({}, u, { x: u.x + c.mx, y: u.y + c.my }) : u;
+  const size = c.ms || 1;
+  return c.mx || c.my || size !== 1
+    ? Object.assign({}, u, { x: 0.5 + (u.x - 0.5) * size + c.mx, y: 0.5 + (u.y - 0.5) * size + c.my, z: u.z / size })
+    : u;
 };
+/* Is this thing inside the frame? */
+export const inFrame = (c, u) => pictureToView(c, u.x, u.y).every(p => p > 0 && p < 1);

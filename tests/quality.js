@@ -27,7 +27,9 @@ const HINT = {
   b23: { f: 50, N: 18 },
   b24: { f: 350, T: 27 },
   b25: { f: 10, N: 18, auto: false, S: 0, tripod: true },
-  b26: { wb: 0, N: 3 }
+  b26: { wb: 0, N: 3 },
+  b30: { mode: 'M', auto: true, T: 24, N: 18, f: 35, af: 'C' },
+  b31: { f: 16, mode: 'S', T: -9, tripod: true, nd: 6 }
 };
 go({ n: 'quality' }, async p => {
   await p.waitForTimeout(800);

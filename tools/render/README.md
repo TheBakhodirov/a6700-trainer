@@ -14,6 +14,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `depth.py` | estimates distances in a panorama view |
 | `scenes.py` | one function for each scene: what stands where, and which tiles are rendered |
 | `husky.py` | takes the husky off the disc he was scanned on |
+| `kana.py` | takes one moment out of the walk of the woman in the market, with her head turned if you like |
 | `pictures.py` | reads renders, applies the tone curve, writes WebP |
 | `pack.py` | joins a scene's renders into one pack |
 | `pack_sets.py` | the small sets: portrait walk, lamp, times of day, gull, framing game |
@@ -63,6 +64,8 @@ What cost time to find out:
 - Many scans are "unlit": light passes through them and they throw no shadow. `husky.py` shows the cure.
 - `husky.py` leaves the scan's own light on the side that the camera sees. That is right in a room, and wrong outdoors: `lit=True` gives him real fur that takes the light of the place.
 - Estimated distances are only relative. `back()` in `scenes.py` sets them to metres with the height of the camera above the ground. When the ground is level up to the horizon, name a strip of it as `lane`: then the far distances are right too, not only the near ones.
+- A long street needs more than that: with `rows`, every row of the picture gets the distance of the ground in it, and houses at its far end stay 80 m away.
 - The camera of a panorama stood at about 1.6 m, but a smaller height in `back()` and `onplane()` works as well: everything becomes nearer by the same factor, and nobody can see that. This is how the camera comes down to the eyes of a dog.
 - To let something sink into snow, sand or grass, put it a little below an uneven shadow catcher (`drift()`).
-- When a scene has a pose that looks at the camera, it is the last of three. "Wait for the look" in the photo of the day counts on that.
+- When a scene has a pose that looks at the camera, it is the third. "Wait for the look" in the photo of the day counts on that.
+- Someone who walks needs about eight poses for two steps, each at its true place on the ground. The trainer repeats them further on: `c.ms` in `living-scenes.js` makes her larger as she comes nearer. Set the frames per second before you load an animation, or its frames move.

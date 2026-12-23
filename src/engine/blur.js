@@ -3,6 +3,7 @@
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { blurScale, focusOf, subjectOf } from './focus.js';
+import { inFrame, mainSubject } from './framing.js';
 import { lensOf, starRaysOf } from './lenses.js';
 import { clamp } from './scales.js';
 
@@ -18,16 +19,20 @@ const stabilizerOf = c => {
 export function blursOf(c, r) {
   const s = SCENES[c.scene];
   const fo = focusOf(c);
-  const qs = s.zmin / subjectOf(c).z;
+  const sub = subjectOf(c);
+  const qs = s.zmin / sub.z;
   const k = blurScale(c, r, fo.q);
-  const mv = s.move ? (s.move * r.Tv * c.f) / (s.subj.z * 23.3) : 0;
+  const me = mainSubject(c);
+  const gone = !!s.mover && sub.n === me.n && !inFrame(c, me); // who walks or flies can leave the frame
+  const mv = s.move && !me.still ? (s.move * r.Tv * c.f) / (me.z * 23.3) : 0;
   const shake = c.tripod ? 0 : (HAND_SHAKE * r.Tv * c.f * 1.5) / Math.pow(2, c.stab ? stabilizerOf(c) : 0);
   return {
     fo,
     qs,
     k,
     Nv: r.Nv,
-    defocus: Math.abs(qs - fo.q) * k,
+    gone,
+    defocus: gone ? 1 : Math.abs(qs - fo.q) * k,
     bg: fo.q * k * 0.92,
     star: clamp((r.N - 18) / 6, 0, 1),
     rays: starRaysOf(lensOf(c).blades),

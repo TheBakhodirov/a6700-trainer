@@ -1,5 +1,7 @@
 /* Scenes that move while you look: clouds, a glance, a passing car. */
 
+import { Sim } from '../engine/index.js';
+
 /* Each entry makes a fresh function for one visit: (c, seconds) => 0 nothing changed, 2 draw again. */
 const cloudy = (t, a, sp) =>
   -Math.round(a * Math.max(0, Math.min(1, (Math.sin(t * sp) + 0.55 * Math.sin(t * sp * 2.3 + 1) - 0.15) * 1.15)));
@@ -24,6 +26,40 @@ const glance = (hold, away) => {
     return 2;
   };
 };
+/* Kana walks down the street in steps of 20 cm: eight pictures that begin again. After them she has come one stride nearer.
+   At the third picture (2) she stands and looks at us. Then she walks on, out of the frame, and a little later she comes again. */
+const WALK = [3, 4, 5, 6, 7, 8, 0, 1];
+const STRIDE = [0.282, 1.6]; // in m: to the right, and nearer
+const FAR = -6; // strides before she looks
+const GONE = 2; // strides after it
+const walking = () => {
+  let at = 0;
+  let step = 0;
+  let stride = -2; // the first time she is almost there
+  return (c, t) => {
+    if (t < at) {
+      return 0;
+    }
+    const s = Sim.scenes[c.scene];
+    const looks = step === WALK.length && stride === 0;
+    if (step === WALK.length && !looks) {
+      step = 0;
+      stride = stride < GONE ? stride + 1 : FAR;
+    }
+    c.pose = looks ? 2 : WALK[step];
+    const z = s.poses[c.pose].z;
+    c.ms = z / (z - stride * STRIDE[1]);
+    c.mx = ((s.f0 / 23.3) * stride * STRIDE[0] * c.ms) / z;
+    at = t + (looks ? 2 + Math.random() : 0.15);
+    if (looks) {
+      step = 0;
+      stride = 1;
+    } else {
+      step++;
+    }
+    return 2;
+  };
+};
 const MOVES = {
   portrait: () => {
     const g = glance(2.2, 6.5);
@@ -38,6 +74,7 @@ const MOVES = {
     };
   },
   pet: () => glance(1.8, 5.5),
+  market: walking,
   snow: () => glance(2.4, 6),
   fox: () => {
     let n = 0;

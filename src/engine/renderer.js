@@ -507,10 +507,16 @@ export function drawPhoto(out, c, o) {
     W = [(1 - m) * (1 - l), m * (1 - l), l];
   }
   L.layers.forEach((L0, i) => {
-    const kk = (c.mx || c.my) && L0.n === s.mover ? { z: k.z, cx: k.cx - c.mx, cy: k.cy - c.my } : k;
+    const moves = L0.n === s.mover;
+    const size = (moves && c.ms) || 1; // it came nearer: larger in the picture, and all its distances shorter
+    const kk =
+      moves && (c.mx || c.my || size !== 1)
+        ? { z: k.z * size, cx: 0.5 + (k.cx - 0.5 - c.mx) / size, cy: 0.5 + (k.cy - 0.5 - c.my) / size }
+        : k;
     const l = tileFor(L0, kk, c.pose);
-    const K = [0.5 + (kk.cx - l.k[0]) * l.k[2], 0.5 + (kk.cy - l.k[1]) * l.k[2], k.z / l.k[2]];
-    const span = l.hi - l.lo;
+    const K = [0.5 + (kk.cx - l.k[0]) * l.k[2], 0.5 + (kk.cy - l.k[1]) * l.k[2], kk.z / l.k[2]];
+    const lo = l.lo * size;
+    const span = (l.hi - l.lo) * size;
     gl.disable(gl.BLEND);
     gl.useProgram(programs.L.p);
     gl.bindFramebuffer(gl.FRAMEBUFFER, M.f);
@@ -532,15 +538,15 @@ export function drawPhoto(out, c, o) {
     gl.uniform3fv(u.W, i ? [1, 0, 0] : W);
     gl.uniform4f(u.K, K[0], K[1], K[2], 0);
     gl.uniform1f(u.A, i ? 1 : 0);
-    const mv = L0.n === s.mover ? b.motion : -b.bgMotion;
+    const mv = moves ? b.motion : -b.bgMotion;
     const px = Math.abs(mv) * w;
-    gl.uniform2f(u.V, mv, L0.n === s.mover ? mv * 0.03 : 0);
+    gl.uniform2f(u.V, mv, moves ? mv * 0.03 : 0);
     gl.uniform1i(u.n, px < 0.8 ? 1 : clamp(Math.ceil(px / (hi ? 1.6 : 4)), 4, hi ? 110 : 30));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, M.t);
     gl.generateMipmap(gl.TEXTURE_2D);
-    const rm = Math.min(big, Math.max(Math.abs(L0.lo - qf), Math.abs(L0.hi - qf)) * ck);
+    const rm = Math.min(big, Math.max(Math.abs(L0.lo * size - qf), Math.abs(L0.hi * size - qf)) * ck);
     gl.useProgram(programs.D.p);
     gl.bindFramebuffer(gl.FRAMEBUFFER, A.f);
     const v = programs.D.u;
@@ -548,7 +554,7 @@ export function drawPhoto(out, c, o) {
     bind(1, l.d, v.D);
     gl.uniform4f(v.K, K[0], K[1], K[2], 0);
     gl.uniform2f(v.R, w, h);
-    gl.uniform1f(v.qf, (qf - l.lo) / span);
+    gl.uniform1f(v.qf, (qf - lo) / span);
     gl.uniform1f(v.ck, ck * span);
     gl.uniform1f(v.rm, rm);
     gl.uniform1i(v.n, ns);

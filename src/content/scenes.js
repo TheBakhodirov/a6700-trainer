@@ -3,7 +3,7 @@
 /* The places you can photograph. Pictures: src/assets/scenes/<id>/.
    ev: how bright the light is. f0, fmax: shortest and longest focal length that the picture allows, in mm. zmin: distance of the nearest thing, in m.
    k: sharpness of the picture itself (pixels across). bias: how far the meter is fooled, in third-stops. subj: the main subject; x and y are places in the full picture, z is the distance in m. subs: other things to focus on.
-   trap: where Wide area looks when recognition is off. move: how fast the subject moves. */
+   trap: where Wide area looks when recognition is off. move: how fast the subject moves, in m/s, and mover: the layer it is in. poses: where the subject is in each pose, still: here it stands. */
 /* wbm (optional): how each white balance setting looks under this scene's light, {setting: strength}. In lamp light Daylight looks warm and Tungsten neutral. */
 export const SCENES = {
   cafe: {
@@ -159,6 +159,30 @@ export const SCENES = {
     },
     who: 'Tibu',
     moment: [2, 'You pressed just as Tibu looked at you.']
+  },
+  /* Kana walks towards us. Her nine poses are eight moments of one walk and, third, the one in which she stands and looks at us.
+     White houses stand at the far end, so the meter makes her 2/3 of a stop too dark. */
+  market: {
+    name: 'Market street',
+    lamps: 0,
+    tag: 'People in the street',
+    ev: 10,
+    f0: 16,
+    fmax: 85,
+    zmin: 2.1,
+    k: 5000,
+    bias: 2,
+    subj: { n: 'Kana’s eye', of: 'eye', short: 'Kana', x: 0.6614, y: 0.424, z: 5.25 },
+    poses: [{}, {}, { still: 1 }, {}, {}, {}, {}, {}, {}],
+    trap: { x: 0.2, y: 0.72, z: 2.6 },
+    subs: {
+      chair: { n: 'the chair', x: 0.2, y: 0.72, z: 2.6, r: 0.07 },
+      column: { n: 'the column', x: 0.755, y: 0.55, z: 9.8, r: 0.05 }
+    },
+    move: 1.3,
+    mover: 'kana',
+    who: 'Kana',
+    moment: [2, 'You pressed just as Kana looked at you.']
   },
   /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by c.mag, not by the focal length. */
   lookout: {

@@ -3,6 +3,9 @@
 import { owlPart } from '../../lens-lab/describe.js';
 import { GOALS } from '../goals.js';
 
+/* Is something at this distance, in m, truly sharp? */
+const sharpAt = m => x => Math.abs(x.s.zmin / m - x.b.fo.q) * x.b.k * 1080 < 1;
+
 export default {
   title: 'Real situations',
   about: 'Complete recipes, each with a camera to try them on.',
@@ -15,12 +18,12 @@ export default {
         `<p><b>Recipe:</b> A mode, f/1.8 to f/2.8, 50 mm or longer, AF-C with recognition set to Human, minimum shutter 1/125.</p><ol><li>Find soft light first: open shade or a window.</li><li>Move the person away from the background.</li><li>Shoot at eye level and focus on the nearest eye.</li><li>Talk. The frame after the smile is often the best one.</li></ol>`,
         {
           w: 'cam',
-          text: '<p>Full controls. Make a portrait you would send to someone.</p>',
+          text: '<p>Full controls. Kana has stopped for you, five metres away. Make a portrait you would send her.</p>',
           o: {
-            scene: 'portrait',
+            scene: 'market',
             groups: true,
             dials: ['A', 'T', 'S', 'EC'],
-            cam: { subj: 'ella', mode: 'P', N: 15 },
+            cam: { subj: 'kana', mode: 'P', N: 15, pose: 2 },
             goal: {
               text: 'Flattering portrait: longer lens, soft background, sharp eye, bright face.',
               checks: [
@@ -34,10 +37,10 @@ export default {
                 !GOALS.steady(x)
                   ? 'Too slow to hold by hand. Use 1/125 or faster.'
                   : Math.abs(x.r.off) > 1
-                    ? 'The bright park still fools the meter. Add a little compensation.'
+                    ? 'The white houses behind her fool the meter. Add a little compensation.'
                     : x.at('eye') >= 3
-                      ? 'Focus went somewhere else. Tap Ella’s eye, or go back to Wide with recognition on.'
-                      : 'Check the lens tab for focal length, then open the aperture.'
+                      ? 'Focus went somewhere else. Tap Kana’s eye, or go back to Wide with recognition on.'
+                      : 'Open the aperture. If the street is still clear, use a longer lens: 85 mm, under Lens and support.'
             }
           }
         }
@@ -58,6 +61,108 @@ export default {
       ],
       onCamera: 'Save this as memory 1 on the mode dial.',
       onPhone: 'Take a window-light portrait at 2× or 3×, not 1×.'
+    },
+    {
+      id: 'street',
+      title: 'People in the street',
+      minutes: 5,
+      cards: [
+        `<p><b>Recipe:</b> A mode at f/8, Auto ISO with a minimum shutter of 1/250, 24 to 35 mm, AF-C with recognition set to Human.</p><p>In the street, the moment is over before you have turned a dial. So work in this order: first the settings, then a good place, then wait until someone walks into it.</p>`,
+        {
+          w: 'cam',
+          text: '<p>Kana is on her way. Get ready for her: aperture and shutter are yours, and Auto ISO takes care of the light.</p>',
+          o: {
+            scene: 'market',
+            dials: ['A', 'T'],
+            modes: false,
+            cam: { subj: 'kana', mode: 'M', auto: true, N: 3, T: 12, f: 35, af: 'C' },
+            goal: {
+              text: 'Kana in mid-step, and the street behind her sharp too.',
+              checks: [
+                ['Step frozen', GOALS.frozen],
+                ['Far end of the street sharp', x => x.b.bg * 1080 < 2],
+                ['ISO 3200 or lower', x => x.r.S <= 15]
+              ],
+              fail: x =>
+                !GOALS.frozen(x)
+                  ? 'Her step is smeared. Choose 1/250.'
+                  : x.b.bg * 1080 >= 2
+                    ? 'Only Kana is sharp. Close the aperture to about f/8.'
+                    : 'More than a step needs. Stay near f/8 and 1/250, and the ISO goes down.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>You can even do without autofocus. Set a distance by hand, close the aperture, and press when someone is inside the part that is sharp. This is <b>zone focus</b>. The camera has nothing to look for, so it never looks in the wrong place.</p>',
+          o: {
+            scene: 'market',
+            dials: ['MF', 'A'],
+            modes: false,
+            cam: { subj: 'kana', mode: 'A', N: 6, f: 35, af: 'M', mf: 0.35, minT: 24 },
+            goal: {
+              text: 'Everything sharp between 3 and 10 m. Kana may step anywhere in it.',
+              checks: [
+                ['Sharp at 3 m', sharpAt(3)],
+                ['Sharp at 10 m', sharpAt(10)]
+              ],
+              fail: x => {
+                const m = x.s.zmin / x.b.fo.q;
+                return m > 6
+                  ? 'The focus is too far away. Turn the ring to about 5 m.'
+                  : m < 4
+                    ? 'The focus is too near. Turn the ring to about 5 m.'
+                    : 'The distance is good. Now close the aperture until the zone is deep enough.';
+              }
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>Now let her blur on purpose. A slow shutter shows that she walks, and the still street shows how fast.</p>',
+          o: {
+            scene: 'market',
+            dials: ['T'],
+            modes: false,
+            cam: { subj: 'kana', mode: 'S', T: 24, f: 35, af: 'C' },
+            goal: {
+              text: 'Kana a soft blur, the street sharp.',
+              checks: [
+                ['Kana clearly blurred', x => x.b.motion * 1080 > 12],
+                ['No shake', GOALS.steady]
+              ],
+              fail: x =>
+                GOALS.steady(x)
+                  ? 'She is still almost frozen. Turn to 1/30 or slower.'
+                  : 'Too slow to hold by hand, so the street blurs as well. Stay between 1/30 and 1/8.'
+            }
+          }
+        },
+        `<p><b>The person comes before the photo.</b></p><ul><li>Do not hide. Smile, and show the photo to anyone who asks.</li><li>A shake of the head means no. If someone wants a photo deleted, delete it.</li><li>Ask the parents before you photograph children.</li><li>What you may take, and what you may publish, differs from country to country. Look it up before you travel.</li></ul>`
+      ],
+      quiz: [
+        [
+          'Why f/8 in the street, and not f/1.8?',
+          ['People look at you less often', 'A small focus error does not show', 'It lets in light for a fast shutter'],
+          1,
+          'At f/8 and 35 mm, everything between about 3 and 10 m is sharp.'
+        ],
+        [
+          'Your focus is set to 5 m by hand. When do you press?',
+          ['When the focus box turns green', 'When the person is about 5 m away', 'When the person has walked past you'],
+          1,
+          'The camera no longer focuses, so the distance decides. At f/8, a step more or less does not matter.'
+        ],
+        [
+          'Someone sees your camera and shakes their head. You…',
+          ['Lower the camera and nod', 'Step back and use a longer lens', 'Take one quick photo and walk on'],
+          0,
+          'That was a no. The next moment comes soon.'
+        ]
+      ],
+      onCamera:
+        'MENU → Exposure/Color → Exposure → ISO AUTO Min. SS → 1/250. Save it with A mode, f/8 and AF-C as memory 2 on the mode dial.',
+      onPhone: 'Find a wall in good light and stand still. Frame it first, then wait until someone walks into the frame.'
     },
     {
       id: 'action',

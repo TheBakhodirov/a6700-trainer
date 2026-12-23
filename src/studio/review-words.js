@@ -63,6 +63,12 @@ const NEXT_TRIES = {
     'Use AF-C and 1/250, because Tibu never sits still for long.',
     'Zoom in until only the face is left.',
     'Tap the ball and make it the main subject.'
+  ],
+  market: [
+    'Wait until Kana looks at you, then press.',
+    'Go from 1/250 to 1/15 and let her blur through a sharp street.',
+    'Zoom to 85 mm at f/1.4 and wait until she walks into the frame.',
+    'Stay at 16 mm and let her be small. The street is a photo too.'
   ]
 };
 const nextTryAt = {};

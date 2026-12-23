@@ -28,8 +28,11 @@ P = {
     'close': dict(l=['table', 'watch'], mid=0.17),
     # snow is about three times as bright as what a meter makes of it (0.20), which is the bias in scenes.js. wb: the blue of the shade, taken back by about two thirds
     'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=90),
+    # white houses stand behind her, so a meter makes her 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
+    'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0),
 }
 GRADE = {
+    'market': {n: (1.12, 1.1, (1.05, 1, 0.94)) for n in ['kana'] + ['kana' + x for x in 'bcdefghi']},
     'pet': {'dog': (1.18, 1.05, (1, 1, 1))},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
     'lookout': {
@@ -115,6 +118,10 @@ def pack(name):
         else mid / np.exp(np.mean(np.log(np.clip(lum(comp), 1e-4, None))))
     )
     g = float(g) * float(os.environ.get('GAIN', '1'))
+    if p.get('roof'):  # light above this comes down softly, as a camera does with its brightest parts
+        for k, (c, a, z, t, b) in enumerate(T[flat[0]]):
+            L = np.maximum(lum(c) * g / p['roof'], 1e-6)
+            T[flat[0]][k] = (c * (np.where(L > 1, 1 + np.log(np.maximum(L, 1)) * 0.55, L) / L)[..., None].astype('f4'), a, z, t, b)
     near = []
     for l in first:
         c, a, z, t, b = T[l][0]
