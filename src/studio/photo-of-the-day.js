@@ -86,11 +86,12 @@ export const DAILY_PLAN = {
   pet: 'third-hand close-hand airy-hand melt-man warm-hand close-fast third-clean melt-hand',
   lookout: 'dark-hand third-hand deep-clean warm-man',
   lounge: 'warm-night melt-hand third-hand deep-clean dark-man',
-  snow: 'third-hand look-man deep-clean warm-hand melt-clean'
+  snow: 'third-hand look-man deep-clean warm-hand melt-clean',
+  harbour: 'glass-wide stars-clean dark-hand third-man close-clean'
 };
 /* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.
    That is why a new scene gets its first day here, a little after the day it goes online. Every day before that keeps the photo it always had. */
-export const DAILY_FROM = { lookout: '2027-01-01', lounge: '2027-01-01', snow: '2027-01-01' };
+export const DAILY_FROM = { lookout: '2027-01-01', lounge: '2027-01-01', snow: '2027-01-01', harbour: '2027-01-01' };
 export const dailyList = day => {
   const L = Object.entries(DAILY_PLAN)
     .filter(([s]) => !(DAILY_FROM[s] > day))

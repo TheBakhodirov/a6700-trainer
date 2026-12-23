@@ -61,10 +61,14 @@ export default {
     {
       id: 'thirds',
       title: 'Arrange the frame',
-      minutes: 5,
+      minutes: 6,
       cards: [
         `<p>Composition is deciding <b>where things sit</b>. Three habits cover most photos:</p><ul><li><b>Rule of thirds</b>: put the subject on a third line, not dead centre.</li><li><b>Lead room</b>: leave space in the direction the subject looks or moves.</li><li><b>Level horizon</b>: and not through the middle, unless the reflection is the point.</li></ul>`,
         { w: 'frame', text: '<p>Drag the frame around the bay. Use the slider to zoom.</p>' },
+        {
+          w: 'upright',
+          text: '<p>Buildings lean as soon as you tilt the camera up. Get the whole church into the frame, with upright walls.</p>'
+        },
         `${tip('Then break them', 'Centre works for symmetry, for power and for simple shapes. The rule is only a cure for putting everything in the middle without thinking.')}`
       ],
       quiz: [
@@ -79,6 +83,12 @@ export default {
           ['With symmetry', 'Only in square photos', 'Never, it is always a mistake'],
           0,
           'Symmetry and direct portraits suit the centre.'
+        ],
+        [
+          'A tower leans backwards in your photo. What happened?',
+          ['The lens was zoomed in too far', 'The camera was tilted up', 'The focus was on the doorway'],
+          1,
+          'Held level, the camera keeps walls upright. To get the top in, step back or zoom out, and crop later.'
         ]
       ],
       onCamera: 'MENU → Shooting → Shooting Display → Grid Line Display. The level is one of the DISP screens.',

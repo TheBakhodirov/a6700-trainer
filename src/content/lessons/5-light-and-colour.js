@@ -1,5 +1,6 @@
 /* Unit 5: Light and colour. How to write a lesson: docs/ADDING-CONTENT.md */
 
+import { GOALS } from '../goals.js';
 import { tip } from '../tip.js';
 
 export default {
@@ -61,10 +62,40 @@ export default {
     {
       id: 'time',
       title: 'Time of day',
-      minutes: 3,
+      minutes: 4,
       cards: [
         { w: 'time', text: '<p>The same bay from midday to dusk. Drag through the day.</p>' },
-        `<ul><li><b>Midday</b>: high, hard, neutral. Good for strong shapes and shade portraits.</li><li><b>Golden hour</b>: roughly the hour after sunrise and before sunset. Low, warm and directional.</li><li><b>Blue hour</b>: 20 to 40 minutes after sunset. The sky and city lights balance, so bring a tripod.</li></ul>${tip('Plan it', 'Search “golden hour” and your town for today’s times. Near the equator it is short, and in northern summers it can last for hours.')}`
+        `<ul><li><b>Midday</b>: high, hard, neutral. Good for strong shapes and shade portraits.</li><li><b>Golden hour</b>: roughly the hour after sunrise and before sunset. Low, warm and directional.</li><li><b>Blue hour</b>: 20 to 40 minutes after sunset. The sky and city lights balance, so bring a tripod.</li></ul>${tip('Plan it', 'Search “golden hour” and your town for today’s times. Near the equator it is short, and in northern summers it can last for hours.')}`,
+        {
+          w: 'cam',
+          text: '<p>Blue hour. The sky is now about as bright as the lamps. Take one photo by hand, then one from the tripod, and compare the water.</p>',
+          o: {
+            scene: 'harbour',
+            groups: true,
+            dials: ['A', 'T', 'S', 'EC'],
+            cam: { subj: 'tower', mode: 'A', N: 9 },
+            goal: {
+              text: 'A clean photo with a deep blue sky, in which the water lies still.',
+              checks: [
+                ['2 seconds or longer', x => x.r.Tv >= 1.9],
+                ['ISO 100', x => x.r.S === 0],
+                ['No shake', GOALS.steady],
+                ['Tower sharp', GOALS.at('tower')],
+                ['Sky deep blue', x => x.r.off <= 0 && x.r.off >= -3]
+              ],
+              fail: x =>
+                !GOALS.steady(x)
+                  ? 'Nobody can hold that still. Use the tripod.'
+                  : x.r.S
+                    ? 'With the tripod you have time. Set ISO to 100.'
+                    : x.r.Tv < 1.9
+                      ? 'The ripples are still there. f/8 makes the exposure longer.'
+                      : x.r.off > 0
+                        ? 'The camera makes day out of evening. Dial compensation to about −0.7.'
+                        : 'Check the brightness and the focus.'
+            }
+          }
+        }
       ],
       quiz: [
         [

@@ -29,7 +29,9 @@ const HINT = {
   b25: { f: 10, N: 18, auto: false, S: 0, tripod: true },
   b26: { wb: 0, N: 3 },
   b28: { ec: 5 },
-  b29: { wb: 2, f: 85, N: 6, ec: 5 }
+  b29: { wb: 2, f: 85, N: 6, ec: 5 },
+  b34: { f: 16, N: 18, auto: false, S: 0, ec: -2, tripod: true },
+  b35: { f: 16, N: 21, auto: false, S: 0, tripod: true }
 };
 go({ n: 'quality' }, async p => {
   await p.waitForTimeout(800);
