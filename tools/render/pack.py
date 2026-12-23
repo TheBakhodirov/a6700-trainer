@@ -34,6 +34,8 @@ P = {
     'bike': dict(l=['bg', 'shadow', 'wheels', 'cyclist'], mid=0.20, wb=(1.02, 1.02, 0.95), dark={'shadow': 2.2}, q=86, close=88),
     # wide: the panorama has 24k, so one large picture serves for every place that no close tile covers
     'harbour': dict(l=['bg', ['water', 'waterb'], 'rail'], mid=0.12, wide={'bg': 3240, 'water': 2700}, grain=1.1, detail=88),
+    # the meadow is never sharp, so a small picture is enough
+    'bloom': dict(l=['bg', 'behind', 'flower', ['fly', 'flyb', 'flyc'], 'near'], mid=0.20, wide={'bg': 960, 'near': 810}, q=80, close=84),
 }
 GRADE = {
     'pet': {'dog': (1.18, 1.05, (1, 1, 1))},
