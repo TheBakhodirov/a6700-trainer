@@ -66,7 +66,7 @@ export function reviewPhoto(c) {
   const inside = (x, y) => pictureToView(c, x, y).every(p => p > 0 && p < 1);
   const gone = s.passes && !inside(me.x, me.y) && !inside(s.whole.x + (c.mx || 0), s.whole.y); // not there yet, or already past
   if (gone && main) {
-    add('Timing', 0, `${Who} is not in the photo.`, `Press while ${who} is in the frame, or turn on panning: then the frame goes along.`);
+    add('Timing', 0, `${Who} is not in the photo.`, `Press while ${who} is in the frame${c.pan ? '' : ', or pan along'}.`);
   } else {
     add(
       'Focus',

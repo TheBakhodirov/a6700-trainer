@@ -97,7 +97,7 @@ export default {
             scene: 'bike',
             groups: true,
             dials: ['A', 'T', 'S', 'EC'],
-            cam: { mode: 'A', N: 21, auto: false, S: 0, af: 'S', eye: false, area: 'wide', f: 85 },
+            cam: { mode: 'A', N: 21, auto: false, S: 0, af: 'S', eye: false, area: 'wide', f: 85, cx: 0.35, cy: 0.54 },
             goal: {
               text: 'A keeper of the cyclist.',
               checks: [
@@ -396,19 +396,19 @@ export default {
             dials: ['T'],
             modes: false,
             toggles: ['pan'],
-            cam: { mode: 'S', T: 30, af: 'C', f: 50 },
+            cam: { mode: 'S', T: 30, af: 'C', f: 35 },
             goal: {
               text: 'Sharp cyclist, streaked street.',
               checks: [
                 ['Following the cyclist', x => x.c.pan],
-                ['Strong streaks', x => x.b.bgMotion > 0.06],
+                ['Strong streaks', x => x.b.bgMotion > 0.055],
                 ['Cyclist still sharp', GOALS.frozen],
                 ['Correct brightness', GOALS.bright]
               ],
               fail: x =>
                 !x.c.pan
                   ? 'Turn panning on.'
-                  : x.b.bgMotion <= 0.06
+                  : x.b.bgMotion <= 0.055
                     ? 'Slower, so the background has time to streak.'
                     : !GOALS.frozen(x)
                       ? 'A little too slow. The cyclist is breaking up.'

@@ -368,10 +368,11 @@ export const BRIEFS = [
     d: 'A courier service wants speed on its poster: the whole bike, and the street behind it drawn into long lines.',
     cam: { mode: 'S', T: 30, af: 'C', f: 35 },
     k: [
-      ['35 mm or wider, for the whole bike', x => x.c.f <= 35],
+      ['35 mm or wider', x => x.c.f <= 35],
+      ['Whole bike in the photo', x => x.across('main') > 0.3 && x.across('main') < 0.85], // where his head must be so that both wheels fit at 35 mm
       ['Panning', x => x.c.pan],
       ['Long lines behind him', x => x.b.bgMotion > 0.08],
-      ['Cyclist sharp', x => x.seen('main') && GOALS.frozen(x) && GOALS.sharp(x)],
+      ['Cyclist sharp', x => GOALS.frozen(x) && GOALS.sharp(x)],
       CHECKS.steady,
       CHECKS.bright
     ],
