@@ -6,11 +6,11 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 
 ## Phase 1: use what is already here
 
-- [ ] Correct wrong lesson text and old names (Practice, Camera, Studio)
-- [ ] Complete the guide "A scene" in `ADDING-CONTENT.md`
+- [x] Correct wrong lesson text and old names (Practice, Camera, Studio)
+- [x] Complete the guide "A scene" in `ADDING-CONTENT.md`
 - [ ] Owl lookout: briefs, photo of the day, and a wildlife lesson
 - [ ] Evening room in the Studio: briefs and photo of the day (interiors)
-- [ ] Window, birthday and husky in the lessons on backlight, low light and action
+- [x] Window, birthday and husky in the lessons on backlight, low light and action
 
 ## Phase 2: people, sport and snow
 
