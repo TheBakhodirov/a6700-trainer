@@ -13,7 +13,7 @@ S = os.environ.get('TRAINER_RENDER', os.path.abspath('render-work'))
 RS = S + '/rs/'
 OUT = S + '/packs/'
 # id: layers (a list inside = poses of one layer), mid: brightness of the scene (log average) or (layer, median)
-# q: quality of the place (76), close: quality of the close tiles of the things in front (80)
+# q: quality of the place (76), close: quality of the close tiles of the things in front (80), far: of their first view (80)
 P = {
     'cafe': dict(l=['bg', 'table', 'flowers', 'camera', 'cup'], mid=0.10),
     'portrait': dict(l=['bg', 'table', ['dog', 'dogb', 'dogc']], mid=0.20),
@@ -30,10 +30,12 @@ P = {
     'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=90),
     # dark: a layer that holds only a shadow, and how much stronger it gets
     'bike': dict(l=['bg', 'shadow', 'wheels', 'cyclist'], mid=0.20, wb=(1.02, 1.02, 0.95), dark={'shadow': 2.2}, q=86, close=88),
+    'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {
     'pet': {'dog': (1.18, 1.05, (1, 1, 1))},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
+    'stars': {'bg': (1.7, 1.2, (0.95, 1, 1.07)), 'tree': (1, 1, (1.05, 1, 0.92))},
     'lookout': {
         'bg': (1.42, 1.22, (1.03, 1, 0.93)),
         'owl': (1.35, 1.15, (1.05, 1, 0.86)),
@@ -54,7 +56,7 @@ def tiles(name, l):
         if bg and os.path.exists(f + '.npz'):
             d = np.load(f + '.npz')
             c = d['c']
-            r.append((c, np.ones(c.shape[:2], 'f4'), 1 / d['q'], d['t'], 1))
+            r.append((c, d['a'] if 'a' in d else np.ones(c.shape[:2], 'f4'), 1 / d['q'], d['t'], 1))
         elif not bg and os.path.exists(f + '.exr'):
             c, a, z = load(f + '.exr')
             r.append((c, a, z, np.load(f + '_t.npy'), 0))
@@ -223,7 +225,7 @@ def pack(name):
                 e = np.clip(enc(cc) * 255 + 0.5, 0, 255).astype('u1')
                 im = Image.fromarray(e if solid else np.dstack([e, (a * 255 + 0.5).astype('u1')]))
                 im = im if sc == 1 else im.resize(sz, Image.LANCZOS)
-                cb = webp(im, p.get('q', 76) if solid else p.get('close', 80) if k else 80, **({} if solid else {'exact': True, 'alpha_quality': 92}))
+                cb = webp(im, p.get('q', 76) if solid else p.get('close', 80) if k else p.get('far', 80), **({} if solid else {'exact': True, 'alpha_quality': 92}))
                 dz = (max(2, sz[0] // 2), max(2, sz[1] // 2))
                 db = webp(
                     Image.fromarray((np.clip((q - lo) / (hi - lo), 0, 1) * 255 + 0.5).astype('u1'))

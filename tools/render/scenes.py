@@ -837,6 +837,54 @@ def bike():
             out('bike', 'cyclist', k, t, bike_ | rounds)
 
 
+def stars():
+    """the Milky Way over a rocky hill in Namaqualand. The sky is cut off along the horizon, because it turns while the land stands still"""
+    from skyline import calm_sky, cut, heal
+
+    view = ('rogland_clear_night', 18, 30, 10)
+    start(*view)
+    h = 0.8  # a low tripod: the panorama stood at about twice that, so everything comes nearer by half
+    if want('bg'):
+        back('stars', view[0], [(0.5, 0.5, 1)], h, (0.3, 0.955, 0.72, 0.995))
+        far = np.load(RS + 'stars/bg_0.npz')['q']
+        p = pano.load(view[0])
+        # two satellites and a meteor
+        lines = [(0.022, 0.5, 0.036, 0.537), (0.586, 0.7115, 0.6045, 0.7205), (0.549, 0.746, 0.5615, 0.734), (0.602, 0.7905, 0.6185, 0.7775)]
+        half = lambda x: cv2.resize(x, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+
+        def look(t, w=W * 2):  # twice as fine as the picture will be
+            return pano.view(p, CAM.B, CAM.f0, w, w * 2 // 3, rect(t), ss=2 if t[2] > 5 else 1)
+
+        def land(k, t, v):
+            sky, ground_, a = cut(v)
+            a = half(a)
+            y, x = np.mgrid[0 : a.shape[0], 0 : a.shape[1]].astype('f4') + 0.5
+            u, v_ = (x / a.shape[1] - 0.5) / t[2] + t[0], (y / a.shape[0] - 0.5) / t[2] + t[1]
+            q = cv2.remap(far, u * far.shape[1] - 0.5, v_ * far.shape[0] - 0.5, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            np.savez(f'{RS}stars/land_{k}.npz', c=half(ground_) * a[..., None], a=a, q=np.maximum(q, 1 / 400), t=np.array(t))
+            return sky
+
+        whole = (0.5, 0.5, 1)
+        v = look(whole)
+        sky = [(whole, 0.1, land(0, whole, heal(v, [np.array(l) * (W * 2, H * 2, W * 2, H * 2) for l in lines], 9)))]
+        t = (0.5, 0.772, 2.2)
+        land(1, t, look(t))
+        sky += [(t, n, look(t, w)) for t, n, w in (((0.47, 0.31, 2), 0.14, W * 2), ((0.6026, 0.2561, 9), 0.1, W))]
+        for k, (t, noise, v) in enumerate(sky):
+            v = calm_sky(half(v), noise)
+            np.savez(f'{RS}stars/bg_{k}.npz', c=v, q=np.full(v.shape[:2], 1 / 9000, 'f4'), t=np.array(t))
+    if want('tree'):
+        d, r = yawdir()
+        p = d * 1.5 + r * 1.32 - np.array([0, 0, h])
+        tree = stand(ph3('quiver_tree_01'), p, 2.72, rz=sm('RZ'))
+        lo, hi = bounds(tree)
+        sub('crown', (p[0], p[1], hi[2] - 0.35))
+        sub('top', (p[0], p[1], hi[2]))
+        sub('trunk', (p[0], p[1], 0.2))
+        for k, t in enumerate([(0.5, 0.5, 1), (0.78, 0.6, 2.2)]):
+            out('stars', 'tree', k, t, tree)
+
+
 def gull(phase, p, yaw, span=1.35, pitch=12, bank=0):
     """the scanned gull at one moment (0..1) of a wing beat. Its nose points along yaw (0 = away from the camera, pi/2 = to the right)"""
     o = imp(G + 'f3fa166f.glb')

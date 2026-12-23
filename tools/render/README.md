@@ -15,6 +15,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `scenes.py` | one function for each scene: what stands where, and which tiles are rendered |
 | `husky.py` | takes the husky off the disc he was scanned on |
 | `cyclist.py` | takes the cyclist off his street, and his wheels out of the bike |
+| `skyline.py` | cuts the land off a night sky, and takes satellites and grain out between the stars |
 | `pictures.py` | reads renders, applies the tone curve, writes WebP |
 | `pack.py` | joins a scene's renders into one pack |
 | `pack_sets.py` | the small sets: portrait walk, lamp, times of day, gull, framing game |
