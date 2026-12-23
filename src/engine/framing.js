@@ -1,6 +1,7 @@
 /* Which part of the picture the lens shows, and what is at a given place in it. */
 
 import { SCENES } from '../content/scenes.js';
+import { sizeOf } from './lenses.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
 
@@ -11,7 +12,7 @@ export const follow = c => (c.pan && SCENES[c.scene].passes && c.mx) || 0;
 export function cropOf(c) {
   // where the zoomed frame sits inside the full picture
   const s = SCENES[c.scene];
-  const z = s.macro ? Math.max(1, (c.mag || 0.1) / 0.111) : s.fix ? 1 : c.f / s.f0;
+  const z = s.macro ? Math.max(1, sizeOf(c) / s.macro) : s.fix ? 1 : c.f / s.f0;
   const h = 0.5 / z;
   let cx = 0.5;
   let cy = 0.5;
@@ -20,7 +21,7 @@ export function cropOf(c) {
     cy = clamp(c.cy, h, 1 - h);
   } // framed by hand
   else if (z > 1.02) {
-    const o = c.subj && s.subs && s.subs[c.subj];
+    const o = c.subj && s.subs && thingsOf(c)[c.subj];
     const u = o || s.subj;
     const e = s.lab || s.whole ? Math.min(0.06, 0.13 / z) : 0.06;
     let x = u.x;
@@ -109,4 +110,19 @@ export const mainSubject = c => {
   const p = s.poses && s.poses[(c.pose || 0) % s.poses.length];
   const u = p ? p._ || (p._ = Object.assign({}, s.subj, p)) : s.subj;
   return c.mx || c.my ? Object.assign({}, u, { x: u.x + c.mx, y: u.y + c.my }) : u;
+};
+/* The other named things of the scene, where they are right now: what is marked as goes moves along with the subject, and a pose may keep them at another distance. */
+export const thingsOf = c => {
+  const s = SCENES[c.scene];
+  const p = s.poses && s.poses[(c.pose || 0) % s.poses.length].subs;
+  const m = c.mx || c.my;
+  if (!s.subs || (!p && !m)) {
+    return s.subs || {};
+  }
+  return Object.fromEntries(
+    Object.entries(s.subs).map(([k, u]) => {
+      const v = Object.assign({}, u, p && p[k]);
+      return [k, m && u.goes ? Object.assign(v, { x: v.x + c.mx, y: v.y + c.my }) : v];
+    })
+  );
 };

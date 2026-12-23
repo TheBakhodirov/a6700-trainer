@@ -48,7 +48,7 @@ export function studioPage(bid) {
     A = P0;
   }
   const mine = Sim.realLenses[progress.set.lens];
-  const place = (mine && Object.keys(Sim.scenes).find(k => inStudio(Sim.scenes[k]) && Sim.fitsScene(mine.id, k))) || 'portrait';
+  const place = (mine && Object.keys(Sim.scenes).find(k => inStudio(Sim.scenes[k]) && !Sim.scenes[k].macro && Sim.fitsScene(mine.id, k))) || 'portrait';
   freeShooting = 0;
   const start = () =>
     b ? Object.assign({}, b.cam) : A ? Object.assign({}, A.cam) : Object.assign({ mode: 'A', N: 6 }, mine ? { lens: mine.id } : null);
@@ -153,6 +153,8 @@ export function studioPage(bid) {
       say('', `Hint: ${b.h}`);
     } else if (first) {
       say('', 'Press the round button to take a photo. Then turn one dial and press again.');
+    } else if (Sim.isCloseUp(Sim.scenes[K.cam.scene])) {
+      say('', 'The Distance dial takes you nearer, as far as the lens can focus. Under Lens, compare it with the kit zoom.');
     } else if (K.cam.scene === 'lookout') {
       say('', 'An owl sits on one of these posts. Zoom in until you find it.');
     } else {

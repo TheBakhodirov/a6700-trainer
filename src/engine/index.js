@@ -8,7 +8,7 @@ import { blursOf } from './blur.js';
 import { makeSettings, resolveExposure } from './exposure.js';
 import { blurScale, focusOf, nearLimit, subjectOf, toMetres } from './focus.js';
 import { cropOf, depthAt, follow, mainSubject, pictureToView, viewToPicture } from './framing.js';
-import { SIMPLE_LENSES, fitsScene, lensOf, starRaysOf } from './lenses.js';
+import { SIMPLE_LENSES, closestOf, distanceFor, fitsScene, isCloseUp, lensOf, sizeOf, starRaysOf } from './lenses.js';
 import { loadedScenes } from './loaded.js';
 import { METERS, SPOT_RADIUS, isMeter, spotPoint } from './metering.js';
 import { drawPhoto, forgetContext, gl, gpuBusy, histogram, initWebgl, lastFrameTime, loadScene, noWebgl } from './renderer.js';
@@ -31,6 +31,10 @@ export const Sim = {
   realLenses: REAL_LENSES,
   lensOf,
   fitsScene: fitsScene,
+  isCloseUp,
+  closestOf,
+  distanceFor,
+  sizeOf,
   nearLimit: nearLimit,
   apertureAt: apertureAt,
   make: makeSettings,

@@ -6,6 +6,7 @@
    water: 1 when the whole place has pictures of smoother water, or the name of the layer with the ripples, which goes away with time.
    trap: where Wide area looks when recognition is off. move: how fast the subject moves, in m/s. mover: the layer that moves, or several.
    white: what is white and turns grey when the photo is too dark. The comment on a photo names it. Such a scene needs wbm.
+   lens: the lens a scene starts with. goes: this thing moves along with the subject.
    who: what a comment calls the subject. own: "their", "her" or "his" for a person, otherwise it says "its".
    For someone who rides past: passes: they enter and leave the picture, and the frame goes along when you pan. drift: how much their distance changes while the focus is locked, in m.
    whole: the middle of the whole subject, and the zoom up to which all of it fits. wheels: the layer n with wheels of the radius r in m; at holds for each its middle and the way from there to the tyre, forward and up. */
@@ -217,7 +218,7 @@ export const SCENES = {
     },
     water: 'water'
   },
-  /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by c.mag, not by the focal length. */
+  /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by how near one is (c.mag, the size on the sensor), not by the focal length. The number is the size that the whole picture shows: 0.1 is a tenth of life size. */
   lookout: {
     name: 'Owl lookout',
     lab: 1,
@@ -264,7 +265,7 @@ export const SCENES = {
     name: 'Close-up table',
     lab: 1,
     lamps: 0,
-    macro: 1,
+    macro: 0.111,
     ev: 9,
     f0: 60,
     fmax: 600,

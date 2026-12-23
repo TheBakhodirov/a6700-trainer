@@ -3,7 +3,7 @@
 
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
-import { SIMPLE_LENSES, fitsScene, lensOf } from './lenses.js';
+import { SIMPLE_LENSES, closeLoss, closestOf, fitsScene, isCloseUp, lensOf, sizeOf } from './lenses.js';
 import { isMeter, readMeter } from './metering.js';
 import { apertureAt, clamp, isoAt, shutterAt } from './scales.js';
 
@@ -28,6 +28,7 @@ const START_SETTINGS = {
   read: null,
   wb: 0,
   f: null,
+  mag: null,
   lens: 'prime',
   af: 'S',
   area: 'wide',
@@ -52,8 +53,8 @@ export const makeSettings = o => {
   if (!SCENES[c.scene]) {
     c.scene = START_SETTINGS.scene;
   }
-  if (!lensOf(c)) {
-    c.lens = START_SETTINGS.lens;
+  if (!(o && o.lens) || !lensOf(c)) {
+    c.lens = SCENES[c.scene].lens || START_SETTINGS.lens;
   }
   if (!isMeter(c.meter)) {
     c.meter = START_SETTINGS.meter;
@@ -61,6 +62,11 @@ export const makeSettings = o => {
   const s = SCENES[c.scene];
   if (REAL_LENSES[c.lens] && (!s.lab || s.studio) && !fitsScene(c.lens, c.scene)) {
     c.lens = START_SETTINGS.lens;
+  }
+  if (isCloseUp(s)) {
+    c.f = closestOf(c.lens).f;
+    c.mag = c.mag ? sizeOf(c) : Math.min(0.2, closestOf(c.lens).mag);
+    return c;
   }
   const l = REAL_LENSES[c.lens];
   const p = !l && SIMPLE_LENSES[c.lens].only;
@@ -79,7 +85,7 @@ export const sceneLift = c => {
 };
 export function resolveExposure(c) {
   const s = SCENES[c.scene];
-  const E = s.ev * 3 + (c.lt || 0) - c.nd * 3 - sceneLift(c);
+  const E = s.ev * 3 + (c.lt || 0) - c.nd * 3 - sceneLift(c) - closeLoss(c);
   const ln = lensOf(c);
   const nmin = ln.min(c.f);
   const nmax = ln.max ? ln.max(c.f) : 27;
