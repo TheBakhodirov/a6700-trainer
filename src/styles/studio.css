@@ -376,6 +376,7 @@
     min-height: 91px;
     padding-block: 7px 4px;
   }
+  .stu .note,
   .stu .note p {
     font-size: 15px;
     line-height: 1.33;
@@ -450,6 +451,7 @@
   }
   .stu .pick {
     grid-area: d;
+    padding-block: 5px 8px;
   }
   .stu .ctl.one > .dial:not(.cur),
   .stu .ctl.one > .mtr:not(.cur) {

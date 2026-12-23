@@ -1,14 +1,16 @@
 /* What the trainer says about a photo. */
 
+import { focalsFor } from '../camera/focals.js';
 import { Sim } from '../engine/index.js';
 import { lowerFirst } from '../lib/lower-first.js';
 import { frameAt, onThird } from './photo-of-the-day.js';
 
-const NEXT_TRIES = {
+/* A length in mm has to be one that the prime lenses have, because they are on the camera at first. With another lens, a try that names a length it does not have is left out. */
+export const NEXT_TRIES = {
   cafe: [
     'Tap the teacup and press again. The settings stay, the story changes.',
     'Try f/8 and count how many things are sharp now.',
-    'Zoom to 70 mm and move the frame until the flowers stand behind the camera.',
+    'Zoom to 50 mm and move the frame until the flowers stand behind the camera.',
     'Under Picture, set white balance to Tungsten and compare the two photos.'
   ],
   portrait: [
@@ -38,7 +40,7 @@ const NEXT_TRIES = {
   birthday: [
     'Tap the candles, then the bear, and compare.',
     'Set white balance to Tungsten and see the cake lose its orange.',
-    'Zoom to 70 mm on the candles at f/1.4.',
+    'Zoom to 85 mm on the candles at f/1.4.',
     'Turn exposure compensation down until only the candles tell the story.'
   ],
   window: [
@@ -62,7 +64,7 @@ const NEXT_TRIES = {
   ],
   bike: [
     'Under Lens, pan with the cyclist at 1/30. The street turns into lines.',
-    'Zoom out to 18 mm and press while the cyclist is on the left, with free road ahead.',
+    'Zoom out to 24 mm and press while the cyclist is on the left, with free road ahead.',
     'Pan once more at 1/15. The spokes disappear and the wheels look faster.',
     'Zoom to 85 mm and wait for the face. At this length you need 1/1000.'
   ],
@@ -110,6 +112,11 @@ const NEXT_TRIES = {
   ]
 };
 const nextTryAt = {};
+/* “Zoom to 85 mm”: does the lens on the camera go there? A try that begins with another lens always works. */
+const canZoom = c => t => {
+  const length = !/^Under Lens, (choose|mount)/.test(t) && t.match(/(\d+) mm/);
+  return !length || focalsFor(c).includes(+length[1]);
+};
 export function reviewWords(x, sh) {
   // returns [what worked, what to try]
   const c = x.c;
@@ -183,7 +190,7 @@ export function reviewWords(x, sh) {
     );
   }
   if (!T.length) {
-    const N = NEXT_TRIES[c.scene] || [];
+    const N = (NEXT_TRIES[c.scene] || []).filter(canZoom(c));
     const i = (nextTryAt[c.scene] = ((nextTryAt[c.scene] == null ? -1 : nextTryAt[c.scene]) + 1) % (N.length || 1));
     T.push(N[i] || 'Change one dial and take it again.');
   }
@@ -191,6 +198,9 @@ export function reviewWords(x, sh) {
 }
 /* What a brief still lacks, and its hint. Two checks are enough to begin with: this has to fit above the dial of a small phone, and the checks themselves show all. */
 export function notYet(brief, x) {
+  if (x.b.gone) {
+    return `${Sim.notThere(x.sub)} ${brief.h}`;
+  }
   const L = brief.k.filter(k => !k[1](x)).map(k => lowerFirst(k[0]));
   const rest = L.length - 2;
   return `Not yet: ${L.slice(0, 2).join(', ')}${rest > 0 ? `, and ${rest} more` : ''}. ${brief.h}`;

@@ -1,4 +1,6 @@
-/* 1 quiz: the right answer must not stand out by its length. 2 briefs: the settings the hint leads to give three stars. 3 briefs and lesson goals: whatever random settings pass, the review never corrects the same photo. */
+/* 1 quiz: the right answer must not stand out by its length. 2 briefs: the settings the hint leads to give three stars. 3 briefs and lesson goals: whatever random settings pass, the review never corrects the same photo.
+   node quality.js 1/4: the first quarter of the goals. The quiz belongs to the first part.
+   node quality.js empty: no brief and no photo of the day is met by a picture without its subject. */
 import { go } from './lib.js';
 
 const HINT = {
@@ -44,11 +46,103 @@ const HINT = {
   b40: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
   b41: { N: 6, T: -13, mf: 0.475 },
   b44: { drive: 'hi', mode: 'S', T: 33, af: 'C' },
-  b45: { area: 'track', track: 'main', tx: 0.6614, ty: 0.424, af: 'C', f: 70, N: 6, mode: 'M', auto: true, T: 27 }
+  b45: { area: 'track', track: 'main', tx: 0.6614, ty: 0.424, af: 'C', f: 85, N: 6, mode: 'M', auto: true, T: 27 }
 };
-go({ n: 'quality' }, async p => {
-  await p.waitForTimeout(800);
+/* Looks for settings that meet a goal with its subject in the photo. Then moves the frame until the subject is outside, and focuses in every way. */
+async function empty(p) {
   const r = await p.evaluate(async HINT => {
+    const out = [];
+    let tried = 0;
+    const FOCUS = [
+      {},
+      { area: 'wide', eye: true, af: 'S' },
+      { area: 'wide', eye: true, af: 'C' },
+      { area: 'spot', fx: null, fy: null, af: 'S' },
+      ...Array.from({ length: 11 }, (_, i) => ({ af: 'M', mf: i / 10 }))
+    ];
+    const EDGES = [0, 0.5, 1].flatMap(cx => [0, 0.5, 1].map(cy => ({ cx, cy })));
+    const check = (id, start, checks, settings) => {
+      const reach = reachKey(start) === 'mag' ? reachFor(start).map(mag => ({ mag })) : focalsFor(start).map(f => ({ f }));
+      const met = c => {
+        const x = Sim.look(c, true);
+        return checks.every(k => k[1](x)) && x;
+      };
+      let full = 0;
+      let bare = '';
+      for (const c of settings.flatMap(more => reach.map(r => ({ ...start, ...more, ...r })))) {
+        const { x, y } = Sim.look(c, true).sub;
+        const side = 1 / 6 / Sim.crop(c).z;
+        const usual = [{}, { cx: null, cy: null }, { cx: x + side, cy: y }, { cx: x - side, cy: y }];
+        if (!usual.some(frame => FOCUS.slice(0, 4).some(focus => met({ ...c, ...frame, ...focus })))) {
+          continue;
+        }
+        full++;
+        for (const frame of EDGES) {
+          for (const focus of FOCUS) {
+            const x = met({ ...c, ...frame, ...focus });
+            const [u, v] = x ? Sim.toView(x.c, x.sub.x, x.sub.y) : [0, 0];
+            const far = x ? 0.13 * Sim.crop(x.c).z : 0; // no named thing is larger
+            if (u < -far || u > 1 + far || v < -1.5 * far || v > 1 + 1.5 * far) {
+              bare ||= JSON.stringify([c.f, frame, focus]);
+            }
+          }
+        }
+      }
+      tried++;
+      if (bare) {
+        out.push(`NOT OK ${id} is met without ${Sim.look(start, true).sub.n}: ${bare}`);
+      }
+      if (!full) {
+        out.push(`NOT OK ${id} was never met, so this proves nothing`);
+      }
+    };
+    /* A place is there in every frame. Only a brief that names a thing asks for that thing. */
+    const about = (scene, subj) => !Sim.scenes[scene].place || (subj && subj !== 'main');
+    for (const b of BRIEFS.filter(b => about(b.s, b.cam.subj))) {
+      await Sim.load(b.s);
+      check(b.id, Sim.make({ scene: b.s, ...b.cam, ...HINT[b.id] }), b.k, [{}]);
+    }
+    const DAY = '2099-01-01'; // late enough for every scene
+    const plan = { ...DAILY_PLAN };
+    for (const [scene, idea, limit] of dailyList(DAY).filter(([scene]) => about(scene))) {
+      for (const s in plan) {
+        DAILY_PLAN[s] = s === scene ? `${idea}-${limit}` : '';
+      }
+      const photo = dailyPhoto(DAY);
+      Object.assign(DAILY_PLAN, plan);
+      await Sim.load(scene);
+      const s = Sim.scenes[scene];
+      const lens = limit === 'kit' ? 'kit' : scene === 'bloom' ? 's105' : idea === 'close' ? 'zoom28' : 'prime';
+      const start = Sim.make({ scene, ...photo.cam, lens });
+      const settings = [];
+      for (const [T, N] of [-9, -8, 9, 15, 18, 24, 27, 33].flatMap(T => [3, 9, 18, 21, 24].map(N => [T, N]))) {
+        for (const ec of [0, -4, 3, 8]) {
+          settings.push({
+            mode: 'M',
+            T,
+            N,
+            ec: limit === 'man' ? 0 : ec,
+            auto: limit !== 'man',
+            S: { 0: 0, '-4': 6, 3: 12, 8: 9 }[ec],
+            tripod: limit !== 'hand',
+            nd: T < 0 && s.water && s.lamps === 0 ? 6 : 0,
+            wb: idea === 'warm' ? 4 : 0,
+            pan: idea === 'pan',
+            pose: idea === 'look' ? s.moment[0] : 0
+          });
+        }
+      }
+      check(photo.id, start, photo.k, settings);
+    }
+    out.push(`${tried} goals tried with the frame everywhere`);
+    return out;
+  }, HINT);
+  console.log(r.join('\n'));
+}
+
+/* The quiz, and the words that name a length. */
+async function words(p) {
+  const r = await p.evaluate(() => {
     const out = [];
     const qs = LESSONS.flatMap(l => l.q.map(q => ({ id: l.id, q })));
     let L = 0;
@@ -72,6 +166,40 @@ go({ n: 'quality' }, async p => {
       out.push('QUIZ BALANCE');
     }
     out.push(`quiz: ${qs.length} questions, right answer longest in ${L} (${pc(L)}%), shortest in ${Sh} (${pc(Sh)}%)`);
+    /* A length in mm that somebody is told to use has to be on the dial, with the lens that is on the camera at that moment. */
+    const lengths = (id, c, words) => {
+      const all = reachKey(c) === 'mag' ? [c.f] : focalsFor(c);
+      for (const [, f] of words.replace(/<[^>]+>/g, '').matchAll(/(?<![\d-])(\d+) mm/g)) {
+        if (!all.includes(+f)) {
+          out.push(`NOT OK ${id}: no ${f} mm on this lens, only ${all.join(', ')}. ${words}`);
+        }
+      }
+    };
+    for (const s in NEXT_TRIES) {
+      for (const t of NEXT_TRIES[s]) {
+        lengths(s, Sim.make({ scene: s, ...(/f\/2\.8 zoom/.test(t) ? { lens: 'zoom28' } : null) }), t);
+      }
+    }
+    for (const b of BRIEFS) {
+      lengths(b.id, Sim.make({ scene: b.s, ...b.cam }), b.h);
+    }
+    for (const l of LESSONS) {
+      for (const { w, text = '', o } of l.cards) {
+        if (w === 'cam') {
+          lengths(l.id, Sim.make({ scene: o.scene, ...o.cam }), text + ' ' + (o.goal ? `${o.goal.text} ${o.goal.fail}` : ''));
+        }
+      }
+    }
+    return out;
+  });
+  console.log(r.join('\n'));
+}
+
+const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
+async function goals(p) {
+  const given = { HINT, part, parts };
+  const r = await p.evaluate(async ({ HINT, part, parts }) => {
+    const out = [];
     const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
     const P = a => a[R(0, a.length - 1)];
     const KEYS = ['Brightness', 'Focus', 'Motion', 'Steadiness', 'Stars'];
@@ -249,16 +377,29 @@ go({ n: 'quality' }, async p => {
       )
     );
     todo.sort((a, b) => (a[1] < b[1] ? -1 : 1));
+    const from = i => Math.round((todo.length * i) / parts);
+    const mine = todo.slice(from(part - 1), from(part));
     const rare = [];
-    for (const t of todo) {
+    for (const t of mine) {
       await Sim.load(t[1]);
       const n = run(...t);
       if (n < 100) {
         rare.push(t[0] + ' ' + n);
       }
     }
-    out.push(todo.length + ' goals tried; rarest: ' + rare.join(', '));
+    out.push(`${mine.length} of ${todo.length} goals tried; rarest: ${rare.join(', ')}`);
     return out;
-  }, HINT);
+  }, given);
   console.log(r.join('\n'));
+}
+go({ n: 'quality' }, async p => {
+  await p.waitForTimeout(800);
+  if (process.argv[2] === 'empty') {
+    await empty(p);
+    return;
+  }
+  if (part === 1) {
+    await words(p);
+  }
+  await goals(p);
 }).catch(e => console.log('FAIL', e.message));

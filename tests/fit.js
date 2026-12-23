@@ -5,8 +5,17 @@ import { go } from './lib.js';
 const w = +process.argv[2] || 1280;
 const h = +process.argv[3] || 800;
 
+const PHONES = [
+  [390, 640],
+  [375, 667],
+  [390, 844],
+  [667, 375],
+  [844, 390],
+  [1280, 800] // and one computer
+];
+
 /* Runs in the page. Says what is not whole on the screen, or behind something. */
-function look(tab) {
+function notWhole(tab) {
   const button = [...document.querySelectorAll('.stu .ctl .tabs button')].find(b => b.textContent === tab);
   if (button.getAttribute('aria-pressed') !== 'true') {
     button.click();
@@ -93,53 +102,50 @@ async function briefs(p) {
     }
     return Object.values(longest);
   });
-  for (const [w, h] of [
-    [390, 640],
-    [375, 667],
-    [390, 844],
-    [667, 375],
-    [844, 390],
-    [1280, 800]
-  ]) {
-    await p.setViewportSize({ width: w, height: h });
-    const say = (what, wrong) => {
+  await p.addScriptTag({ content: notWhole.toString() });
+  /* The comment is there from the start, only not to be seen, because all words share one place and the longest decides how high it is. */
+  const see = async (what, comment) => {
+    for (const [w, h] of PHONES) {
+      await p.setViewportSize({ width: w, height: h });
+      const wrong = await p.evaluate(comment => {
+        const cam = document.querySelector('.stu .cam');
+        const goal = document.querySelector('.stu .goal');
+        document.querySelector('.stu .note').innerHTML = comment;
+        const out = goal ? ['Focus', 'Lens', 'Picture', 'Exposure'].map(tab => [tab, notWhole(tab)]) : [];
+        if (goal) {
+          goal.classList.remove('task');
+          out.push(['checks', notWhole('Exposure')]);
+        }
+        cam.classList.add('told', 'says');
+        out.push(['comment', notWhole('Exposure')]);
+        cam.classList.remove('told', 'says');
+        if (goal) {
+          goal.classList.add('task');
+        }
+        return out.filter(o => o[1].length).map(o => o[0] + ': ' + o[1].join(', '));
+      }, comment);
       if (wrong.length) {
         bad++;
-        console.log('NOT OK', `${w}x${h}`, what, wrong.join(', '));
+        console.log('NOT OK', `${w}x${h}`, what, wrong.join('; '));
       }
-    };
-    for (const id of ids) {
-      await p.evaluate(id => (location.hash = 'brief-' + id), id);
-      await p.waitForFunction(id => document.querySelector(`.briefs [aria-current][href="#brief-${id}"]`), id);
-      for (const tab of ['Exposure', 'Focus', 'Lens', 'Picture', 'Exposure']) {
-        say(`${id} ${tab}:`, await p.evaluate(look, tab));
-      }
-      // the checks, at the first touch of a control
-      await p.focus('.stu .ctl .wh');
-      await p.keyboard.press('ArrowRight');
-      say(`${id} checks:`, await p.evaluate(look, 'Exposure'));
-      // the comment on a photo with the settings it starts with
-      await p.evaluate(id => {
-        const b = BRIEFS.find(b => b.id === id);
-        document.querySelector('.stu .note').innerHTML = `<p>${notYet(b, Sim.look(Sim.make({ scene: b.s, ...b.cam }), true))}</p>`;
-        document.querySelector('.stu .cam').classList.add('says');
-      }, id);
-      say(`${id} comment:`, await p.evaluate(look, 'Exposure'));
     }
-    await p.evaluate(() => (location.hash = 'studio'));
-    await p.waitForFunction(() => !document.querySelector('.briefs [aria-current]'));
-    for (const [praise, next] of comments) {
-      await p.evaluate(
-        ([praise, next]) => {
-          document.querySelector('.stu .note').innerHTML = `<p class="wk1"><span class="g1">${praise}</span></p><p>${next}</p>`;
-          document.querySelector('.stu .cam').classList.add('told', 'says');
-        },
-        [praise, next]
-      );
-      say(`“${praise} ${next}”`, await p.evaluate(look, 'Exposure'));
-    }
-    console.log(`${w}x${h}`, ids.length, 'briefs and', comments.length, 'comments seen');
+  };
+  for (const id of ids) {
+    await p.evaluate(id => (location.hash = 'brief-' + id), id);
+    await p.waitForFunction(id => document.querySelector(`.briefs [aria-current][href="#brief-${id}"]`), id);
+    // what is said about a photo with the settings it starts with
+    const comment = await p.evaluate(id => {
+      const b = BRIEFS.find(b => b.id === id);
+      return `<p>${notYet(b, Sim.look(Sim.make({ scene: b.s, ...b.cam }), true))}</p>`;
+    }, id);
+    await see(id, comment);
   }
+  await p.evaluate(() => (location.hash = 'studio'));
+  await p.waitForFunction(() => !document.querySelector('.briefs [aria-current]'));
+  for (const [praise, next] of comments) {
+    await see('shoot freely', `<p class="wk1"><span class="g1">${praise}</span></p><p>${next}</p>`);
+  }
+  console.log(ids.length, 'briefs and', comments.length, 'comments seen');
   console.log(bad ? bad + ' FAILED' : 'all fine');
 }
 

@@ -632,6 +632,6 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'Under Focus, choose AF-C and Tracking. Zoom to 70 mm. In mode M with Auto ISO, set f/2 and 1/500. Tap Kana when the walk begins, and press while the frame goes along.'
+    h: 'Under Focus, choose AF-C and Tracking. Zoom to 85 mm. In mode M with Auto ISO, set f/2 and 1/500. Tap Kana when the walk begins, and press while the frame goes along.'
   }
 ];

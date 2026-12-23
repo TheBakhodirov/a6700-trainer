@@ -12,6 +12,7 @@
    who: what a comment calls the subject. own: "their", "her" or "his" for a person, otherwise it says "its".
    For someone who rides or walks past: passes: they enter and leave the picture, and the frame goes along when you pan. drift: how much their distance changes while the focus is locked, in m.
    sky: the layer n that turns while the shutter is open, and the way to the pole of the sky from the camera: right, up, ahead. points in subj: a star is a point, so less blur is allowed.
+   place: the place itself is the subject, and subj only says where it is judged. So a photo of it counts without that thing.
    whole: the middle of the whole subject, and the zoom up to which all of it fits. wheels: the layer n with wheels of the radius r in m; at holds for each its middle and the way from there to the tyre, forward and up. */
 /* wbm (optional): how each white balance setting looks under this scene's light, {setting: strength}. In lamp light Daylight looks warm and Tungsten neutral. */
 export const SCENES = {
@@ -77,6 +78,7 @@ export const SCENES = {
     zmin: 3.668,
     k: 6000,
     bias: 0,
+    place: 1,
     subj: { n: 'the wooden posts', x: 0.41, y: 0.8, z: 3.84 },
     trap: { x: 0.5, y: 0.5, z: 76 },
     subs: { light: { n: 'the green marker', x: 0.687, y: 0.487, z: 14.6, r: 0.05 } },
@@ -91,6 +93,7 @@ export const SCENES = {
     zmin: 3.306,
     k: 3600,
     bias: -2,
+    place: 1,
     subj: { n: 'the lantern', x: 0.7662, y: 0.6282, z: 4.58 },
     trap: { x: 0.35, y: 0.55, z: 18 },
     subs: { sign: { n: 'the street lamp', x: 0.17, y: 0.37, z: 21, r: 0.05 } },
@@ -321,6 +324,7 @@ export const SCENES = {
     zmin: 1.14,
     k: 3200,
     bias: -2,
+    place: 1,
     subj: { n: 'the stars', of: 'stars', pl: 1, points: 1, x: 0.6026, y: 0.2561, z: 1e6 },
     whole: { x: 0.67, y: 0.53, zoom: 1.6 },
     trap: { x: 0.5, y: 0.5, z: 1e6 },

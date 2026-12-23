@@ -39,7 +39,8 @@ export function adviceFor(frames) {
     return `${stepName(frames[i].step)} fits ${x.sub.n} best. A computer can join the bright and the dark parts of all three into one photo.`;
   }
   if (frames.every(f => f.x.b.gone)) {
-    return `${x.s.who} is in none of them. Press while ${x.s.who} is in the frame.`;
+    const who = x.s.who || x.sub.n;
+    return `${who[0].toUpperCase() + who.slice(1)} ${x.sub.pl && !x.s.who ? 'are' : 'is'} in none of them. Press while ${who} ${x.sub.pl && !x.s.who ? 'are' : 'is'} in the frame.`;
   }
   const sharp = f => part(f.x, 'Focus').v === 1;
   const lags = x.c.af === 'S' && x.s.move && !sharp(frames[frames.length - 1]);
@@ -56,7 +57,7 @@ export function adviceFor(frames) {
     why.push('it is sharp');
   }
   if (!x.b.gone && some(frames, f => f.x.b.gone)) {
-    why.push(`${x.s.who} is in the photo`);
+    why.push(`${x.s.who || x.sub.n} is in the photo`);
   }
   if (why.length) {
     return `I would keep number ${i + 1}: ${why.slice(0, 2).join(' and ')}.${more}`;

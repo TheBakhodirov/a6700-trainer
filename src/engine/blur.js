@@ -3,7 +3,7 @@
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { blurScale, focusOf, subjectOf } from './focus.js';
-import { isGone, mainSubject } from './framing.js';
+import { inPhoto, isGone, mainSubject } from './framing.js';
 import { isCloseUp, lensOf, sizeOf, starRaysOf } from './lenses.js';
 import { skyTurn } from './night.js';
 import { clamp } from './scales.js';
@@ -28,7 +28,8 @@ export function blursOf(c, r) {
   const qs = s.zmin / sub.z;
   const k = blurScale(c, r, fo.q);
   const me = mainSubject(c);
-  const gone = sub.n === me.n && isGone(c);
+  // a photo for a task needs its subject. Who shoots freely may also leave it out
+  const gone = (sub.n === me.n && isGone(c)) || (!!c.subj && !s.place && !inPhoto(c, sub));
   const across = s.macro ? (s.move * 1000 * r.Tv * sizeOf(c)) / 23.3 : (s.move * r.Tv * c.f) / (me.z * 23.3);
   const mv = s.move && !me.still ? across : 0;
   const turn = skyTurn(c, r.Tv);
