@@ -102,6 +102,26 @@ await go({ n: 'orders', ...size }, async (p, errs) => {
   ok('long exposures of a bracket follow each other', pause < 2500, Math.round(pause));
   await p.click('.pick .btn.q');
 
+  // the meter in M follows the clouds
+  await scene('window');
+  await drive('single');
+  await p.focus('.stu [data-f="dial S"] .wh');
+  await p.keyboard.press('Home');
+  await p.keyboard.press('ArrowRight');
+  const meter = () => p.$eval('.stu .osd .b', e => e.children[2].textContent);
+  const seen = new Set([await meter()]);
+  await p.evaluate(() => {
+    const now = performance.now.bind(performance);
+    window.later = 0;
+    performance.now = () => now() + window.later;
+  });
+  for (let i = 0; i < 8 && seen.size < 2; i++) {
+    await p.evaluate(() => (window.later += 4000)); // the clouds are in a hurry
+    await wait(400);
+    seen.add(await meter());
+  }
+  ok('in M the viewfinder shows what the meter reads now', seen.size > 1 && [...seen].every(t => t.startsWith('M.M. ')), [...seen]);
+
   ok('no page errors', !errs.length, errs);
 }).catch(failed);
 

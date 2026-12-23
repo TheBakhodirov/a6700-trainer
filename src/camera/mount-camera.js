@@ -826,8 +826,9 @@ export function mountCamera(host, o) {
       dm.setAttribute('aria-label', 'Drive mode: ' + Sim.drives[c.drive].n);
     }
     $('.osd .s', el).textContent = warning(r);
+    const [time, opening, light, iso] = screenValues(r);
     $('.osd .b', el).innerHTML =
-      `<span class="${t ? 'a' : ''}${wn('T')}">${r.fT}</span><span class="${a ? 'a' : ''}${wn('N')}">${r.fN}</span><span>${c.mode === 'M' && !c.auto ? 'M.M. ' : ''}${meterText(r)}</span><span class="${c.auto ? 'a' : ''}${wn('S')}">ISO ${r.fS}</span>`;
+      `<span class="${t ? 'a' : ''}${wn('T')}">${time}</span><span class="${a ? 'a' : ''}${wn('N')}">${opening}</span><span>${light}</span><span class="${c.auto ? 'a' : ''}${wn('S')}">${iso}</span>`;
     $('.g', el).hidden = disp !== 2;
     hc.hidden = disp !== 1;
     place(x.b.fo);
@@ -849,6 +850,8 @@ export function mountCamera(host, o) {
   }
   /* In M with a fixed ISO the camera shows what its meter reads, otherwise the compensation. */
   const meterText = r => (c.mode !== 'M' || c.auto ? evText(c.ec) : r.blind ? '– –' : evText(r.meter));
+  /* The four values at the lower edge of the viewfinder. */
+  const screenValues = r => [r.fT, r.fN, (c.mode === 'M' && !c.auto ? 'M.M. ' : '') + meterText(r), 'ISO ' + r.fS];
   function vals(r, a, t) {
     // on a phone the settings themselves are the buttons that choose the dial
     const V = $('.vals', el);
@@ -1085,27 +1088,17 @@ export function mountCamera(host, o) {
     // values that follow the light, without touching the controls
     const x = X();
     const r = x.r;
+    const put = (e, text) => {
+      if (e && e.textContent !== text) {
+        e.textContent = text;
+      }
+    };
     const B = $$('.osd .b span', el);
-    place(x.b.fo);
-    if (B[0] && B[0].textContent !== r.fT) {
-      B[0].textContent = r.fT;
-    }
-    if (B[1] && B[1].textContent !== r.fN) {
-      B[1].textContent = r.fN;
-    }
-    if (B[3] && B[3].textContent !== 'ISO ' + r.fS) {
-      B[3].textContent = 'ISO ' + r.fS;
-    }
     const V = $$('.vals button span', el);
-    if (V[0] && V[0].textContent !== r.fT) {
-      V[0].textContent = r.fT;
-    }
-    if (V[1] && V[1].textContent !== r.fN) {
-      V[1].textContent = r.fN;
-    }
-    if (V[3] && V[3].textContent !== r.fS) {
-      V[3].textContent = r.fS;
-    }
+    place(x.b.fo);
+    screenValues(r).forEach((text, i) => put(B[i], text));
+    [r.fT, r.fN, meterText(r), r.fS].forEach((text, i) => put(V[i], text));
+    put($('.osd .s', el), warning(r));
     if (D.A && c.mode !== 'A' && c.mode !== 'M') {
       D.A.set(r.N - a0(), true, 'auto');
     }
