@@ -17,7 +17,7 @@ const MOMENTS = {
   fox: [x => x.c.pose === 0, 'the wings are at the very top', 'The wings did not come up this time. Press while they beat.'],
   bike: [x => x.across('main') > 0.12 && x.across('main') < 0.45, 'there is free road ahead of the cyclist']
 };
-const moment = x => !!(MOMENTS[x.c.scene] && !x.b.gone && MOMENTS[x.c.scene][0](x));
+const moment = x => !!(MOMENTS[x.c.scene] && x.here && MOMENTS[x.c.scene][0](x));
 /* A task has its own moment: Kana may have to walk instead of look. */
 const counts = f => moment(f.x) && f.ok === null;
 const part = (x, k) => x.rev.list.find(l => l.k === k) || { v: 0, m: '' };
@@ -38,9 +38,9 @@ function adviceFor(frames) {
   if (isBracket(frames)) {
     return `${stepName(frames[i].step)} fits ${x.sub.n} best. A computer can join the bright and the dark parts of all three into one photo.`;
   }
-  if (frames.every(f => f.x.b.gone)) {
+  if (frames.every(f => !f.x.here)) {
     const who = x.s.who || x.sub.n;
-    return `${who[0].toUpperCase() + who.slice(1)} ${x.sub.pl && !x.s.who ? 'are' : 'is'} in none of them. Press while ${who} ${x.sub.pl && !x.s.who ? 'are' : 'is'} in the frame.`;
+    return `${who[0].toUpperCase() + who.slice(1)} ${x.sub.pl && !x.s.who ? 'are' : 'is'} in none of them. ${Sim.isGone(x.c) ? `Press while ${who} is in the frame.` : 'Move the frame and try again.'}`;
   }
   const sharp = f => part(f.x, 'Focus').v === 1;
   const lags = x.c.af === 'S' && x.s.move && !sharp(frames[frames.length - 1]);
@@ -56,7 +56,7 @@ function adviceFor(frames) {
   if (sharp(frames[i]) && some(frames, sharp)) {
     why.push('it is sharp');
   }
-  if (!x.b.gone && some(frames, f => f.x.b.gone)) {
+  if (x.here && some(frames, f => !f.x.here)) {
     why.push(`${x.s.who || x.sub.n} is in the photo`);
   }
   if (why.length) {

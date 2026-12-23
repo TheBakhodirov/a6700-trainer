@@ -28,7 +28,7 @@ export default {
               text: 'Flattering portrait: longer lens, soft background, sharp eye, bright face.',
               checks: [
                 ['50 mm or longer', x => x.c.f >= 50],
-                ['Soft background', x => x.b.bg * 1080 > 25],
+                ['Soft background', x => x.b.bg * 1080 > 20],
                 ['Sharp eye', GOALS.at('eye')],
                 ['No shake', GOALS.steady],
                 ['Bright face', x => Math.abs(x.r.off) <= 1]
@@ -466,7 +466,8 @@ export default {
           'Only a fast shutter stops what moves in front of the camera.'
         ]
       ],
-      onCamera: 'MENU → Focus → Subject Recognition → Recognition Target: Insect. For focus by hand, switch on Peaking Display.',
+      onCamera:
+        'MENU → Focus → Subject Recognition → Recognition Target: Insect. The camera then marks the head or the whole insect, not the eye, so enlarge the photo and check the eye. For focus by hand, switch on Peaking Display.',
       onPhone:
         'Go as near to a flower as your phone can focus. Tap its middle, then lean a little back and forth and watch the sharp zone move.'
     },
@@ -595,7 +596,7 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>The earth turns, so the stars move on while the shutter is open. A tripod does not stop that. The rule of thumb for the a6700: <b>500 ÷ (1.5 × focal length)</b> seconds. At 35 mm that is about 10.</p>',
+          text: '<p>The earth turns, so the stars move on while the shutter is open. A tripod does not stop that. The rule of thumb for the a6700: <b>500 ÷ (1.5 × focal length)</b> seconds. At 35 mm that is about 10. For a large print, take half of that.</p>',
           o: {
             scene: 'stars',
             dials: ['T', 'S'],

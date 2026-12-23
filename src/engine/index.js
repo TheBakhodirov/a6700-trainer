@@ -8,7 +8,7 @@ import { blursOf } from './blur.js';
 import { DRIVES, bracketed, isDrive } from './drive.js';
 import { makeSettings, resolveExposure } from './exposure.js';
 import { blurScale, focusOf, isTracking, nearLimit, startTracking, subjectOf, toMetres, watchTracking } from './focus.js';
-import { cropOf, depthAt, follow, mainSubject, pictureToView, viewToPicture } from './framing.js';
+import { cropOf, depthAt, follow, isGone, mainSubject, pictureToView, viewToPicture } from './framing.js';
 import { SIMPLE_LENSES, closestOf, distanceFor, fitsScene, isCloseUp, lensOf, sizeOf, starRaysOf } from './lenses.js';
 import { loadedScenes } from './loaded.js';
 import { METERS, SPOT_RADIUS, isMeter, spotPoint } from './metering.js';
@@ -64,6 +64,7 @@ export const Sim = {
   frameTime: () => lastFrameTime,
   histogram: histogram,
   review: reviewPhoto,
+  isGone,
   notThere,
   pictures: loadPictures,
   image: loadImage,

@@ -171,7 +171,7 @@ export function reviewWords(x, sh) {
   if (sharp && x.b.bg > 0.024) {
     W.push(`${Sn} ${sub.pl ? 'are' : 'is'} sharp and the background melts away.`);
   }
-  if (z > 1.2 && c.cx != null && onThird(x) && sharp) {
+  if (z > 1.2 && c.cx != null && onThird(x) && sharp && !sub.points) {
     W.push(`${Sn} on a third, with room beside ${sub.pl ? 'them' : 'it'}: good framing.`);
   }
   if (sharp) {
@@ -188,9 +188,12 @@ export function reviewWords(x, sh) {
     T.push(`${s.white} ${x.r.off < 0 ? 'turned grey' : 'lost its detail'}. ${bad.m} ${bad.fix}`);
   } else if (bad) {
     T.push(`${bad.k === 'Focus' && bad.fix ? '' : bad.m + ' '}${bad.fix || ''}`.trim() || bad.m);
-  } else if (u < 0.05 || u > 0.95 || v < 0.05 || v > 0.95) {
+  } else if (!x.here && c.area === 'wide') {
+    // whoever tapped another place wanted that place, so there is nothing to correct
+    T.push(`${Sn} ${sub.pl ? 'are' : 'is'} not in the photo. Move the frame, or tap what you want to show.`);
+  } else if (x.here && !sub.points && (u < 0.05 || u > 0.95 || v < 0.05 || v > 0.95)) {
     T.push(`${Sn} ${sub.pl ? 'are' : 'is'} cut off by the edge. Move the frame a little.`);
-  } else if (z > 1.5 && Math.abs(u - 0.5) < 0.05 && c.cx != null) {
+  } else if (!sub.points && z > 1.5 && Math.abs(u - 0.5) < 0.05 && c.cx != null) {
     T.push(
       `${Sn} ${sub.pl ? 'sit' : 'sits'} right in the middle. Move the frame until ${sub.pl ? 'they are' : 'it is'} a third of the way in.`
     );

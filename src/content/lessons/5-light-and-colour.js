@@ -68,7 +68,7 @@ export default {
         `<ul><li><b>Midday</b>: high, hard, neutral. Good for strong shapes and shade portraits.</li><li><b>Golden hour</b>: roughly the hour after sunrise and before sunset. Low, warm and directional.</li><li><b>Blue hour</b>: 20 to 40 minutes after sunset. The sky and city lights balance, so bring a tripod.</li></ul>${tip('Plan it', 'Search “golden hour” and your town for today’s times. Near the equator it is short, and in northern summers it can last for hours.')}`,
         {
           w: 'cam',
-          text: '<p>Blue hour. The sky is now about as bright as the lamps. Take one photo by hand, then one from the tripod, and compare the water.</p>',
+          text: '<p>Blue hour. The sky is now about as bright as the houses in the lamplight. Take one photo by hand, then one from the tripod, and compare the water.</p>',
           o: {
             scene: 'harbour',
             groups: true,

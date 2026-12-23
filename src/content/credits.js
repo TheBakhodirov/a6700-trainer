@@ -11,7 +11,7 @@ export const CREDITS = [
   ],
   [
     'Kana, in the market and on the stage',
-    '<a href="https://sketchfab.com/3d-models/f465652729944a66aed790cd88fa0b0f">Free 018 Kana Walk</a> and <a href="https://sketchfab.com/3d-models/0cb49eca498e4ce1b44d271a98d07148">Free 018 Kana Talk</a> by ddd, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Nine moments of the walk and three of the talk, with the head turned in the two that face you'
+    '<a href="https://sketchfab.com/3d-models/f465652729944a66aed790cd88fa0b0f">Free 018 Kana Walk</a> and <a href="https://sketchfab.com/3d-models/0cb49eca498e4ce1b44d271a98d07148">Free 018 Kana Talk</a> by ddd, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Nine moments of the walk and three of the talk, with the head turned in the two that face you, and a warmer colour on the face'
   ],
   [
     'The gull',

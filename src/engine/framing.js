@@ -122,10 +122,17 @@ export const mainSubject = c => {
 };
 /* Is this thing inside the frame? */
 export const inFrame = (c, u) => pictureToView(c, u.x, u.y).every(p => p > 0 && p < 1);
-/* Is at least a part of it in the photo? An eye has to be there itself. */
+/* Is at least a part of it in the photo? An eye has to be there itself. Of a tower, a waterfall or a row of posts much is still there when their middle is a little outside, and stars are everywhere in the sky. */
 export const inPhoto = (c, u) => {
-  const r = (u.of ? 0 : u.r || 0.035) * cropOf(c).z;
+  if (u.points) {
+    return true;
+  }
+  const s = SCENES[c.scene];
   const [x, y] = pictureToView(c, u.x, u.y);
+  if (s.place && u.n === s.subj.n) {
+    return x > -0.3 && x < 1.3 && y > -0.3 && y < 1.3;
+  }
+  const r = (u.of ? 0 : u.r || 0.035) * cropOf(c).z;
   return x > -r && x < 1 + r && y > -1.5 * r && y < 1 + 1.5 * r;
 };
 /* Someone who passes is not there yet, or already gone. */

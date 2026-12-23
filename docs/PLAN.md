@@ -38,15 +38,27 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 
 ## Phase 6: loose ends found on the way
 
-- [ ] Recognition focuses a subject that is outside the photo, so an empty picture can meet older briefs. It should only find what is in the frame
-- [ ] Phones 640 to 664 px high: with many checks the shutter button begins under the tab bar. With the Lens or Picture tab open also at 844 px
+- [x] Recognition focuses a subject that is outside the photo, so an empty picture can meet older briefs. It should only find what is in the frame
+- [x] Phones 640 to 664 px high: with many checks the shutter button begins under the tab bar. With the Lens or Picture tab open also at 844 px
 - [x] Phone held sideways: a brief shows its checks, but not its description
 - [x] Briefs in S mode open on the aperture dial, which is locked there
-- [ ] Tips say "Zoom to 70 mm", which the prime lenses do not have
-- [ ] Comments on a photo that are longer than their box at 390 px
+- [x] Tips say "Zoom to 70 mm", which the prime lenses do not have
+- [x] Comments on a photo that are longer than their box at 390 px
 - [x] "Not yet: …" after a photo writes its checks in small letters: "iso 200"
 - [x] The quality check takes three times as long since the metering modes. If one look at a photo became slower, phones feel it
 - [ ] `DAILY_FROM`: one date for all new scenes, a little after the day this goes online
+
+## Phase 7: what the last two reviews left open
+
+- [ ] "Close" photos of the day pass with the middle of the tower or the waterfall outside the frame. Ask `x.seen('main')` there
+- [ ] A photo that meets `harbour-dark-hand` is marked down for brightness, although the task asks for dark
+- [ ] Stage: "Zoom to 135 mm" with both arms should say 105 mm, because the hands do not fit in the frame. Limit the scene to 120 mm
+- [ ] b32 does not check top and bottom, b34 refuses f/11
+- [ ] Read all words of the new lessons and of Pocket once more, and cut
+- [ ] Unit 7 has grown to eleven lessons. Decide on an order (proposal in the review)
+- [ ] Turning a phone sideways and back scrolls the Studio down. Manual focus stays on after the stars, and a simple zoom is lost after the butterfly
+- [ ] The harbour's background is 3240 px wide and takes much memory. Make it smaller
+- [ ] Contrast and the light theme for the new controls; short messages cover the shutter button for a moment
 
 ## For every new scene
 

@@ -64,6 +64,13 @@ GRADE = {
         'raven': (1.5, 0.8, (0.80, 0.76, 0.70)),
     },
 }
+# Kana's scan has a very pale face, which looks grey beside a warm neck, and green in the light of a stage. {scene: {layer: ((x, y) of the right eye, half the width of the face in the picture, (r,g,b))}}
+WALK = [(0.6614, 0.424), (0.6714, 0.4153), (0.6764, 0.4083), (0.6081, 0.4301), (0.618, 0.4341), (0.6291, 0.4346), (0.639, 0.4275), (0.6466, 0.4204), (0.6542, 0.4232)]
+FAR = [5.25, 5.05, 4.88, 6.47, 6.25, 6.04, 5.83, 5.63, 5.45]
+SKIN = {
+    'stage': {n: (e, 0.0101, (1.15, 0.94, 0.78)) for n, e in (('kana', (0.5825, 0.4459)), ('kanab', (0.5885, 0.4428)), ('kanac', (0.5899, 0.4428)))},
+    'market': {'kana' + ' bcdefghi'[i].strip(): (e, 0.0524 / FAR[i], (1.09, 0.965, 0.86)) for i, e in enumerate(WALK)},
+}
 for i in range(8):
     P['walk%d' % i] = dict(l=['bg', 'bust'], mid=0.20)
 g3 = lambda im, s: cv2.GaussianBlur(im, (0, 0), s)
@@ -184,6 +191,14 @@ def pack(name):
                 0,
             )
             T[l][k] = (np.maximum(g_, 0).astype('f4') * al[..., None], al, z, t, b_)
+    for l, ((x, y), rx, tn) in SKIN.get(name, {}).items():
+        x, y, ry = x + rx * 0.46, y + rx * 0.7, rx * 1.73  # from the eye to the middle of the face
+        for k, (c, al, z, t, b_) in enumerate(T[l]):
+            H, W = al.shape
+            X = ((np.arange(W) + 0.5) / W - 0.5) / t[2] + t[0]
+            Y = ((np.arange(H) + 0.5) / H - 0.5)[:, None] / t[2] + t[1]
+            face = np.clip((1.15 - ((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2) / 0.3, 0, 1).astype('f4')
+            T[l][k] = (c * (1 + face[..., None] * (np.array(tn, 'f4') - 1)), al, z, t, b_)
     if name == 'lookout':  # the posts stand in the grass of the slope: the ground hides their feet, with a ragged edge
         rng = np.random.default_rng(4)
         for l in flat[1:]:
