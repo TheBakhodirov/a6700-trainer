@@ -128,7 +128,7 @@ export default {
             goal: {
               text: 'Kana a soft blur, the street sharp.',
               checks: [
-                ['Kana clearly blurred', x => x.b.motion * 1080 > 12],
+                ['Clearly blurred', x => x.b.motion * 1080 > 12],
                 ['No shake', GOALS.steady]
               ],
               fail: x =>

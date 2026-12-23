@@ -65,10 +65,10 @@ const NEXT_TRIES = {
     'Tap the ball and make it the main subject.'
   ],
   market: [
-    'Wait until Kana looks at you, then press.',
-    'Go from 1/250 to 1/15 and let her blur through a sharp street.',
-    'Zoom to 85 mm at f/1.4 and wait until she walks into the frame.',
-    'Stay at 16 mm and let her be small. The street is a photo too.'
+    'Zoom to 35 mm and press when her step is widest.',
+    'Slow the shutter to 1/15 and let her blur through a sharp street.',
+    'Zoom to 85 mm at f/1.4 and wait until she stops and looks at you.',
+    'Go back to 16 mm and let her be small. The street is a photo too.'
   ]
 };
 const nextTryAt = {};

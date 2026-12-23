@@ -369,9 +369,9 @@ export const BRIEFS = [
     cam: { subj: 'kana', mode: 'A', N: 6 },
     k: [
       ['In mid-step', x => x.c.pose !== 2],
-      ['Kana at least half as tall as the photo', x => x.seen('kana') && (1.6 * x.c.f) / (15.5 * x.sub.z) >= 0.5], // she is 1.6 m tall
+      ['At least half as tall as the photo', x => x.seen('kana') && (1.6 * x.c.f) / (15.5 * x.sub.z) >= 0.5], // she is 1.6 m tall
       ['Step frozen', GOALS.frozen],
-      ['Kana’s eye sharp', GOALS.at('kana')],
+      ['Eye sharp', GOALS.at('kana')],
       ['Far end of the street sharp', x => x.b.bg * 1080 < 2],
       CHECKS.steady,
       CHECKS.bright
@@ -386,7 +386,7 @@ export const BRIEFS = [
     cam: { subj: 'column', mode: 'A', N: 9, f: 35 },
     k: [
       ['The whole street: 18 mm or shorter', x => x.c.f <= 18],
-      ['Kana gone without a trace', x => x.b.motion > 0.5],
+      ['Nobody to be seen', x => x.b.motion > 0.5],
       ['Sharp from the chair to the columns', x => x.at('chair') < 1 && x.at('column') < 1],
       CHECKS.steady,
       CHECKS.bright
