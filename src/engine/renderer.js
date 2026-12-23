@@ -10,7 +10,7 @@ import { closeLoss } from './lenses.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
 import { DEPTH_SHADER, FINISH_SHADER, LAYER_SHADER, RAYS_SHADER, VERTEX_SHADER } from './shaders.js';
-import { waterIn } from './water.js';
+import { smoothed, waterIn } from './water.js';
 import { loadImage } from '../lib/load-image.js';
 
 export let gl;
@@ -519,9 +519,7 @@ export function drawPhoto(out, c, o) {
   const ck = b.k * w * 0.5;
   const qf = b.fo.q;
   const lt = Math.log2(r.Tv);
-  // water, by shutter time. half: from single waves to half smoothed, still: from there to glass
-  const half = s.water ? clamp((lt + 5) / 3.6, 0, 1) : 0;
-  const still = s.water ? clamp((lt + 1.4) / 4.2, 0, 1) : 0;
+  const sea = L.mid ? smoothed(lt) : null; // a place that is all water has two more pictures of itself, with smoother waves
   L.layers.forEach((L0, i) => {
     const goes = moves(c.scene, L0.n);
     const size = (goes && c.ms) || 1; // it came nearer: larger in the picture, and all its distances shorter
@@ -555,7 +553,7 @@ export function drawPhoto(out, c, o) {
       (gl.uniform1i(u.TR, 3), bind(3, l.c));
     }
     gl.uniform1f(u.TG, tg);
-    gl.uniform3fv(u.W, waves ? waves.w : !i && L.mid ? [(1 - half) * (1 - still), half * (1 - still), still] : [1, 0, 0]);
+    gl.uniform3fv(u.W, waves ? waves.w : !i && sea ? [sea.w[0] * sea.left, sea.w[1] * sea.left, 1 - sea.left] : [1, 0, 0]);
     gl.uniform1f(u.O, waves ? waves.left : 1);
     gl.uniform4f(u.K, K[0], K[1], K[2], 0);
     gl.uniform1f(u.A, i ? 1 : 0);

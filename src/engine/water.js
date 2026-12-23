@@ -3,13 +3,16 @@
 
 import { clamp } from './scales.js';
 
+/* Ripples and waves after a shutter time: from single waves to half smoothed, and from there to glass. lt: the time as a power of two in seconds. */
+export function smoothed(lt) {
+  const half = clamp((lt + 5) / 3.6, 0, 1);
+  return { w: [1 - half, half, 0], left: 1 - clamp((lt + 1.4) / 4.2, 0, 1) };
+}
 /* s: the scene, layer: its name, lt: the shutter time as a power of two in seconds.
    Returns null for a layer without water, otherwise {w: how much of the pictures 0, 1 and 2, left: 1 all of the layer to 0 nothing}. */
 export function waterIn(s, layer, lt) {
   if (s.water === layer) {
-    // ripples on flat water: from single waves to half smoothed, and from there to glass
-    const half = clamp((lt + 5) / 3.6, 0, 1);
-    return { w: [1 - half, half, 0], left: 1 - clamp((lt + 1.4) / 4.2, 0, 1) };
+    return smoothed(lt);
   }
   const times = Object(s.water)[layer]; // the time of each picture, and the time when the layer is gone
   if (!times) {
