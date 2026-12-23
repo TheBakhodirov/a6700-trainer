@@ -187,11 +187,12 @@ export default {
             dials: ['F'],
             modes: false,
             toggles: ['eye'],
+            showAF: true,
             cam: { lens: 'p200600', f: 400, mode: 'S', T: 30, af: 'C', eye: false },
             goal: {
               text: 'Sharp eyes, soft hillside.',
               checks: [['Sharp on the eyes', GOALS.sharp]],
-              fail: () => 'The hillside is sharp and the owl is not. Switch recognition on.'
+              fail: () => 'The focus is on the hillside, so the owl is soft. Switch recognition on.'
             }
           }
         },
