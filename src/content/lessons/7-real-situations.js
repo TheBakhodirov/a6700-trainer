@@ -10,6 +10,7 @@ export default {
   title: 'Real situations',
   about: 'Complete recipes, each with a camera to try them on.',
   lessons: [
+    // People first: everybody has them near. From still to walking, then from daylight to dark rooms.
     {
       id: 'portrait',
       title: 'Portraits',
@@ -165,6 +166,164 @@ export default {
       onPhone: 'Find a wall in good light and stand still. Frame it first, then wait until someone walks into the frame.'
     },
     {
+      id: 'low',
+      title: 'Low light indoors',
+      minutes: 4,
+      cards: [
+        `<p>Restaurants, birthdays and concerts are the hardest everyday light. Work through this list:</p><ol><li>Open the aperture all the way.</li><li>Choose the <b>slowest shutter that is safe for the subject</b>: 1/60 for people sitting, 1/200 for people dancing.</li><li>Let ISO go where it must. Auto ISO stops at 6400 until you raise its maximum.</li><li>Move the subject towards the light. One step can win two stops.</li></ol>`,
+        {
+          w: 'cam',
+          text: '<p>Today the guest of honour is a bear. A real guest would move, so 1/60 is your limit.</p>',
+          o: {
+            scene: 'birthday',
+            groups: true,
+            dials: ['A', 'T', 'S', 'EC'],
+            cam: { mode: 'A', N: 15, lens: 'prime', isoMax: 21 },
+            goal: {
+              text: 'Handheld, sharp, 1/60 or faster, ISO 3200 or lower.',
+              checks: [
+                ['1/60 or faster', x => x.r.T >= 18],
+                ['Handheld', x => !x.c.tripod],
+                ['Sharp, no shake', x => GOALS.sharp(x) && GOALS.steady(x)],
+                ['ISO 3200 or lower', x => x.r.S <= 15],
+                ['Correct brightness', GOALS.bright]
+              ],
+              fail: x =>
+                !GOALS.sharp(x)
+                  ? 'Focus missed. Tap the bear’s eyes, or switch recognition on.'
+                  : x.c.tripod
+                    ? 'Guests move, tripod or not. Hold the camera by hand.'
+                    : x.r.T < 18
+                      ? 'Slower than 1/60. Choose S mode and set the shutter yourself.'
+                      : !GOALS.steady(x)
+                        ? 'The camera shook. Switch SteadyShot on.'
+                        : x.r.S > 15
+                          ? 'Too much grain. Open the aperture first, then use no more speed than you need.'
+                          : 'Check the brightness.'
+            }
+          }
+        }
+      ],
+      quiz: [
+        [
+          'f/5.6 at ISO 12800. You switch to f/1.8. Roughly what ISO now?',
+          ['6400', '3200', '1250'],
+          2,
+          'f/5.6 to f/1.8 is about 3⅓ stops.'
+        ],
+        [
+          'Cheapest way to get more light?',
+          ['Raise the f-number by two stops', 'Move the subject to a lamp or window', 'Buy a small flash for the shoe'],
+          1,
+          'Light falls off fast with distance.'
+        ]
+      ],
+      onCamera: 'Under LED lights, turn on Anti-flicker or use the mechanical shutter if you see bands.',
+      onPhone: 'Photograph dinner by the window side of the table, then the wall side.'
+    },
+    {
+      id: 'stage',
+      title: 'Concerts and talks',
+      minutes: 5,
+      cards: [
+        `<p>A stage is the opposite of snow: one person in bright light, and black all around. The camera tries to lift the black, and the <b>face turns white</b>.</p><p><b>Recipe:</b> M mode, the widest aperture, 1/200, Auto ISO, AF-C. And measure the <b>face</b>, not the hall.</p>`,
+        {
+          w: 'cam',
+          text: '<p>Kana gives a talk. Multi counts the dark hall as well, so the skin has lost its colour. Turn compensation down until the face looks alive.</p>',
+          o: {
+            scene: 'stage',
+            dials: ['EC'],
+            modes: false,
+            cam: { mode: 'A', N: 9, lens: 'zoom28', f: 85, af: 'C', isoMax: 21 },
+            goal: {
+              text: 'Skin with colour, in a hall that stays black.',
+              checks: [['Face right', x => Math.abs(x.r.off) <= 1]],
+              fail: x =>
+                x.r.off > 0
+                  ? 'The face is still too bright. Go further to the minus side.'
+                  : 'Now the face is too dark. Come back a little.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>Or let the camera measure the face alone. Choose <b>Spot</b> and tap the face. The circle leaves out the hall, and compensation stays at 0.</p>',
+          o: {
+            scene: 'stage',
+            dials: [],
+            modes: false,
+            tap: true,
+            meters: ['multi', 'spot'],
+            cam: { mode: 'A', N: 9, lens: 'zoom28', f: 135, af: 'C', isoMax: 21 },
+            goal: {
+              text: 'Let the camera measure the face.',
+              checks: [
+                ['Spot metering', x => x.c.meter === 'spot'],
+                ['Face right', GOALS.bright],
+                ['Eye sharp', GOALS.sharp]
+              ],
+              fail: x =>
+                x.c.meter !== 'spot'
+                  ? 'Multi still counts the dark hall. Choose Spot.'
+                  : GOALS.bright(x)
+                    ? 'Bright enough, but the focus is not on Kana. Tap the face.'
+                    : `The circle reads something ${x.r.off < 0 ? 'bright' : 'dark'}. Tap the middle of the face.`
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>Hands speak too. At 1/60 they smear, 1/200 holds them. Then <b>wait</b>. Sooner or later Kana opens both arms, and that is the photo.</p>',
+          o: {
+            scene: 'stage',
+            live: true,
+            dials: ['A', 'T'],
+            modes: false,
+            cam: { mode: 'M', auto: true, N: 15, T: 18, ec: -7, lens: 'zoom28', f: 85, af: 'C', isoMax: 24, pose: 2 },
+            goal: {
+              text: 'Both arms open, the hands sharp, little noise.',
+              checks: [
+                ['Both arms open', x => x.c.pose === 2],
+                ['1/200 or faster', x => x.r.T >= 23],
+                ['ISO 3200 or lower', GOALS.clean]
+              ],
+              fail: x =>
+                x.r.T < 23
+                  ? 'The hands are smeared. Set 1/200 or faster.'
+                  : !GOALS.clean(x)
+                    ? 'The fast shutter raised the ISO. Open the aperture all the way.'
+                    : 'The settings are right. Press while both arms are open.'
+            }
+          }
+        },
+        `<p><b>Be a good guest</b></p><ul><li>Ask first whether photos are allowed, and from where.</li><li><b>No flash.</b> It disturbs everyone, and it wipes out the stage light that you came for.</li><li>Switch on Silent Mode, and switch off the AF Illuminator, the small orange lamp.</li><li>Keep your screen dark and your elbows in. The people behind you want to see too.</li></ul>`
+      ],
+      quiz: [
+        [
+          'White spotlight, black stage, Multi, compensation 0. The face comes out…',
+          ['Too bright', 'Too dark', 'Just right'],
+          0,
+          'The camera lifts the black, and the face goes up with it.'
+        ],
+        [
+          'The face is sharp, but the hands are smeared at 1/60. What helps?',
+          ['SteadyShot switched on', 'A faster shutter', 'A tripod in the aisle'],
+          1,
+          'SteadyShot and a tripod hold the camera still, not the hands of the speaker.'
+        ],
+        [
+          'Photos are allowed at the talk. What do you set before it begins?',
+          ['A burst, so you miss nothing', 'The flash, at its lowest power', 'Silent Mode, without a flash'],
+          2,
+          'Then nobody notices you, and the stage light stays as it is.'
+        ]
+      ],
+      onCamera:
+        'Before the lights go down: MENU → Shooting → Shutter/Silent → Silent Mode Settings, and MENU → Focus → AF Illuminator: Off. If you see bands under LED lamps, go back to the mechanical shutter and press while people clap.',
+      onPhone: 'At the next concert or school play, tap the face on the screen and pull the brightness down until the skin has colour.'
+    },
+    // Then what moves: a burst is explained first, then following, then long lenses and tiny things, where every tremble shows.
+    {
       id: 'action',
       title: 'Kids, pets and action',
       minutes: 5,
@@ -275,6 +434,54 @@ export default {
       ],
       onCamera: 'Hi+ reaches about 11 frames per second, but the screen does not show the subject live. Hi gives about 8.',
       onPhone: 'Use burst on a jumping friend. Pick the one frame with the best shape.'
+    },
+    {
+      id: 'pan',
+      title: 'Panning',
+      minutes: 3,
+      cards: [
+        `<p>Panning means <b>following</b> a moving subject with a slow shutter. The subject stays fairly sharp and the background turns into streaks. It is the most fun you can have with a cyclist.</p><p><b>Recipe:</b> S mode, 1/15 to 1/60, AF-C, burst. Turn from the hips and keep turning <b>after</b> you press.</p>`,
+        {
+          w: 'cam',
+          text: '<p>Show the speed.</p>',
+          o: {
+            scene: 'bike',
+            dials: ['T'],
+            modes: false,
+            toggles: ['pan'],
+            cam: { mode: 'S', T: 30, af: 'C', f: 35, cx: 0.36, cy: 0.67 },
+            goal: {
+              text: 'Sharp cyclist, streaked street.',
+              checks: [
+                ['Following the cyclist', x => x.c.pan],
+                ['Strong streaks', x => x.b.bgMotion > 0.055],
+                ['Cyclist still sharp', GOALS.frozen],
+                ['Correct brightness', GOALS.bright]
+              ],
+              fail: x =>
+                !x.c.pan
+                  ? 'Turn panning on.'
+                  : x.b.bgMotion <= 0.055
+                    ? 'Slower, so the background has time to streak.'
+                    : !GOALS.frozen(x)
+                      ? 'A little too slow. The cyclist is breaking up.'
+                      : 'Too bright for this speed.'
+            }
+          }
+        },
+        `<p>Look at the wheels: the frame is sharp, but the spokes are gone. Things that turn or swing still blur when you follow the subject, and that is what tells the eye “fast”.</p><p>Expect a low success rate. One good frame in ten is normal, even for people who do it for a living.</p>`
+      ],
+      quiz: [
+        ['Panning needs a…', ['Slowish shutter', 'Very fast shutter', 'High ISO'], 0, 'The background needs time to blur.'],
+        [
+          'When should you stop turning?',
+          ['At the moment you press', 'After the shutter closes', 'Just before you press'],
+          1,
+          'Follow through, like a tennis stroke.'
+        ]
+      ],
+      onCamera: 'Some lenses have a second stabilization mode for panning.',
+      onPhone: 'Hard on a phone in daylight. Try at dusk with a manual app at 1/30.'
     },
     {
       id: 'wild',
@@ -471,6 +678,7 @@ export default {
       onPhone:
         'Go as near to a flower as your phone can focus. Tap its middle, then lean a little back and forth and watch the sharp zone move.'
     },
+    // Then the tripod and slow shutters: from much light to almost none.
     {
       id: 'land',
       title: 'Landscapes',
@@ -667,211 +875,6 @@ export default {
         'Switch to manual focus, then MENU → Focus → Focus Assistant → Focus Magnifier. For the self-timer: MENU → Shooting → Drive Mode. Switch SteadyShot off on the tripod.',
       onPhone:
         'On a clear night, lean your phone on something solid and photograph the sky in night mode. Look for stars that you could not see yourself.'
-    },
-    {
-      id: 'low',
-      title: 'Low light indoors',
-      minutes: 4,
-      cards: [
-        `<p>Restaurants, birthdays and concerts are the hardest everyday light. Work through this list:</p><ol><li>Open the aperture all the way.</li><li>Choose the <b>slowest shutter that is safe for the subject</b>: 1/60 for people sitting, 1/200 for people dancing.</li><li>Let ISO go where it must. Auto ISO stops at 6400 until you raise its maximum.</li><li>Move the subject towards the light. One step can win two stops.</li></ol>`,
-        {
-          w: 'cam',
-          text: '<p>Today the guest of honour is a bear. A real guest would move, so 1/60 is your limit.</p>',
-          o: {
-            scene: 'birthday',
-            groups: true,
-            dials: ['A', 'T', 'S', 'EC'],
-            cam: { mode: 'A', N: 15, lens: 'prime', isoMax: 21 },
-            goal: {
-              text: 'Handheld, sharp, 1/60 or faster, ISO 3200 or lower.',
-              checks: [
-                ['1/60 or faster', x => x.r.T >= 18],
-                ['Handheld', x => !x.c.tripod],
-                ['Sharp, no shake', x => GOALS.sharp(x) && GOALS.steady(x)],
-                ['ISO 3200 or lower', x => x.r.S <= 15],
-                ['Correct brightness', GOALS.bright]
-              ],
-              fail: x =>
-                !GOALS.sharp(x)
-                  ? 'Focus missed. Tap the bear’s eyes, or switch recognition on.'
-                  : x.c.tripod
-                    ? 'Guests move, tripod or not. Hold the camera by hand.'
-                    : x.r.T < 18
-                      ? 'Slower than 1/60. Choose S mode and set the shutter yourself.'
-                      : !GOALS.steady(x)
-                        ? 'The camera shook. Switch SteadyShot on.'
-                        : x.r.S > 15
-                          ? 'Too much grain. Open the aperture first, then use no more speed than you need.'
-                          : 'Check the brightness.'
-            }
-          }
-        }
-      ],
-      quiz: [
-        [
-          'f/5.6 at ISO 12800. You switch to f/1.8. Roughly what ISO now?',
-          ['6400', '3200', '1250'],
-          2,
-          'f/5.6 to f/1.8 is about 3⅓ stops.'
-        ],
-        [
-          'Cheapest way to get more light?',
-          ['Raise the f-number by two stops', 'Move the subject to a lamp or window', 'Buy a small flash for the shoe'],
-          1,
-          'Light falls off fast with distance.'
-        ]
-      ],
-      onCamera: 'Under LED lights, turn on Anti-flicker or use the mechanical shutter if you see bands.',
-      onPhone: 'Photograph dinner by the window side of the table, then the wall side.'
-    },
-    {
-      id: 'stage',
-      title: 'Concerts and talks',
-      minutes: 5,
-      cards: [
-        `<p>A stage is the opposite of snow: one person in bright light, and black all around. The camera tries to lift the black, and the <b>face turns white</b>.</p><p><b>Recipe:</b> M mode, the widest aperture, 1/200, Auto ISO, AF-C. And measure the <b>face</b>, not the hall.</p>`,
-        {
-          w: 'cam',
-          text: '<p>Kana gives a talk. Multi counts the dark hall as well, so the skin has lost its colour. Turn compensation down until the face looks alive.</p>',
-          o: {
-            scene: 'stage',
-            dials: ['EC'],
-            modes: false,
-            cam: { mode: 'A', N: 9, lens: 'zoom28', f: 85, af: 'C', isoMax: 21 },
-            goal: {
-              text: 'Skin with colour, in a hall that stays black.',
-              checks: [['Face right', x => Math.abs(x.r.off) <= 1]],
-              fail: x =>
-                x.r.off > 0
-                  ? 'The face is still too bright. Go further to the minus side.'
-                  : 'Now the face is too dark. Come back a little.'
-            }
-          }
-        },
-        {
-          w: 'cam',
-          text: '<p>Or let the camera measure the face alone. Choose <b>Spot</b> and tap the face. The circle leaves out the hall, and compensation stays at 0.</p>',
-          o: {
-            scene: 'stage',
-            dials: [],
-            modes: false,
-            tap: true,
-            meters: ['multi', 'spot'],
-            cam: { mode: 'A', N: 9, lens: 'zoom28', f: 135, af: 'C', isoMax: 21 },
-            goal: {
-              text: 'Let the camera measure the face.',
-              checks: [
-                ['Spot metering', x => x.c.meter === 'spot'],
-                ['Face right', GOALS.bright],
-                ['Eye sharp', GOALS.sharp]
-              ],
-              fail: x =>
-                x.c.meter !== 'spot'
-                  ? 'Multi still counts the dark hall. Choose Spot.'
-                  : GOALS.bright(x)
-                    ? 'Bright enough, but the focus is not on Kana. Tap the face.'
-                    : `The circle reads something ${x.r.off < 0 ? 'bright' : 'dark'}. Tap the middle of the face.`
-            }
-          }
-        },
-        {
-          w: 'cam',
-          text: '<p>Hands speak too. At 1/60 they smear, 1/200 holds them. Then <b>wait</b>. Sooner or later Kana opens both arms, and that is the photo.</p>',
-          o: {
-            scene: 'stage',
-            live: true,
-            dials: ['A', 'T'],
-            modes: false,
-            cam: { mode: 'M', auto: true, N: 15, T: 18, ec: -7, lens: 'zoom28', f: 85, af: 'C', isoMax: 24, pose: 2 },
-            goal: {
-              text: 'Both arms open, the hands sharp, little noise.',
-              checks: [
-                ['Both arms open', x => x.c.pose === 2],
-                ['1/200 or faster', x => x.r.T >= 23],
-                ['ISO 3200 or lower', GOALS.clean]
-              ],
-              fail: x =>
-                x.r.T < 23
-                  ? 'The hands are smeared. Set 1/200 or faster.'
-                  : !GOALS.clean(x)
-                    ? 'The fast shutter raised the ISO. Open the aperture all the way.'
-                    : 'The settings are right. Press while both arms are open.'
-            }
-          }
-        },
-        `<p><b>Be a good guest</b></p><ul><li>Ask first whether photos are allowed, and from where.</li><li><b>No flash.</b> It disturbs everyone, and it wipes out the stage light that you came for.</li><li>Switch on Silent Mode, and switch off the AF Illuminator, the small orange lamp.</li><li>Keep your screen dark and your elbows in. The people behind you want to see too.</li></ul>`
-      ],
-      quiz: [
-        [
-          'White spotlight, black stage, Multi, compensation 0. The face comes out…',
-          ['Too bright', 'Too dark', 'Just right'],
-          0,
-          'The camera lifts the black, and the face goes up with it.'
-        ],
-        [
-          'The face is sharp, but the hands are smeared at 1/60. What helps?',
-          ['SteadyShot switched on', 'A faster shutter', 'A tripod in the aisle'],
-          1,
-          'SteadyShot and a tripod hold the camera still, not the hands of the speaker.'
-        ],
-        [
-          'Photos are allowed at the talk. What do you set before it begins?',
-          ['A burst, so you miss nothing', 'The flash, at its lowest power', 'Silent Mode, without a flash'],
-          2,
-          'Then nobody notices you, and the stage light stays as it is.'
-        ]
-      ],
-      onCamera:
-        'Before the lights go down: MENU → Shooting → Shutter/Silent → Silent Mode Settings, and MENU → Focus → AF Illuminator: Off. If you see bands under LED lamps, go back to the mechanical shutter and press while people clap.',
-      onPhone: 'At the next concert or school play, tap the face on the screen and pull the brightness down until the skin has colour.'
-    },
-    {
-      id: 'pan',
-      title: 'Panning',
-      minutes: 3,
-      cards: [
-        `<p>Panning means <b>following</b> a moving subject with a slow shutter. The subject stays fairly sharp and the background turns into streaks. It is the most fun you can have with a cyclist.</p><p><b>Recipe:</b> S mode, 1/15 to 1/60, AF-C, burst. Turn from the hips and keep turning <b>after</b> you press.</p>`,
-        {
-          w: 'cam',
-          text: '<p>Show the speed.</p>',
-          o: {
-            scene: 'bike',
-            dials: ['T'],
-            modes: false,
-            toggles: ['pan'],
-            cam: { mode: 'S', T: 30, af: 'C', f: 35, cx: 0.36, cy: 0.67 },
-            goal: {
-              text: 'Sharp cyclist, streaked street.',
-              checks: [
-                ['Following the cyclist', x => x.c.pan],
-                ['Strong streaks', x => x.b.bgMotion > 0.055],
-                ['Cyclist still sharp', GOALS.frozen],
-                ['Correct brightness', GOALS.bright]
-              ],
-              fail: x =>
-                !x.c.pan
-                  ? 'Turn panning on.'
-                  : x.b.bgMotion <= 0.055
-                    ? 'Slower, so the background has time to streak.'
-                    : !GOALS.frozen(x)
-                      ? 'A little too slow. The cyclist is breaking up.'
-                      : 'Too bright for this speed.'
-            }
-          }
-        },
-        `<p>Look at the wheels: the frame is sharp, but the spokes are gone. Things that turn or swing still blur when you follow the subject, and that is what tells the eye “fast”.</p><p>Expect a low success rate. One good frame in ten is normal, even for people who do it for a living.</p>`
-      ],
-      quiz: [
-        ['Panning needs a…', ['Slowish shutter', 'Very fast shutter', 'High ISO'], 0, 'The background needs time to blur.'],
-        [
-          'When should you stop turning?',
-          ['At the moment you press', 'After the shutter closes', 'Just before you press'],
-          1,
-          'Follow through, like a tennis stroke.'
-        ]
-      ],
-      onCamera: 'Some lenses have a second stabilization mode for panning.',
-      onPhone: 'Hard on a phone in daylight. Try at dusk with a manual app at 1/30.'
     }
   ]
 };
