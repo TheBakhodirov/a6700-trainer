@@ -23,7 +23,7 @@ export const WB_NAMES = [
 /* focals(c): the lengths this lens offers here. A length set by a brief or an old photo stays even if no such prime exists. */
 /* o.studio: the studio's own arrangement. The photo shows for a moment, then the camera is ready again. The frame can be moved and zoomed with the fingers.
    o.step makes the scene live, and its subject moves on during a burst. */
-/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, drives: the drive modes to choose from, groups:true for the full studio, goal:{text, checks:[[label, x=>bool]], fail(x)}, onShot(x, ok), hud} */
+/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, drives: the drive modes to choose from, groups:true for the full studio, goal:{title: only in the Studio, text, checks:[[label, x=>bool]], fail(x)}, onShot(x, ok), hud} */
 /* The dial that is open first on a phone: one that can be turned in this mode. */
 const freeDial = mode => ({ S: 'T', P: 'EC' })[mode] || 'A';
 const BURST = [4, 8]; // photos: at least, and as long as the button is held at most. It is the memory of a phone that sets the limit
@@ -142,6 +142,9 @@ export function mountCamera(host, o) {
           }
           build();
           upd();
+          if (quick) {
+            $('.vals', el).scrollIntoView({ block: 'nearest' }); // on a phone one scrolls to reach the tabs, and the new controls begin above them
+          }
         };
         t.append(b);
       });
@@ -618,10 +621,10 @@ export function mountCamera(host, o) {
     peak: () => ['Peaking', () => c.peak, () => (c.peak = !c.peak)],
     hist: () => ['Histogram', () => disp === 1, () => (disp = disp === 1 ? 0 : 1)]
   };
-  /* On a phone held sideways the text of the task and its checks share one place. First stands the text, and the first touch of a control brings the checks. */
+  /* On a low screen the text of the task, its checks and the comment on the photo share one place, see studio.css. First stands the text, and the first touch of a control brings the checks. */
   const showGoal = g => {
     gb.innerHTML = g
-      ? `<div class="goal task"><p>${g.text}${quick ? ' <span class="tk"><button type="button">Goals</button></span>' : ''}</p><ul>${(g.checks || []).map(k => `<li>${k[0]}</li>`).join('')}${quick ? '<li class="tk"><button type="button">Task</button></li>' : ''}</ul></div>`
+      ? `<div class="goal task"><p>${g.title ? `<b class="tt">${g.title}. </b>` : ''}${g.text}${quick ? ' <span class="tk"><button type="button">Goals</button></span>' : ''}</p><ul>${(g.checks || []).map(k => `<li>${k[0]}</li>`).join('')}${quick ? '<li class="tk"><button type="button">Task</button></li>' : ''}</ul></div>`
       : '';
   };
   showGoal(o.goal);
@@ -635,8 +638,9 @@ export function mountCamera(host, o) {
     ['pointerdown', 'keydown'].forEach(k =>
       el.addEventListener(k, e => {
         const g = $('.goal', gb);
-        if (g && e.target.closest('.ctl,.vals') && e.key !== 'Tab') {
+        if (g && e.target.closest('.ctl,.vals,.note') && !e.target.closest('a') && e.key !== 'Tab') {
           g.classList.remove('task');
+          el.classList.remove('says');
         }
       })
     );
@@ -1421,6 +1425,7 @@ export function mountCamera(host, o) {
     picking = true;
     hideFrame();
     $$('.goal', gb).forEach(g => g.classList.remove('task'));
+    el.classList.remove('says');
     picking = chooser(frames, {
       show(i) {
         frozen = frames[i].cfg;

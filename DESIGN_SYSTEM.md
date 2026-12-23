@@ -114,6 +114,8 @@ The condensed values look like the engraving on a lens barrel. That is the detai
 
 **Widths:** the layout changes at 900 px (two columns become one) and 820 px (the navigation moves to the bottom). Phones held sideways have their own rules in `sideways.css`: the picture, one dial and the shutter button must be on the screen together. Check 390, 820 and 1280 px, and 844 × 390.
 
+**The Studio on a phone:** the picture stays at the top and the shutter button at the bottom, and the controls scroll between them. On a low screen the task, its checks and the comment take turns in one place, so nothing below it moves. `node tests/fit.js briefs` looks at every brief in five sizes of a phone.
+
 ## 5. Movement and sound
 
 Something moves only as an answer to a hand: a dial turns, the shutter closes, the photo shrinks into the album. Short, 0.13 to 0.25 s. Pages do not fade in, and nothing moves to be noticed.

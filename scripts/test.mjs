@@ -13,7 +13,10 @@ mkdirSync(logs, { recursive: true });
 
 const CHECKS = `
 goals
-quality
+quality 1/3
+quality 2/3
+quality 3/3
+quality empty
 daily
 engine sim
 engine meter
@@ -39,6 +42,7 @@ fit 1280 800
 fit 820 1180
 fit 390 844
 fit 390 664
+fit briefs
 contrast light
 contrast dark
 tap
@@ -97,7 +101,7 @@ function run(name) {
     child.stderr.on('data', data => (text += data));
     child.on('close', code => {
       const bad = code !== 0 || BAD.test(text);
-      writeFileSync(join(logs, name.replaceAll(' ', '_') + '.txt'), text + `\nexit ${code}\n`);
+      writeFileSync(join(logs, name.replace(/[ /]/g, '_') + '.txt'), text + `\nexit ${code}\n`);
       console.log(bad ? 'FAILED' : 'ok    ', name.padEnd(22), Math.round((Date.now() - from) / 1000) + ' s');
       if (bad) {
         failed.push(name);

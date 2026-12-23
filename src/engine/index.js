@@ -13,7 +13,7 @@ import { SIMPLE_LENSES, closestOf, distanceFor, fitsScene, isCloseUp, lensOf, si
 import { loadedScenes } from './loaded.js';
 import { METERS, SPOT_RADIUS, isMeter, spotPoint } from './metering.js';
 import { drawPhoto, forgetContext, gl, gpuBusy, histogram, initWebgl, lastFrameTime, loadScene, noWebgl } from './renderer.js';
-import { lookAt, reviewPhoto } from './review.js';
+import { lookAt, notThere, reviewPhoto } from './review.js';
 import { APERTURES, ISOS, SHUTTERS, apertureAt, apertureIndex, clamp, isoIndex, shutterIndex } from './scales.js';
 import { loadImage } from '../lib/load-image.js';
 
@@ -64,6 +64,7 @@ export const Sim = {
   frameTime: () => lastFrameTime,
   histogram: histogram,
   review: reviewPhoto,
+  notThere,
   pictures: loadPictures,
   image: loadImage,
   shutterIndex: shutterIndex,

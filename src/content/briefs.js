@@ -37,7 +37,7 @@ export const BRIEFS = [
     d: 'A gallery print: water like frosted glass, posts like needles.',
     cam: { subj: 'posts', mode: 'A', N: 9 },
     k: [['8 seconds or longer', x => x.r.Tv >= 7.9], ['Posts sharp', GOALS.at('posts')], CHECKS.steady, CHECKS.bright],
-    h: 'Under Lens and support, add the tripod and the 6-stop ND filter. Then use S mode at 8 seconds or longer.'
+    h: 'Under Lens, add the tripod and the 6-stop ND filter. Then use S mode at 8 seconds or longer.'
   },
   {
     id: 'b5',
@@ -61,7 +61,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'Under Lens and support, pan with the gull. Then slow the shutter to between 1/40 and 1/20.'
+    h: 'Under Lens, pan with the gull. Then slow the shutter to between 1/40 and 1/20.'
   },
   {
     id: 'b7',
@@ -217,7 +217,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'The camera grabs the candles, because they are nearer. Turn on subject recognition. Then use S mode at 1/125: the camera opens the aperture for you, and Auto ISO does the rest.'
+    h: 'The camera grabs the candles, because they are nearer. Turn on subject recognition. S mode at 1/125 opens the aperture, and Auto ISO does the rest.'
   },
   {
     id: 'b18',
@@ -374,7 +374,7 @@ export const BRIEFS = [
       ['Plant sharp', GOALS.at('plant')],
       CHECKS.steady
     ],
-    h: 'Under Exp. comp., set metering to Spot and tap the pot. The circle leaves out the window. For real, use it when everything around your subject is much brighter or darker, like a singer on a black stage.'
+    h: 'Under Exp. comp., set metering to Spot and tap the pot. The circle leaves out the window. It also helps with a singer on a black stage.'
   },
   {
     id: 'b28',
@@ -436,7 +436,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'Give it time: whoever walks through a photo of 8 seconds leaves nothing behind. Under Lens and support, add the tripod and the 6-stop ND filter, then use S mode. Press during the walk, not during the stop.'
+    h: 'In 8 seconds a walker leaves nothing behind. Under Lens, add the tripod and the 6-stop ND filter, then use S mode. Press during the walk, not during the stop.'
   },
   {
     id: 'b32',
@@ -470,7 +470,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'Zoom out to 18 mm. The cyclist is small there and crosses only a little of the photo, so 1/250 freezes the movement and the ISO stays low. Press while the cyclist is on the left.'
+    h: 'Zoom out to 18 mm. The cyclist is small there and crosses little of the photo, so 1/250 freezes the movement and the ISO stays low. Press while the cyclist is on the left.'
   },
   {
     id: 'b34',
@@ -486,7 +486,7 @@ export const BRIEFS = [
       CHECKS.steady,
       ['Evening, not day', x => x.r.off <= 0 && x.r.off >= -2]
     ],
-    h: 'On a large print f/16 is a little soft, more than this screen can show. Everything here is far away, so f/8 is enough. Tripod, ISO 100, compensation about −0.7. Your a6700 also needs the 2 s self-timer, because a finger on the button shakes it.'
+    h: 'Everything here is far away, so f/8 is enough, and a large print is sharper than at f/16. Tripod, ISO 100, compensation about −0.7. On your a6700, use the 2 s self-timer, too.'
   },
   {
     id: 'b35',
@@ -550,7 +550,7 @@ export const BRIEFS = [
       CHECKS.steady,
       ['White with detail', x => x.r.off <= 1 && x.r.off >= -2]
     ],
-    h: 'By day the lens cannot close far enough for one second. Under Lens and support, add the tripod and the 6-stop ND filter, then use S mode. Dark rocks fool the meter, so compensation −1 saves the white.'
+    h: 'No aperture is small enough for one second by day. Under Lens, add the tripod and the 6-stop ND filter, then use S mode. Dark rocks fool the meter, so set compensation to −1.'
   },
   {
     id: 'b39',
@@ -673,6 +673,6 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'Under Focus, choose AF-C and Tracking. Zoom to 70 mm. In mode M with Auto ISO, set f/2 and 1/500. Tap Kana when the walk begins, and press while the frame goes along.'
+    h: 'Under Focus, choose AF-C and Tracking. Zoom to 85 mm. In mode M with Auto ISO, set f/2 and 1/500. Tap Kana when the walk begins, and press while the frame goes along.'
   }
 ];

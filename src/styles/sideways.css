@@ -296,89 +296,38 @@
   }
   .stu {
     --side: max(248px, calc(100vw - var(--vh) * 1.5));
+    --low: 0px;
   }
   .stu .cam {
-    min-height: 0;
-    grid-template-areas: 'v c' 's s';
-    grid-template-rows: auto auto;
+    grid-template-columns: minmax(0, 1fr) var(--side);
+    grid-template-areas: 'v w' 'v d' 'v c' 'v f' 'v s';
+    grid-template-rows: auto auto 1fr auto auto;
   }
   .stu .vf {
-    width: 100%;
-    margin: 0;
+    top: calc(var(--head) + 1px);
+  }
+  .stu .note,
+  .stu .goal,
+  .stu .ctl,
+  .stu .pick,
+  .stu .side .goalbox > p {
+    padding-inline: 12px;
+  }
+  .stu .note,
+  .stu .goal {
+    padding-block: 6px 4px;
   }
   .stu .note {
-    grid-area: auto; /* there is no row for it here. With the name of one it would stand below everything */
-    position: absolute;
-    left: 0;
-    bottom: calc(100% - var(--vh)); /* the lower edge of the photo */
-    width: calc(100% - var(--side));
-    min-height: 0;
-    padding: 22px 12px 8px;
-    background: linear-gradient(#0000, #000c 55%);
-    pointer-events: none;
-    z-index: 4;
-    opacity: 0;
-    transition: opacity 0.2s 6s; /* stays long enough to be read, also when the camera is ready again */
+    min-height: 90px;
   }
-  .stu .done .note,
-  .stu .cam.done > .note {
-    opacity: 1;
-    transition-delay: 0s;
-  }
-  .stu .cam.done > .note a {
-    pointer-events: auto;
-  }
-  .stu .note p {
-    font-size: 14.5px;
-    line-height: 1.3;
-  }
-  .stu .side {
-    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
-    gap: 6px;
-    height: var(--vh);
-    overflow: auto;
-  }
-  /* The text of the task and its checks take turns in one place, which is as high as the higher one. So nothing below it moves. */
-  .stu .goal {
-    display: grid;
-    position: relative;
-  }
-  .stu .goal > * {
-    grid-area: 1/1;
-  }
+  .stu .note,
+  .stu .note p,
   .stu .side .goalbox .goal p {
-    display: block;
-    margin: 0;
     font-size: 14.5px;
     line-height: 1.3;
-    color: var(--ink);
-  }
-  .stu .goal.task > ul,
-  .stu .goal:not(.task) > p {
-    visibility: hidden;
-  }
-  .stu .goal .tk {
-    display: inline;
-  }
-  .stu .goal .tk:before,
-  .stu .picking .goal .tk {
-    display: none;
   }
   .stu .goal ul {
-    line-height: 1.3;
-  }
-  .tk button {
-    border: 0;
-    padding: 0;
-    background: none;
-    color: var(--soft);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .tk button:after {
-    content: '';
-    position: absolute;
-    inset: 0; /* the whole place is the button */
+    gap: 1px 12px;
   }
   .pick {
     gap: 6px;
@@ -386,9 +335,6 @@
   .cam .pick p {
     font-size: 14.5px;
     line-height: 1.3;
-  }
-  .vals {
-    margin-inline: -12px;
   }
   .vals button {
     min-height: 44px;
@@ -399,6 +345,7 @@
   }
   .stu .ctl {
     gap: 4px;
+    padding-top: 4px;
   }
   .stu .ctl .tabs button {
     min-height: 44px;
@@ -416,20 +363,22 @@
     height: 62px;
   }
   .stu .last {
-    width: 66px;
+    width: 56px;
     height: 44px;
   }
   .stu .ctl > .row {
-    padding: 4px 0;
+    padding: 2px 0 max(2px, env(safe-area-inset-bottom));
     margin-top: 0;
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .stu .scs {
+    padding: 8px 12px 10px;
   }
   html.shoot .stu .vf {
     width: min(100%, calc(var(--vh) * 1.5));
-    margin: auto 0;
-  }
-  html.shoot .stu .cam {
-    grid-template-areas: 'v c';
-    grid-template-rows: 1fr;
+    top: 0;
   }
   .view .in {
     grid-template-columns: minmax(0, 1fr) min(300px, 42vw);
@@ -458,28 +407,34 @@
     transition: none !important;
   }
 }
-@media (max-width: 900px), (max-height: 540px) {
-  .stu .goalbox {
-    display: contents;
+@media (max-height: 540px) and (min-width: 560px) and (max-width: 740px) {
+  /* a narrow column, but “Continuous Shooting Hi” and all four tabs are to be read */
+  .stu .ctl .tabs {
+    gap: 10px;
   }
-  .stu .side .goalbox > p {
-    order: 9;
-    margin: 0;
+  .stu .mtr {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .stu .mtr > em,
+  .stu .mtr select {
+    width: 100%;
+    flex-basis: auto;
+  }
+}
+@media (max-height: 380px) and (min-width: 560px) {
+  /* eight checks or a long comment fit above the dial */
+  .stu .note,
+  .stu .note p,
+  .stu .goal ul {
+    font-size: 13.5px;
+    line-height: 1.2;
+    gap: 0 10px;
   }
 }
 @media (max-height: 540px) {
   .plate {
     align-items: start;
-  }
-}
-@media (max-height: 350px) {
-  .stu .side {
-    padding: 8px 12px;
-    gap: 6px;
-  }
-  .stu .goal ul {
-    gap: 1px 9px;
-    font-size: 12.5px;
   }
 }
 @media (min-width: 901px) and (min-height: 541px) {

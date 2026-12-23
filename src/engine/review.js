@@ -4,7 +4,7 @@ import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
 import { resolveExposure } from './exposure.js';
 import { isTracking, nearLimit, subjectOf } from './focus.js';
-import { mainSubject, pictureToView, thingsOf } from './framing.js';
+import { inPhoto, isGone, mainSubject, pictureToView, thingsOf } from './framing.js';
 import { isCloseUp, lensOf } from './lenses.js';
 import { thingInSpot } from './metering.js';
 import { lampRays } from './renderer.js';
@@ -77,6 +77,8 @@ const trackingWords = (c, sub) =>
     : isTracking(c)
       ? `Tracking follows something else. Start it on ${sub.n}.`
       : `Tracking had not begun. Start it on ${sub.n}.`;
+/* The subject of a task is outside the photo. */
+export const notThere = sub => `${sub.n[0].toUpperCase() + sub.n.slice(1)} ${sub.pl ? 'are' : 'is'} not in the photo.`;
 /* judge a photo: list of {k, v: 1 good, .5 so-so, 0 bad, m: message, fix, why: what the metering mode did well} */
 export function reviewPhoto(c) {
   const s = SCENES[c.scene];
@@ -156,7 +158,11 @@ export function reviewPhoto(c) {
   );
   if (b.gone) {
     out.pop(); // nothing to say about focus then
-    add('Timing', 0, `${Who} is not in the photo.`, `Press while ${who} is in the frame${c.pan ? '' : ', or pan along'}.`);
+    if (main && isGone(c)) {
+      add('Timing', 0, `${Who} is not in the photo.`, `Press while ${who} is in the frame${c.pan ? '' : ', or pan along'}.`);
+    } else {
+      add('Framing', 0, notThere(sub), `Zoom out, or move the frame until you see ${sub.pl ? 'them' : 'it'}.`);
+    }
   }
   if (s.move && main && !b.gone) {
     const m = b.motion * 1080;
@@ -220,7 +226,7 @@ export function reviewPhoto(c) {
   return { list: out, stars: v > 0.85 ? 3 : v > 0.5 ? 2 : v > 0.2 ? 1 : 0, r, b };
 }
 /* Everything a goal check may look at. at(key) is the blur of a named thing in pixels on a 1080 px wide photo; under 1 is truly sharp, under 3 looks sharp.
-   seen(key): the middle of a named thing is inside the photo, not at its very edge. across(key): where it stands in the photo, from 0 at the left to 1 at the right.
+   In a goal, a thing outside the photo is not sharp. seen(key): the middle of a named thing is inside the photo, not at its very edge. across(key): where it stands in the photo, from 0 at the left to 1 at the right.
    goal: a brief or lesson is about the main subject unless it names another in cam.subj, wherever the focus point is. */
 export function lookAt(c, goal) {
   if (goal && !c.subj) {
@@ -230,6 +236,7 @@ export function lookAt(c, goal) {
   const b = blursOf(c, r);
   const s = SCENES[c.scene];
   const named = k => thingsOf(c)[k] || mainSubject(c);
+  const missing = k => (b.gone && !(s.subs || {})[k]) || (goal && !(s.place && k === 'main') && !inPhoto(c, named(k)));
   return {
     c,
     r,
@@ -237,7 +244,7 @@ export function lookAt(c, goal) {
     s,
     rev: reviewPhoto(c),
     sub,
-    at: k => (b.gone && !(s.subs || {})[k] ? 1 : Math.abs(s.zmin / named(k).z - b.fo.q) * b.k) * 1080,
+    at: k => (missing(k) ? 1 : Math.abs(s.zmin / named(k).z - b.fo.q) * b.k) * 1080,
     across: k => pictureToView(c, named(k).x, named(k).y)[0],
     seen: k => pictureToView(c, named(k).x, named(k).y).every(p => p > 0.03 && p < 0.97)
   };

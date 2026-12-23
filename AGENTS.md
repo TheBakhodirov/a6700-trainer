@@ -60,7 +60,7 @@ Progress lives in the browser under `a6700trainer.v1`, and people have backups o
 
 Settings are whole third-stops, so exposure is addition. `N` aperture: 0 is f/1, 3 f/1.4, 6 f/2, 9 f/2.8, 12 f/4, 18 f/8, 24 f/16. `T` shutter: 0 is 1 s, 30 is 1/1000, −9 is 8 s. `S` ISO: 0 is ISO 100, 10 ISO 1000, 15 ISO 3200. The scales are in `src/engine/scales.js`.
 
-`Sim` in `src/engine/index.js` is the door to the simulator. `Sim.look(settings)` returns what a goal may ask: `x.c` the settings, `x.r` the exposure (`off` is the error in third-stops, `meter` what the camera’s meter shows), `x.b` the blur (`defocus`, `motion`, `shake`, as parts of the picture's width), `x.at('cup')` how sharp a named thing is, `x.seen('cup')` whether it is in the photo, `x.across('cup')` where it stands from left (0) to right (1).
+`Sim` in `src/engine/index.js` is the door to the simulator. `Sim.look(settings)` returns what a goal may ask: `x.c` the settings, `x.r` the exposure (`off` is the error in third-stops, `meter` what the camera’s meter shows), `x.b` the blur (`defocus`, `motion`, `shake`, as parts of the picture's width), `x.at('cup')` how sharp a named thing is (in a goal, a thing outside the photo is not sharp), `x.seen('cup')` whether it is in the photo, `x.across('cup')` where it stands from left (0) to right (1).
 
 `x.c.meter` is the metering mode: `multi`, `center`, `spot`, `average` or `highlight`. Multi is the start and uses the `bias` of the scene, so nothing about it may change: lessons, briefs and saved photos rely on it. The others measure the scene's pictures inside the frame (`src/engine/metering.js`), as soon as the scene is loaded. `x.r.read` is what they read, in third-stops above middle grey, and null in Multi.
 
