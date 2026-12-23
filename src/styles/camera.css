@@ -69,6 +69,20 @@
 .osd .m {
   white-space: pre;
 }
+.osd .mm svg {
+  display: inline-block;
+  width: 1.45em;
+  height: 1.45em;
+  vertical-align: -0.36em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px #000);
+}
+.osd .m:not(:empty) + .mm svg {
+  margin-left: 12px;
+}
 .osd .b {
   bottom: 0;
   background: #000b;
@@ -125,6 +139,17 @@
 .osd .af.lock {
   border-color: #4fe08a;
   box-shadow: 0 0 0 1.5px #4fe08a;
+}
+/* what Spot metering measures. White with a dark edge, because it often lies on something bright */
+.osd .mc {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #0009,
+    inset 0 0 0 1px #0009;
 }
 .osd canvas {
   position: absolute;

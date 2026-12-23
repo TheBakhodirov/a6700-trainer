@@ -9,7 +9,7 @@ import { playSound } from '../lib/sound.js';
 import { toast } from '../lib/toast.js';
 import { checkBadges } from '../progress/badges.js';
 import { countUp, progress, saveProgress } from '../progress/store.js';
-import { stars } from '../ui/icons.js';
+import { METER_ICONS, stars } from '../ui/icons.js';
 
 export const WB_NAMES = [
   ['Tungsten', -6],
@@ -21,7 +21,7 @@ export const WB_NAMES = [
 ];
 /* focals(c): the lengths this lens offers here. A length set by a brief or an old photo stays even if no such prime exists. */
 /* o.studio: the studio's own arrangement. The photo shows for a moment, then the camera is ready again. The frame can be moved and zoomed with the fingers, and o.step makes the scene live. */
-/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, groups:true for the full studio, goal:{text, checks:[[label, x=>bool]], fail(x)}, onShot(x, ok), hud} */
+/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, groups:true for the full studio, goal:{text, checks:[[label, x=>bool]], fail(x)}, onShot(x, ok), hud} */
 export function mountCamera(host, o) {
   let c = Sim.make(Object.assign({ scene: o.scene }, o.cam));
   let dead = false;
@@ -40,7 +40,7 @@ export function mountCamera(host, o) {
   const quick = !!o.studio;
   const D = {};
   const el = fromHtml(
-    `<div class="cam"><div class="vf"><canvas class="v" width="720" height="480" role="img" aria-label="Viewfinder"></canvas><div class="osd"><div class="g" hidden></div><div class="af" hidden></div><div class="t"><span class="m"></span><span class="s"></span></div><canvas width="112" height="58" hidden></canvas><div class="b"></div><div class="blk"></div><div class="msg">Setting up the scene…</div></div></div><div class="goalbox"></div><div class="ctl"></div><div class="resbox"></div></div>`
+    `<div class="cam"><div class="vf"><canvas class="v" width="720" height="480" role="img" aria-label="Viewfinder"></canvas><div class="osd"><div class="g" hidden></div><div class="mc" hidden></div><div class="af" hidden></div><div class="t"><span><span class="m"></span><span class="mm" role="img" hidden></span></span><span class="s"></span></div><canvas width="112" height="58" hidden></canvas><div class="b"></div><div class="blk"></div><div class="msg">Setting up the scene…</div></div></div><div class="goalbox"></div><div class="ctl"></div><div class="resbox"></div></div>`
   );
   if (quick) {
     el.classList.add('stc', 'quick');
@@ -62,6 +62,7 @@ export function mountCamera(host, o) {
   const hc = $('.osd canvas', el);
   const msg = $('.msg', el);
   const af = $('.af', el);
+  const circle = $('.mc', el);
   const ctl = $('.ctl', el);
   const rb = $('.resbox', el);
   const gb = $('.goalbox', el);
@@ -151,6 +152,15 @@ export function mountCamera(host, o) {
           }
         )
       );
+    const metering = l => {
+      const d = opts(
+        'Metering',
+        l.map(k => [Sim.meters[k], () => c.meter === k, () => (c.meter = k)])
+      );
+      d.classList.add('mtr');
+      $$('.chip', d).forEach(b => (b.dataset.f = 'meter ' + b.textContent)); // the focus areas have a Spot, too
+      ctl.append(d);
+    };
     ctl.classList.toggle('one', quick && tab === 'exp');
     if (on('exp')) {
       if (has('A')) {
@@ -210,6 +220,9 @@ export function mountCamera(host, o) {
       }
       if (has('WB') && !quick) {
         wb();
+      }
+      if (full) {
+        metering(Object.keys(Sim.meters));
       }
     }
     if ((full && !quick && tab === 'len') || (quick && tab === 'exp') || (!full && has('F'))) {
@@ -343,6 +356,9 @@ export function mountCamera(host, o) {
           ['Peaking', () => c.peak, () => (c.peak = !c.peak)]
         ])
       );
+    }
+    if (o.meters) {
+      metering(o.meters);
     }
     if (o.lensUI) {
       ctl.append(
@@ -535,6 +551,7 @@ export function mountCamera(host, o) {
     el.classList.remove('done');
     $('.vf', el).classList.remove('z');
     $('.osd .t', el).style.visibility = '';
+    place(Sim.focus(c)); // the focus frame and the metering circle were hidden with the photo
     if (o.onResume) {
       o.onResume();
     }
@@ -542,6 +559,11 @@ export function mountCamera(host, o) {
   }
   /* where the focus frame sits in the picture; called for every frame of a living scene */
   function place(f) {
+    circle.hidden = c.meter !== 'spot';
+    if (!circle.hidden) {
+      const [u, v] = Sim.toView(c, ...Sim.spotPoint(c));
+      circle.style.cssText = `left:${u * 100}%;top:${v * 100}%;width:${Sim.spotRadius * 200}%`;
+    }
     const lock = af.classList.contains('lock');
     af.hidden = f.manual || !(full || o.focusUI || o.showAF);
     if (af.hidden) {
@@ -601,6 +623,12 @@ export function mountCamera(host, o) {
     const wn = k => (r.blink.includes(k) ? ' w' : '');
     $('.osd .m', el).textContent =
       (o.modes === false && !full ? '' : c.mode + '   ') + (full || o.focusUI ? (c.af === 'M' ? 'MF' : 'AF-' + c.af) : '');
+    const mm = $('.osd .mm', el);
+    mm.hidden = c.meter === 'multi';
+    if (!mm.hidden) {
+      mm.innerHTML = METER_ICONS[c.meter];
+      mm.setAttribute('aria-label', 'Metering: ' + Sim.meters[c.meter]);
+    }
     $('.osd .s', el).textContent = r.warn || (c.nd ? 'ND' : '');
     $('.osd .b', el).innerHTML =
       `<span class="${t ? 'a' : ''}${wn('T')}">${r.fT}</span><span class="${a ? 'a' : ''}${wn('N')}">${r.fN}</span><span>${c.mode === 'M' && !c.auto ? 'M.M. ' : ''}${evText(c.mode === 'M' && !c.auto ? r.meter : c.ec)}</span><span class="${c.auto ? 'a' : ''}${wn('S')}">ISO ${r.fS}</span>`;
@@ -663,6 +691,7 @@ export function mountCamera(host, o) {
         D[k].el.classList.toggle('cur', k === cur);
       }
     }
+    $$('.mtr', ctl).forEach(e => e.classList.toggle('cur', cur === 'EC')); // both decide how bright the camera makes the photo
   }
   // ---- the living scene, and framing by hand ----
   let seenEl = true;
@@ -970,6 +999,7 @@ export function mountCamera(host, o) {
     const me = ++run;
     const cfg = Object.assign({}, c);
     const x = Sim.look(cfg);
+    cfg.read = x.r.read; // the photo keeps what the camera measured
     const [ticks, g] = o.goal && o.goal.checks ? met() : [];
     const ok = ticks ? ticks.every(Boolean) : null;
     const blk = $('.blk', el);
@@ -1037,7 +1067,7 @@ export function mountCamera(host, o) {
       const shot = { cfg: frozen, x, img: thumb.toDataURL('image/jpeg', 0.72), stars: x.rev.stars, exif: exif(x) };
       saveProgress();
       checkBadges();
-      af.hidden = true;
+      af.hidden = circle.hidden = true;
       $('.osd .t', el).style.visibility = 'hidden';
       if (o.review !== false) {
         result(shot, ok, g);

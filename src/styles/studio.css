@@ -348,7 +348,8 @@
   .vals button.w {
     color: var(--bad);
   }
-  .stu .ctl.one > .dial:not(.cur) {
+  .stu .ctl.one > .dial:not(.cur),
+  .stu .ctl.one > .mtr:not(.cur) {
     display: none;
   }
   .stu .ctl.one > .dial {
