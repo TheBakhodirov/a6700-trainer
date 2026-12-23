@@ -33,8 +33,8 @@ P = {
     'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=90),
     # dark: a layer that holds only a shadow, and how much stronger it gets
     'bike': dict(l=['bg', 'shadow', 'wheels', 'cyclist'], mid=0.20, wb=(1.02, 1.02, 0.95), dark={'shadow': 2.2}, q=86, close=88),
-    # wide: the panorama has 24k, so one large picture serves for every place that no close tile covers
-    'harbour': dict(l=['bg', ['water', 'waterb'], 'rail'], mid=0.12, wide={'bg': 3240, 'water': 2700}, grain=1.1, detail=88),
+    # wide: the panorama has 24k, so one large picture serves for every place that no close tile covers. 2430 fill a window of 1080 pixels at 35 mm. 3240 looked the same and took 16 MB more of graphics memory
+    'harbour': dict(l=['bg', ['water', 'waterb'], 'rail'], mid=0.12, wide={'bg': 2430, 'water': 2430}, q=84, grain=1.1, detail=88),
     # dark rocks around white water: a meter makes the water too bright (bias in scenes.js). The white itself is held in falls.py
     'falls': dict(l=['bg', 'pool', ['fall', 'fallb', 'fallc'], 'near'], mid=0.105, wide={'bg': 2160, 'pool': 2160, 'near1': 760, 'fallb': 1300, 'fallc': 1300}, q=52, detail=66, far={'pool': 60, 'fall': 60, 'fallb': 48, 'fallc': 48, 'near': 66}, close=60),
     # white houses stand behind Kana, so a meter makes the face 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
