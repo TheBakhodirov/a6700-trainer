@@ -16,7 +16,8 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `husky.py` | takes the husky off the disc he was scanned on |
 | `cyclist.py` | takes the cyclist off his street, and his wheels out of the bike |
 | `harbour.py` | makes the harbour's water: takes the lamps' streaks and rays out of the panorama, and tilts its mirror image with computed ripples |
-| `kana.py` | takes one moment out of a walk through the market, with the head turned if you like |
+| `kana.py` | takes one moment out of a walk or a talk, with the head turned if you like |
+| `theater.py` | the stage: puts an evenly lit panorama into the dark, lights it again with a spotlight, and makes the microphone and the heads in the row in front |
 | `skyline.py` | cuts the land off a night sky, and takes satellites and grain out between the stars |
 | `pictures.py` | reads renders, applies the tone curve, writes WebP |
 | `pack.py` | joins a scene's renders into one pack |
@@ -78,3 +79,6 @@ What cost time to find out:
 - To let something sink into snow, sand or grass, put it a little below an uneven shadow catcher (`drift()`).
 - When a scene has a pose that looks at the camera, it is the third. "Wait for the look" in the photo of the day counts on that.
 - Someone who walks needs about eight poses for two steps, each at its true place on the ground. The trainer repeats them further on: `c.ms` in `living-scenes.js` makes them larger as they come nearer. Set the frames per second before you load an animation, or its frames move.
+- An evenly lit place can become a dark one: divide its own light out and light it again. `relight()` in `theater.py` renders only the light, on white walls that stand where the curtain and the floor are, and multiplies the panorama by it. The people get the same lamp, so their shadows fall where the pool of light says.
+- Against a black background every faint pixel at an outline shows. `clear` in `P` removes them, and what is left packs tighter and sharper.
+- A cut from higher up (`rise`) must be used twice: for the camera of the things, and for the view of the panorama (`cut()` in `theater.py`).

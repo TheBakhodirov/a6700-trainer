@@ -12,6 +12,7 @@ from PIL import Image
 S = os.environ.get('TRAINER_RENDER', os.path.abspath('render-work'))
 RS = S + '/rs/'
 OUT = S + '/packs/'
+# clear: what covers less than this is left out: shade too faint to see, and against a black hall the sparks at the outline of someone in the light
 # id: layers (a list inside = poses of one layer), mid: brightness of the scene (log average) or (layer, median)
 # grain: a little noise in smooth places, or an even sky shows the steps of 8 bits as lines
 # wide: how many pixels wide the first tile of a layer may be (1620)
@@ -36,10 +37,12 @@ P = {
     'harbour': dict(l=['bg', ['water', 'waterb'], 'rail'], mid=0.12, wide={'bg': 3240, 'water': 2700}, grain=1.1, detail=88),
     # white houses stand behind Kana, so a meter makes the face 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
     'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0, q=80, detail=80, wide={n: 1170 for n in ['near', 'kana'] + ['kana' + x for x in 'bcdefghi']}),
+    'stage': dict(l=['bg', ['kana', 'kanab', 'kanac'], 'mic', 'crowd'], mid=('kana', 0.36), clear=0.07, q=78, detail=80, wide={n: 1080 for n in ('kana', 'kanab', 'kanac', 'mic', 'crowd')}),
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {
     'market': {n: (1.1, 1.15, (1.27, 1.2, 1.12)) for n in ['kana'] + ['kana' + x for x in 'bcdefghi']},
+    'stage': {n: (1.25, 1.3, (1.1, 1, 0.91)) for n in ('kana', 'kanab', 'kanac')},
     'pet': {'dog': (1.18, 1.05, (1, 1, 1))},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
     'stars': {'bg': (1.7, 1.2, (0.95, 1, 1.07)), 'tree': (1, 1, (1.05, 1, 0.92))},
@@ -126,6 +129,10 @@ def pack(name):
                 s_ = np.clip(cv2.GaussianBlur(a, (0, 0), 1.2) - 0.01, 0, 1) * np.clip(1.4 - far / 0.07, 0, 1)
                 rim = ~pure & (a < 0.98) & (cv2.GaussianBlur(a * pure, (0, 0), 2) > 0.02)  # half fur, half shadow
                 a = np.where(pure, s_ + (p['shade'] - 1) * s_ * (1 - s_), np.where(rim, a + (p['shade'] - 1) * a * (1 - a), a)).astype('f4')
+            if p.get('clear') and l != flat[0]:
+                a_ = np.clip((a - p['clear']) / (1 - p['clear']), 0, 1).astype('f4')
+                a_ *= cv2.dilate(cv2.erode((a_ > 0).astype('u1'), np.ones((3, 3))), np.ones((5, 5)))  # single pixels would keep the tile from being cut small
+                c, a = c * (a_ / np.maximum(a, 1e-4))[..., None], a_
             if l in p.get('dark', {}):  # strongest under the tyres, and nothing left at the border of the picture
                 H, W = a.shape
                 x = np.minimum(np.arange(W), np.arange(W)[::-1])[None] / W

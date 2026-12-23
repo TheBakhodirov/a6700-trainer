@@ -1,4 +1,4 @@
-"""the person for the market: a scanned woman with a skeleton and one walk, so that every step is a real one"""
+"""the person in the market and on the stage: a scan with a skeleton. One file walks, another one talks with both hands, so that every pose is a real one"""
 
 from scenes import *
 from mathutils import Matrix
@@ -8,11 +8,14 @@ STRIDE = 1.624  # metres forward in that time
 EYE = 910  # the point of the body that is the right eye
 
 
-def kana(f, look=(0, 0), stand=False):
-    """the body at frame f of the walk, 1.62 m tall, on z=0 and coming along -y. look: head to the left and down, in degrees. stand: both feet on the ground"""
+TALK = '0cb49eca'  # the file that talks
+
+
+def kana(f, look=(0, 0), stand=False, scan='f4656527'):
+    """the body at frame f of the walk (or of another scan), 1.62 m tall, on z=0 and coming along -y. look: head to the left and down, in degrees. stand: both feet on the ground"""
     s = bpy.context.scene
     s.render.fps = 24  # before loading: the file counts in seconds
-    o = imp(G + 'f4656527.glb')
+    o = imp(f'{G}{scan}.glb')
     arm = next(x for x in o if x.type == 'ARMATURE')
     body = next(x for x in o if x.type == 'MESH' and x.parent)
     legs = ('LeftUpLeg_', 'LeftLeg_', 'LeftFoot_', 'LeftToeBase_')
@@ -22,7 +25,7 @@ def kana(f, look=(0, 0), stand=False):
         bpy.context.view_layer.update()
         return {b.name: b.matrix_basis.copy() for b in arm.pose.bones}
 
-    under = at(17.1)  # the left foot carries the weight
+    under = at(17.1) if stand else {}  # the left foot carries the weight
     keep = at(f)
     arm.animation_data_clear()
     for b in arm.pose.bones:
