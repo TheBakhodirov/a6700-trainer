@@ -305,7 +305,7 @@ export const BRIEFS = [
     cam: { subj: 'owl', mode: 'A', N: 3, f: 135 },
     k: [
       ['35 to 60 mm', x => x.c.f >= 35 && x.c.f <= 60],
-      ['Owl sharp', GOALS.at('owl')],
+      ['Owl sharp', x => x.seen('owl') && x.at('owl') < 3],
       ['Valley sharp too', x => x.b.bg * 1080 < 1],
       CHECKS.steady,
       CHECKS.bright
@@ -320,8 +320,8 @@ export const BRIEFS = [
     cam: { subj: 'owl', lens: 'p70350', f: 70, mode: 'S', T: 18 },
     k: [
       ['300 mm or longer', x => x.c.f >= 300],
-      ['Face turned to you', x => !x.c.pose],
-      ['Eyes sharp', GOALS.at('owl')],
+      ['Face turned to you', x => x.seen('owl') && !x.c.pose],
+      ['Eyes sharp', x => x.seen('owl') && x.at('owl') < 3],
       ['1/500 or faster', x => x.r.T >= 27],
       ['ISO 800 or lower', x => x.r.S <= 9],
       CHECKS.steady,
