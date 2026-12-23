@@ -239,7 +239,7 @@ export const SCENES = {
     },
     water: { pool: [-4, 1.5], fall: [-10, -6, -3, 0] },
     looks: [
-      [1 / 200, 'The water stands still in the air, drop by drop.'],
+      [1 / 240, 'The water stands still in the air, drop by drop.'],
       [1 / 25, 'The drops became short strokes. The water looks fast.'],
       [0.41, 'The water flows and still has shape.'],
       [Infinity, 'The water turned to silk.']

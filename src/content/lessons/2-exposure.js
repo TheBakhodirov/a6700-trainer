@@ -201,7 +201,7 @@ export default {
         `<p>Blur is not always a mistake. A long exposure turns waves into mist, cars into ribbons of light and crowds into ghosts, while everything still stays sharp.</p><p>The catch is that the camera must not move at all, so use a <b>tripod</b> or a solid surface, plus the self-timer so your finger does not shake it.</p>`,
         {
           w: 'cam',
-          text: '<p>A waterfall by day, in the shade. Turn the dial and watch the water: at <b>1/500</b> the drops stand still, at <b>1/8</b> it flows, at <b>1 second</b> it is silk. All three are good photos.</p><p>But by day one second is too bright, however far the lens closes. An <b>ND filter</b> is sunglasses for the lens. This one cuts six stops.</p>',
+          text: '<p>Turn the dial and watch the water: at <b>1/500</b> the drops stand still, at <b>1/8</b> it flows, at <b>1 second</b> it is silk. All three are good photos.</p><p>By day, one second is too bright even at f/22. So add an <b>ND filter</b>. It is sunglasses for the lens, and this one cuts six stops.</p>',
           o: {
             scene: 'falls',
             dials: ['T'],
@@ -216,11 +216,11 @@ export default {
                 ['Not blown out', GOALS.bright]
               ],
               fail: x =>
-                !GOALS.steady(x)
-                  ? 'The rocks shook too. Put it on a tripod.'
-                  : !GOALS.bright(x)
-                    ? 'Too bright: the aperture cannot close any further. Add the ND filter.'
-                    : 'Go slower, to 1 second or more.'
+                x.r.T > 0
+                  ? 'Go slower, to 1 second or more.'
+                  : !GOALS.steady(x)
+                    ? 'The rocks shook too. Put it on a tripod.'
+                    : 'Too bright: the aperture cannot close any further. Add the ND filter.'
             }
           }
         },

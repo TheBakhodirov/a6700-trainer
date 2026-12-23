@@ -521,7 +521,7 @@ export const BRIEFS = [
   },
   {
     id: 'b39',
-    t: 'Tripod in the car',
+    t: 'Slow by hand',
     s: 'falls',
     d: 'No tripod and no filter, but a hiking guide wants water that flows and still has shape. How slow can your hands go?',
     cam: { mode: 'S', T: 21, f: 50 },

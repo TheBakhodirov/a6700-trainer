@@ -16,6 +16,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `husky.py` | takes the husky off the disc he was scanned on |
 | `cyclist.py` | takes the cyclist off his street, and his wheels out of the bike |
 | `harbour.py` | makes the harbour's water: takes the lamps' streaks and rays out of the panorama, and tilts its mirror image with computed ripples |
+| `falls.py` | makes the waterfall's water: strands and drops that move along a hand-drawn flow, and waves on the pool |
 | `kana.py` | takes one moment out of a walk through the market, with the head turned if you like |
 | `pictures.py` | reads renders, applies the tone curve, writes WebP |
 | `pack.py` | joins a scene's renders into one pack |
@@ -74,6 +75,8 @@ What cost time to find out:
 - Straight walls need a level camera. `pano.view` then shows more sky by moving the crop up, not by tilting (`rise` in `scenes.py`).
 - An even sky shows the steps of 8 bits as lines. `grain` in `P` hides them.
 - A panorama in 24k needs about 8 GB of free memory to read. It is sharp up to about 85 mm.
+- The waterfall works the same way in daylight. Its panorama was exposed for about a second, so it is the silk. `falls.py` computes one instant, 1/60 s and 1/8 s. Each keeps the average brightness of the silk, or the water would change its brightness with the time.
+- Dark rocks around white water make the meter too bright, not too dark like snow. Measure `bias` in the app with a neutral photo before you write a brief.
 - To let something sink into snow, sand or grass, put it a little below an uneven shadow catcher (`drift()`).
 - When a scene has a pose that looks at the camera, it is the third. "Wait for the look" in the photo of the day counts on that.
 - Someone who walks needs about eight poses for two steps, each at its true place on the ground. The trainer repeats them further on: `c.ms` in `living-scenes.js` makes them larger as they come nearer. Set the frames per second before you load an animation, or its frames move.
