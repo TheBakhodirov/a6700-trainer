@@ -76,6 +76,12 @@ const OWN_WORDS = {
   },
   bloom: {
     close: ['Nose to nose', 'Go so near that the butterfly fills the photo.', ['Half life size or larger', x => Sim.sizeOf(x.c) >= 0.5]],
+    third: ['Off centre', 'Go near, then move the frame until the butterfly sits a third of the way in.'],
+    deep: [
+      'From head to wing',
+      'Keep the whole butterfly sharp, from the head to the wing.',
+      ['Head and wing sharp, at 1:3 or larger', x => x.at('eye') < 3 && x.at('wing') < 3 && Sim.sizeOf(x.c) >= 0.33]
+    ],
     melt: ['As near as it gets', 'Even the kit zoom makes the meadow melt away, if you go as near as it can focus.']
   }
 };

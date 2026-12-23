@@ -336,7 +336,7 @@ export default {
       title: 'Close-ups',
       minutes: 5,
       cards: [
-        `<p><b>Recipe:</b> M mode at f/8 and 1/500 with Auto ISO, AF-C, recognition set to Insect.</p><p>Every lens has a nearest distance. Closer than that, it cannot focus. A <b>macro lens</b> gets so near that an insect lands on the sensor in its real size. That is called life size, or <b>1:1</b>. At 1:2 it lands there half as large. Most other lenses end between 1:4 and 1:10.</p>`,
+        `<p><b>Recipe:</b> M mode at f/8 and 1/500 with Auto ISO, AF-C, recognition set to Insect.</p><p>Every lens has a nearest distance. Closer than that, it cannot focus. A <b>macro lens</b> gets so near that an insect lands on the sensor in its real size. That is called life size, or <b>1:1</b>. At 1:2 it lands there half as large. Most other lenses end between 1:3 and 1:10.</p>`,
         {
           w: 'cam',
           text: '<p>A butterfly, not two centimetres long. The kit zoom stands as near as it can focus. Put the macro lens on and turn the Distance dial.</p>',
@@ -358,7 +358,7 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>The nearer you are, the thinner the sharp zone. At 1:1 and f/2.8 it is thinner than a match. A smaller opening helps, and so does a small step back.</p>',
+          text: '<p>The nearer you are, the thinner the sharp zone. At 1:1 and f/2.8 it is a quarter of a millimetre deep. A smaller opening helps, and so does a small step back.</p>',
           o: {
             scene: 'bloom',
             dials: ['F', 'A'],
@@ -381,7 +381,7 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>Wind sways the flower, and your hands tremble. At life size both look huge. SteadyShot helps less here than far away, and it cannot stop the wind at all.</p>',
+          text: '<p>Wind sways the flower, and your hands tremble. Close up, both show much more. SteadyShot helps less here than far away, and it cannot stop the wind at all.</p>',
           o: {
             scene: 'bloom',
             dials: ['T'],

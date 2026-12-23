@@ -535,6 +535,6 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'At 1:1 even f/16 is not enough. Step back to 1:2 or 1:3 and close to f/11: the smaller the butterfly in the photo, the deeper the sharp zone.'
+    h: 'At 1:1 even f/16 is not enough. Step back to 1:3 and close to f/11: the smaller the butterfly in the photo, the deeper the sharp zone.'
   }
 ];
