@@ -92,17 +92,17 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>Now a gull, with everything set wrong. Fix it.</p>',
+          text: '<p>Now a cyclist who rides past, with everything set wrong. Fix it.</p>',
           o: {
-            scene: 'fox',
+            scene: 'bike',
             groups: true,
             dials: ['A', 'T', 'S', 'EC'],
-            cam: { mode: 'A', N: 21, auto: false, S: 0, af: 'S', eye: false, area: 'wide', f: 105 },
+            cam: { mode: 'A', N: 21, auto: false, S: 0, af: 'S', eye: false, area: 'wide', f: 85 },
             goal: {
-              text: 'A keeper of the flying gull.',
+              text: 'A keeper of the cyclist.',
               checks: [
                 ['Frozen', GOALS.frozen],
-                ['Sharp on the eye', GOALS.sharp],
+                ['Sharp on the head', GOALS.sharp],
                 ['No shake', GOALS.steady],
                 ['Correct brightness', GOALS.bright]
               ],
@@ -110,7 +110,7 @@ export default {
                 !GOALS.sharp(x)
                   ? 'Open the Focus tab: AF-C, and recognition on.'
                   : !GOALS.frozen(x) || !GOALS.steady(x)
-                    ? 'The shutter is too slow for a gull in flight. Use S mode at 1/1000 or faster.'
+                    ? 'The shutter is too slow for a cyclist this close. Use S mode at 1/1000 or faster.'
                     : 'Check the brightness.'
             }
           }
@@ -390,19 +390,19 @@ export default {
         `<p>Panning means <b>following</b> a moving subject with a slow shutter. The subject stays fairly sharp and the background turns into streaks. It is the most fun you can have with a cyclist.</p><p><b>Recipe:</b> S mode, 1/15 to 1/60, AF-C, burst. Turn from the hips and keep turning <b>after</b> you press.</p>`,
         {
           w: 'cam',
-          text: '<p>Show speed.</p>',
+          text: '<p>Show how fast he is.</p>',
           o: {
-            scene: 'fox',
+            scene: 'bike',
             dials: ['T'],
             modes: false,
             toggles: ['pan'],
-            cam: { mode: 'S', T: 30, af: 'C', nd: 0 },
+            cam: { mode: 'S', T: 30, af: 'C', f: 50 },
             goal: {
-              text: 'Sharp gull, streaked harbour.',
+              text: 'Sharp cyclist, streaked street.',
               checks: [
-                ['Following the gull', x => x.c.pan],
+                ['Following the cyclist', x => x.c.pan],
                 ['Strong streaks', x => x.b.bgMotion > 0.06],
-                ['Gull still sharp', GOALS.frozen],
+                ['Cyclist still sharp', GOALS.frozen],
                 ['Correct brightness', GOALS.bright]
               ],
               fail: x =>
@@ -411,12 +411,12 @@ export default {
                   : x.b.bgMotion <= 0.06
                     ? 'Slower, so the background has time to streak.'
                     : !GOALS.frozen(x)
-                      ? 'A little too slow. The gull is breaking up.'
+                      ? 'A little too slow. The cyclist is breaking up.'
                       : 'Too bright for this speed.'
             }
           }
         },
-        `<p>Expect a low success rate. One good frame in ten is normal, even for people who do it for a living.</p>`
+        `<p>Look at the wheels: the frame is sharp, but the spokes are gone. Things that turn or swing still blur when you follow the subject, and that is what tells the eye “fast”.</p><p>Expect a low success rate. One good frame in ten is normal, even for people who do it for a living.</p>`
       ],
       quiz: [
         ['Panning needs a…', ['Slowish shutter', 'Very fast shutter', 'High ISO'], 0, 'The background needs time to blur.'],

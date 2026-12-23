@@ -14,6 +14,10 @@ export const CREDITS = [
     '<a href="https://sketchfab.com/3d-models/f3fa166ff6bd4ffe8133f6f6eed74d64">seagull v1</a> by Julian Johnson-Mortimer, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Wings moved to make it fly'
   ],
   [
+    'The cyclist',
+    '<a href="https://sketchfab.com/3d-models/d2aebe860d864f20861fa132119d8e99">Ciclocurier</a> by liviujurca, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Street under him removed, wheels mended and made to turn'
+  ],
+  [
     'The owl and the raven',
     '<a href="https://sketchfab.com/3d-models/0e65de5934db4f0eae02835ba7227dcc">Barn owl</a> and <a href="https://sketchfab.com/3d-models/ec9c0ac738fd4495af334ea2092e8d89">Common raven</a> by Virtual Museums of Małopolska, CC0'
   ],
@@ -27,7 +31,7 @@ export const CREDITS = [
   ],
   [
     'Places',
-    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout and Snowy Forest Path 01, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Jenelle van Heerden, Sergej Majboroda and Oliksiy Yakovlyev'
+    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01 and Vatican Road, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Jenelle van Heerden, Sergej Majboroda and Oliksiy Yakovlyev'
   ],
   [
     'Things on tables',

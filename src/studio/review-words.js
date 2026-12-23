@@ -58,6 +58,12 @@ const NEXT_TRIES = {
     'At 24 mm, move the frame until the floor lamp stands behind Ella.',
     'Tripod, f/11 and ISO 100: every corner sharp, without grain.'
   ],
+  bike: [
+    'Under Lens, pan with the cyclist at 1/30. The street turns into lines.',
+    'Zoom out to 18 mm and press while he is on the left, with the street in front of him.',
+    'Pan once more at 1/15. The spokes disappear and the wheels look faster.',
+    'Zoom to 85 mm and wait for his face. At this length he needs 1/1000.'
+  ],
   pet: [
     'Wait until Tibu looks straight at you.',
     'Use AF-C and 1/250, because Tibu never sits still for long.',
@@ -78,12 +84,14 @@ export function reviewWords(x, sh) {
   const z = Sim.crop(c).z;
   const Sn = sub.n[0].toUpperCase() + sub.n.slice(1);
   const main = sub.z === Sim.mainSubject(c).z;
+  const sharp = (by('Focus') || {}).v === 1; // no word about focus when the subject is not in the photo
   const W = [];
   const T = [];
-  if (main && s.moment && c.pose === s.moment[0] && by('Focus').v === 1) {
+  if (main && s.moment && c.pose === s.moment[0] && sharp) {
     W.push(s.moment[1]);
   }
-  if (by('Motion') && by('Motion').v === 1 && (c.pan || c.scene === 'fox')) {
+  if (by('Motion') && by('Motion').v === 1 && (c.pan || s.move > 4)) {
+    // freezing something this fast is worth a word
     W.push(by('Motion').m);
   }
   if (by('Star rays')) {
@@ -95,13 +103,13 @@ export function reviewWords(x, sh) {
   if (s.cars && x.r.Tv > 5) {
     W.push('The cars drew their own way through the street.');
   }
-  if (by('Focus').v === 1 && x.b.bg > 0.024) {
+  if (sharp && x.b.bg > 0.024) {
     W.push(`${Sn} ${sub.pl ? 'are' : 'is'} sharp and the background melts away.`);
   }
-  if (z > 1.2 && c.cx != null && onThird(x) && by('Focus').v === 1) {
+  if (z > 1.2 && c.cx != null && onThird(x) && sharp) {
     W.push(`${Sn} on a third, with room beside ${sub.pl ? 'them' : 'it'}: good framing.`);
   }
-  if (by('Focus').v === 1) {
+  if (sharp) {
     W.push(`${Sn} ${sub.pl ? 'are' : 'is'} sharp.`);
   }
   if (by('Brightness').v === 1) {

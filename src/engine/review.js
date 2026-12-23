@@ -63,7 +63,8 @@ export function reviewPhoto(c) {
   const f = b.fo;
   const me = mainSubject(c);
   const main = sub === me || Math.hypot(sub.x - me.x, sub.y - me.y) < 0.02;
-  const gone = s.passes && !pictureToView(c, me.x, me.y).every(p => p > 0 && p < 1); // it was not there yet, or has passed
+  const inside = (x, y) => pictureToView(c, x, y).every(p => p > 0 && p < 1);
+  const gone = s.passes && !inside(me.x, me.y) && !inside(s.whole.x + (c.mx || 0), s.whole.y); // not there yet, or already past
   if (gone && main) {
     add('Timing', 0, `${Who} is not in the photo.`, `Press while ${who} is in the frame, or turn on panning: then the frame goes along.`);
   } else {
@@ -96,7 +97,7 @@ export function reviewPhoto(c) {
         ? c.pan && b.bgMotion > 0.02
           ? `Lovely pan: ${who} sharp, background streaked.`
           : 'Movement frozen.'
-        : `${Who} is smeared by ${c.pan ? 'the long exposure, even while you pan' : 'its own movement'}.`,
+        : `${Who} is smeared by ${c.pan ? 'the long exposure, even while you pan' : (s.own || 'its') + ' own movement'}.`,
       m < 5 ? '' : `Use a faster shutter: ${t.s}${t.s.includes('"') ? '' : ' s'} or quicker at ${c.f} mm. Stabilization cannot fix this.`
     );
   }
@@ -136,7 +137,7 @@ export function reviewPhoto(c) {
   return { list: out, stars: v > 0.85 ? 3 : v > 0.5 ? 2 : v > 0.2 ? 1 : 0, r, b };
 }
 /* Everything a goal check may look at. at(key) is the blur of a named thing in pixels on a 1080 px wide photo; under 1 is truly sharp, under 3 looks sharp.
-   seen(key): the middle of a named thing is inside the photo, not at its very edge.
+   seen(key): the middle of a named thing is inside the photo, not at its very edge. across(key): where it stands in the photo, from 0 at the left to 1 at the right.
    goal: a brief or lesson is about the main subject unless it names another in cam.subj, wherever the focus point is. */
 export function lookAt(c, goal) {
   if (goal && !c.subj) {
@@ -154,6 +155,7 @@ export function lookAt(c, goal) {
     rev: reviewPhoto(c),
     sub,
     at: k => Math.abs(s.zmin / named(k).z - b.fo.q) * b.k * 1080,
+    across: k => pictureToView(c, named(k).x, named(k).y)[0],
     seen: k => pictureToView(c, named(k).x, named(k).y).every(p => p > 0.03 && p < 0.97)
   };
 }

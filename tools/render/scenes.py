@@ -823,9 +823,13 @@ def bike():
     if want('shadow'):
         out('bike', 'shadow', 0, (0.32, 0.685, 1.6), {ground_})
     bpy.data.objects.remove(ground_)
-    if want('wheels'):
+    if want('wheels'):  # without the bike: a brake leaves a black spot on the tyre, and that would turn with the wheel
+        for o in bike_:
+            o.hide_render = True
         for k, t in enumerate([whole, close_]):
             out('bike', 'wheels', k, t, spokes | rounds)
+        for o in bike_:
+            o.hide_render = False
     if want('cyclist'):
         for o in rounds:  # tyres and hubs hide the far side of the frame, and are drawn by the layer below
             o.is_holdout = True
