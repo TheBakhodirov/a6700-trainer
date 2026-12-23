@@ -122,6 +122,45 @@ await go({ n: 'orders', ...size }, async (p, errs) => {
   }
   ok('in M the viewfinder shows what the meter reads now', seen.size > 1 && [...seen].every(t => t.startsWith('M.M. ')), [...seen]);
 
+  // a photo from the time before metering modes, opened by a camera that is set to Spot
+  await p.evaluate(() => {
+    const c = photoRoll[0].c;
+    for (const k of ['meter', 'read', 'drive', 'track', 'locked', 'mag', 'loupe']) {
+      delete c[k];
+    }
+  });
+  await p.selectOption('.stu [data-f=metering]', 'spot');
+  await drive('hi');
+  await p.click('.alb .roll button');
+  await p.click('.view .use');
+  await wait(900);
+  const now = [await here(), await p.inputValue('.stu [data-f=metering]'), await p.inputValue('.stu [data-f=drive]')].join();
+  ok('an old photo brings Multi and Single with it', now === 'fox,multi,single', now);
+
+  // damaged numbers
+  const sick = await p.evaluate(() => {
+    const whole = Sim.make({ scene: 'market' });
+    const list = [];
+    for (const k in whole) {
+      for (const v of ['x', {}, '', true, -3.5, NaN]) {
+        if (k === 'scene' || (v === -3.5 && k !== 'pose')) {
+          continue;
+        }
+        try {
+          const x = Sim.look(Sim.make(cleanPhoto({ c: Object.assign({}, whole, { [k]: v }), i: 'data:image/x' }).c));
+          if (!Number.isFinite(x.r.off) || !Number.isFinite(x.b.defocus)) {
+            list.push([k, v, 'no number']);
+          }
+        } catch (e) {
+          list.push([k, v, e.message]);
+        }
+      }
+    }
+    const good = Object.assign({}, whole, { cx: 0.3, cy: 0.4, fx: null, mf: 0, read: -2, bias: 3, f: 35 });
+    return { list, same: JSON.stringify(cleanPhoto({ c: good, i: 'data:image/x' }).c) === JSON.stringify(good) };
+  });
+  ok('a damaged number does not stop a photo from opening', !sick.list.length, sick.list);
+  ok('and a healthy photo stays as it is', sick.same);
   ok('no page errors', !errs.length, errs);
 }).catch(failed);
 

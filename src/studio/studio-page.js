@@ -213,7 +213,8 @@ export function studioPage(bid) {
       back,
       use: q => {
         leave(
-          Object.assign({}, q.c, {
+          Object.assign(Sim.make(q.c), {
+            // make: an older photo knows nothing of metering and drive modes, and must not take those that the camera has now
             ec: Sim.clamp(q.c.ec, -9, 9),
             pose: 0,
             mx: 0,

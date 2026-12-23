@@ -16,10 +16,30 @@ export function setPhotoRoll(value) {
 }
 export const keepsakes = { first: {}, best: {} };
 export const isPhoto = x =>
-  x && x.c && typeof x.c === 'object' && Sim.scenes[x.c.scene] && typeof x.i === 'string' && x.i.startsWith('data:image/');
+  x && x.c && typeof x.c === 'object' && Object.hasOwn(Sim.scenes, x.c.scene) && typeof x.i === 'string' && x.i.startsWith('data:image/');
+/* Settings that are a number or not there. All others have a value in every photo, see makeSettings(). */
+const MAY_BE_EMPTY = ['cx', 'cy', 'minT', 'read', 'f', 'mag', 'fx', 'fy', 'tx', 'ty', 'mf', 'bias'];
+/* A damaged number would stop the album from opening the photo, so the one that every camera starts with takes its place. */
+function cleanNumbers(c) {
+  const start = Sim.make({ scene: c.scene });
+  const o = {};
+  for (const k in start) {
+    if (MAY_BE_EMPTY.includes(k)) {
+      if (c[k] != null && !Number.isFinite(c[k])) {
+        o[k] = k === 'f' ? start.f : null;
+      }
+    } else if (typeof start[k] === 'number' && c[k] !== undefined && !Number.isFinite(c[k])) {
+      o[k] = start[k];
+    }
+  }
+  if (c.pose !== undefined && !(Number.isInteger(c.pose) && c.pose >= 0)) {
+    o.pose = 0;
+  }
+  return o;
+}
 /* Older photos have no metering mode, no drive mode and no Tracking: they were taken with Multi, Single and nothing to follow. What does not exist becomes that, too. */
 const cleanSettings = c => {
-  const o = {};
+  const o = cleanNumbers(c);
   if (c.meter !== undefined && !Sim.isMeter(c.meter)) {
     Object.assign(o, { meter: 'multi', read: null });
   }
