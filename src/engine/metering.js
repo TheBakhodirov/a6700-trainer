@@ -2,7 +2,7 @@
 
 import { SCENES } from '../content/scenes.js';
 import { clampToView, cropOf, mainSubject, viewToPicture } from './framing.js';
-import { frontLayer, hasLightMap, lightAt } from './light-map.js';
+import { frontLayer, hasLightMap, lightReader } from './light-map.js';
 
 /* The names and the order of the a6700. */
 export const METERS = { multi: 'Multi', center: 'Center', spot: 'Spot', average: 'Entire Screen Avg.', highlight: 'Highlight' };
@@ -23,49 +23,49 @@ const thirds = x => 3 * Math.log2(Math.max(x, BLACK));
 /* Where Spot measures, as a place in the picture. With Spot as the focus area it follows the focus point, like Spot Metering Point on Focus Point Link. With Wide and Zone the camera keeps it in the middle. */
 export const spotPoint = c => (c.area === 'spot' && c.fx != null ? clampToView(c, c.fx, c.fy) : viewToPicture(c, 0.5, 0.5));
 
+/* The places that are measured. Center counts the middle of the frame most. */
+const GRID = [];
+for (let i = 0; i < COLUMNS; i++) {
+  for (let j = 0; j < ROWS; j++) {
+    const u = (i + 0.5) / COLUMNS;
+    const v = (j + 0.5) / ROWS;
+    const far = Math.hypot(u - 0.5, (v - 0.5) / 1.5) / 0.2;
+    GRID.push([u - 0.5, v - 0.5, 0.35 + 4 * Math.exp(-far * far)]);
+  }
+}
+const DISC = [];
+for (let i = -5; i <= 5; i++) {
+  for (let j = -5; j <= 5; j++) {
+    if (i * i + j * j <= 27) {
+      DISC.push([i / 5, j / 5]);
+    }
+  }
+}
 /* The average is taken in stops, so a small lamp does not decide about the whole frame. */
-function average(c, points) {
+function measure(c) {
+  const light = lightReader(c);
+  const { z, cx, cy } = cropOf(c);
+  if (c.meter === 'highlight') {
+    const all = Float64Array.from(GRID, ([u, v]) => light(cx + u / z, cy + v / z)).sort();
+    return thirds(all[all.length - 1 - Math.round(all.length * BRIGHT_PART)]) - thirds(WHITE);
+  }
   let sum = 0;
   let weight = 0;
-  for (const [x, y, w] of points) {
-    sum += w * thirds(lightAt(c, x, y));
-    weight += w;
-  }
-  return sum / weight;
-}
-function spotPoints(c) {
-  const [x, y] = spotPoint(c);
-  const r = SPOT_RADIUS / cropOf(c).z;
-  const out = [];
-  for (let i = -5; i <= 5; i++) {
-    for (let j = -5; j <= 5; j++) {
-      if (i * i + j * j <= 27) {
-        out.push([x + (i / 5) * r, y + (j / 5) * r * 1.5, 1]);
-      }
+  if (c.meter === 'spot') {
+    const [x, y] = spotPoint(c);
+    const r = SPOT_RADIUS / z;
+    for (const [i, j] of DISC) {
+      sum += thirds(light(x + i * r, y + j * r * 1.5));
+      weight++;
+    }
+  } else {
+    for (const [u, v, middle] of GRID) {
+      const w = c.meter === 'center' ? middle : 1;
+      sum += w * thirds(light(cx + u / z, cy + v / z));
+      weight += w;
     }
   }
-  return out;
-}
-function framePoints(c, middle) {
-  const out = [];
-  for (let i = 0; i < COLUMNS; i++) {
-    for (let j = 0; j < ROWS; j++) {
-      const u = (i + 0.5) / COLUMNS;
-      const v = (j + 0.5) / ROWS;
-      const far = Math.hypot(u - 0.5, (v - 0.5) / 1.5) / 0.2;
-      out.push([...viewToPicture(c, u, v), middle ? 0.35 + 4 * Math.exp(-far * far) : 1]);
-    }
-  }
-  return out;
-}
-function measure(c) {
-  if (c.meter === 'highlight') {
-    const all = framePoints(c)
-      .map(([x, y]) => lightAt(c, x, y))
-      .sort((a, b) => b - a);
-    return thirds(all[Math.round(all.length * BRIGHT_PART)]) - thirds(WHITE);
-  }
-  return average(c, c.meter === 'spot' ? spotPoints(c) : framePoints(c, c.meter === 'center')) - thirds(GREY);
+  return sum / weight - thirds(GREY);
 }
 /* One photo asks many times, so the last answer is remembered. */
 let lastKey = '';
