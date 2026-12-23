@@ -73,6 +73,9 @@ const OWN_WORDS = {
   bike: {
     freeze: ['Every spoke', 'Freeze the cyclist so well that one could count the spokes.'],
     pan: ['Ride along', 'Follow the cyclist with the camera, so that the street behind turns into streaks.']
+  },
+  falls: {
+    glass: ['Silk by daylight', 'Hold the shutter open for six seconds, although it is day.']
   }
 };
 export const DAILY_LIMITS = {
@@ -100,7 +103,8 @@ export const DAILY_PLAN = {
   snow: 'third-hand look-man deep-clean warm-hand melt-clean',
   bike: 'pan-hand freeze-clean warm-fast pan-man freeze-kit',
   harbour: 'glass-wide stars-clean dark-hand third-man close-clean',
-  market: 'look-hand deep-fast third-hand melt-fast close-hand warm-man'
+  market: 'look-hand deep-fast third-hand melt-fast close-hand warm-man',
+  falls: 'glass-wide deep-hand third-man dark-hand close-clean glass-man'
 };
 /* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.
    That is why a new scene gets its first day here, a little after the day it goes online. Every day before that keeps the photo it always had. */
@@ -110,7 +114,8 @@ export const DAILY_FROM = {
   snow: '2027-01-01',
   bike: '2027-01-01',
   harbour: '2027-01-01',
-  market: '2027-01-01'
+  market: '2027-01-01',
+  falls: '2027-01-01'
 };
 export const dailyList = day => {
   const L = Object.entries(DAILY_PLAN)

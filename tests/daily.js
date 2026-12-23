@@ -40,9 +40,9 @@ go({ n: 'daily' }, async p => {
               (i === 'stars' && !/night|harbour/.test(s)) ||
               (i === 'look' && !S0.moment) ||
               (i === 'airy' && !/portrait|window|pet/.test(s)) ||
-              (i === 'dark' && !/cafe|night|birthday|sea|window|lookout|lounge|harbour/.test(s)) ||
+              (i === 'dark' && !/cafe|night|birthday|sea|window|lookout|lounge|harbour|falls/.test(s)) ||
               (i === 'third' && /night|sea/.test(s)) ||
-              (i === 'melt' && /night|sea|fox|bike|harbour/.test(s)) ||
+              (i === 'melt' && /night|sea|fox|bike|harbour|falls/.test(s)) ||
               (i === 'deep' && /fox|pet|birthday/.test(s)) ||
               (i === 'close' && /night|sea/.test(s)) ||
               (l === 'kit' && !Object.keys(Sim.simpleLenses).includes('kit'))

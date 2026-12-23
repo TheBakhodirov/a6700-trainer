@@ -22,7 +22,7 @@ FAR = 14.4  # to the waterfall, from the row where it meets the pool
 PM = F / FAR  # pixels for one metre at the waterfall
 LIGHT = 18.6  # from the panorama's numbers to a picture in which the water is about 1 to 3
 LUM = np.array([0.2126, 0.7152, 0.0722], 'f4')
-WB = np.array([1.25, 1, 0.75], 'f4')  # shade is blue
+WB = np.array([1.28, 1, 0.72], 'f4')  # shade is blue
 BOX = (2380, 880, 3280, 2120)  # the waterfall in the master
 WRAP = dict(interpolation=cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
 EDGE = dict(interpolation=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
@@ -57,6 +57,17 @@ def hold(c, top=1.0):
     """white water and the sky come down softly, as a camera does with its brightest parts"""
     L = np.maximum(c @ LUM, 1e-6)
     return c * (np.where(L > top, top * (1 + np.log(np.maximum(L / top, 1)) * 0.55), L) / L)[..., None].astype('f4')
+
+
+def grade(c):
+    """a little more contrast around the middle and stronger colour: the panorama is flatter than a camera's picture"""
+    cold = np.maximum(c[..., 2] - (c[..., 0] + c[..., 1]) / 2, 0)  # deep in the gorge the light is bluer than at its edge
+    was = c @ LUM
+    c = c - cold[..., None] * np.array([-0.18, 0, 0.45], 'f4')
+    c = c * (was / np.maximum(c @ LUM, 1e-5))[..., None]
+    L = np.maximum(was, 1e-5)
+    k = 0.1 * (L / 0.1) ** (1 + 0.18 * np.clip(1.6 - L / 0.5, 0, 1))
+    return np.maximum(k[..., None] + (c * (k / L)[..., None] - k[..., None]) * 1.12, 0).astype('f4')
 
 
 class Fall:
@@ -171,7 +182,7 @@ class Fall:
         for i in range(n):
             o = o + cv2.remap(s.c, px, py, **EDGE)
             px, py = s.back(px, py, s.v, time / n)
-        a = (s.cover * np.clip((2010 - BOX[1] - s.y) / 20, 0, 1) * np.clip((s.y + BOX[1] - 975) / 40, 0, 1))[..., None] * 0.8
+        a = (s.cover * np.clip((2010 - BOX[1] - s.y) / 20, 0, 1) * np.clip((s.y + BOX[1] - 975) / 40, 0, 1))[..., None] * 0.5
         return s.c * (1 - a) + o / n * a
 
 
@@ -277,7 +288,7 @@ def place(folder, est):
     def save(name, k, t, picture, cover=None):
         n = t[3]
         o = dict(q=np.maximum(cut(q, t, n, n * 2 // 3), 1e-5), t=np.array(t[:3]))
-        p = np.maximum(cut(hold(picture), t, n, n * 2 // 3), 0)
+        p = np.maximum(cut(hold(grade(picture)), t, n, n * 2 // 3), 0)
         if cover is not None:
             a = np.clip(cut(cover, t, n, n * 2 // 3), 0, 1)
             a[a < 0.004] = 0
@@ -314,4 +325,4 @@ def near(folder, load):
     for k in (0, 1):
         c, a, z = load(f'{folder}stone_{k}.exr')
         q = np.where(z < 1e3, 1 / np.maximum(z, 1e-3), 0)
-        np.savez(f'{folder}near_{k}.npz', c=(c * WB * LIGHT).astype('f4'), a=a, q=q.astype('f4'), t=np.load(f'{folder}stone_{k}_t.npy'))
+        np.savez(f'{folder}near_{k}.npz', c=grade(c * WB * LIGHT), a=a, q=q.astype('f4'), t=np.load(f'{folder}stone_{k}_t.npy'))
