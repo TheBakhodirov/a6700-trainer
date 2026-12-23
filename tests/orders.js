@@ -195,6 +195,66 @@ await go({ n: 'orders, a lesson', ...size, hash: '#lesson-action' }, async (p, e
   ok('no page errors', !errs.length, errs);
 }).catch(failed);
 
+/* A phone is turned sideways and back, more than once: the picture stays at the top, whatever is shown. Whoever reads the briefs further down is left alone. */
+for (const [w, h] of [
+  [390, 844],
+  [844, 390]
+]) {
+  await go({ n: `orders, turned from ${w}x${h}`, w, h, touch: true, hash: '#studio' }, async (p, errs) => {
+    const turn = async () => {
+      const { width, height } = p.viewportSize();
+      await p.setViewportSize({ width: height, height: width });
+      await p.waitForTimeout(350);
+    };
+    const place = () =>
+      p.evaluate(() => {
+        const v = document.querySelector('.stu .vf').getBoundingClientRect();
+        const bar = document.querySelector('#top');
+        const from = getComputedStyle(bar).position === 'static' || document.querySelector('.shoot') ? 0 : bar.offsetHeight;
+        return v.top >= from - 1 && v.top < from + 3 && v.bottom <= innerHeight + 1
+          ? ''
+          : `${innerWidth}x${innerHeight} at ${Math.round(v.top)}`;
+      });
+    const turns = async what => {
+      const wrong = [];
+      for (let i = 0; i < 4; i++) {
+        await turn();
+        wrong.push(await place());
+      }
+      ok('turned: ' + what, !wrong.some(Boolean), wrong);
+    };
+    const ready = () => p.waitForFunction(() => !document.querySelector('.stu .msg').textContent);
+    await ready();
+    await turns('the photo of the day');
+    await p.click('.stu .shut');
+    await turns('a photo that was just taken');
+    await p.waitForFunction(() => !document.querySelector('.stu .done'));
+    await p.click('.stu .last');
+    await p.waitForSelector('.view[open]');
+    await turns('an open photo');
+    await p.keyboard.press('Escape');
+    ok('turned: and after it is closed', !(await place()), await place());
+    await p.evaluate(() => delete Element.prototype.requestFullscreen); // as on an iPhone. This browser cannot be turned in its own full screen
+    await p.click('.stu .fsb');
+    await turns('the whole screen');
+    await p.click('.stu .fsb');
+    ok('turned: and back from the whole screen', !(await place()), await place());
+    await p.evaluate(() => (location.hash = 'brief-b4'));
+    await p.waitForFunction(() => document.querySelector('.briefs [aria-current]'));
+    await ready();
+    await turns('a brief');
+    await p.selectOption('.stu [data-f=drive]', 'hi', { force: true });
+    await p.click('.stu .shut');
+    await p.waitForSelector('.pick');
+    await turns('the choice of a burst');
+    await p.evaluate(() => document.querySelector('.briefs a:nth-child(9)').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await p.waitForTimeout(100);
+    await turn();
+    ok('turned: whoever reads the briefs is not taken back to the camera', await place());
+    ok('no page errors', !errs.length, errs);
+  }).catch(failed);
+}
+
 /* With less movement nobody turns the head. So a photo of the day that asks for the look begins with it. */
 await go({ n: 'orders, less movement', ...size, calm: true }, async (p, errs) => {
   const never = await p.evaluate(() => {

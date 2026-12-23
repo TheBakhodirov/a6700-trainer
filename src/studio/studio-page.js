@@ -30,6 +30,32 @@ export const scrollToCamera = fast => {
     behavior: fast || reducedMotion ? 'auto' : 'smooth'
   });
 };
+/* Whoever turns the phone finds the picture where it was, at the top. The browser holds on to some other thing on the page, and with every turn the picture would be further away.
+   Only the last scrolling before the turn tells whether the picture was there. A browser bar that comes and goes changes the height alone, that is no turn. */
+function stayWhenTurned(vf) {
+  let [w, h] = [innerWidth, innerHeight];
+  let whole = true;
+  const scrolled = () => {
+    if (innerWidth === w) {
+      const v = vf.getBoundingClientRect();
+      whole = v.top > -9 && v.bottom < innerHeight + 9;
+    }
+  };
+  const resized = () => {
+    const turned = innerWidth !== w && innerWidth > innerHeight !== w > h;
+    [w, h] = [innerWidth, innerHeight];
+    if (turned && whole) {
+      scrollToCamera(1);
+      requestAnimationFrame(() => scrollToCamera(1)); // some browsers scroll after they have told about the new size
+    }
+  };
+  addEventListener('scroll', scrolled, { passive: true });
+  addEventListener('resize', resized);
+  return () => {
+    removeEventListener('scroll', scrolled);
+    removeEventListener('resize', resized);
+  };
+}
 export let freeShooting = 0; // 1: open for free shooting with the chosen real lens, not with the photo of the day
 export function setFreeShooting(value) {
   return (freeShooting = value);
@@ -74,7 +100,7 @@ export function studioPage(bid) {
   const note = $('.note', el);
   const hd = $('.hd', el);
   const vf = $('.vf', el);
-  cleanups.push(K.kill, () => leaveFull());
+  cleanups.push(K.kill, () => leaveFull(), stayWhenTurned(vf));
   K.el.closest('.band').style.padding = 0;
   K.el.style.maxWidth = 'none';
   // full screen
