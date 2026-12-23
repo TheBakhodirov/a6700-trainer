@@ -16,6 +16,7 @@ goals
 quality
 daily
 engine sim
+engine meter
 engine ui
 engine reset
 engine cloud
@@ -50,6 +51,7 @@ pages 820
 lab num
 lab ui
 artifact engine sim
+artifact engine meter
 artifact flow studio`
   .trim()
   .split('\n');

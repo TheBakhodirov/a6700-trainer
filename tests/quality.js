@@ -27,7 +27,8 @@ const HINT = {
   b23: { f: 50, N: 18 },
   b24: { f: 350, T: 27 },
   b25: { f: 10, N: 18, auto: false, S: 0, tripod: true },
-  b26: { wb: 0, N: 3 }
+  b26: { wb: 0, N: 3 },
+  b27: { meter: 'spot', area: 'spot', fx: 0.68, fy: 0.72 }
 };
 go({ n: 'quality' }, async p => {
   await p.waitForTimeout(800);
@@ -116,6 +117,9 @@ go({ n: 'quality' }, async p => {
       }
       if (has('eye') || o.focusUI) {
         c.eye = !!R(0, 1);
+      }
+      if (o.meters || (g && Math.random() < 0.3)) {
+        c.meter = P(o.meters || Object.keys(Sim.meters));
       }
       if (g || o.lensUI) {
         c.lens = P(Object.keys(Sim.simpleLenses));
