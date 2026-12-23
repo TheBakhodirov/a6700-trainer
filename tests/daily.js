@@ -95,7 +95,7 @@ go({ n: 'daily' }, async p => {
               }
               if (S0.sky && Math.random() < 0.9) {
                 // autofocus and the light meter see nothing here
-                Object.assign(c, { af: 'M', mf: 0, mode: 'M', auto: false, tripod: true, nd: 0, N: R(3, 9), T: R(-15, -9) });
+                Object.assign(c, { af: 'M', mf: 0, mode: 'M', auto: false, tripod: true, nd: 0, N: R(3, 9), T: R(-15, -9), S: R(12, 24) });
               }
               if (i === 'glass' && Math.random() < 0.9) {
                 // six seconds need a tripod, and by day a filter: guesses without them would find a photo only now and then

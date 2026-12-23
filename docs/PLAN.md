@@ -46,7 +46,6 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 - [ ] Comments on a photo that are longer than their box at 390 px
 - [ ] "Not yet: …" after a photo writes its checks in small letters: "iso 200"
 - [ ] The quality check takes three times as long since the metering modes. If one look at a photo became slower, phones feel it
-- [ ] `tests/daily.js` finds `stars-points-kit` only by luck; draw high ISO for the sky
 - [ ] `DAILY_FROM`: one date for all new scenes, a little after the day this goes online
 
 ## For every new scene
