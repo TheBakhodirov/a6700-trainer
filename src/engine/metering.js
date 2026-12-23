@@ -41,7 +41,8 @@ for (let i = -5; i <= 5; i++) {
     }
   }
 }
-/* The average is taken in stops, so a small lamp does not decide about the whole frame. */
+/* The average is taken in stops, so a small lamp does not decide about the whole frame.
+   In the small circle of Spot, a little dark hair would then count as much as all the skin beside it. So there it is taken from the square roots of the light: more like a real cell, which adds up light. */
 function measure(c) {
   const light = lightReader(c);
   const { z, cx, cy } = cropOf(c);
@@ -55,9 +56,10 @@ function measure(c) {
     const [x, y] = spotPoint(c);
     const r = SPOT_RADIUS / z;
     for (const [i, j] of DISC) {
-      sum += thirds(light(x + i * r, y + j * r * 1.5));
+      sum += Math.sqrt(light(x + i * r, y + j * r * 1.5));
       weight++;
     }
+    return thirds((sum / weight) ** 2) - thirds(GREY);
   } else {
     for (const [u, v, middle] of GRID) {
       const w = c.meter === 'center' ? middle : 1;
