@@ -501,7 +501,7 @@ export default {
             }
           }
         },
-        `<p><b>Before you go</b></p><ul><li>Look up when the moon rises and sets.</li><li>Practise manual focus and the self-timer at home. In the dark you find the buttons by touch.</li><li>Your eyes need about 20 minutes to get used to the dark. Turn your phone down.</li><li>After the first photo, enlarge a star on the screen. Correct the focus, then take the rest.</li></ul>`
+        `<p><b>Before you go</b></p><ul><li>Check when the moon rises and sets.</li><li>Practise manual focus and the self-timer at home. In the dark you find the buttons by touch.</li><li>Your eyes need about 20 minutes to get used to the dark. Dim your phone.</li><li>After the first photo, enlarge a star on the screen. Correct the focus, then take the rest.</li></ul>`
       ],
       quiz: [
         [
