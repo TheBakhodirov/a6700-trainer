@@ -6,6 +6,7 @@ import { resolveExposure } from './exposure.js';
 import { nearLimit, subjectOf } from './focus.js';
 import { mainSubject, pictureToView } from './framing.js';
 import { lensOf } from './lenses.js';
+import { thingInSpot } from './metering.js';
 import { lampRays } from './renderer.js';
 import { SHUTTERS } from './scales.js';
 
@@ -16,13 +17,66 @@ function judgeSubject(c) {
   const sub = subjectOf(c);
   return { sub, r: sub.ev ? Object.assign({}, r, { off: r.off + sub.ev }) : r };
 }
-/* judge a photo: list of {k, v: 1 good, .5 so-so, 0 bad, m: message, fix} */
+/* What the metering mode has to do with the brightness of this photo: {m: what it did, fix}, or null when it is not the reason.
+   r: the exposure as the subject sees it. */
+function meterWords(c, r, sub) {
+  if (r.read == null || (c.mode === 'M' && !c.auto)) {
+    return null;
+  }
+  const name = u => u.short || u.n;
+  const are = sub.pl && !sub.short ? 'are' : 'is';
+  const fooled = r.read - (sub.ev || 0); // how much too bright (+) or too dark (−) the camera believed the subject to be
+  const multi = r.multi - (sub.ev || 0); // the same in Multi
+  const seen = c.meter === 'spot' ? thingInSpot(c) : null;
+  const hit = seen && seen.n === sub.n;
+  if (Math.abs(r.off) <= 2) {
+    // Right, where Multi would have been wrong
+    if (Math.abs(c.ec - multi) <= 2) {
+      return null;
+    }
+    return hit
+      ? { m: `Spot metering read ${name(sub)} and left out the rest.` }
+      : c.meter === 'highlight'
+        ? { m: 'Highlight metering kept the brightest parts from turning white.' }
+        : null;
+  }
+  const dark = r.off < 0;
+  if (dark !== fooled > 0 || Math.abs(fooled) <= Math.max(2, Math.abs(c.ec), Math.abs(multi) + 1)) {
+    return null;
+  }
+  const comp = `Turn exposure compensation ${dark ? 'up' : 'down'}`;
+  if (hit) {
+    return {
+      m: `Spot metering turns whatever it reads into middle grey, and ${name(sub)} ${are} ${dark ? 'brighter' : 'darker'} than that.`,
+      fix: comp + '.'
+    };
+  }
+  return {
+    spot: {
+      m: `Spot metering read ${seen ? name(seen) : `something ${dark ? 'bright' : 'dark'}`}, not ${name(sub)}.`,
+      fix: `Put the spot on ${name(sub)}.`
+    },
+    center: {
+      m: `Center metering counts the middle of the frame most, and it is ${dark ? 'bright' : 'dark'} there.`,
+      fix: comp + ', or use Multi.'
+    },
+    average: {
+      m: `Entire Screen Avg. counts everything the same, and most of this frame is ${dark ? 'bright' : 'dark'}.`,
+      fix: comp + '.'
+    },
+    highlight: {
+      m: `Highlight metering looked after the brightest parts, not ${name(sub)}.`,
+      fix: comp + `, or put Spot metering on ${name(sub)}.`
+    }
+  }[c.meter];
+}
+/* judge a photo: list of {k, v: 1 good, .5 so-so, 0 bad, m: message, fix, why: what the metering mode did well} */
 export function reviewPhoto(c) {
   const s = SCENES[c.scene];
   const { r, sub } = judgeSubject(c);
   const b = blursOf(c, r);
   const out = [];
-  const add = (k, v, m, fix) => out.push({ k, v, m, fix });
+  const add = (k, v, m, fix, why) => out.push({ k, v, m, fix, why });
   const e = r.off / 3;
   const S = sub.n;
   const who = s.who || 'the subject';
@@ -53,11 +107,14 @@ export function reviewPhoto(c) {
               P: 'The camera ran out of range. ' + (c.auto ? 'Look for more light.' : 'Use a higher ISO.'),
               M: 'ISO cannot go any higher. Use a slower shutter or a lower f-number.'
             }[c.mode];
+  const right = Math.abs(e) <= 0.7;
+  const by = end ? null : meterWords(c, r, sub);
   add(
     'Brightness',
-    Math.abs(e) <= 0.7 ? 1 : Math.abs(e) <= 1.4 ? 0.5 : 0,
-    Math.abs(e) <= 0.7 ? 'Exposure looks right.' : `About ${Math.abs(e).toFixed(1)} stops too ${e > 0 ? 'bright' : 'dark'}.`,
-    Math.abs(e) <= 0.7 ? '' : light
+    right ? 1 : Math.abs(e) <= 1.4 ? 0.5 : 0,
+    (right ? 'Exposure looks right.' : `About ${Math.abs(e).toFixed(1)} stops too ${e > 0 ? 'bright' : 'dark'}.`) + (by ? ' ' + by.m : ''),
+    right ? '' : by ? by.fix : light,
+    right && by ? by.m : undefined
   );
   const df = b.defocus * 1080;
   const f = b.fo;
