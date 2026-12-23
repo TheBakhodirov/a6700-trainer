@@ -1,6 +1,6 @@
 /* Unit 7: Real situations. How to write a lesson: docs/ADDING-CONTENT.md */
 
-import { owlPart } from '../../lens-lab/describe.js';
+import { owlPercent } from '../../lens-lab/describe.js';
 import { GOALS } from '../goals.js';
 
 export default {
@@ -141,16 +141,16 @@ export default {
         `<p><b>Recipe:</b> S mode at 1/1000 with Auto ISO, 200 mm or longer, AF-C, recognition set to Animal or Bird, Continuous Shooting Hi. Birds in flight need 1/2000 or faster.</p><p>Wild animals keep their distance, so <b>reach</b> comes first. Twice the focal length makes the animal twice as large in the photo.</p>`,
         {
           w: 'cam',
-          text: '<p>An owl, 22 m away. Turn the length dial and stop at 135 mm on the way: even there it is small.</p>',
+          text: '<p>An owl, 22 m away. Turn the focal length dial, and stop at 135 mm on the way: even there the owl is small.</p>',
           o: {
             scene: 'lookout',
             dials: ['F'],
             modes: false,
             cam: { lens: 't18300', f: 50, mode: 'S', T: 30, af: 'C' },
             goal: {
-              text: 'Let the owl fill a third of the height of the photo.',
-              checks: [['Owl a third of the height or more', x => owlPart(x.c.f) >= 0.32]], // 200 mm passes: 32.5%
-              fail: x => `The owl fills ${Math.round(owlPart(x.c.f) * 100)}% of the height. Turn the dial to a longer lens.`
+              text: 'Let the owl fill a quarter of the height of the photo.',
+              checks: [['Owl a quarter of the height or more', x => owlPercent(x.c.f) >= 25]],
+              fail: x => `The owl fills ${owlPercent(x.c.f)}% of the height. Turn the dial further.`
             }
           }
         },
@@ -187,11 +187,12 @@ export default {
             dials: ['F'],
             modes: false,
             toggles: ['eye'],
+            showAF: true,
             cam: { lens: 'p200600', f: 400, mode: 'S', T: 30, af: 'C', eye: false },
             goal: {
               text: 'Sharp eyes, soft hillside.',
               checks: [['Sharp on the eyes', GOALS.sharp]],
-              fail: () => 'The hillside is sharp and the owl is not. Switch recognition on.'
+              fail: () => 'The focus is on the hillside, so the owl is soft. Switch recognition on.'
             }
           }
         },
@@ -199,10 +200,10 @@ export default {
       ],
       quiz: [
         [
-          'At 50 mm the owl fills 8% of the height. And at 300 mm?',
-          ['About half', 'All of it', 'Twice as much, 16%'],
+          'At 50 mm the owl fills 5% of the height. And at 300 mm?',
+          ['About a third', 'All of it', 'Twice as much, 10%'],
           0,
-          'Six times the focal length makes it six times as large: 48%.'
+          'Six times the focal length makes it six times as large: about 30%.'
         ],
         [
           'SteadyShot is on and the bird sits still. Why 1/500?',

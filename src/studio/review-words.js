@@ -55,7 +55,7 @@ const NEXT_TRIES = {
   lounge: [
     'Under Lens, choose the f/2.8 zoom and go to 10 mm. The whole room fits.',
     'Set white balance to Tungsten and see the walls turn cream.',
-    'At 24 mm, move the frame until the floor lamp stands behind Ella.',
+    'At 24 mm, move the frame until the floor lamp is in the photo too.',
     'Tripod, f/11 and ISO 100: every corner sharp, without grain.'
   ],
   pet: [

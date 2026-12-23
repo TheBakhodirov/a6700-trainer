@@ -3,9 +3,11 @@
 import { walkDistance } from '../content/scenes.js';
 import { distanceText } from './words.js';
 
-/* One sentence on what this lens shows here. */
+/* How much of the height of the photo the owl fills, in percent. It measures 0.36 m from head to claws in the picture and sits 21.83 m away.
+   What is shown and what is checked both use this whole number, so they always agree. */
 const FRAME_HEIGHT = 15.5;
-export const owlPart = f => 0.55 / ((21.83 * FRAME_HEIGHT) / f);
+export const owlPercent = f => Math.round((100 * 0.36 * f) / (21.83 * FRAME_HEIGHT));
+/* One sentence on what this lens shows here. */
 export function describeView(st, x) {
   const l = st.lens;
   const fo = x.b.fo;
@@ -14,12 +16,8 @@ export function describeView(st, x) {
     return `<b class="bad">Too close.</b> At ${st.f} mm this lens focuses from ${distanceText(n)}, so this stays soft.`;
   }
   if (st.place === 'lookout') {
-    const p = owlPart(st.f);
-    return p < 0.035
-      ? 'The owl is a speck. This length is for the whole valley.'
-      : p < 0.9
-        ? `The owl fills ${Math.round(p * 100)}% of the height of the photo.`
-        : 'The owl fills the photo from top to bottom.';
+    const p = owlPercent(st.f);
+    return p < 4 ? 'The owl is a speck. This length is for the whole valley.' : `The owl fills ${p}% of the height of the photo.`;
   }
   if (st.place === 'lounge') {
     const w = (2 * 23.3) / st.f;
