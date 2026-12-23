@@ -360,5 +360,35 @@ export const BRIEFS = [
       CHECKS.bright
     ],
     h: 'White balance is still set to Tungsten, which takes the warmth away: go back to Auto. Zooming in would lose the lamp, so open the aperture instead.'
+  },
+  {
+    id: 'b28',
+    t: 'Fresh snow',
+    s: 'snow',
+    d: 'January in a dog calendar: Tibu in snow that is white, not grey, and still shows every edge of the path.',
+    cam: { subj: 'dog', mode: 'A', N: 9 },
+    k: [
+      ['White snow', x => x.r.off >= -1],
+      ['Detail left in the snow', x => x.r.off <= 1],
+      ['Eye sharp', GOALS.at('eye')],
+      CHECKS.hand,
+      CHECKS.steady
+    ],
+    h: 'The meter turns snow grey. Dial exposure compensation to about +1.7. Under Picture, Zebra marks what turns pure white.'
+  },
+  {
+    id: 'b29',
+    t: 'White fur',
+    s: 'snow',
+    d: 'The breeder wants Tibu as he really looks: his fur white, not blue, and the forest soft behind him.',
+    cam: { subj: 'dog', mode: 'A', N: 15, wb: -1 },
+    k: [
+      ['No colour cast', x => x.c.wb === 0 || x.c.wb === 2],
+      ['Soft forest', x => x.b.bg * 1080 > 25],
+      ['Eye sharp', GOALS.at('eye')],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Shade is blue: set white balance to Cloudy. Then zoom to 85 mm at f/2, and dial +1.7 for the snow.'
   }
 ];
