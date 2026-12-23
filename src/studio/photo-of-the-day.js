@@ -110,6 +110,7 @@ export const DAILY_PLAN = {
   snow: 'third-hand look-man deep-clean warm-hand melt-clean',
   bike: 'pan-hand freeze-clean warm-fast pan-man freeze-kit',
   harbour: 'glass-wide stars-clean dark-hand third-man close-clean',
+  market: 'look-hand deep-fast third-hand melt-fast close-hand warm-man',
   stars: 'points-wide trails-man points-kit points-man trails-night'
 };
 /* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.
@@ -120,6 +121,7 @@ export const DAILY_FROM = {
   snow: '2027-01-01',
   bike: '2027-01-01',
   harbour: '2027-01-01',
+  market: '2027-01-01',
   stars: '2027-01-01'
 };
 export const dailyList = day => {

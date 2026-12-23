@@ -143,13 +143,11 @@ export function reviewPhoto(c) {
                   ? `Recognition chose ${s.subj.n}. Place a Spot on ${S}.`
                   : `Put the focus point on ${S}.`
   );
-  const inside = (x, y) => pictureToView(c, x, y).every(p => p > 0 && p < 1);
-  const gone = s.passes && !inside(me.x, me.y) && !(s.whole && inside(s.whole.x + (c.mx || 0), s.whole.y)); // not there yet, or already past
-  if (gone && main) {
+  if (b.gone) {
     out.pop(); // nothing to say about focus then
     add('Timing', 0, `${Who} is not in the photo.`, `Press while ${who} is in the frame${c.pan ? '' : ', or pan along'}.`);
   }
-  if (s.move && !gone) {
+  if (s.move && main && !b.gone) {
     const m = b.motion * 1080;
     const t = SHUTTERS.find(x => (m / r.Tv) * x.v < 5) || SHUTTERS[SHUTTERS.length - 1];
     add(
@@ -226,7 +224,7 @@ export function lookAt(c, goal) {
     s,
     rev: reviewPhoto(c),
     sub,
-    at: k => Math.abs(s.zmin / named(k).z - b.fo.q) * b.k * 1080,
+    at: k => (b.gone && !(s.subs || {})[k] ? 1 : Math.abs(s.zmin / named(k).z - b.fo.q) * b.k) * 1080,
     across: k => pictureToView(c, named(k).x, named(k).y)[0],
     seen: k => pictureToView(c, named(k).x, named(k).y).every(p => p > 0.03 && p < 0.97)
   };

@@ -4,10 +4,10 @@
    ev: how bright the light is. f0, fmax: shortest and longest focal length that the picture allows, in mm. zmin: distance of the nearest thing, in m.
    k: sharpness of the picture itself (pixels across). bias: how far Multi metering is fooled, in third-stops. The other metering modes read the pictures themselves. subj: the main subject; x and y are places in the full picture, z is the distance in m. subs: other things to focus on.
    water: 1 when the whole place has pictures of smoother water, or the name of the layer with the ripples, which goes away with time.
-   trap: where Wide area looks when recognition is off. move: how fast the subject moves, in m/s. mover: the layer that moves, or several.
+   trap: where Wide area looks when recognition is off. move: how fast the subject moves, in m/s. mover: the layer that moves, or several. poses: where the subject is in each pose, still: here it stands.
    white: what is white and turns grey when the photo is too dark. The comment on a photo names it. Such a scene needs wbm.
    who: what a comment calls the subject. own: "their", "her" or "his" for a person, otherwise it says "its".
-   For someone who rides past: passes: they enter and leave the picture, and the frame goes along when you pan. drift: how much their distance changes while the focus is locked, in m.
+   For someone who rides or walks past: passes: they enter and leave the picture, and the frame goes along when you pan. drift: how much their distance changes while the focus is locked, in m.
    sky: the layer n that turns while the shutter is open, and the way to the pole of the sky from the camera: right, up, ahead. points in subj: a star is a point, so less blur is allowed.
    whole: the middle of the whole subject, and the zoom up to which all of it fits. wheels: the layer n with wheels of the radius r in m; at holds for each its middle and the way from there to the tyre, forward and up. */
 /* wbm (optional): how each white balance setting looks under this scene's light, {setting: strength}. In lamp light Daylight looks warm and Tungsten neutral. */
@@ -217,6 +217,43 @@ export const SCENES = {
       mirror: { n: 'the reflection of the tower', x: 0.452, y: 0.87, z: 240, r: 0.06 }
     },
     water: 'water'
+  },
+  /* Kana walks towards us. The nine poses are eight moments of one walk and, third, the one in which Kana stands and looks at us.
+     White houses stand at the far end, so Multi metering makes Kana 2/3 of a stop too dark. */
+  market: {
+    name: 'Market street',
+    lamps: 0,
+    tag: 'People in the street',
+    ev: 10,
+    f0: 16,
+    fmax: 85,
+    zmin: 2.105,
+    k: 5000,
+    bias: 2,
+    subj: { n: 'Kana’s eye', of: 'eye', short: 'Kana', x: 0.6614, y: 0.424, z: 5.25 },
+    whole: { x: 0.66, y: 0.56, zoom: 2.2 },
+    poses: [
+      { z: 5.25 },
+      { x: 0.6714, y: 0.4153, z: 5.05 },
+      { x: 0.6764, y: 0.4083, z: 4.88, still: 1 },
+      { x: 0.6081, y: 0.4301, z: 6.47 },
+      { x: 0.618, y: 0.4341, z: 6.25 },
+      { x: 0.6291, y: 0.4346, z: 6.04 },
+      { x: 0.639, y: 0.4275, z: 5.83 },
+      { x: 0.6466, y: 0.4204, z: 5.63 },
+      { x: 0.6542, y: 0.4232, z: 5.45 }
+    ],
+    trap: { x: 0.175, y: 0.63, z: 2.5 },
+    subs: {
+      chair: { n: 'the chair', x: 0.175, y: 0.63, z: 2.5, r: 0.07 },
+      column: { n: 'the column', x: 0.755, y: 0.55, z: 9.5, r: 0.05 }
+    },
+    move: 1.3,
+    mover: 'kana',
+    passes: 1,
+    who: 'Kana',
+    own: 'their',
+    moment: [2, 'You pressed just as Kana looked at you.']
   },
   /* Nothing here is brighter than starlight. Below −3 EV autofocus and light meter find nothing, see src/engine/night.js. The pole was measured from 17 known stars in the panorama. */
   stars: {

@@ -206,7 +206,7 @@ export function studioPage(bid) {
       list: list || photoRoll,
       back,
       use: q => {
-        leave(Object.assign({}, q.c, { pose: 0, mx: 0, my: 0, lt: 0, ct: 0, read: null }));
+        leave(Object.assign({}, q.c, { pose: 0, mx: 0, my: 0, ms: 1, lt: 0, ct: 0, read: null }));
         scrollToCamera();
         toast('Same scene, same settings. Now change one thing.');
       },

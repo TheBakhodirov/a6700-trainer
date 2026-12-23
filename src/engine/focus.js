@@ -3,7 +3,7 @@
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { resolveExposure } from './exposure.js';
-import { clampToView, cropOf, depthAt, layerAt, mainSubject, moves, viewToPicture } from './framing.js';
+import { clampToView, cropOf, depthAt, inFrame, layerAt, mainSubject, moves, viewToPicture } from './framing.js';
 import { beyondReach } from './night.js';
 
 /* Where autofocus looks: {x, y, q: inverse distance, eye: recognition took over, k: the named thing it landed on}.
@@ -14,21 +14,22 @@ function aimAutofocus(c) {
   const su = mainSubject(c);
   const main = s.zmin / su.z;
   const eye = { x: su.x, y: su.y, q: main, eye: true };
+  const found = c.eye && inFrame(c, su);
   if (c.area === 'wide') {
-    if (c.eye) {
+    if (found) {
       return eye;
     }
     const t = s.trap || { x: 0.5, y: 0.5 };
     const [x, y] = clampToView(c, t.x, t.y);
-    return { x, y, q: t.z && x === t.x && y === t.y ? s.zmin / t.z : depthAt(c.scene, x, y, c.pose, [c.mx, c.my]) || main };
+    return { x, y, q: t.z && x === t.x && y === t.y ? s.zmin / t.z : depthAt(c.scene, x, y, c.pose, [c.mx, c.my, c.ms]) || main };
   }
   const v = cropOf(c);
   const [x, y] = c.fx == null ? viewToPicture(c, 0.5, 0.5) : clampToView(c, c.fx, c.fy);
   const zone = c.area !== 'spot';
-  const d = depthAt(c.scene, x, y, c.pose, [c.mx, c.my]);
+  const d = depthAt(c.scene, x, y, c.pose, [c.mx, c.my, c.ms]);
   const away = u => Math.hypot(u.x - x, (u.y - y) / 1.5);
   const boxed = u => zone && Math.abs(u.x - x) < 0.17 / v.z && Math.abs(u.y - y) < 0.21 / v.z;
-  if (zone && c.eye && boxed(su)) {
+  if (zone && found && boxed(su)) {
     return eye;
   }
   let k = null;
@@ -60,8 +61,13 @@ export function focusOf(c) {
   if (beyondReach(c)) {
     return { x: a.x, y: a.y, q: 1, lost: true };
   } // too dark: it searches from far to near and gives up at the near end
-  const on = a.eye || a.k ? null : layerAt(c.scene, a.x, a.y, c.pose, [c.mx, c.my]);
-  if (s.move && c.af === 'S' && (a.eye || (!a.k && (on ? moves(c.scene, on.n) : Math.abs(a.q - s.zmin / mainSubject(c).z) < 0.01)))) {
+  const on = a.eye || a.k ? null : layerAt(c.scene, a.x, a.y, c.pose, [c.mx, c.my, c.ms]);
+  if (
+    s.move &&
+    !mainSubject(c).still &&
+    c.af === 'S' &&
+    (a.eye || (!a.k && (on ? moves(c.scene, on.n) : Math.abs(a.q - s.zmin / mainSubject(c).z) < 0.01)))
+  ) {
     a.q = s.zmin / (s.zmin / a.q + (s.drift || s.move * 0.43));
     a.moved = true;
   } // it kept moving for 0.43 s after the focus locked. Who rides past stays almost equally far away: that is drift, in m

@@ -15,7 +15,7 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 ## Phase 2: people, sport and snow
 
 - [x] Husky in the snow: compensation in white scenes. `snowy_forest_path_01` and Tibu. First, because it proves the render tools with parts that are known
-- [ ] Person in the market: street, portrait, architecture, Human recognition. `leadenhall_market` and "Free 018 Kana Walk" (`f465652729944a66aed790cd88fa0b0f`, ddd). Waist up or wider, the face is soft close up
+- [x] Person in the market: street, portrait, architecture, Human recognition. `leadenhall_market` and "Free 018 Kana Walk" (`f465652729944a66aed790cd88fa0b0f`, ddd). Waist up or wider, the face is soft close up
 - [x] Cyclist passing: sport and panning. `vatican_road`, because `urban_street_04` has only a narrow strip of road, and "Ciclocurier" (`d2aebe860d864f20861fa132119d8e99`, liviujurca). Free the comments that are written only for the gull
 
 ## Phase 3: metering, close-ups and blue hour
@@ -45,6 +45,8 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 - [ ] Tips say "Zoom to 70 mm", which the prime lenses do not have
 - [ ] Comments on a photo that are longer than their box at 390 px
 - [ ] "Not yet: …" after a photo writes its checks in small letters: "iso 200"
+- [ ] The quality check takes three times as long since the metering modes. If one look at a photo became slower, phones feel it
+- [ ] `pack.py`: packing `snow` or `bike` again would lower the quality of the close tiles; they need `detail=90` and `detail=86`
 - [ ] `DAILY_FROM`: one date for all new scenes, a little after the day this goes online
 
 ## For every new scene

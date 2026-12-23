@@ -31,6 +31,8 @@ const HINT = {
   b27: { meter: 'spot', area: 'spot', fx: 0.68, fy: 0.72 },
   b28: { ec: 5 },
   b29: { wb: 2, f: 85, N: 6, ec: 5 },
+  b30: { mode: 'M', auto: true, T: 24, N: 18, f: 35, af: 'C' },
+  b31: { f: 16, mode: 'S', T: -9, tripod: true, nd: 6 },
   b32: { pan: true, T: 12 },
   b33: { f: 18, T: 24 },
   b34: { f: 16, N: 18, auto: false, S: 0, ec: -2, tripod: true },

@@ -407,6 +407,38 @@ export const BRIEFS = [
     h: 'Shade is blue: set white balance to Cloudy. Then zoom to 85 mm at f/2, and dial +1.7 for the snow.'
   },
   {
+    id: 'b30',
+    t: 'Mid-step',
+    s: 'market',
+    d: 'A travel magazine wants Kana on the way through the market: in mid-step, large in the frame, and the street behind sharp too.',
+    cam: { subj: 'kana', mode: 'A', N: 6 },
+    k: [
+      ['In mid-step', x => x.c.pose !== 2],
+      ['At least half as tall as the photo', x => x.seen('kana') && (1.6 * x.c.f) / (15.5 * x.sub.z) >= 0.5], // Kana is 1.6 m tall
+      ['Step frozen', GOALS.frozen],
+      ['Eye sharp', GOALS.at('kana')],
+      ['Far end of the street sharp', x => x.b.bg * 1080 < 2],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Get ready before Kana comes: 35 mm, f/8, AF-C, and mode M with Auto ISO at 1/250. Then watch the feet, and press when the step is widest.'
+  },
+  {
+    id: 'b31',
+    t: 'An empty market',
+    s: 'market',
+    d: 'An architect wants the whole street, sharp and without people. But Kana walks through it again and again.',
+    cam: { subj: 'column', mode: 'A', N: 9, f: 35 },
+    k: [
+      ['The whole street: 18 mm or shorter', x => x.c.f <= 18],
+      ['Nobody to be seen', x => x.b.motion > 0.5],
+      ['Sharp from the chair to the columns', x => x.at('chair') < 1 && x.at('column') < 1],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Give it time: whoever walks through a photo of 8 seconds leaves nothing behind. Under Lens and support, add the tripod and the 6-stop ND filter, then use S mode. Press during the walk, not during the stop.'
+  },
+  {
     id: 'b32',
     t: 'Rush hour',
     s: 'bike',
