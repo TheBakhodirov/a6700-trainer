@@ -6,7 +6,7 @@
    water: 1 when the whole place has pictures of smoother water, or the name of the layer with the ripples, which goes away with time.
    trap: where Wide area looks when recognition is off. move: how fast the subject moves, in m/s. mover: the layer that moves, or several. poses: where the subject is in each pose, still: here it stands.
    white: what is white and turns grey when the photo is too dark. The comment on a photo names it. Such a scene needs wbm.
-   lens: the lens a scene starts with. goes: this thing moves along with the subject.
+   lens: the lens a scene starts with. goes: this thing moves along with the subject, and poses may name another place for it in subs.
    who: what a comment calls the subject. own: "their", "her" or "his" for a person, otherwise it says "its".
    For someone who rides or walks past: passes: they enter and leave the picture, and the frame goes along when you pan. drift: how much their distance changes while the focus is locked, in m.
    whole: the middle of the whole subject, and the zoom up to which all of it fits. wheels: the layer n with wheels of the radius r in m; at holds for each its middle and the way from there to the tyre, forward and up. */
@@ -255,27 +255,29 @@ export const SCENES = {
     own: 'their',
     moment: [2, 'You pressed just as Kana looked at you.']
   },
+  /* The whole picture is 23 cm wide, the butterfly 18 mm long. In the second pose the wings are closed a little further. */
   bloom: {
     name: 'Butterfly in the meadow',
     lamps: 0,
     tag: 'Close-ups',
-    ev: 13,
+    ev: 14,
     f0: 10,
     fmax: 600,
     macro: 0.1,
     lens: 's105',
-    zmin: 0.224,
+    zmin: 0.228,
     k: 5000,
     bias: 0,
-    subj: { n: 'the butterfly’s eye', of: 'eye', short: 'the butterfly', x: 0.4895, y: 0.4617, z: 0.34977 },
-    whole: { x: 0.468, y: 0.42, zoom: 9 },
-    trap: { x: 0.45, y: 0.52, z: 0.337 },
+    subj: { n: 'the butterfly’s eye', of: 'eye', short: 'the butterfly', x: 0.4891, y: 0.4611, z: 0.3498 },
+    whole: { x: 0.473, y: 0.415, zoom: 7 },
+    poses: [{}, { subs: { wing: { z: 0.3468 } } }],
+    trap: { x: 0.47, y: 0.51, z: 0.3374 },
     subs: {
-      wing: { n: 'the wing', x: 0.46, y: 0.4, z: 0.34475, r: 0.02, goes: 1 },
-      flower: { n: 'the front of the flower', x: 0.47, y: 0.51, z: 0.33706, r: 0.025, goes: 1 }
+      wing: { n: 'the wing', x: 0.452, y: 0.428, z: 0.3447, r: 0.02, goes: 1 },
+      flower: { n: 'the front of the flower', x: 0.47, y: 0.51, z: 0.3374, r: 0.025, goes: 1 }
     },
     move: 0.04,
-    mover: ['flower', 'fly'],
+    mover: ['flower', 'fly', 'front'],
     drift: 0.0012,
     who: 'the butterfly'
   },

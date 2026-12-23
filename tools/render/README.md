@@ -81,3 +81,5 @@ What cost time to find out:
 - A close-up is built in life size too: the butterfly is 18 mm long and 35 cm away. One zoom of 10 then stands for life size on the sensor, and `macro` in `scenes.js` says how large the whole picture shows things.
 - Wings and petals look like plastic until light shines through them. `lit()` in `butterfly.py` mixes a little of that into every scan.
 - The grass and flowers of Poly Haven arrive without their cut-out: `tuft()` puts the Alpha picture back. Without it every blade is a black strip.
+- A thing that reaches through the focus is a problem close up: where a near petal ends in front of a far one, the distances between them pass through the focus and draw a thin sharp line. So the thistle has two close layers, one behind the butterfly (`flower`) and one before it (`front`). A few such lines are left at 1:1 and f/2.8.
+- In the whole picture the butterfly is tiny, so the small picture of `bloom` is a photo from the Studio at about 1:4. Save it as `th/bloom.png` before `pack_sets.py thumbs`.

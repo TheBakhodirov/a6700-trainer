@@ -1274,20 +1274,33 @@ def bloom():
         more |= wings.tuft('grass_medium_01', name, CAM.at(u, v, z), k, turn)
     for name, u, v, z, turn in (('a', 0.23, 0.52, 0.80, 0.0), ('b', 0.90, 0.50, 1.1, 2.0), ('a', 0.60, 0.50, 1.3, 4.0)):
         more |= wings.tuft('dandelion_01', name, CAM.at(u, v, z), 1.3, turn)
-    front = wings.tuft('grass_medium_01', 'tall_b', CAM.at(0.10, 0.42, 0.26), 0.8, 1.0)
+    blade = wings.tuft('grass_medium_01', 'tall_b', CAM.at(0.10, 0.42, 0.26), 0.8, 1.0)
     if want('near'):
-        out('bloom', 'near', 0, (0.5, 0.5, 1), front, 810, 540)
+        out('bloom', 'near', 0, (0.5, 0.5, 1), blade, 810, 540)
     if want('behind'):  # always out of focus, so it needs no more
         out('bloom', 'behind', 0, (0.5, 0.5, 1), more, 1080, 720)
+    # Close up, the focus lies in the middle of the flower. One picture of it would show thin sharp lines where a near petal ends in front of a far one,
+    # because the distances between them pass through the focus. So the close tile holds only what is behind the butterfly, and `front` the petals before it.
+    lens, plane = bpy.context.scene.camera.data, 0.3525
+    whole = lens.clip_start, lens.clip_end
     if want('flower'):
-        [out('bloom', 'flower', k, a, flower) for k, a in enumerate([(0.5, 0.5, 1), (0.52, 0.5, 1.9), (0.475, 0.475, 4.5)])]
-    for o in flower:  # the petals in front of its legs hide them
-        o.is_holdout = True
-    for k, n in enumerate(('fly', 'flyb', 'flyc')):
-        wings.fold(b, 6 if k else 0)
+        [out('bloom', 'flower', k, a, flower) for k, a in enumerate([(0.5, 0.5, 1), (0.52, 0.5, 1.9)])]
+        lens.clip_start = plane
+        out('bloom', 'flower', 2, (0.475, 0.475, 4.5), flower)
+        lens.clip_start = whole[0]
+    if want('front'):
+        for o in fly:
+            o.is_holdout = True
+        lens.clip_end = plane
+        out('bloom', 'front', 0, (0.475, 0.475, 4.5), fly | flower)
+        lens.clip_end = whole[1]
+        for o in fly:
+            o.is_holdout = False
+    for k, n in enumerate(('fly', 'flyb')):
+        wings.fold(b, 12 * k)
         if want(n):
-            out('bloom', n, 0, (0.475, 0.41, 2.6), fly | flower, 810, 540)
-            out('bloom', n, 1, (0.473, 0.413, 7.5), fly | flower)
+            out('bloom', n, 0, (0.475, 0.41, 2.6), fly, 810, 540)
+            out('bloom', n, 1, (0.473, 0.413, 7.5), fly)
 
 
 if __name__ == '__main__':

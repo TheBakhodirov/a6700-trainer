@@ -14,8 +14,8 @@ RS = S + '/rs/'
 OUT = S + '/packs/'
 # id: layers (a list inside = poses of one layer), mid: brightness of the scene (log average) or (layer, median)
 # grain: a little noise in smooth places, or an even sky shows the steps of 8 bits as lines
-# wide: how many pixels wide the first tile of a layer may be (1620)
-# q: quality of the place (76), detail: of its close tiles (76), close: quality of the close tiles of the things in front (80)
+# wide: how many pixels wide the first tile of a layer may be (1620), or a list with a number for each tile
+# q: quality of the place (76), detail: of its close tiles (76), things: quality of the things in front (80), close: of their close tiles (80)
 P = {
     'cafe': dict(l=['bg', 'table', 'flowers', 'camera', 'cup'], mid=0.10),
     'portrait': dict(l=['bg', 'table', ['dog', 'dogb', 'dogc']], mid=0.20),
@@ -37,7 +37,14 @@ P = {
     # white houses stand behind Kana, so a meter makes the face 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
     'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0, q=80, detail=80, wide={n: 1170 for n in ['near', 'kana'] + ['kana' + x for x in 'bcdefghi']}),
     # the meadow is never sharp, so a small picture is enough
-    'bloom': dict(l=['bg', 'behind', 'flower', ['fly', 'flyb', 'flyc'], 'near'], mid=0.20, wide={'bg': 960, 'near': 810}, q=80, close=84),
+    'bloom': dict(
+        l=['bg', 'behind', 'flower', ['fly', 'flyb'], 'front', 'near'],
+        mid=0.20,
+        wide={'bg': 810, 'behind': 600, 'near': 400, 'flower': [680, 860, 800], 'front': 800, 'fly': [250, 1200], 'flyb': [250, 1200]},
+        q=70,
+        things=56,
+        close=74,
+    ),
 }
 GRADE = {
     'market': {n: (1.1, 1.15, (1.27, 1.2, 1.12)) for n in ['kana'] + ['kana' + x for x in 'bcdefghi']},
@@ -221,8 +228,8 @@ def pack(name):
                 if not solid:  # leave out the empty border; keep a margin
                     ys, xs = np.where(a > 0.004)
                     x0, x1, y0, y1 = max(0, xs.min() - 6), min(W, xs.max() + 7), max(0, ys.min() - 6), min(H, ys.max() + 7)
-                    whole = x0 > 0 and y0 > 0 and x1 < W and y1 < H
-                    free = [int(x0 > 0), int(y0 > 0), int(x1 < W), int(y1 < H)]
+                    free = [int(xs.min() > 0), int(ys.min() > 0), int(xs.max() < W - 1), int(ys.max() < H - 1)]
+                    whole = all(free)
                     # keep the 3:2 shape so that a tile needs only one zoom number
                     fr = min(1, max((x1 - x0) / W, (y1 - y0) / H))
                     cw, ch = int(np.ceil(fr * W)), int(np.ceil(fr * H))
@@ -240,7 +247,8 @@ def pack(name):
                 lo, hi = float(q[ok].min()), float(q[ok].max())
                 lo = max(0, lo - 0.002) if lo > 0.01 else 0
                 hi = min(1, hi + 0.002)
-                most = p.get('wide', {}).get(n, 1620) if k == 0 else 1620
+                most = p.get('wide', {}).get(n, 1620)
+                most = most[k] if isinstance(most, list) else most if k == 0 else 1620
                 sc = min(1, most / W) if not (name == 'lookout' and n.startswith('owl') and k == 1) else min(1, 1800 / W)
                 sz = (max(2, int(W * sc)), max(2, int(H * sc)))
                 e = enc(cc) * 255
@@ -252,7 +260,7 @@ def pack(name):
                 e = np.clip(e + 0.5, 0, 255).astype('u1')
                 im = Image.fromarray(e if solid else np.dstack([e, (a * 255 + 0.5).astype('u1')]))
                 im = im if im.size == sz else im.resize(sz, Image.LANCZOS)
-                cb = webp(im, (p.get('detail', 76) if k else p.get('q', 76)) if solid else p.get('close', 80) if k else 80, **({} if solid else {'exact': True, 'alpha_quality': 92}))
+                cb = webp(im, (p.get('detail', 76) if k else p.get('q', 76)) if solid else p.get('close' if k else 'things', 80), **({} if solid else {'exact': True, 'alpha_quality': 92}))
                 dz = (max(2, sz[0] // 2), max(2, sz[1] // 2))
                 db = webp(
                     Image.fromarray((np.clip((q - lo) / (hi - lo), 0, 1) * 255 + 0.5).astype('u1'))

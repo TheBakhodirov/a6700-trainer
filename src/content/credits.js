@@ -27,7 +27,7 @@ export const CREDITS = [
   ],
   [
     'The butterfly',
-    '<a href="https://sketchfab.com/3d-models/melitaea-britomartis-20a41658fa284141815977b277a08520">Melitaea britomartis</a> by the Digital Archive of Natural History (DiNArDa), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Pin removed, colours lit anew, wings folded a little further for two poses'
+    '<a href="https://sketchfab.com/3d-models/melitaea-britomartis-20a41658fa284141815977b277a08520">Melitaea britomartis</a> by the Digital Archive of Natural History (DiNArDa), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Pin removed, colours lit anew, wings folded a little further for the second pose'
   ],
   [
     'The thistle',

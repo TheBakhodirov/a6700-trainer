@@ -93,7 +93,7 @@ const MOVES = {
     };
   },
   bloom: () => {
-    // The wind comes and goes, the flower sways with it, and now and then the wings open a little.
+    // The wind comes and goes, the flower sways with it, and now and then the wings close for a moment.
     let at = 0;
     let end = 0;
     return (c, t) => {
@@ -104,8 +104,7 @@ const MOVES = {
         at = t + 3 + Math.random() * 4;
         end = at + 1.6;
       }
-      const u = (t - at) / 1.6;
-      c.pose = u < 0 ? 0 : u < 0.25 || u > 0.75 ? 1 : 2;
+      c.pose = t > at ? 1 : 0;
       return 2;
     };
   },
