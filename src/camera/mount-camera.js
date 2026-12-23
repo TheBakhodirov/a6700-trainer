@@ -241,7 +241,7 @@ export function mountCamera(host, o) {
     if ((full && !quick && tab === 'len') || (quick && tab === 'exp') || (!full && has('F'))) {
       const key = reachKey(c);
       const near = key === 'mag';
-      const fs = reachFor(c).map(v => ({ s: reachText(c, v), i: v }));
+      const fs = reachFor(c).map(v => ({ s: reachText(c, v) + (near ? ', ' + sizeText(v) : ''), i: v }));
       const one = !near && (c.lens === 'prime' || fs.length < 2);
       D.fs = fs;
       dial(
@@ -477,6 +477,7 @@ export function mountCamera(host, o) {
     pan: () => ['Pan with ' + (Sim.scenes[c.scene].who || 'the subject'), () => c.pan, () => (c.pan = !c.pan)],
     afc: () => ['AF-C', () => c.af === 'C', () => (c.af = c.af === 'C' ? 'S' : 'C')],
     eye: () => ['Subject recognition', () => c.eye, () => (c.eye = !c.eye)],
+    macro: () => ['Macro lens', () => c.lens === 's105', () => lens(c.lens === 's105' ? 'kit' : 's105')],
     zebra: () => ['Zebra', () => c.zebra, () => (c.zebra = !c.zebra)],
     peak: () => ['Peaking', () => c.peak, () => (c.peak = !c.peak)],
     hist: () => ['Histogram', () => disp === 1, () => (disp = disp === 1 ? 0 : 1)]
@@ -626,7 +627,7 @@ export function mountCamera(host, o) {
     }
     if (D.F && reachKey(c) === 'mag') {
       const at = nearestIndex(D.fs, c.mag);
-      D.F.set(at, false, sizeText(c) + (at === D.fs.length - 1 ? ', nearest' : ''));
+      D.F.set(at, false, at === D.fs.length - 1 ? 'nearest' : '');
     } else if (D.F) {
       D.F.set(
         D.fs.findIndex(f => f.i === c.f),
@@ -1123,7 +1124,7 @@ export function mountCamera(host, o) {
     }
   }
   const exif = x =>
-    `${x.r.fN}, ${x.r.fT.includes('"') ? x.r.fT.replace('"', ' s') : x.r.fT + ' s'}, ISO ${x.r.fS}, ${x.c.f} mm${reachKey(x.c) === 'mag' ? ', ' + sizeText(x.c) : ''}`;
+    `${x.r.fN}, ${x.r.fT.includes('"') ? x.r.fT.replace('"', ' s') : x.r.fT + ' s'}, ISO ${x.r.fS}, ${x.c.f} mm${reachKey(x.c) === 'mag' ? ', ' + sizeText(x.c.mag) : ''}`;
   function result(sh, ok, g) {
     const L = sh.x.rev.list;
     rb.textContent = '';

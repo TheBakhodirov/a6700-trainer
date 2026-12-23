@@ -503,5 +503,38 @@ export const BRIEFS = [
       CHECKS.bright
     ],
     h: 'Zoom out to 16 mm. So little light is left that you need no filter: on the tripod, ISO 100 and f/11 take about six seconds. In that time every ripple evens out.'
+  },
+  {
+    id: 'b36',
+    t: 'Eye to eye',
+    s: 'bloom',
+    d: 'A nature magazine wants the head of this butterfly as large as your macro lens can show it. The eye has to be sharp. The wings may melt.',
+    cam: { mode: 'A', N: 15, mag: 0.2 },
+    k: [
+      ['Life size, 1:1', x => x.c.mag > 0.99],
+      ['Handheld', x => !x.c.tripod],
+      ['1/500 or faster', x => x.r.T >= 27],
+      ['Eye sharp', GOALS.sharp],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Turn the Distance dial to the end. The flower sways a millimetre or two, and that is enough to lose the eye: use AF-C. S mode at 1/500 stops the wind and your hands.'
+  },
+  {
+    id: 'b37',
+    t: 'Every spot on the wing',
+    s: 'bloom',
+    d: 'Experts name this butterfly by the pattern under its wings. They need the head and the wing sharp in one photo, and as little noise as the wind allows.',
+    cam: { mode: 'A', N: 9, mag: 1, af: 'C' },
+    k: [
+      ['A third of life size or larger', x => x.c.mag >= 0.33],
+      ['Head and wing sharp', x => x.at('eye') < 3 && x.at('wing') < 3],
+      ['ISO 1600 or lower', x => x.r.S <= 12],
+      ['Handheld', x => !x.c.tripod],
+      ['Movement frozen', GOALS.frozen],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'At 1:1 even f/16 is not enough. Step back to 1:2 or 1:3 and close to f/11: the smaller the butterfly in the photo, the deeper the sharp zone.'
   }
 ];

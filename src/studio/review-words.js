@@ -88,6 +88,12 @@ const NEXT_TRIES = {
     'Slow the shutter to 1/15 and let Kana blur through a sharp street.',
     'Zoom to 85 mm at f/1.4 and wait until Kana stops and looks at you.',
     'Go back to 16 mm and let Kana be small. The street is a photo too.'
+  ],
+  bloom: [
+    'Go to the nearest distance and open to f/2.8. What is still sharp?',
+    'Tap the wing, then the head, and compare the two photos.',
+    'Close to f/11 and step back a little, until head and wing are both sharp.',
+    'Under Lens, take the kit zoom and go as near as it can focus.'
   ]
 };
 const nextTryAt = {};

@@ -28,7 +28,8 @@ const HERO_SETTINGS = {
   snow: { mode: 'A', N: 3, ec: 5 },
   bike: { mode: 'S', T: 30, af: 'C', f: 50 },
   harbour: { mode: 'A', N: 24, auto: false, ec: -2, tripod: true },
-  market: { mode: 'A', N: 3, f: 35, af: 'C', ec: 2 }
+  market: { mode: 'A', N: 3, f: 35, af: 'C', ec: 2 },
+  bloom: { mode: 'A', N: 12, mag: 0.4, af: 'C' }
 };
 export function todayPage() {
   const n = nextLesson();

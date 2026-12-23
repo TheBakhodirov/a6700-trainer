@@ -28,7 +28,7 @@ export const reachFor = c => {
 const metres = m => (m < 0.995 ? `${Math.round(m * 100)} cm` : `${m.toFixed(1)} m`);
 export const reachText = (c, v) => (reachKey(c) === 'f' ? v + ' mm' : metres(Sim.distanceFor(c.lens, v)));
 /* 1:2 is half life size: 2 mm of the subject are 1 mm on the sensor. */
-export const sizeText = c => `1:${+(1 / Sim.sizeOf(c)).toFixed(1)}`;
+export const sizeText = mag => `1:${+(1 / mag).toFixed(1)}`;
 /* Where the focus ring can stand, from near to far, as values for c.mf. Close up the sharp zone is a few millimetres deep, so there the ring goes in half millimetres around the subject. */
 const MILLIMETRES = [];
 for (let mm = -15; mm <= 15; mm += Math.abs(mm + 0.25) < 5 ? 0.5 : 1) {

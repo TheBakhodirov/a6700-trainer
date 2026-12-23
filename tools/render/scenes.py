@@ -1287,7 +1287,7 @@ def bloom():
         wings.fold(b, 6 if k else 0)
         if want(n):
             out('bloom', n, 0, (0.475, 0.41, 2.6), fly | flower, 810, 540)
-            out('bloom', n, 1, (0.473, 0.406, 7.6), fly | flower)
+            out('bloom', n, 1, (0.473, 0.413, 7.5), fly | flower)
 
 
 if __name__ == '__main__':

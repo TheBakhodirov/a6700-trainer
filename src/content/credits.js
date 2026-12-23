@@ -26,6 +26,14 @@ export const CREDITS = [
     '<a href="https://sketchfab.com/3d-models/0e65de5934db4f0eae02835ba7227dcc">Barn owl</a> and <a href="https://sketchfab.com/3d-models/ec9c0ac738fd4495af334ea2092e8d89">Common raven</a> by Virtual Museums of Małopolska, CC0'
   ],
   [
+    'The butterfly',
+    '<a href="https://sketchfab.com/3d-models/melitaea-britomartis-20a41658fa284141815977b277a08520">Melitaea britomartis</a> by the Digital Archive of Natural History (DiNArDa), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Pin removed, colours lit anew, wings folded a little further for two poses'
+  ],
+  [
+    'The thistle',
+    '<a href="https://sketchfab.com/3d-models/cc0-japanese-thistle-cirsium-japonicum-c08288875ebe4d339421f02f70f0c58f">Japanese Thistle, Cirsium japonicum</a> by ffish.asia and floraZia.com, CC0'
+  ],
+  [
     'The teddy bear',
     '<a href="https://sketchfab.com/3d-models/6d523d60eaf14b4097bcc953db69f8d2">Sitting Teddy Bear</a> by Mathias, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lettering on the scarf removed'
   ],
@@ -35,11 +43,11 @@ export const CREDITS = [
   ],
   [
     'Places',
-    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road, Golden Bay and Leadenhall Market, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Andreas Mischok, Jenelle van Heerden, Sergej Majboroda and Oliksiy Yakovlyev'
+    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road, Golden Bay, Leadenhall Market and Meadow 2, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Andreas Mischok, Jenelle van Heerden, Sergej Majboroda and Oliksiy Yakovlyev'
   ],
   [
     'Things on tables',
-    '<a href="https://polyhaven.com/models">Poly Haven</a>, CC0: camera, tea set, vase, cake, potted plant, football, lifebuoy, wine barrel, lantern, picnic table, marble bust, pocket watch, compass, binoculars, shell, small fir and café table, by Rajil Jose Macatangay, James Ray Cock, Rico Cilliers, Jurita Burger, Kuutti Siitonen, Rohit Seervi, Hank Kaamura, Ulan Cabanilla, Tal Swicegood, Benny Weimer, Rob Tuytel and Luke'
+    '<a href="https://polyhaven.com/models">Poly Haven</a>, CC0: camera, tea set, vase, cake, potted plant, football, lifebuoy, wine barrel, lantern, picnic table, marble bust, pocket watch, compass, binoculars, shell, small fir, café table, grass and dandelions, by Rajil Jose Macatangay, James Ray Cock, Rico Cilliers, Jurita Burger, Kuutti Siitonen, Rohit Seervi, Hank Kaamura, Ulan Cabanilla, Tal Swicegood, Benny Weimer, Rob Tuytel and Luke'
   ],
   ['Distances in the places', 'Estimated with Depth Anything V2 Small, Apache License 2.0, then set to real metres for this trainer'],
   ['Rendering', 'Every scene put together, lit and rendered in Blender for this trainer. They are made pictures, not photographs'],

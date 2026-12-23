@@ -255,6 +255,30 @@ export const SCENES = {
     own: 'their',
     moment: [2, 'You pressed just as Kana looked at you.']
   },
+  bloom: {
+    name: 'Butterfly in the meadow',
+    lamps: 0,
+    tag: 'Close-ups',
+    ev: 13,
+    f0: 10,
+    fmax: 600,
+    macro: 0.1,
+    lens: 's105',
+    zmin: 0.224,
+    k: 5000,
+    bias: 0,
+    subj: { n: 'the butterfly’s eye', of: 'eye', short: 'the butterfly', x: 0.4895, y: 0.4617, z: 0.34977 },
+    whole: { x: 0.468, y: 0.42, zoom: 9 },
+    trap: { x: 0.45, y: 0.52, z: 0.337 },
+    subs: {
+      wing: { n: 'the wing', x: 0.46, y: 0.4, z: 0.34475, r: 0.02, goes: 1 },
+      flower: { n: 'the front of the flower', x: 0.47, y: 0.51, z: 0.33706, r: 0.025, goes: 1 }
+    },
+    move: 0.04,
+    mover: ['flower', 'fly'],
+    drift: 0.0012,
+    who: 'the butterfly'
+  },
   /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by how near one is (c.mag, the size on the sensor), not by the focal length. The number is the size that the whole picture shows: 0.1 is a tenth of life size. */
   lookout: {
     name: 'Owl lookout',

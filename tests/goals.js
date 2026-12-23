@@ -37,6 +37,12 @@ go({ n: 'goals' }, async p => {
           const F = focalsFor(c);
           c.f = F[R(0, F.length - 1)];
         }
+        if (reachKey(c) === 'mag') {
+          c.lens = (o.toggles || []).includes('macro') ? ['kit', 's105'][R(0, 1)] : c0.lens;
+          c.f = Sim.closestOf(c.lens).f;
+          const F = reachFor(c);
+          c.mag = dials.includes('F') || o.groups ? F[R(0, F.length - 1)] : c0.mag;
+        }
         if (dials.includes('WB')) {
           c.wb = WB_NAMES[R(0, 5)][1];
         }

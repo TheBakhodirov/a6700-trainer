@@ -64,7 +64,7 @@ export const IDEAS = {
   river: ['Draw with headlights', () => 'Let the cars paint their way through the street.', ['8 seconds or longer', x => x.r.Tv >= 7.9]],
   stars: ['Lamps into stars', () => 'Close the aperture until every street lamp grows rays.', ['f/16 or smaller', x => x.r.N >= 24]]
 };
-/* Where a scene has better words for an idea than the general ones: scene: {idea: [title, what to do]} */
+/* Where a scene has better words for an idea than the general ones: scene: {idea: [title, what to do, a check of its own]} */
 const OWN_WORDS = {
   fox: {
     freeze: ['Stop the wings', 'Freeze the gull so that every feather is drawn.'],
@@ -73,6 +73,10 @@ const OWN_WORDS = {
   bike: {
     freeze: ['Every spoke', 'Freeze the cyclist so well that one could count the spokes.'],
     pan: ['Ride along', 'Follow the cyclist with the camera, so that the street behind turns into streaks.']
+  },
+  bloom: {
+    close: ['Nose to nose', 'Go so near that the butterfly fills the photo.', ['Half life size or larger', x => Sim.sizeOf(x.c) >= 0.5]],
+    melt: ['As near as it gets', 'Even the kit zoom makes the meadow melt away, if you go as near as it can focus.']
   }
 };
 export const DAILY_LIMITS = {
@@ -100,7 +104,8 @@ export const DAILY_PLAN = {
   snow: 'third-hand look-man deep-clean warm-hand melt-clean',
   bike: 'pan-hand freeze-clean warm-fast pan-man freeze-kit',
   harbour: 'glass-wide stars-clean dark-hand third-man close-clean',
-  market: 'look-hand deep-fast third-hand melt-fast close-hand warm-man'
+  market: 'look-hand deep-fast third-hand melt-fast close-hand warm-man',
+  bloom: 'close-fast third-hand melt-kit deep-fast warm-man'
 };
 /* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.
    That is why a new scene gets its first day here, a little after the day it goes online. Every day before that keeps the photo it always had. */
@@ -110,7 +115,8 @@ export const DAILY_FROM = {
   snow: '2027-01-01',
   bike: '2027-01-01',
   harbour: '2027-01-01',
-  market: '2027-01-01'
+  market: '2027-01-01',
+  bloom: '2027-01-01'
 };
 export const dailyList = day => {
   const L = Object.entries(DAILY_PLAN)
@@ -141,14 +147,14 @@ export function dailyPhoto(d = dayKey()) {
   const S0 = Sim.scenes[s];
   const I = IDEAS[i];
   const K = DAILY_LIMITS[l];
-  const k = [I[2], K[1], [`Sharp ${S0.subj.of || 'subject'}`, x => x.at('main') < 3], ['No camera shake', GOALS.steady]];
+  const [t, what, own] = (OWN_WORDS[s] || {})[i] || [I[0], I[1](S0)];
+  const k = [own || I[2], K[1], [`Sharp ${S0.subj.of || 'subject'}`, x => x.at('main') < 3], ['No camera shake', GOALS.steady]];
   if (!I[3]) {
     k.push(['Correct brightness', GOALS.bright]);
   }
   if (S0.passes) {
     k.push([`${S0.who[0].toUpperCase() + S0.who.slice(1)} in the photo`, x => x.seen('main')]);
   }
-  const [t, what] = (OWN_WORDS[s] || {})[i] || [I[0], I[1](S0)];
   return { id: s + '-' + i + '-' + l, s, t, d: what, lim: K[0], k, i, l, cam: { mode: 'P', subj: 'main' } };
 }
 export const dailyDone = () => !!(progress.chk.photo && progress.chk.photo.d === dayKey() && progress.chk.photo.v);

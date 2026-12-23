@@ -36,7 +36,9 @@ const HINT = {
   b32: { pan: true, T: 12 },
   b33: { f: 18, T: 24 },
   b34: { f: 16, N: 18, auto: false, S: 0, ec: -2, tripod: true },
-  b35: { f: 16, N: 21, auto: false, S: 0, tripod: true }
+  b35: { f: 16, N: 21, auto: false, S: 0, tripod: true },
+  b36: { mode: 'S', T: 27, mag: 1, af: 'C' },
+  b37: { mode: 'M', auto: true, T: 24, N: 21, mag: 1 / 3 }
 };
 go({ n: 'quality' }, async p => {
   await p.waitForTimeout(800);
@@ -136,6 +138,13 @@ go({ n: 'quality' }, async p => {
         // a brief that starts with a real lens is solved with that one
         c.lens = c0.lens;
         c.f = P(focalsFor(c));
+      }
+      if (has('macro')) {
+        c.lens = P(['kit', 's105']);
+      }
+      if (reachKey(c) === 'mag') {
+        c.f = Sim.closestOf(c.lens).f;
+        c.mag = d.includes('F') || g ? P(reachFor(c)) : c0.mag;
       }
       if ((g || o.tap || o.focusUI) && c.af !== 'M' && Math.random() < 0.6) {
         c.area = P(['spot', 'zone']);
