@@ -757,7 +757,7 @@ export function mountCamera(host, o) {
       const k = Sim.crop(c);
       x0 = e.clientX;
       y0 = e.clientY;
-      cx = k.cx;
+      cx = k.cx - Sim.follow(c);
       cy = k.cy;
       moved = false;
       if (P.size === 2) {
@@ -793,7 +793,7 @@ export function mountCamera(host, o) {
       c.cx = cx - dx / r.width / z;
       c.cy = cy - dy / r.height / z;
       const k = Sim.crop(c);
-      c.cx = k.cx;
+      c.cx = k.cx - Sim.follow(c);
       c.cy = k.cy;
       vf.classList.add('drag');
       frame(true);
