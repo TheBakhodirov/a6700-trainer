@@ -141,12 +141,14 @@ go({ n: 'quality' }, async p => {
         c.lens = c0.lens;
         c.f = P(focalsFor(c));
       }
-      if (has('macro')) {
+      if (tg.includes('macro')) {
         c.lens = P(['kit', 's105']);
       }
       if (reachKey(c) === 'mag') {
         c.f = Sim.closestOf(c.lens).f;
-        c.mag = d.includes('F') || g ? P(reachFor(c)) : c0.mag;
+        if (d.includes('F') || g) {
+          c.mag = Math.random() < 0.4 ? Math.max(...reachFor(c)) : P(reachFor(c));
+        }
       }
       if ((g || o.tap || o.focusUI) && c.af !== 'M' && Math.random() < 0.6) {
         c.area = P(['spot', 'zone']);

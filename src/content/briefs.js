@@ -509,7 +509,7 @@ export const BRIEFS = [
     t: 'Eye to eye',
     s: 'bloom',
     d: 'A nature magazine wants the head of this butterfly as large as your macro lens can show it. The eye has to be sharp. The wings may melt.',
-    cam: { mode: 'A', N: 15, mag: 0.2 },
+    cam: { subj: 'main', mode: 'A', N: 15, mag: 0.2 },
     k: [
       ['Life size, 1:1', x => x.c.mag > 0.99],
       ['Handheld', x => !x.c.tripod],
@@ -525,7 +525,7 @@ export const BRIEFS = [
     t: 'Every spot on the wing',
     s: 'bloom',
     d: 'Experts name this butterfly by the pattern under its wings. They need the head and the wing sharp in one photo, and as little noise as the wind allows.',
-    cam: { mode: 'A', N: 9, mag: 1, af: 'C' },
+    cam: { subj: 'main', mode: 'A', N: 9, mag: 1, af: 'C' },
     k: [
       ['A third of life size or larger', x => x.c.mag >= 0.33],
       ['Head and wing sharp', x => x.at('eye') < 3 && x.at('wing') < 3],
