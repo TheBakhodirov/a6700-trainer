@@ -219,6 +219,34 @@ export default {
                     : 'Check the brightness.'
             }
           }
+        },
+        {
+          w: 'cam',
+          text: '<p>Now a <b>burst</b>: eight photos a second. Kana comes towards you. Press once for four photos, or hold the button for up to eight. Then tap through them: with AF-S each one is softer than the one before.</p>',
+          o: {
+            scene: 'market',
+            live: true,
+            dials: [],
+            modes: false,
+            toggles: ['afc'],
+            drives: ['single', 'hi'],
+            cam: { subj: 'kana', mode: 'A', N: 3, af: 'S', f: 70, minT: 27 },
+            goal: {
+              text: 'Keep the best photo of a burst: Kana walking, the eye sharp.',
+              checks: [
+                ['Continuous Shooting Hi', x => x.c.drive === 'hi'],
+                ['Focus goes along: AF-C', x => x.c.af === 'C'],
+                ['Kana walking', x => x.seen('kana') && x.c.pose !== 2],
+                ['Sharp on the eye', GOALS.sharp]
+              ],
+              fail: x =>
+                x.c.drive !== 'hi'
+                  ? 'Set the drive mode to Continuous Shooting Hi first.'
+                  : x.c.af !== 'C'
+                    ? 'AF-S keeps the distance of the first photo, and Kana walks on. Switch to AF-C and take another burst.'
+                    : 'Begin while Kana is walking, and keep a photo with the whole face in it.'
+            }
+          }
         }
       ],
       quiz: [
@@ -233,6 +261,16 @@ export default {
           ['Each photo gets a faster shutter', 'You react better and have less to sort', 'Autofocus works only in short bursts'],
           1,
           'Long bursts are hard to time and slow to sort.'
+        ],
+        [
+          'A burst with AF-S while a dog runs towards you. You get…',
+          [
+            'Sharp photos, because eight a second is fast',
+            'Photos that get softer one after the other',
+            'Photos that are all equally soft'
+          ],
+          1,
+          'The focus stays where it was for the first photo. AF-C measures again for each one.'
         ]
       ],
       onCamera: 'Hi+ reaches about 11 frames per second, but the screen does not show the subject live. Hi gives about 8.',

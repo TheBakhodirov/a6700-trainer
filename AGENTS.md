@@ -44,6 +44,7 @@ Which check covers what:
 | saving, backup, sync          | `state mock keep visit`          |
 | layout or styles              | `pages fit side small contrast`  |
 | games, exercises              | `flow widgets camera`            |
+| the camera on the screen      | `flow series tap side fit`       |
 | build, offline use            | `install off keep artifact`      |
 
 ## Rules that protect people's progress

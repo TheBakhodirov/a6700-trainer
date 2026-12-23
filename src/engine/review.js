@@ -3,7 +3,7 @@
 import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
 import { resolveExposure } from './exposure.js';
-import { nearLimit, subjectOf } from './focus.js';
+import { isTracking, nearLimit, subjectOf } from './focus.js';
 import { mainSubject, pictureToView, thingsOf } from './framing.js';
 import { isCloseUp, lensOf } from './lenses.js';
 import { thingInSpot } from './metering.js';
@@ -70,6 +70,13 @@ function meterWords(c, r, sub) {
     }
   }[c.meter];
 }
+/* Tracking looked at something else, or at nothing. */
+const trackingWords = (c, sub) =>
+  c.track === 'lost'
+    ? `Tracking lost its subject at the edge of the photo. Start again on ${sub.n}.`
+    : isTracking(c)
+      ? `Tracking follows something else. Start it on ${sub.n}.`
+      : `Tracking had not begun. Start it on ${sub.n}.`;
 /* judge a photo: list of {k, v: 1 good, .5 so-so, 0 bad, m: message, fix, why: what the metering mode did well} */
 export function reviewPhoto(c) {
   const s = SCENES[c.scene];
@@ -137,11 +144,15 @@ export function reviewPhoto(c) {
             ? `The ring is set too ${f.q > b.qs ? 'near. Turn it to a longer' : 'far. Turn it to a shorter'} distance. Peaking outlines what is sharp.`
             : f.moved && main
               ? `AF-S locked, then ${who} moved. Use AF-C for anything that moves.`
-              : c.area === 'wide' && !c.eye
-                ? `The camera guessed. ${main ? 'Turn on subject recognition, or place a Spot yourself.' : `Place a Spot on ${S}.`}`
-                : c.area === 'wide' && !main
-                  ? `Recognition chose ${s.subj.n}. Place a Spot on ${S}.`
-                  : `Put the focus point on ${S}.`
+              : c.locked && main && c.af === 'S'
+                ? 'AF-S locked on the first photo of the burst. With AF-C the focus goes along.'
+                : c.area === 'track' && c.af === 'C'
+                  ? trackingWords(c, sub)
+                  : c.area === 'wide' && !c.eye
+                    ? `The camera guessed. ${main ? 'Turn on subject recognition, or place a Spot yourself.' : `Place a Spot on ${S}.`}`
+                    : c.area === 'wide' && !main
+                      ? `Recognition chose ${s.subj.n}. Place a Spot on ${S}.`
+                      : `Put the focus point on ${S}.`
   );
   if (b.gone) {
     out.pop(); // nothing to say about focus then

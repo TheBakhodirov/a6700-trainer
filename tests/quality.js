@@ -42,7 +42,9 @@ const HINT = {
   b38: { T: -3, auto: false, S: 0, ec: -3, tripod: true, nd: 6 },
   b39: { f: 16, T: 9, ec: -3 },
   b40: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
-  b41: { N: 6, T: -13, mf: 0.475 }
+  b41: { N: 6, T: -13, mf: 0.475 },
+  b44: { drive: 'hi', mode: 'S', T: 33, af: 'C' },
+  b45: { area: 'track', track: 'main', tx: 0.6614, ty: 0.424, af: 'C', f: 70, N: 6, mode: 'M', auto: true, T: 27 }
 };
 go({ n: 'quality' }, async p => {
   await p.waitForTimeout(800);
@@ -135,6 +137,12 @@ go({ n: 'quality' }, async p => {
       if (o.meters || (g && Math.random() < 0.3)) {
         c.meter = P(o.meters || Object.keys(Sim.meters));
       }
+      if (o.drives || (g && Math.random() < 0.3)) {
+        c.drive = P(o.drives || Object.keys(Sim.drives));
+        if (Sim.drives[c.drive].steps) {
+          Object.assign(c, Sim.bracketed(c, P(Sim.drives[c.drive].steps)));
+        }
+      }
       if (g || o.lensUI) {
         c.lens = P(Object.keys(Sim.simpleLenses));
       }
@@ -153,10 +161,13 @@ go({ n: 'quality' }, async p => {
         }
       }
       if ((g || o.tap || o.focusUI) && c.af !== 'M' && Math.random() < 0.6) {
-        c.area = P(['spot', 'zone']);
+        c.area = P(o.tap ? ['spot', 'zone'] : ['spot', 'zone', 'track']);
         const q = Math.random() < 0.8 ? P(Object.values(s.subs || {}).concat(s.subj)) : { x: Math.random(), y: Math.random() };
         c.fx = q.x + (Math.random() - 0.5) * 0.06;
         c.fy = q.y + (Math.random() - 0.5) * 0.06;
+        if (c.area === 'track') {
+          Sim.startTracking(c, c.fx, c.fy);
+        }
       }
       if (g && s.sky && Math.random() < 0.95) {
         // starlight asks for all of this at once, and chance alone almost never finds it

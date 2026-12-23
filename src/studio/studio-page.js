@@ -6,6 +6,7 @@ import { inStudio } from '../content/scenes.js';
 import { Sim } from '../engine/index.js';
 import { dayKey } from '../lib/dates.js';
 import { $, $$, fromHtml } from '../lib/dom.js';
+import { lowerFirst } from '../lib/lower-first.js';
 import { reducedMotion } from '../lib/motion.js';
 import { playSound } from '../lib/sound.js';
 import { toast } from '../lib/toast.js';
@@ -209,7 +210,20 @@ export function studioPage(bid) {
       list: list || photoRoll,
       back,
       use: q => {
-        leave(Object.assign({}, q.c, { pose: 0, mx: 0, my: 0, ms: 1, lt: 0, ct: 0, read: null }));
+        leave(
+          Object.assign({}, q.c, {
+            ec: Sim.clamp(q.c.ec, -9, 9),
+            pose: 0,
+            mx: 0,
+            my: 0,
+            ms: 1,
+            lt: 0,
+            ct: 0,
+            read: null,
+            track: null,
+            locked: null
+          })
+        );
         scrollToCamera();
         toast('Same scene, same settings. Now change one thing.');
       },
@@ -241,7 +255,7 @@ export function studioPage(bid) {
         say('Brief met. ' + g, '', more);
         briefs();
       } else {
-        const [L] = [b.k.filter(k => !k[1](Sim.look(sh.cfg, true))).map(k => k[0].toLowerCase())];
+        const L = b.k.filter(k => !k[1](Sim.look(sh.cfg, true))).map(k => lowerFirst(k[0]));
         say('', `Not yet: ${L.join(', ')}. ${b.h}`);
         gainXp(1, '', 1);
       }

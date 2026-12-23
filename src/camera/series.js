@@ -1,0 +1,113 @@
+/* Several photos from one press, a burst or a bracket: which one the trainer would keep, and the small pictures to choose from. The person decides. */
+
+import { Sim } from '../engine/index.js';
+import { $, $$, fromHtml } from '../lib/dom.js';
+
+/* The moment a burst is taken for in each scene: [is it this one, what to say about it, what to say when no photo has it]. */
+const looks = who => [
+  x => x.c.pose === 2,
+  `${who} looks at you`,
+  `${who} did not look at you this time. Press when the head begins to turn.`
+];
+const MOMENTS = {
+  portrait: looks('Ella'),
+  pet: looks('Tibu'),
+  snow: looks('Tibu'),
+  market: looks('Kana'),
+  fox: [x => x.c.pose === 0, 'the wings are at the very top', 'The wings did not come up this time. Press while they beat.'],
+  bike: [x => x.across('main') > 0.12 && x.across('main') < 0.45, 'there is free road ahead of the cyclist']
+};
+const moment = x => !!(MOMENTS[x.c.scene] && !x.b.gone && MOMENTS[x.c.scene][0](x));
+/* A task has its own moment: Kana may have to walk instead of look. */
+const counts = f => moment(f.x) && f.ok === null;
+const part = (x, k) => x.rev.list.find(l => l.k === k) || { v: 0, m: '' };
+const quality = x => x.rev.list.reduce((a, l) => a * (0.25 + 0.75 * l.v), 1);
+/* frames: [{x: what Sim.look() says, ok: the goal is met, or null without one, ticks: which parts of it, step: only in a bracket}]. The goal counts first, then the review, then the moment, then sharpness. */
+const share = f => (f.ticks ? f.ticks.filter(Boolean).length / f.ticks.length : 0);
+const worth = f => (f.ok ? 10 : 0) + share(f) * 4 + quality(f.x) * 4 + (counts(f) ? 0.5 : 0) - Math.min(f.x.b.defocus * 1080, 40) / 100;
+export const bestOf = frames => frames.reduce((best, f, i) => (worth(f) > worth(frames[best]) + 1e-6 ? i : best), 0);
+
+const some = (frames, test) => frames.some(test) && !frames.every(test);
+const isBracket = frames => frames[0].step != null;
+const stepName = step => (step ? (step < 0 ? 'The dark photo' : 'The bright photo') : 'The middle photo');
+const stepText = step => (step ? (step < 0 ? '−' : '+') + Math.abs(step) / 3 + ' EV' : '±0 EV');
+/* Why this one: only what tells it from the others. */
+export function adviceFor(frames) {
+  const i = bestOf(frames);
+  const { x, ok } = frames[i];
+  if (isBracket(frames)) {
+    return `${stepName(frames[i].step)} fits ${x.sub.n} best. A computer can join the bright and the dark parts of all three into one photo.`;
+  }
+  if (frames.every(f => f.x.b.gone)) {
+    return `${x.s.who} is in none of them. Press while ${x.s.who} is in the frame.`;
+  }
+  const sharp = f => part(f.x, 'Focus').v === 1;
+  const lags = x.c.af === 'S' && x.s.move && !sharp(frames[frames.length - 1]);
+  const missed = MOMENTS[x.c.scene] && !frames.some(f => moment(f.x)) && (ok === null || x.c.scene === 'fox') && MOMENTS[x.c.scene][2];
+  const more = lags ? ' With AF-S the focus stays where it was for the first photo. AF-C goes along.' : missed ? ' ' + missed : '';
+  const why = [];
+  if (some(frames, f => f.ok)) {
+    why.push('it does all that was asked');
+  }
+  if (counts(frames[i]) && some(frames, counts)) {
+    why.push(MOMENTS[x.c.scene][1]);
+  }
+  if (sharp(frames[i]) && some(frames, sharp)) {
+    why.push('it is sharp');
+  }
+  if (!x.b.gone && some(frames, f => f.x.b.gone)) {
+    why.push(`${x.s.who} is in the photo`);
+  }
+  if (why.length) {
+    return `I would keep number ${i + 1}: ${why.slice(0, 2).join(' and ')}.${more}`;
+  }
+  if (!ok && !sharp(frames[i])) {
+    return `None of them is sharp. Number ${i + 1} comes closest.${more}`;
+  }
+  if (ok === false) {
+    return `None of them does all that was asked. Number ${i + 1} comes closest.${more}`;
+  }
+  return x.s.move
+    ? `They are all good. I would keep number ${i + 1}.${more}`
+    : 'They are all alike, because nothing moved. One photo is enough here.';
+}
+/* What is wrong with this one, or that nothing is. */
+const verdict = f => {
+  const l = f.x.rev.list.filter(k => k.v < 1).sort((a, b) => a.v - b.v)[0];
+  return l ? l.m : `${part(f.x, 'Focus').m} The brightness is right.`;
+};
+/* frames: as above, with pic: a small canvas. show(i) puts one of them into the viewfinder, keep(i) saves it, drop() saves none.
+   Returns the element. Arrow keys walk through the photos. */
+export function chooser(frames, { show, keep, drop }) {
+  let at = bestOf(frames);
+  const name = i => (isBracket(frames) ? stepText(frames[i].step) : String(i + 1));
+  const el = fromHtml(
+    `<div class="pick" role="group" aria-label="Choose one of ${frames.length} photos"><p>${adviceFor(frames)}</p><div class="few" style="--n:${Math.min(4, frames.length)}"></div><p class="one" role="status"></p><div class="row"><button class="btn s" type="button">Keep this photo</button><button class="btn q s" type="button">Keep none</button></div></div>`
+  );
+  const list = $('.few', el);
+  const [yes, no] = $$('.row button', el);
+  const go = i => {
+    at = i;
+    $$('button', list).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    $('.one', el).textContent = `${isBracket(frames) ? name(i) : 'Number ' + name(i)}: ${verdict(frames[i])}`;
+    show(i);
+  };
+  frames.forEach((f, i) => {
+    const b = fromHtml(`<button type="button" aria-label="Photo ${name(i)}"><small>${name(i)}</small></button>`);
+    b.prepend(f.pic);
+    b.onclick = () => go(i);
+    list.append(b);
+  });
+  list.addEventListener('keydown', e => {
+    const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+    if (d) {
+      e.preventDefault();
+      go(Sim.clamp(at + d, 0, frames.length - 1));
+      $$('button', list)[at].focus({ preventScroll: true });
+    }
+  });
+  yes.onclick = () => keep(at);
+  no.onclick = drop;
+  go(at);
+  return el;
+}

@@ -129,7 +129,34 @@ export default {
             }
           }
         },
-        `<p>A fence, a branch or a glass in front of your subject is where Wide fails and Spot wins.</p>`
+        `<p>A fence, a branch or a glass in front of your subject is where Wide fails and Spot wins.</p>`,
+        {
+          w: 'cam',
+          text: '<p>Now something that moves. Switch to <b>AF-C</b>, choose <b>Tracking</b> and tap Kana. The frame goes along, until Kana leaves the photo.</p>',
+          o: {
+            scene: 'market',
+            live: true,
+            dials: [],
+            modes: false,
+            focusUI: true,
+            cam: { subj: 'kana', mode: 'A', N: 3, f: 35, af: 'S', area: 'wide', eye: false, minT: 24 },
+            goal: {
+              text: 'Kana sharp in mid-walk, with Tracking.',
+              checks: [
+                ['Tracking follows Kana', GOALS.tracks],
+                ['Sharp on the eye', GOALS.sharp]
+              ],
+              fail: x =>
+                x.c.af !== 'C'
+                  ? 'Tracking is grey as long as the camera is on AF-S. Choose AF-C first.'
+                  : x.c.area !== 'track'
+                    ? 'Choose Tracking, then tap Kana.'
+                    : x.c.track === 'lost'
+                      ? 'Kana had left the frame. Wait until Kana comes again, and tap once more.'
+                      : 'Tap Kana first. Press when the frame is green and goes along.'
+            }
+          }
+        }
       ],
       quiz: [
         [
@@ -144,6 +171,12 @@ export default {
           ['The nearest or most contrasty thing', 'The person you are thinking of', 'The furthest thing in the scene'],
           0,
           'It cannot know what you care about.'
+        ],
+        [
+          'How does Tracking begin on the camera?',
+          ['You choose the subject in the menu', 'You half-press with the frame on it', 'You press the shutter button twice'],
+          1,
+          'It follows what is in the frame at that moment, as long as that stays in the photo.'
         ]
       ],
       onCamera: 'Focus Area is on the C2 button by default.',

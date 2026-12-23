@@ -8,6 +8,7 @@ import { labHead } from './head.js';
 import { PLACES, fitsPlace } from './places.js';
 import { weightText } from './words.js';
 import { $, $$, fromHtml } from '../lib/dom.js';
+import { lowerFirst } from '../lib/lower-first.js';
 import { playSound } from '../lib/sound.js';
 import { toast } from '../lib/toast.js';
 import { gainXp } from '../progress/points.js';
@@ -85,7 +86,7 @@ export function lensMissionsPage(id) {
         St.textContent =
           got.wide || got.far
             ? 'One of the two is done. Now the other, with the same lens.'
-            : 'Not yet: ' + j.k.find((k, q) => !r[q])[0].replace(/^./, c => c.toLowerCase()) + '.';
+            : 'Not yet: ' + lowerFirst(j.k.find((k, q) => !r[q])[0]) + '.';
         St.classList.remove('good');
         playSound('no');
         seen();
