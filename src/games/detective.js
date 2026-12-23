@@ -2,7 +2,7 @@
 
 import { drawInto } from '../camera/draw-into.js';
 import { Sim } from '../engine/index.js';
-import { BLUR_KINDS, FAULTS, FAULT_FIXES } from './faults.js';
+import { BLUR_KINDS, FAULTS, fixFor } from './faults.js';
 import { choices, photoBox, playRounds } from './kit.js';
 import { $, fromHtml } from '../lib/dom.js';
 import { pick, shuffle } from '../lib/random.js';
@@ -34,7 +34,7 @@ export const detectGame = (host, api) => {
         box,
         shuffle([k].concat(same, rest).slice(0, 4)),
         k,
-        ok => done(ok, `${k}. ${FAULT_FIXES[k]}`, k),
+        ok => done(ok, `${k}. ${fixFor(k, c)}`, k),
         'What went wrong?'
       ).classList.add('duo');
     },

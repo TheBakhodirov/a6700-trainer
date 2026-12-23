@@ -55,6 +55,10 @@ go({ n: 'goals' }, async p => {
           c.pan = Math.random() < 0.4;
           c.stab = Math.random() < 0.8;
         }
+        if (o.meters || o.groups) {
+          const m = o.meters || Object.keys(Sim.meters);
+          c.meter = m[R(0, m.length - 1)];
+        }
         if (o.modes) {
           c.mode = o.modes[R(0, o.modes.length - 1)];
         }

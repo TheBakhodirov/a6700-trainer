@@ -2,7 +2,7 @@
 
 import { drawInto } from '../camera/draw-into.js';
 import { Sim } from '../engine/index.js';
-import { FAULTS, FAULT_FIXES } from '../games/faults.js';
+import { FAULTS, fixFor } from '../games/faults.js';
 import { choices, photoBox, playRounds } from '../games/kit.js';
 import { $, fromHtml } from '../lib/dom.js';
 import { shuffle } from '../lib/random.js';
@@ -22,9 +22,10 @@ export function blurquizExercise(w) {
     async (b, i, done) => {
       const v = photoBox(b);
       const k = K[i];
-      await drawInto($('canvas', v), Sim.make(FAULTS[k]()));
+      const c = Sim.make(FAULTS[k]());
+      await drawInto($('canvas', v), c);
       $('.msg', v).textContent = '';
-      choices(b, ['Missed focus', 'Camera shake', 'Subject moved'], k, ok => done(ok, FAULT_FIXES[k]));
+      choices(b, ['Missed focus', 'Camera shake', 'Subject moved'], k, ok => done(ok, fixFor(k, c)));
     }
   );
 }

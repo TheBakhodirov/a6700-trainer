@@ -28,7 +28,9 @@ P = {
     'close': dict(l=['table', 'watch'], mid=0.17),
     # snow is about three times as bright as what a meter makes of it (0.20), which is the bias in scenes.js. wb: the blue of the shade, taken back by about two thirds
     'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=90),
-    # white houses stand behind her, so a meter makes her 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
+    # dark: a layer that holds only a shadow, and how much stronger it gets
+    'bike': dict(l=['bg', 'shadow', 'wheels', 'cyclist'], mid=0.20, wb=(1.02, 1.02, 0.95), dark={'shadow': 2.2}, q=86, close=88),
+    # white houses stand behind Kana, so a meter makes the face 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
     'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0, q=80, size=1170),
 }
 GRADE = {
@@ -109,6 +111,12 @@ def pack(name):
                 s_ = np.clip(cv2.GaussianBlur(a, (0, 0), 1.2) - 0.01, 0, 1) * np.clip(1.4 - far / 0.07, 0, 1)
                 rim = ~pure & (a < 0.98) & (cv2.GaussianBlur(a * pure, (0, 0), 2) > 0.02)  # half fur, half shadow
                 a = np.where(pure, s_ + (p['shade'] - 1) * s_ * (1 - s_), np.where(rim, a + (p['shade'] - 1) * a * (1 - a), a)).astype('f4')
+            if l in p.get('dark', {}):  # strongest under the tyres, and nothing left at the border of the picture
+                H, W = a.shape
+                x = np.minimum(np.arange(W), np.arange(W)[::-1])[None] / W
+                y = np.minimum(np.arange(H), np.arange(H)[::-1])[:, None] / H
+                a = np.clip(a - 0.02, 0, 1) * np.clip(np.minimum(x, y) / 0.08, 0, 1)
+                a = (1 - (1 - a) ** p['dark'][l]).astype('f4')
             T[l][k] = (c, a, z, t, b)
     comp = over(name, first, T)
     mid = p['mid']

@@ -2,8 +2,12 @@
 
 /* The places you can photograph. Pictures: src/assets/scenes/<id>/.
    ev: how bright the light is. f0, fmax: shortest and longest focal length that the picture allows, in mm. zmin: distance of the nearest thing, in m.
-   k: sharpness of the picture itself (pixels across). bias: how far the meter is fooled, in third-stops. subj: the main subject; x and y are places in the full picture, z is the distance in m. subs: other things to focus on.
-   trap: where Wide area looks when recognition is off. move: how fast the subject moves, in m/s, and mover: the layer it is in. poses: where the subject is in each pose, still: here it stands. */
+   k: sharpness of the picture itself (pixels across). bias: how far Multi metering is fooled, in third-stops. The other metering modes read the pictures themselves. subj: the main subject; x and y are places in the full picture, z is the distance in m. subs: other things to focus on.
+   trap: where Wide area looks when recognition is off. move: how fast the subject moves, in m/s. mover: the layer that moves, or several. poses: where the subject is in each pose, still: here it stands.
+   white: what is white and turns grey when the photo is too dark. The comment on a photo names it. Such a scene needs wbm.
+   who: what a comment calls the subject. own: "their", "her" or "his" for a person, otherwise it says "its".
+   For someone who rides or walks past: passes: they enter and leave the picture, and the frame goes along when you pan. drift: how much their distance changes while the focus is locked, in m.
+   whole: the middle of the whole subject, and the zoom up to which all of it fits. wheels: the layer n with wheels of the radius r in m; at holds for each its middle and the way from there to the tyre, forward and up. */
 /* wbm (optional): how each white balance setting looks under this scene's light, {setting: strength}. In lamp light Daylight looks warm and Tungsten neutral. */
 export const SCENES = {
   cafe: {
@@ -143,9 +147,10 @@ export const SCENES = {
     name: 'Husky in the snow',
     lamps: 0,
     tag: 'White that turns grey',
+    white: 'The snow',
     ev: 11,
     f0: 35,
-    fmax: 135,
+    fmax: 105,
     zmin: 0.896,
     k: 4200,
     bias: 5,
@@ -160,8 +165,40 @@ export const SCENES = {
     who: 'Tibu',
     moment: [2, 'You pressed just as Tibu looked at you.']
   },
-  /* Kana walks towards us. Her nine poses are eight moments of one walk and, third, the one in which she stands and looks at us.
-     White houses stand at the far end, so the meter makes her 2/3 of a stop too dark. */
+  bike: {
+    name: 'Cyclist in the city',
+    lamps: 0,
+    tag: 'Sport and panning',
+    ev: 12,
+    f0: 18,
+    fmax: 135,
+    zmin: 3.986,
+    k: 3100,
+    bias: 0,
+    subj: { n: 'the cyclist’s head', of: 'head', short: 'the cyclist', x: 0.338, y: 0.503, z: 5.39 },
+    whole: { x: 0.299, y: 0.624, zoom: 2.8 },
+    trap: { x: 0.56, y: 0.55, z: 6.72 },
+    subs: {
+      car: { n: 'the parked car', x: 0.58, y: 0.55, z: 6.72, r: 0.08 },
+      tree: { n: 'the olive tree', x: 0.69, y: 0.25, z: 11.5, r: 0.1 }
+    },
+    move: 6.5,
+    mover: ['shadow', 'wheels', 'cyclist'],
+    passes: 1,
+    drift: 0.6,
+    wheels: {
+      n: 'wheels',
+      r: 0.336,
+      at: [
+        [0.3653, 0.7234, 0.0455, 0.0009, -0.0022, -0.0648],
+        [0.2335, 0.7229, 0.0452, -0.0003, -0.0035, -0.065]
+      ]
+    },
+    who: 'the cyclist',
+    own: 'their'
+  },
+  /* Kana walks towards us. The nine poses are eight moments of one walk and, third, the one in which Kana stands and looks at us.
+     White houses stand at the far end, so Multi metering makes Kana 2/3 of a stop too dark. */
   market: {
     name: 'Market street',
     lamps: 0,
@@ -173,6 +210,7 @@ export const SCENES = {
     k: 5000,
     bias: 2,
     subj: { n: 'Kana’s eye', of: 'eye', short: 'Kana', x: 0.6614, y: 0.424, z: 5.25 },
+    whole: { x: 0.66, y: 0.56, zoom: 2.2 },
     poses: [
       { z: 5.25 },
       { x: 0.6714, y: 0.4153, z: 5.05 },
@@ -191,7 +229,9 @@ export const SCENES = {
     },
     move: 1.3,
     mover: 'kana',
+    passes: 1,
     who: 'Kana',
+    own: 'their',
     moment: [2, 'You pressed just as Kana looked at you.']
   },
   /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by c.mag, not by the focal length. */

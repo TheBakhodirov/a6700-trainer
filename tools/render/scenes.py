@@ -805,7 +805,7 @@ def snow():
 
 
 def market():
-    """Kana comes down a covered street: eight moments of her walk, 20 cm apart, and one in which she stands still and looks at us"""
+    """Kana comes down a covered street: eight moments of one walk, 20 cm apart, and one in which Kana stands still and looks at us"""
     from kana import EYE, STRIDE, kana, points
 
     view = ('leadenhall_market', 1, 0, 16)  # a level camera, so the walls stay upright
@@ -820,8 +820,8 @@ def market():
         start(*view)
     d, r = yawdir()
     a = math.radians(10)
-    way = -d * math.cos(a) + r * math.sin(a)  # she crosses the street a little on her way to us
-    end = np.array(onplane(0.68, 5, h))  # here she stops
+    way = -d * math.cos(a) + r * math.sin(a)  # across the street a little, on the way to us
+    end = np.array(onplane(0.68, 5, h))  # here Kana stops
     print('in one walk', math.cos(a) * STRIDE, 'm nearer and', math.sin(a) * STRIDE, 'm to the right')
     for n, f, look, tall in MARKET:
         if not want(n):
@@ -837,6 +837,55 @@ def market():
         for k, t in enumerate([(x, y + 0.01, 2.7), (x, CAM.uvz(P.max(0))[1] + 0.09, 5.0)][: 1 + tall]):
             out('market', n, k, t, {q, c})
         [bpy.data.objects.remove(x) for x in (q, c)]
+
+
+def bike():
+    """a courier rides past, across the picture, on a street in Rome. The street lies level in the picture, so he keeps his distance while the trainer moves him along"""
+    from cyclist import cyclist
+
+    view = ('vatican_road', -31, -11, 18)
+    start(*view)
+    h = 2.5  # the panorama stood on steps: the wheels of the grey car, 2.39 m apart, give its height above the road
+    p = CAM.ground(0.302, 0.787, h)
+
+    def finish(k, t, q, v):
+        # the ground can be read off as far as 25 m. The houses behind it begin at about 40 m
+        q = q - np.clip((1 / 22 - q) / (1 / 22 - 1 / 25.3), 0, 1).astype('f4') * (1 / 25.3 - 1 / 40)
+        # number plates are nobody's business
+        for x, y, w, e in ((0.071, 0.586, 0.017, 0.016), (0.873, 0.5845, 0.021, 0.017)):
+            x, y = [int(((a - b) * t[2] + 0.5) * n) for a, b, n in ((x, t[0], v.shape[1]), (y, t[1], v.shape[0]))]
+            w, e = int(w * t[2] * v.shape[1]), int(e * t[2] * v.shape[0])
+            if x > w and y > e and x < v.shape[1] - w and y < v.shape[0] - e:
+                part = v[y - e : y + e, x - w : x + w]
+                part[:] = cv2.GaussianBlur(part, (0, 0), w * 0.16)
+        return q
+
+    if want('bg'):
+        back('bike', view[0], [(0.5, 0.5, 1), (0.362, 0.63, 1.9)], h, (0.1, 0.7, 0.9, 0.99), lane=(0.235, 0.37, 0.235, 0.99, 0.02), fix=finish)
+    if not (want('cyclist') or want('wheels') or want('shadow')):
+        return
+    bike_, spokes, rounds, axles = cyclist(p, yawdir()[1])
+    ground_ = catcher(-h, 7, p[:2])
+    for w in axles:  # for wheels in src/content/scenes.js
+        c, a, b = [np.array(CAM.uvz(q)[:2]) for q in w]
+        print('WHEEL', [round(float(x), 4) for x in (*c, *(a - c), *(b - c))])
+    sub('hub', axles[0][0])
+    whole, close_, upper = (0.5, 0.5, 1), (0.305, 0.63, 2.75), (0.32, 0.555, 4.8)
+    if want('shadow'):
+        out('bike', 'shadow', 0, (0.32, 0.685, 1.6), {ground_})
+    bpy.data.objects.remove(ground_)
+    if want('wheels'):  # without the bike: a brake leaves a black spot on the tyre, and that would turn with the wheel
+        for o in bike_:
+            o.hide_render = True
+        for k, t in enumerate([whole, close_]):
+            out('bike', 'wheels', k, t, spokes | rounds)
+        for o in bike_:
+            o.hide_render = False
+    if want('cyclist'):
+        for o in rounds:  # tyres and hubs hide the far side of the frame, and are drawn by the layer below
+            o.is_holdout = True
+        for k, t in enumerate([whole, close_, upper]):
+            out('bike', 'cyclist', k, t, bike_ | rounds)
 
 
 def gull(phase, p, yaw, span=1.35, pitch=12, bank=0):

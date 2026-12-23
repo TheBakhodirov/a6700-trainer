@@ -26,16 +26,16 @@ const glance = (hold, away) => {
     return 2;
   };
 };
-/* Kana walks down the street in steps of 20 cm: eight pictures that begin again. After them she has come one stride nearer.
-   At the third picture (2) she stands and looks at us. Then she walks on, out of the frame, and a little later she comes again. */
+/* Kana walks down the street in steps of 20 cm: eight pictures that begin again. After them Kana is one stride nearer.
+   At the third picture (2) Kana stands and looks at us, then walks on, out of the frame, and a little later comes again. */
 const WALK = [3, 4, 5, 6, 7, 8, 0, 1];
 const STRIDE = [0.282, 1.6]; // in m: to the right, and nearer
-const FAR = -6; // strides before she looks
+const FAR = -6; // strides before the look
 const GONE = 2; // strides after it
 const walking = () => {
   let at = 0;
   let step = 0;
-  let stride = -2; // the first time she is almost there
+  let stride = -2; // the first time Kana is almost there
   return (c, t) => {
     if (t < at) {
       return 0;
@@ -89,6 +89,21 @@ const MOVES = {
         was = n;
         c.pose = wings[n];
       }
+      return 2;
+    };
+  },
+  bike: () => {
+    // The cyclist enters on the left, leaves on the right and comes back. It takes about three times as long as in real life, or nobody could press in time.
+    const [from, to, gap] = [-0.45, 0.87, 1];
+    const speed = 0.285;
+    let t0 = 0;
+    return (c, t) => {
+      t0 = t0 || t + from / speed;
+      const x = Math.min(to, from + ((t - t0) % ((to - from) / speed + gap)) * speed);
+      if (x === c.mx) {
+        return 0;
+      }
+      c.mx = x;
       return 2;
     };
   },

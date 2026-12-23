@@ -1,6 +1,6 @@
 /* Unit 7: Real situations. How to write a lesson: docs/ADDING-CONTENT.md */
 
-import { owlPart } from '../../lens-lab/describe.js';
+import { owlPercent } from '../../lens-lab/describe.js';
 import { GOALS } from '../goals.js';
 
 /* Is something at this distance, in m, truly sharp? */
@@ -18,7 +18,7 @@ export default {
         `<p><b>Recipe:</b> A mode, f/1.8 to f/2.8, 50 mm or longer, AF-C with recognition set to Human, minimum shutter 1/125.</p><ol><li>Find soft light first: open shade or a window.</li><li>Move the person away from the background.</li><li>Shoot at eye level and focus on the nearest eye.</li><li>Talk. The frame after the smile is often the best one.</li></ol>`,
         {
           w: 'cam',
-          text: '<p>Full controls. Kana has stopped for you, five metres away. Make a portrait you would send her.</p>',
+          text: '<p>Full controls. Kana has stopped for you, five metres away. Make a portrait that you would send to Kana.</p>',
           o: {
             scene: 'market',
             groups: true,
@@ -37,7 +37,7 @@ export default {
                 !GOALS.steady(x)
                   ? 'Too slow to hold by hand. Use 1/125 or faster.'
                   : Math.abs(x.r.off) > 1
-                    ? 'The white houses behind her fool the meter. Add a little compensation.'
+                    ? 'The white houses behind Kana fool the meter. Add a little compensation.'
                     : x.at('eye') >= 3
                       ? 'Focus went somewhere else. Tap Kana’s eye, or go back to Wide with recognition on.'
                       : 'Open the aperture. If the street is still clear, use a longer lens: 85 mm, under Lens and support.'
@@ -70,14 +70,14 @@ export default {
         `<p><b>Recipe:</b> A mode at f/8, Auto ISO with a minimum shutter of 1/250, 24 to 35 mm, AF-C with recognition set to Human.</p><p>In the street, the moment is over before you have turned a dial. So work in this order: first the settings, then a good place, then wait until someone walks into it.</p>`,
         {
           w: 'cam',
-          text: '<p>Kana is on her way. Get ready for her: aperture and shutter are yours, and Auto ISO takes care of the light.</p>',
+          text: '<p>Kana is on the way. Get ready: aperture and shutter are yours, and Auto ISO takes care of the light.</p>',
           o: {
             scene: 'market',
             dials: ['A', 'T'],
             modes: false,
             cam: { subj: 'kana', mode: 'M', auto: true, N: 13, T: 18, f: 35, af: 'C' },
             goal: {
-              text: 'Kana in mid-step, and the street behind her sharp too.',
+              text: 'Kana in mid-step, and the street behind sharp too.',
               checks: [
                 ['Step frozen', GOALS.frozen],
                 ['Far end of the street sharp', x => x.b.bg * 1080 < 2],
@@ -85,7 +85,7 @@ export default {
               ],
               fail: x =>
                 !GOALS.frozen(x)
-                  ? 'Her step is smeared. Choose 1/250.'
+                  ? 'The step is smeared. Choose 1/250.'
                   : x.b.bg * 1080 >= 2
                     ? 'Only Kana is sharp. Close the aperture to about f/8.'
                     : 'More than a step needs. Stay near f/8 and 1/250, and the ISO goes down.'
@@ -119,7 +119,7 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>Now let her blur on purpose. A slow shutter shows that she walks, and the still street shows how fast.</p>',
+          text: '<p>Now let Kana blur on purpose. A slow shutter shows the walk, and the still street shows how fast it is.</p>',
           o: {
             scene: 'market',
             dials: ['T'],
@@ -133,7 +133,7 @@ export default {
               ],
               fail: x =>
                 GOALS.steady(x)
-                  ? 'She is still almost frozen. Turn to 1/30 or slower.'
+                  ? 'Kana is still almost frozen. Turn to 1/30 or slower.'
                   : 'Too slow to hold by hand, so the street blurs as well. Stay between 1/30 and 1/8.'
             }
           }
@@ -197,17 +197,17 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>Now a gull, with everything set wrong. Fix it.</p>',
+          text: '<p>Now a cyclist who rides past, with everything set wrong. Fix it.</p>',
           o: {
-            scene: 'fox',
+            scene: 'bike',
             groups: true,
             dials: ['A', 'T', 'S', 'EC'],
-            cam: { mode: 'A', N: 21, auto: false, S: 0, af: 'S', eye: false, area: 'wide', f: 105 },
+            cam: { mode: 'A', N: 21, auto: false, S: 0, af: 'S', eye: false, area: 'wide', f: 85, cx: 0.35, cy: 0.54 },
             goal: {
-              text: 'A keeper of the flying gull.',
+              text: 'A keeper of the cyclist.',
               checks: [
                 ['Frozen', GOALS.frozen],
-                ['Sharp on the eye', GOALS.sharp],
+                ['Sharp on the head', GOALS.sharp],
                 ['No shake', GOALS.steady],
                 ['Correct brightness', GOALS.bright]
               ],
@@ -215,7 +215,7 @@ export default {
                 !GOALS.sharp(x)
                   ? 'Open the Focus tab: AF-C, and recognition on.'
                   : !GOALS.frozen(x) || !GOALS.steady(x)
-                    ? 'The shutter is too slow for a gull in flight. Use S mode at 1/1000 or faster.'
+                    ? 'The shutter is too slow for a cyclist this close. Use S mode at 1/1000 or faster.'
                     : 'Check the brightness.'
             }
           }
@@ -246,16 +246,16 @@ export default {
         `<p><b>Recipe:</b> S mode at 1/1000 with Auto ISO, 200 mm or longer, AF-C, recognition set to Animal or Bird, Continuous Shooting Hi. Birds in flight need 1/2000 or faster.</p><p>Wild animals keep their distance, so <b>reach</b> comes first. Twice the focal length makes the animal twice as large in the photo.</p>`,
         {
           w: 'cam',
-          text: '<p>An owl, 22 m away. Turn the length dial and stop at 135 mm on the way: even there it is small.</p>',
+          text: '<p>An owl, 22 m away. Turn the focal length dial, and stop at 135 mm on the way: even there the owl is small.</p>',
           o: {
             scene: 'lookout',
             dials: ['F'],
             modes: false,
             cam: { lens: 't18300', f: 50, mode: 'S', T: 30, af: 'C' },
             goal: {
-              text: 'Let the owl fill a third of the height of the photo.',
-              checks: [['Owl a third of the height or more', x => owlPart(x.c.f) >= 0.32]], // 200 mm passes: 32.5%
-              fail: x => `The owl fills ${Math.round(owlPart(x.c.f) * 100)}% of the height. Turn the dial to a longer lens.`
+              text: 'Let the owl fill a quarter of the height of the photo.',
+              checks: [['Owl a quarter of the height or more', x => owlPercent(x.c.f) >= 25]],
+              fail: x => `The owl fills ${owlPercent(x.c.f)}% of the height. Turn the dial further.`
             }
           }
         },
@@ -292,11 +292,12 @@ export default {
             dials: ['F'],
             modes: false,
             toggles: ['eye'],
+            showAF: true,
             cam: { lens: 'p200600', f: 400, mode: 'S', T: 30, af: 'C', eye: false },
             goal: {
               text: 'Sharp eyes, soft hillside.',
               checks: [['Sharp on the eyes', GOALS.sharp]],
-              fail: () => 'The hillside is sharp and the owl is not. Switch recognition on.'
+              fail: () => 'The focus is on the hillside, so the owl is soft. Switch recognition on.'
             }
           }
         },
@@ -304,10 +305,10 @@ export default {
       ],
       quiz: [
         [
-          'At 50 mm the owl fills 8% of the height. And at 300 mm?',
-          ['About half', 'All of it', 'Twice as much, 16%'],
+          'At 50 mm the owl fills 5% of the height. And at 300 mm?',
+          ['About a third', 'All of it', 'Twice as much, 10%'],
           0,
-          'Six times the focal length makes it six times as large: 48%.'
+          'Six times the focal length makes it six times as large: about 30%.'
         ],
         [
           'SteadyShot is on and the bird sits still. Why 1/500?',
@@ -495,33 +496,33 @@ export default {
         `<p>Panning means <b>following</b> a moving subject with a slow shutter. The subject stays fairly sharp and the background turns into streaks. It is the most fun you can have with a cyclist.</p><p><b>Recipe:</b> S mode, 1/15 to 1/60, AF-C, burst. Turn from the hips and keep turning <b>after</b> you press.</p>`,
         {
           w: 'cam',
-          text: '<p>Show speed.</p>',
+          text: '<p>Show the speed.</p>',
           o: {
-            scene: 'fox',
+            scene: 'bike',
             dials: ['T'],
             modes: false,
             toggles: ['pan'],
-            cam: { mode: 'S', T: 30, af: 'C', nd: 0 },
+            cam: { mode: 'S', T: 30, af: 'C', f: 35, cx: 0.36, cy: 0.67 },
             goal: {
-              text: 'Sharp gull, streaked harbour.',
+              text: 'Sharp cyclist, streaked street.',
               checks: [
-                ['Following the gull', x => x.c.pan],
-                ['Strong streaks', x => x.b.bgMotion > 0.06],
-                ['Gull still sharp', GOALS.frozen],
+                ['Following the cyclist', x => x.c.pan],
+                ['Strong streaks', x => x.b.bgMotion > 0.055],
+                ['Cyclist still sharp', GOALS.frozen],
                 ['Correct brightness', GOALS.bright]
               ],
               fail: x =>
                 !x.c.pan
                   ? 'Turn panning on.'
-                  : x.b.bgMotion <= 0.06
+                  : x.b.bgMotion <= 0.055
                     ? 'Slower, so the background has time to streak.'
                     : !GOALS.frozen(x)
-                      ? 'A little too slow. The gull is breaking up.'
+                      ? 'A little too slow. The cyclist is breaking up.'
                       : 'Too bright for this speed.'
             }
           }
         },
-        `<p>Expect a low success rate. One good frame in ten is normal, even for people who do it for a living.</p>`
+        `<p>Look at the wheels: the frame is sharp, but the spokes are gone. Things that turn or swing still blur when you follow the subject, and that is what tells the eye “fast”.</p><p>Expect a low success rate. One good frame in ten is normal, even for people who do it for a living.</p>`
       ],
       quiz: [
         ['Panning needs a…', ['Slowish shutter', 'Very fast shutter', 'High ISO'], 0, 'The background needs time to blur.'],

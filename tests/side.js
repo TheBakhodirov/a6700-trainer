@@ -69,6 +69,36 @@ go({ n: 'side', w: 844, h: 390, touch: true, d: 2 }, async p => {
   await p.click('.shut');
   await p.waitForTimeout(1500);
   await p.screenshot({ path: OUT + 's_844_shot.png' });
+  /* After a brief is met, the comment and the button to the next brief must be on the screen, and stay there. */
+  for (const [w, h] of [
+    [844, 390],
+    [390, 844]
+  ]) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.evaluate(() => {
+      location.hash = 'studio';
+      location.hash = 'brief-b3';
+    });
+    await p.waitForTimeout(900);
+    const dial = p.locator('.wh[aria-label="Aperture"]');
+    await dial.focus();
+    await dial.press('Home');
+    for (let i = 0; i < 3; i++) {
+      await dial.press('ArrowRight');
+    }
+    await p.click('.shut');
+    await p.waitForTimeout(3500);
+    const s = await p.evaluate(() => {
+      const e = document.querySelector('.note .btn');
+      if (!e) {
+        return 'no button: ' + document.querySelector('.note').textContent.slice(0, 80);
+      }
+      const b = e.getBoundingClientRect();
+      const top = document.elementFromPoint(b.left + b.width / 2, b.bottom - 3);
+      return top === e && getComputedStyle(document.querySelector('.note')).opacity === '1' ? '' : 'hidden at ' + Math.round(b.top);
+    });
+    console.log(w + 'x' + h, 'next brief', s ? 'NOT OK ' + s : 'ok');
+  }
   for (const [w, h] of [
     [1180, 820],
     [820, 1180],

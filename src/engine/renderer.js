@@ -4,7 +4,8 @@ import { loadSceneData } from '#assets';
 import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
 import { resolveExposure, sceneLift } from './exposure.js';
-import { cropOf, tileFor } from './framing.js';
+import { cropOf, moves, tileFor } from './framing.js';
+import { keepLightMap, lightCells } from './light-map.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
 import { DEPTH_SHADER, FINISH_SHADER, LAYER_SHADER, RAYS_SHADER, VERTEX_SHADER } from './shaders.js';
@@ -163,6 +164,7 @@ export async function loadScene(id) {
       const L = initWebgl() && uploadScene(d, ims, SCENES[id].lamps === 0);
       if (L && !gl.isContextLost()) {
         loadedScenes[id] = L;
+        keepLightMap(id, L.light);
         break;
       }
       if (noWebgl || n > 5) {
@@ -202,7 +204,7 @@ const pictureList = d =>
       .flatMap(t => [t.c, t.d])
   );
 function uploadScene(d, ims, dark) {
-  const L = { layers: [], gw: 270, gh: 180 };
+  const L = { layers: [], light: [], gw: 270, gh: 180 };
   const g = document.createElement('canvas');
   g.width = L.gw;
   g.height = L.gh;
@@ -211,8 +213,11 @@ function uploadScene(d, ims, dark) {
   d.layers.forEach((l, i) => {
     let lo = 1;
     let hi = 0;
-    const p = tilesOf(l).map(P =>
-      P.map(t => {
+    const cells = [];
+    const p = tilesOf(l).map(P => {
+      const views = [];
+      cells.push(views);
+      return P.map(t => {
         const c = ims[n++];
         const z = ims[n++];
         const rd = m => {
@@ -224,6 +229,7 @@ function uploadScene(d, ims, dark) {
         const q = rd(z);
         const A = new Uint8Array(L.gw * L.gh);
         const Q = new Uint8Array(L.gw * L.gh);
+        views.push({ k: t.k || [0.5, 0.5, 1], ...lightCells(a) });
         const l0 = t.lo || 0;
         const h0 = t.hi || 1;
         for (let j = 0; j < A.length; j++) {
@@ -250,9 +256,10 @@ function uploadScene(d, ims, dark) {
           whole: i > 0 && t.whole,
           im: c
         };
-      })
-    );
+      });
+    });
     L.layers.push({ n: l.n, p, lo, hi });
+    L.light.push({ n: l.n, p: cells });
   });
   if (d.mid) {
     L.mid = makeTexture(ims[ims.length - 2]);
@@ -507,7 +514,7 @@ export function drawPhoto(out, c, o) {
     W = [(1 - m) * (1 - l), m * (1 - l), l];
   }
   L.layers.forEach((L0, i) => {
-    const goes = L0.n === s.mover;
+    const goes = moves(c.scene, L0.n);
     const size = (goes && c.ms) || 1; // it came nearer: larger in the picture, and all its distances shorter
     const kk =
       goes && (c.mx || c.my || size !== 1)
@@ -539,8 +546,21 @@ export function drawPhoto(out, c, o) {
     gl.uniform4f(u.K, K[0], K[1], K[2], 0);
     gl.uniform1f(u.A, i ? 1 : 0);
     const mv = goes ? b.motion : -b.bgMotion;
-    const px = Math.abs(mv) * w;
-    gl.uniform2f(u.V, mv, goes ? mv * 0.03 : 0);
+    let px = Math.abs(mv) * w;
+    gl.uniform2f(u.V, mv, goes && !s.wheels ? mv * 0.03 : 0); // wheels stay on the road
+    const wh = s.wheels && s.wheels.n === L0.n ? s.wheels : null;
+    if (wh) {
+      // they roll without slipping: the way so far sets how far they have turned, the shutter speed how far they turn during the photo
+      const way = ((c.mx || 0) * 23.3 * s.subj.z) / s.f0;
+      const turn = (s.move * r.Tv) / wh.r;
+      gl.uniform2f(u.wt, way / wh.r, turn);
+      wh.at.forEach((a, j) => {
+        gl.uniform2f(u['wc' + j], a[0], a[1]);
+        gl.uniform4f(u['wm' + j], a[2], a[3], a[4], a[5]);
+      });
+      px = Math.max(px, turn * wh.at[0][2] * k.z * w);
+    }
+    gl.uniform1i(u.wn, wh ? 1 : 0);
     gl.uniform1i(u.n, px < 0.8 ? 1 : clamp(Math.ceil(px / (hi ? 1.6 : 4)), 4, hi ? 110 : 30));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);

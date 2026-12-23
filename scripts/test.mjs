@@ -16,6 +16,7 @@ goals
 quality
 daily
 engine sim
+engine meter
 engine ui
 engine reset
 engine cloud
@@ -50,6 +51,7 @@ pages 820
 lab num
 lab ui
 artifact engine sim
+artifact engine meter
 artifact flow studio`
   .trim()
   .split('\n');
@@ -59,6 +61,7 @@ const BAD = new RegExp(
   [
     '^(FAIL|NOT OK|CHECK |PAGE |QUIZ )',
     'FAILED|NOT OK|NO SOLUTION|ALREADY MET|did not load|[Ss]omething went wrong',
+    'CONTRADICTION|HINT FAILS|NEVER MET|NO THREE STARS|POOR PHOTO PASSES',
     'errors:? (\\[|[1-9])',
     '[1-9]\\d* kinds too faint',
     'idle writes [1-9]',

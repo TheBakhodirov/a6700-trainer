@@ -166,6 +166,17 @@
   width: 100%;
   color: var(--soft);
 }
+.stu .mtr {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.stu .mtr > em {
+  width: 92px;
+}
+.stu .mtr select {
+  flex-basis: 0;
+  min-width: 0;
+}
 .stu .wh div b {
   font-size: 18px;
 }
@@ -348,7 +359,8 @@
   .vals button.w {
     color: var(--bad);
   }
-  .stu .ctl.one > .dial:not(.cur) {
+  .stu .ctl.one > .dial:not(.cur),
+  .stu .ctl.one > .mtr:not(.cur) {
     display: none;
   }
   .stu .ctl.one > .dial {
@@ -394,12 +406,13 @@
     top: var(--head);
     z-index: 5;
   }
+  /* Three lines fit, so the controls keep their place under most comments. A long hint and the button to the next brief push them down: nothing may be hidden here. */
   .stu .note {
-    height: 71px;
-    overflow: auto;
+    min-height: 71px;
     padding: 7px 16px 4px;
     width: 100%;
-    scrollbar-width: none;
+    font-size: 15px;
+    line-height: 1.33;
   }
   .stu .note p {
     font-size: 15px;

@@ -44,7 +44,8 @@ const NEXT_TRIES = {
     'Expose for the garden and let the plant become a shape.',
     'Dial exposure compensation to +1.7 and see the leaves again.',
     'Tap the teacup at f/1.4.',
-    'Wait for a cloud. The contrast gets easier.'
+    'Wait for a cloud. The contrast gets easier.',
+    'Under Exp. comp., set metering to Spot. Tap the garden, then the pot, and compare.'
   ],
   lookout: [
     'Under Lens, mount a real 70-350 or 200-600 and look for the owl again.',
@@ -55,8 +56,14 @@ const NEXT_TRIES = {
   lounge: [
     'Under Lens, choose the f/2.8 zoom and go to 10 mm. The whole room fits.',
     'Set white balance to Tungsten and see the walls turn cream.',
-    'At 24 mm, move the frame until the floor lamp stands behind Ella.',
+    'At 24 mm, move the frame until the floor lamp is in the photo too.',
     'Tripod, f/11 and ISO 100: every corner sharp, without grain.'
+  ],
+  bike: [
+    'Under Lens, pan with the cyclist at 1/30. The street turns into lines.',
+    'Zoom out to 18 mm and press while the cyclist is on the left, with free road ahead.',
+    'Pan once more at 1/15. The spokes disappear and the wheels look faster.',
+    'Zoom to 85 mm and wait for the face. At this length you need 1/1000.'
   ],
   pet: [
     'Wait until Tibu looks straight at you.',
@@ -64,11 +71,17 @@ const NEXT_TRIES = {
     'Zoom in until only the face is left.',
     'Tap the ball and make it the main subject.'
   ],
+  snow: [
+    'Dial compensation back to 0. The snow turns grey.',
+    'Wait until Tibu looks at you, then press.',
+    'Under Picture, try Daylight: in the shade, snow turns blue.',
+    'Zoom to 85 mm at f/2 and let the forest melt behind him.'
+  ],
   market: [
-    'Zoom to 35 mm and press when her step is widest.',
-    'Slow the shutter to 1/15 and let her blur through a sharp street.',
-    'Zoom to 85 mm at f/1.4 and wait until she stops and looks at you.',
-    'Go back to 16 mm and let her be small. The street is a photo too.'
+    'Zoom to 35 mm and press when the step is widest.',
+    'Slow the shutter to 1/15 and let Kana blur through a sharp street.',
+    'Zoom to 85 mm at f/1.4 and wait until Kana stops and looks at you.',
+    'Go back to 16 mm and let Kana be small. The street is a photo too.'
   ]
 };
 const nextTryAt = {};
@@ -84,13 +97,22 @@ export function reviewWords(x, sh) {
   const z = Sim.crop(c).z;
   const Sn = sub.n[0].toUpperCase() + sub.n.slice(1);
   const main = sub.z === Sim.mainSubject(c).z;
+  const sharp = (by('Focus') || {}).v === 1; // no word about focus when the subject is not in the photo
   const W = [];
   const T = [];
-  if (main && s.moment && c.pose === s.moment[0] && by('Focus').v === 1) {
+  if (main && s.moment && c.pose === s.moment[0] && sharp) {
     W.push(s.moment[1]);
   }
-  if (by('Motion') && by('Motion').v === 1 && (c.pan || c.scene === 'fox')) {
+  if (by('Brightness').why) {
+    W.push(by('Brightness').why);
+  }
+  if (by('Motion') && by('Motion').v === 1 && (c.pan || s.move > 4)) {
+    // freezing something this fast is worth a word
     W.push(by('Motion').m);
+  }
+  // White is only white without a colour cast: Daylight makes snow blue, Shade makes it yellow
+  if (s.white && Math.abs(x.r.off) <= 1 && Math.abs(s.wbm[c.wb]) < 1) {
+    W.push(`${s.white} is white and still has detail.`);
   }
   if (by('Star rays')) {
     W.push(`The lamps became stars with ${x.b.rays} rays.`);
@@ -101,13 +123,13 @@ export function reviewWords(x, sh) {
   if (s.cars && x.r.Tv > 5) {
     W.push('The cars drew their own way through the street.');
   }
-  if (by('Focus').v === 1 && x.b.bg > 0.024) {
+  if (sharp && x.b.bg > 0.024) {
     W.push(`${Sn} ${sub.pl ? 'are' : 'is'} sharp and the background melts away.`);
   }
-  if (z > 1.2 && c.cx != null && onThird(x) && by('Focus').v === 1) {
+  if (z > 1.2 && c.cx != null && onThird(x) && sharp) {
     W.push(`${Sn} on a third, with room beside ${sub.pl ? 'them' : 'it'}: good framing.`);
   }
-  if (by('Focus').v === 1) {
+  if (sharp) {
     W.push(`${Sn} ${sub.pl ? 'are' : 'is'} sharp.`);
   }
   if (by('Brightness').v === 1) {
@@ -117,7 +139,9 @@ export function reviewWords(x, sh) {
     W.push('Your hands were steady enough.');
   }
   W.push('You pressed the button. That is where every photo starts.');
-  if (bad) {
+  if (bad && s.white && bad.k === 'Brightness') {
+    T.push(`${s.white} ${x.r.off < 0 ? 'turned grey' : 'lost its detail'}. ${bad.m} ${bad.fix}`);
+  } else if (bad) {
     T.push(`${bad.k === 'Focus' && bad.fix ? '' : bad.m + ' '}${bad.fix || ''}`.trim() || bad.m);
   } else if (u < 0.05 || u > 0.95 || v < 0.05 || v > 0.95) {
     T.push(`${Sn} ${sub.pl ? 'are' : 'is'} cut off by the edge. Move the frame a little.`);

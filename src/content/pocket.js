@@ -30,6 +30,15 @@ export const CHEAT_SHEETS = [
     '200 mm or longer. Keep your distance, no flash. Step back when it stares at you.'
   ],
   ['Landscape', 'A', 'f/8', 'Any, on a tripod', '100', 'AF-S, Spot', 'Protect the sky. Put something in the foreground.'],
+  [
+    'Snow and beach',
+    'A',
+    'f/5.6 to f/8',
+    '1/250 or faster',
+    'Auto to 1600',
+    'AF-C, Wide',
+    'Compensation +1 on sand, up to +2 on snow, or white comes out grey. Zebra shows where white loses its detail.'
+  ],
   ['Street', 'A', 'f/5.6', '1/250 or faster', 'Auto to 6400', 'AF-C, Wide', 'Set Min. SS to 1/250. Look for light, then wait.'],
   [
     'Night, handheld',

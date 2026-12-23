@@ -3,7 +3,7 @@
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { blurScale, focusOf, subjectOf } from './focus.js';
-import { inFrame, mainSubject } from './framing.js';
+import { isGone, mainSubject } from './framing.js';
 import { lensOf, starRaysOf } from './lenses.js';
 import { clamp } from './scales.js';
 
@@ -23,7 +23,7 @@ export function blursOf(c, r) {
   const qs = s.zmin / sub.z;
   const k = blurScale(c, r, fo.q);
   const me = mainSubject(c);
-  const gone = !!s.mover && sub.n === me.n && !inFrame(c, me); // who walks or flies can leave the frame
+  const gone = sub.n === me.n && isGone(c);
   const mv = s.move && !me.still ? (s.move * r.Tv * c.f) / (me.z * 23.3) : 0;
   const shake = c.tripod ? 0 : (HAND_SHAKE * r.Tv * c.f * 1.5) / Math.pow(2, c.stab ? stabilizerOf(c) : 0);
   return {

@@ -43,6 +43,7 @@ Lessons live in `src/content/lessons/`, one file for each unit. Their order in t
     dials: ['A', 'EC'],                              // A aperture, T shutter, S ISO, EC exposure compensation, F length, WB, MF
     modes: false,                                    // hide the mode buttons
     tap: true,                                       // tapping moves the focus
+    meters: ['multi', 'spot'],                       // metering modes to choose from. Without it there is only Multi
     cam: { subj: 'flowers', mode: 'A', N: 3 },       // the settings it starts with, in third-stops (AGENTS.md)
     goal: {
       text: 'Make the flowers the hero.',
@@ -52,6 +53,8 @@ Lessons live in `src/content/lessons/`, one file for each unit. Their order in t
   }
 }
 ```
+
+A check can ask for a metering mode: `['Spot metering', x => x.c.meter === 'spot']`. The modes are `multi`, `center`, `spot`, `average` and `highlight`. In a brief all five are there, under Exp. comp. Spot follows a tap, and it is in the middle until then.
 
 A new unit is a new file, added to `lessons/index.js`, and a picture in `UNIT_PICTURES` in `src/pages/learn.js`.
 
@@ -100,7 +103,7 @@ Add an entry to `src/content/lenses.js`; the comment at its top explains every v
 A scene is a stack of pictures with distances: `src/assets/scenes/<id>/scene.json` and its files. For each layer (`n`) there are poses, and for each pose tiles: a picture `c`, its distances `d`, where it sits (`k`: middle x, middle y, zoom), and what black and white in the distances mean (`lo`, `hi`, as nearest distance divided by distance).
 
 1. Make the pictures: `tools/render/README.md`.
-2. Describe the scene in `src/content/scenes.js`; the comment at its top explains the values.
+2. Describe the scene in `src/content/scenes.js`; the comment at its top explains the values. `bias` is for Multi only: Center, Spot, Entire Screen Avg. and Highlight measure the pictures and need nothing.
 3. Add a small picture `src/assets/pictures/thumbs/<id>.webp`, 480 × 320.
 4. If something should move in the Studio, add it to `src/studio/living-scenes.js`.
 5. Say how it looks best on Today: `HERO_SETTINGS` in `src/pages/today.js`. Without an entry it shows in A mode at f/2.8.

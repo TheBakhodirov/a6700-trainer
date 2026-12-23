@@ -17,8 +17,10 @@ export function setPhotoRoll(value) {
 export const keepsakes = { first: {}, best: {} };
 export const isPhoto = x =>
   x && x.c && typeof x.c === 'object' && Sim.scenes[x.c.scene] && typeof x.i === 'string' && x.i.startsWith('data:image/');
+/* Older photos have no metering mode: they were taken with Multi. A mode that does not exist becomes Multi, too. */
+const cleanSettings = c => (c.meter === undefined || Sim.isMeter(c.meter) ? c : Object.assign({}, c, { meter: 'multi', read: null }));
 export const cleanPhoto = x => ({
-  c: x.c,
+  c: cleanSettings(x.c),
   i: x.i,
   e: String(x.e || '')
     .split(' · ')

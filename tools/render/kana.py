@@ -3,13 +3,13 @@
 from scenes import *
 from mathutils import Matrix
 
-WALK = 30.4  # frames of her walk: two steps, then it begins again
-STRIDE = 1.624  # metres she comes forward in that time
-EYE = 910  # the point of her body that is her right eye
+WALK = 30.4  # frames of the walk: two steps, then it begins again
+STRIDE = 1.624  # metres forward in that time
+EYE = 910  # the point of the body that is the right eye
 
 
 def kana(f, look=(0, 0), stand=False):
-    """her body at frame f of the walk, 1.62 m tall, on z=0 and coming along -y. look: head to her left and down, in degrees. stand: both feet on the ground"""
+    """the body at frame f of the walk, 1.62 m tall, on z=0 and coming along -y. look: head to the left and down, in degrees. stand: both feet on the ground"""
     s = bpy.context.scene
     s.render.fps = 24  # before loading: the file counts in seconds
     o = imp(G + 'f4656527.glb')
@@ -22,7 +22,7 @@ def kana(f, look=(0, 0), stand=False):
         bpy.context.view_layer.update()
         return {b.name: b.matrix_basis.copy() for b in arm.pose.bones}
 
-    under = at(17.1)  # the left foot carries her
+    under = at(17.1)  # the left foot carries the weight
     keep = at(f)
     arm.animation_data_clear()
     for b in arm.pose.bones:
