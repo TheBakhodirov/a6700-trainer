@@ -6,7 +6,6 @@ import { inStudio } from '../content/scenes.js';
 import { Sim } from '../engine/index.js';
 import { dayKey } from '../lib/dates.js';
 import { $, $$, fromHtml } from '../lib/dom.js';
-import { lowerFirst } from '../lib/lower-first.js';
 import { reducedMotion } from '../lib/motion.js';
 import { playSound } from '../lib/sound.js';
 import { toast } from '../lib/toast.js';
@@ -17,7 +16,7 @@ import { ROLL_MAX, addPhoto, keepsakes, photoRoll, redevelop } from './album.js'
 import { liveStep } from './living-scenes.js';
 import { dailyDone, dailyPhoto } from './photo-of-the-day.js';
 import { viewPhoto } from './photo-viewer.js';
-import { reviewWords } from './review-words.js';
+import { notYet, reviewWords } from './review-words.js';
 import { chipButtons } from '../ui/controls.js';
 import { ICONS, stars } from '../ui/icons.js';
 import { thumbnail } from '../ui/pictures.js';
@@ -43,7 +42,8 @@ export function studioPage(bid) {
   const sec = section('stu cs', '');
   const RMV = reducedMotion;
   const open = () => BRIEFS.filter(x => !progress.brief[x.id] && x !== b);
-  const goal = () => (b ? { text: b.d, checks: b.k, fail: () => b.h } : A ? { text: `${A.d} ${A.lim}`, checks: A.k } : null);
+  const goal = () =>
+    b ? { title: b.t, text: b.d, checks: b.k, fail: () => b.h } : A ? { title: A.t, text: `${A.d} ${A.lim}`, checks: A.k } : null;
   const step = liveStep();
   if (!b && P0 && !first && !freeShooting) {
     A = P0;
@@ -137,6 +137,7 @@ export function studioPage(bid) {
   /* On a phone the task stands here, where the comment on the photo will follow; beside a large picture it has its own place. */
   const intro = () => {
     const g = goal();
+    el.classList.remove('says');
     if (g) {
       say(
         '',
@@ -236,6 +237,7 @@ export function studioPage(bid) {
     first = false;
     let more;
     const [g, t] = reviewWords(x, sh);
+    el.classList.add('says');
     fly(p);
     if (b) {
       if (ok) {
@@ -252,8 +254,7 @@ export function studioPage(bid) {
         say('Brief met. ' + g, '', more);
         briefs();
       } else {
-        const L = b.k.filter(k => !k[1](Sim.look(sh.cfg, true))).map(k => lowerFirst(k[0]));
-        say('', `Not yet: ${L.join(', ')}. ${b.h}`);
+        say('', notYet(b, Sim.look(sh.cfg, true)));
         gainXp(1, '', 1);
       }
     } else if (A && ok) {
@@ -270,11 +271,7 @@ export function studioPage(bid) {
       gainXp(sh.stars === 3 ? 2 : 1, '', 1);
       say(g, t);
       if (was) {
-        note.append(
-          fromHtml(
-            '<p class="sm" style="color:var(--soft)">Your photos are in the album below. Tap the small picture to open the last one.</p>'
-          )
-        );
+        note.append(fromHtml('<p class="sm" style="color:var(--soft)">Tap the small picture to see it again. The album is below.</p>'));
       }
     }
     album();
@@ -335,8 +332,9 @@ export function studioPage(bid) {
           $(`.sc[data-s="${k}"]`, s).focus({ preventScroll: true });
           const v = vf.getBoundingClientRect();
           const sb = $('.shut', el).getBoundingClientRect();
+          const d = $('.vals', el).getBoundingClientRect(); // only a phone has it, and there it scrolls away under or beside the picture
           const low = innerWidth <= 900 && innerHeight > 540 ? $('#nav').getBoundingClientRect().top : innerHeight;
-          if (v.top < 0 || v.bottom > innerHeight || sb.bottom > low || (sb.top < v.bottom && sb.left < v.right)) {
+          if (v.top < 0 || v.bottom > innerHeight || sb.bottom > low || (d.height && d.top < (d.left < v.right ? v.bottom : v.top))) {
             scrollToCamera();
           }
         })

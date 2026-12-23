@@ -113,7 +113,7 @@ go({ n: 'side', w: 844, h: 390, touch: true, d: 2 }, async p => {
       w + 'x' + h,
       await p.evaluate(() => {
         const v = document.querySelector('.vf').getBoundingClientRect();
-        const d = document.querySelector('.stu .side').getBoundingClientRect();
+        const d = document.querySelector('.stu .ctl').getBoundingClientRect();
         const q = document.querySelector('.stu .shut').getBoundingClientRect();
         return (
           Math.round(v.width) +

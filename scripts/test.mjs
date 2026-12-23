@@ -38,6 +38,7 @@ fit 1280 800
 fit 820 1180
 fit 390 844
 fit 390 664
+fit briefs
 contrast light
 contrast dark
 tap

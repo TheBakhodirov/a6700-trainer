@@ -1,6 +1,7 @@
 /* What the trainer says about a photo. */
 
 import { Sim } from '../engine/index.js';
+import { lowerFirst } from '../lib/lower-first.js';
 import { frameAt, onThird } from './photo-of-the-day.js';
 
 const NEXT_TRIES = {
@@ -181,6 +182,12 @@ export function reviewWords(x, sh) {
     T.push(N[i] || 'Change one dial and take it again.');
   }
   return [W[0], T[0]];
+}
+/* What a brief still lacks, and its hint. Two checks are enough to begin with: this has to fit above the dial of a small phone, and the checks themselves show all. */
+export function notYet(brief, x) {
+  const L = brief.k.filter(k => !k[1](x)).map(k => lowerFirst(k[0]));
+  const rest = L.length - 2;
+  return `Not yet: ${L.slice(0, 2).join(', ')}${rest > 0 ? `, and ${rest} more` : ''}. ${brief.h}`;
 }
 export const reviewList = L =>
   `<ul>${L.map(l => `<li class="${l.v === 1 ? '' : l.v ? 'h' : 'n'}"><b>${l.k}</b><span>${l.m}${l.fix ? `<em>${l.fix}</em>` : ''}</span></li>`).join('')}</ul>`;
