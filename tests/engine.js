@@ -1,4 +1,4 @@
-// The simulator and the camera component. node engine.js [part]; parts: sim, meter, drive, stars, ui, reset, cloud
+// The simulator and the camera component. node engine.js [part]; parts: sim, meter, macro, drive, stars, ui, reset, cloud
 import { go } from './lib.js';
 
 const part = process.argv[2] || '';
@@ -419,6 +419,95 @@ const P = {
       (await see())[0] && (await p.inputValue('.ctl [data-f="metering"]')) === 'spot',
       await see()
     );
+  },
+  async macro(p) {
+    const r = await p.evaluate(async () => {
+      await Sim.load('bloom');
+      await Sim.load('close');
+      const o = {};
+      const S0 = Sim.scenes.bloom;
+      const make = c => Sim.make(Object.assign({ scene: 'bloom', mode: 'M', N: 9, T: 27, af: 'C' }, c));
+      const look = c => Sim.look(make(c));
+      // how much of the sensor a millimetre beside the subject takes: 23.3 mm at life size
+      o.frame = [1 / 5, 1 / 2, 1].map(mag => +(S0.f0 && (Sim.crop(make({ mag })).z * S0.macro) / mag).toFixed(3));
+      // at the edges of the sharp zone 2Nc(m+1)/m² a point is a disc of c = 0.02 mm
+      o.disc = [];
+      for (const mag of [1 / 3, 1 / 2, 1]) {
+        for (const N of [9, 21]) {
+          const x = look({ mag, N });
+          const f = Math.pow(2, N / 6);
+          const half = (f * 0.02 * (mag + 1)) / mag ** 2 / 1000;
+          const z = S0.subj.z;
+          o.disc.push(+(Math.abs(S0.zmin / z - S0.zmin / (z + half)) * x.b.k * 23.3).toFixed(4));
+        }
+      }
+      o.limits = ['s105', 'kit', 'prime', 'zoom28', 't18300'].map(lens => +Sim.sizeOf(make({ lens, mag: 1 })).toFixed(3));
+      o.real = Object.keys(Sim.realLenses).every(id => Math.abs(Sim.sizeOf(make({ lens: id, mag: 1 })) - Sim.closestOf(id).mag) < 1e-9);
+      o.start = [make({}).lens, make({ scene: 'cafe' }).lens, look({}).c.f];
+      o.way = [1 / 10, 1 / 5, 1 / 2, 1].map(m => Sim.distanceFor('s105', m));
+      const wide = look({ mag: 1 });
+      const small = look({ mag: 1, N: 24 });
+      const back = look({ mag: 1 / 3, N: 21 });
+      o.depth = [wide, small, back].map(x => [x.at('eye'), x.at('wing')].map(v => +v.toFixed(1)));
+      const shake = (mag, stab) => look({ mag, stab, T: 20 }).b.shake;
+      o.shake = [shake(1, true) / shake(0.1, true), shake(1, false) / shake(0.1, false), shake(1, false) / shake(1, true)];
+      o.wind = [18, 24, 27].map(T => +(look({ mag: 1, T }).b.motion * 1080).toFixed(1));
+      o.windSize = look({ mag: 1 }).b.motion / look({ mag: 0.5 }).b.motion;
+      o.iso = [0.1, 0.5, 1].map(mag => look({ mag, T: 27, N: 18 }).r.S);
+      o.single = look({ mag: 1, af: 'S' }).b.defocus * 1080 > 3 && look({ mag: 1 }).b.defocus * 1080 < 0.5;
+      const swayed = make({ mag: 1, mx: 0.01, area: 'spot' });
+      swayed.fx = S0.subs.flower.x + 0.01;
+      swayed.fy = S0.subs.flower.y;
+      o.sways = Sim.look(swayed).at('flower') < 3;
+      o.lab = [0.1, 0.5, 1].map(mag => {
+        const x = Sim.look(Sim.make({ scene: 'close', lens: 's105', f: 105, mag, mode: 'M', N: 9, T: 21, S: 0, auto: false }));
+        return [Sim.crop(x.c).z, x.b.k, x.r.off, x.b.shake * 1080].map(v => +v.toFixed(3));
+      });
+      return o;
+    });
+    const near = (a, b, e) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= e);
+    ok('close up: the size on the sensor frames the photo', near(r.frame, [1, 1, 1], 0.01), r.frame);
+    ok('close up: the sharp zone is as deep as the formula says', near(r.disc, Array(6).fill(0.02), 0.001), r.disc);
+    ok(
+      'close up: 1:1 with the macro lens, other lenses end where their makers say',
+      near(r.limits, [1, 0.215, 0.14, 0.2, 0.5], 0.001) && r.real,
+      r
+    );
+    ok('close up: the scene brings its macro lens, the others keep the prime', r.start.join() === 's105,prime,105', r.start);
+    ok(
+      'close up: nearer means larger, 29.5 cm at 1:1',
+      Math.abs(r.way[3] - 0.295) < 1e-9 && r.way.every((v, i) => !i || v < r.way[i - 1]),
+      r.way
+    );
+    ok(
+      'close up: f/2.8 holds the eye only, a small opening and a step back hold the wing',
+      r.depth[0][0] < 3 && r.depth[0][1] > 15 && r.depth[1][1] < r.depth[0][1] / 4 && r.depth[2][1] < 3,
+      r.depth
+    );
+    ok(
+      'close up: hands shake more, and SteadyShot helps less',
+      r.shake[0] > 3 && r.shake[1] > 3 && r.shake[1] < 3.5 && r.shake[2] < 8,
+      r.shake
+    );
+    ok(
+      'close up: the wind needs 1/500 at life size',
+      r.wind[0] > 5 && r.wind[1] > 5 && r.wind[2] < 5 && Math.abs(r.windSize - 2) < 0.01,
+      r
+    );
+    ok('close up: life size costs two stops of light', r.iso[2] - r.iso[0] === 5 && r.iso[1] > r.iso[0], r.iso);
+    ok('close up: the flower sways away from AF-S, and a Spot goes along with it', r.single && r.sways, r);
+    ok(
+      'the Lens Lab counts close-ups as before',
+      JSON.stringify(r.lab) === '[[1,0.082,-3,0.254],[4.505,1.504,-3,0.254],[9.009,4.512,-3,0.254]]',
+      r.lab
+    );
+    await studio(p, 'bloom');
+    const dial = () => p.evaluate(() => [...document.querySelectorAll('.vals button')].map(b => b.textContent).join(' | '));
+    const first = await dial();
+    ok('the Studio shows a distance instead of a zoom', /Distance/.test(first) && !/Zoom/.test(first), first);
+    await studio(p, 'cafe');
+    const other = await dial();
+    ok('and the zoom again in the next scene, with the lens from before', /Zoom/.test(other) && !/105 mm/.test(other), other);
   },
   async drive(p) {
     const r = await p.evaluate(async () => {

@@ -1379,6 +1379,72 @@ def pg():
     out('pg', 'g', 0, (0.5, 0.5, 1.15), g, 900, 600)
 
 
+def bloom():
+    """a fritillary on a thistle in the sun. At zoom 1 the picture is 233 mm wide at the butterfly, a tenth of life size, and at zoom 10 it is life size"""
+    import butterfly as wings
+
+    view = ('meadow_2', -112, -8, 35)
+    start(*view)
+    if want('bg'):
+        back('bloom', view[0], [(0.5, 0.5, 1)], 0.5, (0.1, 0.55, 0.9, 0.99), lane=(0.5, 0.42, 0.5, 0.99, 0.1))
+    d = -yawdir()[0]
+    show = lambda deg: math.atan2(d[1], d[0]) - math.radians(deg)  # turns the side of a scan that looks in this direction to the camera
+    top = CAM.at(0.49, 0.47, 0.35)
+    head = (-1.13, -0.3, 3.45)  # the flower in front, in the scan's own units
+    t = wings.thistle(show(135))
+    wings.put(t, head, top)
+    b = wings.butterfly(show(19))
+    wings.put(b, (0, 3, -8), top)
+    flower, fly = meshes([t]), meshes([b])
+    wings.crumbs(flower)
+    # behind it: a second thistle, tall grass and a few dandelions
+    second = wings.thistle(show(250))
+    wings.put(second, head, CAM.at(0.80, 0.36, 0.50))
+    more = meshes([second])
+    for name, u, v, z, k, turn in (
+        ('tall_a', 0.30, 0.20, 0.55, 1.0, 0.3),
+        ('tall_b', 0.62, 0.17, 0.62, 1.1, 1.8),
+        ('tall_c', 0.08, 0.28, 0.48, 1.1, 2.6),
+        ('tall_a', 0.93, 0.22, 0.75, 1.2, 4.0),
+        ('tall_b', 0.16, 0.25, 0.85, 1.2, 5.2),
+        ('tall_c', 0.58, 0.30, 0.90, 1.4, 0.9),
+        ('mid_a', 0.40, 0.72, 0.52, 1.0, 0.5),
+        ('mid_b', 0.70, 0.75, 0.60, 1.0, 2.5),
+        ('mid_a', 0.05, 0.62, 0.62, 1.2, 1.5),
+        ('mid_b', 0.95, 0.66, 0.70, 1.2, 3.5),
+    ):
+        more |= wings.tuft('grass_medium_01', name, CAM.at(u, v, z), k, turn)
+    for name, u, v, z, turn in (('a', 0.23, 0.52, 0.80, 0.0), ('b', 0.90, 0.50, 1.1, 2.0), ('a', 0.60, 0.50, 1.3, 4.0)):
+        more |= wings.tuft('dandelion_01', name, CAM.at(u, v, z), 1.3, turn)
+    blade = wings.tuft('grass_medium_01', 'tall_b', CAM.at(0.10, 0.42, 0.26), 0.8, 1.0)
+    if want('near'):
+        out('bloom', 'near', 0, (0.5, 0.5, 1), blade, 810, 540)
+    if want('behind'):  # always out of focus, so it needs no more
+        out('bloom', 'behind', 0, (0.5, 0.5, 1), more, 1080, 720)
+    # Close up, the focus lies in the middle of the flower. One picture of it would show thin sharp lines where a near petal ends in front of a far one,
+    # because the distances between them pass through the focus. So the close tile holds only what is behind the butterfly, and `front` the petals before it.
+    lens, plane = bpy.context.scene.camera.data, 0.3525
+    whole = lens.clip_start, lens.clip_end
+    if want('flower'):
+        [out('bloom', 'flower', k, a, flower) for k, a in enumerate([(0.5, 0.5, 1), (0.52, 0.5, 1.9)])]
+        lens.clip_start = plane
+        out('bloom', 'flower', 2, (0.475, 0.475, 4.5), flower)
+        lens.clip_start = whole[0]
+    if want('front'):
+        for o in fly:
+            o.is_holdout = True
+        lens.clip_end = plane
+        out('bloom', 'front', 0, (0.475, 0.475, 4.5), fly | flower)
+        lens.clip_end = whole[1]
+        for o in fly:
+            o.is_holdout = False
+    for k, n in enumerate(('fly', 'flyb')):
+        wings.fold(b, 12 * k)
+        if want(n):
+            out('bloom', n, 0, (0.475, 0.41, 2.6), fly, 810, 540)
+            out('bloom', n, 1, (0.473, 0.413, 7.5), fly)
+
+
 if __name__ == '__main__':
     globals()[sys.argv[1]]()
     print('ALL DONE')

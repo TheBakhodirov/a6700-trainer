@@ -8,6 +8,7 @@
    looks: what a comment says about the water, [up to this shutter time in seconds, words].
    trap: where Wide area looks when recognition is off. move: how fast the subject moves, in m/s. mover: the layer that moves, or several. poses: where the subject is in each pose, still: here it stands.
    white: what is white and turns grey when the photo is too dark. The comment on a photo names it. Such a scene needs wbm.
+   lens: the lens a scene starts with. goes: this thing moves along with the subject, and poses may name another place for it in subs.
    who: what a comment calls the subject. own: "their", "her" or "his" for a person, otherwise it says "its".
    For someone who rides or walks past: passes: they enter and leave the picture, and the frame goes along when you pan. drift: how much their distance changes while the focus is locked, in m.
    sky: the layer n that turns while the shutter is open, and the way to the pole of the sky from the camera: right, up, ahead. points in subj: a star is a point, so less blur is allowed.
@@ -283,6 +284,32 @@ export const SCENES = {
     own: 'their',
     moment: [2, 'You pressed just as Kana looked at you.']
   },
+  /* The whole picture is 23 cm wide, the butterfly 18 mm long. In the second pose the wings are closed a little further. */
+  bloom: {
+    name: 'Butterfly in the meadow',
+    lamps: 0,
+    tag: 'Close-ups',
+    ev: 14,
+    f0: 10,
+    fmax: 600,
+    macro: 0.1,
+    lens: 's105',
+    zmin: 0.228,
+    k: 5000,
+    bias: 0,
+    subj: { n: 'the butterfly’s eye', of: 'eye', short: 'the butterfly', x: 0.4891, y: 0.4611, z: 0.3498 },
+    whole: { x: 0.473, y: 0.415, zoom: 7 },
+    poses: [{}, { subs: { wing: { z: 0.3468 } } }],
+    trap: { x: 0.47, y: 0.51, z: 0.3374 },
+    subs: {
+      wing: { n: 'the wing', x: 0.452, y: 0.428, z: 0.3447, r: 0.02, goes: 1 },
+      flower: { n: 'the front of the flower', x: 0.47, y: 0.51, z: 0.3374, r: 0.025, goes: 1 }
+    },
+    move: 0.04,
+    mover: ['flower', 'fly', 'front'],
+    drift: 0.0012,
+    who: 'the butterfly'
+  },
   /* Nothing here is brighter than starlight. Below −3 EV autofocus and light meter find nothing, see src/engine/night.js. The pole was measured from 17 known stars in the panorama. */
   stars: {
     name: 'Milky Way in the desert',
@@ -303,7 +330,7 @@ export const SCENES = {
     },
     sky: { n: 'bg', pole: [0.77473, -0.23302, -0.58779] }
   },
-  /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by c.mag, not by the focal length. */
+  /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by how near one is (c.mag, the size on the sensor), not by the focal length. The number is the size that the whole picture shows: 0.1 is a tenth of life size. */
   lookout: {
     name: 'Owl lookout',
     lab: 1,
@@ -350,7 +377,7 @@ export const SCENES = {
     name: 'Close-up table',
     lab: 1,
     lamps: 0,
-    macro: 1,
+    macro: 0.111,
     ev: 9,
     f0: 60,
     fmax: 600,

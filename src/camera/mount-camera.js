@@ -1,7 +1,7 @@
 /* The camera itself: viewfinder, dials, shutter button and review. The Studio, the briefs, the lessons and the Lens Lab all use this one. */
 
 import { Dial } from './dial.js';
-import { focalsFor } from './focals.js';
+import { focalsFor, nearestIndex, reachFor, reachKey, reachText, ringFor, sizeText } from './focals.js';
 import { chooser } from './series.js';
 import { LENS_LIST, stopsOf } from '../content/lenses.js';
 import { Sim } from '../engine/index.js';
@@ -255,19 +255,21 @@ export function mountCamera(host, o) {
       }
     }
     if ((full && !quick && tab === 'len') || (quick && tab === 'exp') || (!full && has('F'))) {
-      const fs = focalsFor(c).map(f => ({ s: f + ' mm', i: f }));
-      const one = c.lens === 'prime' || fs.length < 2;
+      const key = reachKey(c);
+      const near = key === 'mag';
+      const fs = reachFor(c).map(v => ({ s: reachText(c, v) + (near ? ', ' + sizeText(v) : ''), i: v }));
+      const one = !near && (c.lens === 'prime' || fs.length < 2);
       D.fs = fs;
       dial(
         'F',
         Dial(
-          quick ? 'Zoom' : c.lens === 'prime' ? 'Swap prime' : 'Focal length',
+          near ? 'Distance' : quick ? 'Zoom' : c.lens === 'prime' ? 'Swap prime' : 'Focal length',
           fs,
           x => {
-            c.f = x.i;
+            c[key] = x.i;
             upd();
           },
-          one ? 'Swap the prime lens' : 'Focal length'
+          near ? 'Distance to the subject' : one ? 'Swap the prime lens' : 'Focal length'
         )
       );
     }
@@ -320,13 +322,16 @@ export function mountCamera(host, o) {
           ].map(([v, n]) => [n, () => c.nd === v, () => (c.nd = v)])
         )
       );
-      if (s.move) {
+      if (s.move && !Sim.isCloseUp(s)) {
         ctl.append(opts('Technique', [['Pan with ' + (s.who || 'the subject'), () => c.pan, () => (c.pan = !c.pan)]]));
       }
     }
     // the ring and the magnifier belong to manual focus, the areas to autofocus
     const focusWith = mode => () => {
       const other = (c.af === 'M') !== (mode === 'M');
+      if (other && mode === 'M' && Sim.isCloseUp(Sim.scenes[c.scene])) {
+        c.mf = Math.sqrt(Sim.focus(c).q); // the ring stands where autofocus left it, or one would search for a long time
+      }
       if (mode === 'S') {
         single();
       } else {
@@ -371,20 +376,13 @@ export function mountCamera(host, o) {
       ctl.append(opts('Focus aid', [TG.loupe()]));
     }
     if ((full && tab === 'foc' && c.af === 'M') || has('MF')) {
+      D.ring = ringFor(c);
       dial(
         'MF',
-        Dial(
-          'Focus ring',
-          Array.from({ length: 41 }, (_, i) => {
-            const q = Math.pow(i / 40, 2);
-            const m = Sim.toMetres(c.scene, q);
-            return { i: i / 40, s: m > 90 ? '∞' : m > 9.9 ? m.toFixed(0) + ' m' : m.toFixed(m < 1 ? 2 : 1) + ' m' };
-          }).reverse(),
-          x => {
-            c.mf = x.i;
-            upd();
-          }
-        )
+        Dial('Focus ring', D.ring, x => {
+          c.mf = x.i;
+          upd();
+        })
       );
     }
     if (quick && tab === 'dis') {
@@ -594,6 +592,12 @@ export function mountCamera(host, o) {
   const lens = k => {
     // a prime has only its own length, so the nearest one is mounted
     c.lens = k;
+    if (reachKey(c) === 'mag') {
+      c.f = Sim.closestOf(k).f;
+      c.mag = Sim.sizeOf(c);
+      build();
+      return;
+    }
     const a = focalsFor(Object.assign({}, c, { f: 0 })).filter(Boolean);
     if (
       (Sim.realLenses[k] || Sim.simpleLenses[k].only) &&
@@ -611,6 +615,7 @@ export function mountCamera(host, o) {
     pan: () => ['Pan with ' + (Sim.scenes[c.scene].who || 'the subject'), () => c.pan, () => (c.pan = !c.pan)],
     afc: () => ['AF-C', () => c.af === 'C', () => (c.af === 'C' ? single() : (c.af = 'C'))],
     eye: () => ['Subject recognition', () => c.eye, () => (c.eye = !c.eye)],
+    macro: () => ['Macro lens', () => c.lens === 's105', () => lens(c.lens === 's105' ? 'kit' : 's105')],
     zebra: () => ['Zebra', () => c.zebra, () => (c.zebra = !c.zebra)],
     loupe: () => ['Magnifier', () => c.loupe, () => (c.loupe = !c.loupe)],
     peak: () => ['Peaking', () => c.peak, () => (c.peak = !c.peak)],
@@ -675,12 +680,13 @@ export function mountCamera(host, o) {
     const W = q === 'live' ? Math.min(lw, w) : w;
     let k = c;
     if (quick) {
+      const key = reachKey(c);
       if (!fs || o.calm) {
-        fs = c.f;
+        fs = c[key];
       }
-      fs = Math.abs(Math.log(fs / c.f)) < 0.006 ? c.f : fs * Math.pow(c.f / fs, 0.42);
-      if (fs !== c.f) {
-        k = Object.assign({}, c, { f: fs });
+      fs = Math.abs(Math.log(fs / c[key])) < 0.006 ? c[key] : fs * Math.pow(c[key] / fs, 0.42);
+      if (fs !== c[key]) {
+        k = Object.assign({}, c, { [key]: fs });
         setTimeout(need, 0);
       }
     }
@@ -791,7 +797,10 @@ export function mountCamera(host, o) {
         'Exposure compensation is not used in M with a fixed ISO. Set ISO to AUTO to use it.'
       );
     }
-    if (D.F) {
+    if (D.F && reachKey(c) === 'mag') {
+      const at = nearestIndex(D.fs, c.mag);
+      D.F.set(at, false, at === D.fs.length - 1 ? 'nearest' : '');
+    } else if (D.F) {
       D.F.set(
         D.fs.findIndex(f => f.i === c.f),
         false,
@@ -802,7 +811,7 @@ export function mountCamera(host, o) {
       D.WB.set(WB_NAMES.findIndex(w => w[1] === c.wb));
     }
     if (D.MF) {
-      D.MF.set(40 - Math.round((c.mf == null ? 0.5 : c.mf) * 40));
+      D.MF.set(nearestIndex(D.ring, c.mf == null ? 0.5 : c.mf));
     }
     chips.forEach(b => b.sync && b.sync());
     const wn = k => (r.blink.includes(k) ? ' w' : '');
@@ -852,7 +861,7 @@ export function mountCamera(host, o) {
       ['A', 'Aperture', r.fN, a],
       ['EC', 'Exp. comp.', meterText(r), 0],
       ['S', 'ISO', r.fS, c.auto],
-      ['F', 'Zoom', c.f + ' mm', 0]
+      ['F', reachKey(c) === 'mag' ? 'Distance' : 'Zoom', reachText(c, c[reachKey(c)]), 0]
     ];
     if (!V.children.length) {
       L.forEach(([k, n]) => {
@@ -873,7 +882,8 @@ export function mountCamera(host, o) {
       });
     }
     $$('button', V).forEach((b, i) => {
-      const [k, , s, au] = L[i];
+      const [k, n, s, au] = L[i];
+      $('small', b).textContent = n;
       $('span', b).textContent = s;
       b.setAttribute('aria-pressed', tab === 'exp' && cur === k);
       b.classList.toggle('a', !!au);
@@ -953,10 +963,14 @@ export function mountCamera(host, o) {
       return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
     };
     const zoomTo = f => {
-      const L = focalsFor(c);
+      const L = reachFor(c);
+      const key = reachKey(c);
       const g = L.reduce((p, q) => (Math.abs(Math.log(q / f)) < Math.abs(Math.log(p / f)) ? q : p));
-      if (g !== c.f) {
-        c.f = g;
+      if (g !== c[key]) {
+        c[key] = g;
+        if (D.MF && key === 'mag') {
+          build(); // the distances on the ring have changed
+        }
         playSound('tick');
         upd();
       }
@@ -989,7 +1003,7 @@ export function mountCamera(host, o) {
       moved = false;
       if (P.size === 2) {
         d0 = dist();
-        f0 = c.f;
+        f0 = c[reachKey(c)];
       }
     });
     cv.addEventListener('pointermove', e => {
@@ -1009,7 +1023,7 @@ export function mountCamera(host, o) {
       }
       if (!zoomed()) {
         if (!moved && Math.abs(dx) > 24) {
-          toast('Zoom in first, then you can move the frame');
+          toast(`${reachKey(c) === 'mag' ? 'Go nearer' : 'Zoom in'} first, then you can move the frame`);
         }
         moved = true;
         return;
@@ -1059,8 +1073,8 @@ export function mountCamera(host, o) {
         e.preventDefault();
         acc += e.deltaY;
         if (Math.abs(acc) > 40) {
-          const L = focalsFor(c);
-          const i = L.indexOf(c.f) - Math.sign(acc);
+          const L = reachFor(c);
+          const i = L.findIndex(v => v >= c[reachKey(c)]) - Math.sign(acc);
           acc = 0;
           if (L[i]) {
             zoomTo(L[i]);
@@ -1470,7 +1484,8 @@ export function mountCamera(host, o) {
       }
     }
   }
-  const exif = x => `${x.r.fN}, ${x.r.fT.includes('"') ? x.r.fT.replace('"', ' s') : x.r.fT + ' s'}, ISO ${x.r.fS}, ${x.c.f} mm`;
+  const exif = x =>
+    `${x.r.fN}, ${x.r.fT.includes('"') ? x.r.fT.replace('"', ' s') : x.r.fT + ' s'}, ISO ${x.r.fS}, ${x.c.f} mm${reachKey(x.c) === 'mag' ? ', ' + sizeText(x.c.mag) : ''}`;
   function result(sh, ok, g) {
     const L = sh.x.rev.list;
     rb.textContent = '';
@@ -1577,15 +1592,18 @@ export function mountCamera(host, o) {
       run++;
       clearTimeout(backT);
       fs = 0;
+      const left = Sim.scenes[c.scene].lens; // a close-up scene brings its own lens, which stays there unless you chose it yourself
+      const was = c.lens === left && c.lens !== progress.set.lens ? null : c.lens;
       Object.assign(c, p);
       if (p.scene) {
-        const was = c.lens;
+        const lens = p.lens || (quick && !o.goal && progress.set.lens) || Sim.scenes[p.scene].lens || was;
         c = Sim.make(
           Object.assign(
             {},
             c,
             {
               f: null,
+              mag: null,
               fx: null,
               fy: null,
               mf: null,
@@ -1604,13 +1622,13 @@ export function mountCamera(host, o) {
               lt: 0,
               ct: 0
             },
-            quick && !p.lens && progress.set.lens && !o.goal ? { lens: progress.set.lens } : null,
-            p
+            p,
+            { lens }
           )
         );
-        if (Sim.realLenses[was] && c.lens !== was) {
+        if (Sim.realLenses[lens] && c.lens !== lens) {
           toast(
-            `The ${Sim.realLenses[was].sh} is too ${Sim.realLenses[was].f[0] > Sim.scenes[c.scene].fmax ? 'long' : 'wide'} for this scene`
+            `The ${Sim.realLenses[lens].sh} is too ${Sim.realLenses[lens].f[0] > Sim.scenes[c.scene].fmax ? 'long' : 'wide'} for this scene`
           );
         }
       }

@@ -3,7 +3,8 @@
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { resolveExposure } from './exposure.js';
-import { clampToView, cropOf, depthAt, inFrame, isGone, layerAt, mainSubject, moves, viewToPicture } from './framing.js';
+import { clampToView, cropOf, depthAt, inFrame, isGone, layerAt, mainSubject, moves, thingsOf, viewToPicture } from './framing.js';
+import { sizeOf } from './lenses.js';
 import { beyondReach } from './night.js';
 
 const LOCK_TIME = 0.43; // seconds between the moment AF-S locks and the photo
@@ -16,7 +17,7 @@ function aimAutofocus(c) {
     return followed;
   }
   const s = SCENES[c.scene];
-  const M = s.subs || {};
+  const M = thingsOf(c);
   const su = mainSubject(c);
   const main = s.zmin / su.z;
   const eye = { x: su.x, y: su.y, q: main, eye: true };
@@ -57,7 +58,7 @@ function aimAutofocus(c) {
    It works in AF-C only. When the thing leaves the frame, or something nearer hides it, the answer is null. */
 function trackedPlace(c) {
   const s = SCENES[c.scene];
-  const other = (s.subs || {})[c.track];
+  const other = thingsOf(c)[c.track];
   if (c.area !== 'track' || c.af !== 'C' || !(other || c.track === 'main') || beyondReach(c)) {
     return null;
   }
@@ -175,7 +176,7 @@ export const nearLimit = c => {
    or, when focusing by hand, a named thing that came out sharp. */
 export function subjectOf(c) {
   const s = SCENES[c.scene];
-  const M = s.subs || {};
+  const M = thingsOf(c);
   if (c.subj) {
     return M[c.subj] || mainSubject(c);
   }
@@ -203,7 +204,7 @@ export const toMetres = (id, q) => SCENES[id].zmin / Math.max(q, 1e-4);
 export const blurScale = (c, r, q) => {
   const s = SCENES[c.scene];
   if (s.macro) {
-    const m = c.mag || 0.1;
+    const m = sizeOf(c);
     return ((((c.f / r.Nv) * m) / ((c.f * (1 + 1 / m)) / 1000)) * s.subj.z * s.subj.z) / s.zmin / 23.3;
   }
   return (c.f * (s.fix ? s.f0 : c.f)) / r.Nv / (s.zmin * 1000) / 23.3 / (q && s.lab ? Math.max(0.25, 1 - ((c.f / 1000) * q) / s.zmin) : 1);

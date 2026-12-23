@@ -1,7 +1,6 @@
 /* The metering modes: which part of the frame the camera measures, and what it reads there. */
 
-import { SCENES } from '../content/scenes.js';
-import { clampToView, cropOf, mainSubject, viewToPicture } from './framing.js';
+import { clampToView, cropOf, mainSubject, thingsOf, viewToPicture } from './framing.js';
 import { frontLayer, hasLightMap, lightReader } from './light-map.js';
 
 /* The names and the order of the a6700. */
@@ -95,12 +94,11 @@ export function readMeter(c, multi, lift) {
 }
 /* The named thing that the spot reads, or null. */
 export function thingInSpot(c) {
-  const s = SCENES[c.scene];
   const [x, y] = spotPoint(c);
   const layer = frontLayer(c, x, y);
   let best = null;
   let near = Infinity;
-  for (const u of [mainSubject(c), ...Object.values(s.subs || {})]) {
+  for (const u of [mainSubject(c), ...Object.values(thingsOf(c))]) {
     const d = Math.hypot(u.x - x, (u.y - y) / 1.5);
     if (d < near && frontLayer(c, u.x, u.y) === layer && (layer || d < (u.r || 0.07))) {
       best = u;

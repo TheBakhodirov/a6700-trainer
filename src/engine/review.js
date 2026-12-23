@@ -4,8 +4,8 @@ import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
 import { resolveExposure } from './exposure.js';
 import { isTracking, nearLimit, subjectOf } from './focus.js';
-import { mainSubject, pictureToView } from './framing.js';
-import { lensOf } from './lenses.js';
+import { mainSubject, pictureToView, thingsOf } from './framing.js';
+import { isCloseUp, lensOf } from './lenses.js';
 import { thingInSpot } from './metering.js';
 import { lampRays } from './renderer.js';
 import { SHUTTERS } from './scales.js';
@@ -169,7 +169,9 @@ export function reviewPhoto(c) {
           ? `Lovely pan: ${who} sharp, background streaked.`
           : 'Movement frozen.'
         : `${Who} is smeared by ${c.pan ? 'the long exposure, even while you pan' : (s.own || 'its') + ' own movement'}.`,
-      m < 5 ? '' : `Use a faster shutter: ${t.s}${t.s.includes('"') ? '' : ' s'} or quicker at ${c.f} mm. Stabilization cannot fix this.`
+      m < 5
+        ? ''
+        : `Use a faster shutter: ${t.s}${t.s.includes('"') ? '' : ' s'} or quicker ${isCloseUp(s) ? 'this close' : `at ${c.f} mm`}. Stabilization cannot fix this.`
     );
   }
   const k = b.shake * 1080;
@@ -180,7 +182,7 @@ export function reviewPhoto(c) {
     k < 1.6 ? 'No camera shake.' : 'The whole frame is shaken.',
     k < 1.6
       ? ''
-      : `At ${c.f} mm your hands need about ${safe ? safe.s.replace('"', '') : '1/4000'} s or faster${c.stab ? '' : ' without SteadyShot. Turn it on'}. Or use a tripod.`
+      : `${isCloseUp(s) ? 'This close' : `At ${c.f} mm`} your hands need about ${safe ? safe.s.replace('"', '') : '1/4000'} s or faster${c.stab ? '' : ' without SteadyShot. Turn it on'}. Or use a tripod.`
   );
   if (s.sky) {
     const l = b.trail * 1080;
@@ -227,7 +229,7 @@ export function lookAt(c, goal) {
   const { r, sub } = judgeSubject(c);
   const b = blursOf(c, r);
   const s = SCENES[c.scene];
-  const named = k => (s.subs || {})[k] || mainSubject(c);
+  const named = k => thingsOf(c)[k] || mainSubject(c);
   return {
     c,
     r,

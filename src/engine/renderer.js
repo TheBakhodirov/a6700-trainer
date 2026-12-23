@@ -6,6 +6,7 @@ import { blursOf } from './blur.js';
 import { resolveExposure, sceneLift } from './exposure.js';
 import { cropOf, mainSubject, moves, tileFor } from './framing.js';
 import { keepLightMap, lightCells } from './light-map.js';
+import { closeLoss } from './lenses.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
 import { DEPTH_SHADER, FINISH_SHADER, LAYER_SHADER, RAYS_SHADER, VERTEX_SHADER } from './shaders.js';
@@ -650,7 +651,8 @@ export function drawPhoto(out, c, o) {
   gl.uniform1f(u.G, Math.pow(2, (r.off + sceneLift(c)) / 3));
   const nz = o.clean ? 0 : (Math.pow(2, r.S / 3) / 210000) * (1080 / w);
   gl.uniform1f(u.NS, nz < 1e-5 ? 0 : nz);
-  gl.uniform1f(u.soft, r.N > 22 ? ((r.N - 21) * 0.22 * w) / 1080 : 0);
+  const hole = r.N + closeLoss(c); // how small the opening acts
+  gl.uniform1f(u.soft, hole > 22 ? ((hole - 21) * 0.22 * w) / 1080 : 0);
   gl.uniform1f(u.seed, (c.seed * 7.13) % 50);
   gl.uniform1f(u.vig, r.N - r.nmin < 5 ? 0.34 - 0.05 * (r.N - r.nmin) : 0.08);
   const m = s.wbm && s.wbm[c.wb] != null ? s.wbm[c.wb] : c.wb;

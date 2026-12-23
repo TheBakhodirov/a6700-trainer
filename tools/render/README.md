@@ -18,6 +18,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `harbour.py` | makes the harbour's water: takes the lamps' streaks and rays out of the panorama, and tilts its mirror image with computed ripples |
 | `falls.py` | makes the waterfall's water: strands and drops that move along a hand-drawn flow, and waves on the pool |
 | `kana.py` | takes one moment out of a walk through the market, with the head turned if you like |
+| `butterfly.py` | takes the butterfly off its pin, folds its wings, and lights scans and grass so that the sun shines through them |
 | `skyline.py` | cuts the land off a night sky, and takes satellites and grain out between the stars |
 | `pictures.py` | reads renders, applies the tone curve, writes WebP |
 | `pack.py` | joins a scene's renders into one pack |
@@ -81,3 +82,8 @@ What cost time to find out:
 - To let something sink into snow, sand or grass, put it a little below an uneven shadow catcher (`drift()`).
 - When a scene has a pose that looks at the camera, it is the third. "Wait for the look" in the photo of the day counts on that.
 - Someone who walks needs about eight poses for two steps, each at its true place on the ground. The trainer repeats them further on: `c.ms` in `living-scenes.js` makes them larger as they come nearer. Set the frames per second before you load an animation, or its frames move.
+- A close-up is built in life size too: the butterfly is 18 mm long and 35 cm away. One zoom of 10 then stands for life size on the sensor, and `macro` in `scenes.js` says how large the whole picture shows things.
+- Wings and petals look like plastic until light shines through them. `lit()` in `butterfly.py` mixes a little of that into every scan.
+- The grass and flowers of Poly Haven arrive without their cut-out: `tuft()` puts the Alpha picture back. Without it every blade is a black strip.
+- A thing that reaches through the focus is a problem close up: where a near petal ends in front of a far one, the distances between them pass through the focus and draw a thin sharp line. So the thistle has two close layers, one behind the butterfly (`flower`) and one before it (`front`). A few such lines are left at 1:1 and f/2.8.
+- In the whole picture the butterfly is tiny, so the small picture of `bloom` is a photo from the Studio at about 1:4. Save it as `th/bloom.png` before `pack_sets.py thumbs`.

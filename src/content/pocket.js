@@ -73,7 +73,15 @@ export const CHEAT_SHEETS = [
   ['Silky water', 'S', 'Auto', '1/2 to 10 s', '100', 'AF-S', 'Tripod and ND filter. Wipe spray off the lens.'],
   ['Panning', 'S', 'Auto', '1/15 to 1/60', '100', 'AF-C, burst', 'Turn from the hips and follow through.'],
   ['Food', 'A', 'f/2.8 to f/4', '1/100', 'Auto to 3200', 'AF-S, Spot', 'Window light from the side or behind. No ceiling lamp.'],
-  ['Close-ups', 'A', 'f/5.6 to f/8', '1/200', 'Auto', 'AF-S or MF with peaking', 'Move your body to focus. Beware of your shadow.'],
+  [
+    'Close-ups',
+    'A',
+    'f/5.6 to f/11',
+    '1/200, in wind 1/500',
+    'Auto',
+    'AF-C on insects, MF with peaking on still things',
+    'Move your body to focus. Beware of your shadow.'
+  ],
   [
     'Indoors with people',
     'A',

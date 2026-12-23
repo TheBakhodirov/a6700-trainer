@@ -370,6 +370,107 @@ export default {
       onPhone: 'Photograph a bird in the park at 1×, then with the longest zoom from the same spot. Do not go closer when it looks up.'
     },
     {
+      id: 'macro',
+      title: 'Close-ups',
+      minutes: 5,
+      cards: [
+        `<p><b>Recipe:</b> M mode at f/8 and 1/500 with Auto ISO, AF-C, recognition set to Insect.</p><p>Every lens has a nearest distance. Closer than that, it cannot focus. A <b>macro lens</b> gets so near that an insect lands on the sensor in its real size. That is called life size, or <b>1:1</b>. At 1:2 it lands there half as large. Most other lenses end between 1:3 and 1:10.</p>`,
+        {
+          w: 'cam',
+          text: '<p>A butterfly, not two centimetres long. The kit zoom stands as near as it can focus. Put the macro lens on and turn the Distance dial.</p>',
+          o: {
+            scene: 'bloom',
+            dials: ['F'],
+            modes: false,
+            toggles: ['macro'],
+            cam: { lens: 'kit', mag: 1, mode: 'M', N: 15, T: 27, af: 'C' },
+            goal: {
+              text: 'Show the butterfly at half life size, 1:2, or larger.',
+              checks: [['1:2 or larger', x => x.c.mag >= 0.5]],
+              fail: x =>
+                x.c.lens === 'kit'
+                  ? 'The kit zoom cannot focus any nearer, so the butterfly stays small. Switch to the macro lens.'
+                  : 'The macro lens can go nearer. Turn the Distance dial further.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>The nearer you are, the thinner the sharp zone. At 1:1 and f/2.8 it is a quarter of a millimetre deep. A smaller opening helps, and so does a small step back.</p>',
+          o: {
+            scene: 'bloom',
+            dials: ['F', 'A'],
+            modes: false,
+            cam: { mag: 1, mode: 'M', N: 9, T: 27, af: 'C' },
+            goal: {
+              text: 'Head and wing sharp in one photo, at 1:3 or larger.',
+              checks: [
+                ['1:3 or larger', x => x.c.mag >= 0.33],
+                ['Head and wing sharp', x => x.at('eye') < 3 && x.at('wing') < 3]
+              ],
+              fail: x =>
+                x.c.mag < 0.33
+                  ? 'Now the butterfly is very small. Go a little nearer.'
+                  : x.r.N < 18
+                    ? 'The head is sharp, the wing is not. Close the aperture to f/8 or f/11.'
+                    : 'Almost. Step back a little more, or close the aperture one more stop.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>Wind sways the flower, and your hands tremble. Close up, both show much more. SteadyShot helps less here than far away, and it cannot stop the wind at all.</p>',
+          o: {
+            scene: 'bloom',
+            dials: ['T'],
+            modes: false,
+            showAF: true,
+            cam: { mag: 1, mode: 'M', N: 18, T: 18, af: 'C' },
+            goal: {
+              text: 'No blur from the wind or from your hands. Auto ISO pays for the light.',
+              checks: [
+                ['Flower frozen', GOALS.frozen],
+                ['No shake', GOALS.steady],
+                ['ISO 3200 or lower', x => x.r.S <= 15]
+              ],
+              fail: x =>
+                !GOALS.frozen(x) || !GOALS.steady(x)
+                  ? 'Still smeared. Turn the shutter dial to a faster time.'
+                  : 'Faster than this wind needs. A slower shutter brings the ISO down.'
+            }
+          }
+        },
+        `<p><b>Focus with your body.</b> If autofocus hunts, set the distance by hand. Then lean forward very slowly and take a burst while the eye passes through the sharp zone.</p><ul><li>Come early. On a cool morning insects sit still until the sun has warmed them.</li><li>Move slowly, and keep your shadow off the flower.</li><li>Do not catch or chill an insect for a photo, and do not pick its flower.</li></ul>`
+      ],
+      quiz: [
+        [
+          'A lens goes to 1:1. What does that mean?',
+          [
+            'Its picture is as high as it is wide',
+            'A small thing lands on the sensor in its real size',
+            'It focuses down to exactly one metre'
+          ],
+          1,
+          'A butterfly of 18 mm is then 18 mm long on a sensor that is 23 mm wide.'
+        ],
+        [
+          'The eye is sharp, the wing is soft. What helps?',
+          ['f/11, or a small step back', 'A faster shutter, or AF-C', 'SteadyShot, or a higher ISO'],
+          0,
+          'Both make the sharp zone deeper. A faster shutter only stops movement.'
+        ],
+        [
+          'The flower sways in the wind. You…',
+          ['Switch SteadyShot on and use 1/60', 'Hold your breath and go nearer', 'Use 1/500 and let the ISO rise'],
+          2,
+          'Only a fast shutter stops what moves in front of the camera.'
+        ]
+      ],
+      onCamera: 'MENU → Focus → Subject Recognition → Recognition Target: Insect. For focus by hand, switch on Peaking Display.',
+      onPhone:
+        'Go as near to a flower as your phone can focus. Tap its middle, then lean a little back and forth and watch the sharp zone move.'
+    },
+    {
       id: 'land',
       title: 'Landscapes',
       minutes: 4,

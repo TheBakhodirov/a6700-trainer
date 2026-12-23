@@ -38,6 +38,15 @@ P = {
     'falls': dict(l=['bg', 'pool', ['fall', 'fallb', 'fallc'], 'near'], mid=0.105, wide={'bg': 2160, 'pool': 2160, 'near1': 760, 'fallb': 1300, 'fallc': 1300}, q=52, detail=66, far={'pool': 60, 'fall': 60, 'fallb': 48, 'fallc': 48, 'near': 66}, close=60),
     # white houses stand behind Kana, so a meter makes the face 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
     'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0, q=80, detail=80, wide={n: 1170 for n in ['near', 'kana'] + ['kana' + x for x in 'bcdefghi']}),
+    # the meadow is never sharp, so a small picture is enough
+    'bloom': dict(
+        l=['bg', 'behind', 'flower', ['fly', 'flyb'], 'front', 'near'],
+        mid=0.20,
+        wide={'bg': 810, 'behind': 600, 'near': 400, 'flower': 680, 'flower1': 860, 'flower2': 800, 'front': 800, 'fly': 250, 'fly1': 1200, 'flyb': 250, 'flyb1': 1200},
+        q=70,
+        far=56,
+        close=74,
+    ),
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {
@@ -223,8 +232,8 @@ def pack(name):
                 if not solid:  # leave out the empty border; keep a margin
                     ys, xs = np.where(a > 0.004)
                     x0, x1, y0, y1 = max(0, xs.min() - 6), min(W, xs.max() + 7), max(0, ys.min() - 6), min(H, ys.max() + 7)
-                    whole = x0 > 0 and y0 > 0 and x1 < W and y1 < H
-                    free = [int(x0 > 0), int(y0 > 0), int(x1 < W), int(y1 < H)]
+                    free = [int(xs.min() > 0), int(ys.min() > 0), int(xs.max() < W - 1), int(ys.max() < H - 1)]
+                    whole = all(free)
                     # keep the 3:2 shape so that a tile needs only one zoom number
                     fr = min(1, max((x1 - x0) / W, (y1 - y0) / H))
                     cw, ch = int(np.ceil(fr * W)), int(np.ceil(fr * H))

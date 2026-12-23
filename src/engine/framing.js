@@ -1,6 +1,7 @@
 /* Which part of the picture the lens shows, and what is at a given place in it. */
 
 import { SCENES } from '../content/scenes.js';
+import { sizeOf } from './lenses.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
 
@@ -11,7 +12,7 @@ export const follow = c => (c.pan && SCENES[c.scene].passes && c.mx) || 0;
 export function cropOf(c) {
   // where the zoomed frame sits inside the full picture
   const s = SCENES[c.scene];
-  const z = s.macro ? Math.max(1, (c.mag || 0.1) / 0.111) : s.fix ? 1 : c.f / s.f0;
+  const z = s.macro ? Math.max(1, sizeOf(c) / s.macro) : s.fix ? 1 : c.f / s.f0;
   const h = 0.5 / z;
   let cx = 0.5;
   let cy = 0.5;
@@ -20,7 +21,7 @@ export function cropOf(c) {
     cy = clamp(c.cy, h, 1 - h);
   } // framed by hand
   else if (z > 1.02) {
-    const o = c.subj && s.subs && s.subs[c.subj];
+    const o = c.subj && s.subs && thingsOf(c)[c.subj];
     const u = o || s.subj;
     const e = s.lab || s.whole ? Math.min(0.06, 0.13 / z) : 0.06;
     let x = u.x;
@@ -105,15 +106,19 @@ export const clampToView = (c, x, y) => {
   const e = 0.48 / k.z;
   return [clamp(x, k.cx - e, k.cx + e), clamp(y, k.cy - e, k.cy + e)];
 };
+/* A thing after the mover went a little (mx, my) and came nearer (ms). */
+const moved = (c, u) => {
+  const size = c.ms || 1;
+  return c.mx || c.my || size !== 1
+    ? Object.assign({}, u, { x: 0.5 + (u.x - 0.5) * size + c.mx, y: 0.5 + (u.y - 0.5) * size + c.my, z: u.z / size })
+    : u;
+};
 /* The main subject where it is right now: some scenes have several poses, each with its own place. */
 export const mainSubject = c => {
   const s = SCENES[c.scene];
   const p = s.poses && s.poses[(c.pose || 0) % s.poses.length];
   const u = p ? p._ || (p._ = Object.assign({}, s.subj, p)) : s.subj;
-  const size = c.ms || 1;
-  return c.mx || c.my || size !== 1
-    ? Object.assign({}, u, { x: 0.5 + (u.x - 0.5) * size + c.mx, y: 0.5 + (u.y - 0.5) * size + c.my, z: u.z / size })
-    : u;
+  return moved(c, u);
 };
 /* Is this thing inside the frame? */
 export const inFrame = (c, u) => pictureToView(c, u.x, u.y).every(p => p > 0 && p < 1);
@@ -123,4 +128,13 @@ export const isGone = c => {
   const size = c.ms || 1;
   const w = s.whole && { x: 0.5 + (s.whole.x - 0.5) * size + (c.mx || 0), y: 0.5 + (s.whole.y - 0.5) * size + (c.my || 0) };
   return !!s.passes && !inFrame(c, mainSubject(c)) && !(w && inFrame(c, w));
+};
+/* The other named things of the scene, where they are right now: what is marked as goes moves along with the subject, and a pose may keep them at another distance. */
+export const thingsOf = c => {
+  const s = SCENES[c.scene];
+  const p = s.poses && s.poses[(c.pose || 0) % s.poses.length].subs;
+  if (!s.subs || !Object.values(s.subs).some(u => u.goes)) {
+    return s.subs || {};
+  }
+  return Object.fromEntries(Object.entries(s.subs).map(([k, u]) => [k, u.goes ? moved(c, Object.assign({}, u, p && p[k])) : u]));
 };
