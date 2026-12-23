@@ -147,7 +147,7 @@ export const SCENES = {
     white: 'The snow',
     ev: 11,
     f0: 35,
-    fmax: 135,
+    fmax: 105,
     zmin: 0.896,
     k: 4200,
     bias: 5,
