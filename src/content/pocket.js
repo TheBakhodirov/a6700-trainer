@@ -20,6 +20,15 @@ export const CHEAT_SHEETS = [
     'Get low. Short bursts. Change the recognition target for animals. Set ISO AUTO Maximum to 12800 first.'
   ],
   ['Sport', 'S or M', 'Widest', '1/1000 to 1/2000', 'Auto', 'AF-C, Tracking, Hi burst', 'Stand where the action comes towards you.'],
+  [
+    'Wild animals',
+    'S',
+    'Auto',
+    '1/1000, in flight 1/2000',
+    'Auto',
+    'AF-C, Animal or Bird, Hi burst',
+    '200 mm or longer. Keep your distance, no flash. Step back when it stares at you.'
+  ],
   ['Landscape', 'A', 'f/8', 'Any, on a tripod', '100', 'AF-S, Spot', 'Protect the sky. Put something in the foreground.'],
   ['Street', 'A', 'f/5.6', '1/250 or faster', 'Auto to 6400', 'AF-C, Wide', 'Set Min. SS to 1/250. Look for light, then wait.'],
   [

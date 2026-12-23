@@ -1,5 +1,6 @@
 /* Unit 7: Real situations. How to write a lesson: docs/ADDING-CONTENT.md */
 
+import { owlPart } from '../../lens-lab/describe.js';
 import { GOALS } from '../goals.js';
 
 export default {
@@ -131,6 +132,98 @@ export default {
       ],
       onCamera: 'Hi+ reaches about 11 frames per second, but the screen does not show the subject live. Hi gives about 8.',
       onPhone: 'Use burst on a jumping friend. Pick the one frame with the best shape.'
+    },
+    {
+      id: 'wild',
+      title: 'Wild animals',
+      minutes: 5,
+      cards: [
+        `<p><b>Recipe:</b> S mode at 1/1000 with Auto ISO, 200 mm or longer, AF-C, recognition set to Animal or Bird, Continuous Shooting Hi. Birds in flight need 1/2000 or faster.</p><p>Wild animals keep their distance, so <b>reach</b> comes first. Twice the focal length makes the animal twice as large in the photo.</p>`,
+        {
+          w: 'cam',
+          text: '<p>An owl, 22 m away. Turn the length dial and stop at 135 mm on the way: even there it is small.</p>',
+          o: {
+            scene: 'lookout',
+            dials: ['F'],
+            modes: false,
+            cam: { lens: 't18300', f: 50, mode: 'S', T: 30, af: 'C' },
+            goal: {
+              text: 'Let the owl fill a third of the height of the photo.',
+              checks: [['Owl a third of the height or more', x => owlPart(x.c.f) >= 0.32]], // 200 mm passes: 32.5%
+              fail: x => `The owl fills ${Math.round(owlPart(x.c.f) * 100)}% of the height. Turn the dial to a longer lens.`
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>600 mm, by hand. A long lens enlarges the trembling of your hands too. <b>SteadyShot</b> calms that, but it cannot stop a bird that turns its head. Only a fast shutter can.</p>',
+          o: {
+            scene: 'lookout',
+            dials: ['T'],
+            modes: false,
+            toggles: ['stab'],
+            cam: { lens: 'p200600', f: 600, mode: 'S', T: 15, af: 'C' },
+            goal: {
+              text: 'Ready for the moment when the owl turns its head.',
+              checks: [
+                ['1/500 or faster', x => x.r.T >= 27],
+                ['No shake', GOALS.steady],
+                ['ISO 1600 or lower', x => x.r.S <= 12]
+              ],
+              fail: x =>
+                x.r.T < 27
+                  ? 'If the owl moves now, its face is smeared. Choose 1/500 or faster.'
+                  : !GOALS.steady(x)
+                    ? 'Your hands shook. Switch SteadyShot on, or use a faster shutter.'
+                    : 'Faster than a sitting owl needs. A slower shutter lets in more light, and the ISO goes down.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>The camera focused on the hillside, because nobody told it to look for a bird. Switch recognition on. On the a6700, also set the target to <b>Animal</b> or <b>Bird</b>.</p>',
+          o: {
+            scene: 'lookout',
+            dials: ['F'],
+            modes: false,
+            toggles: ['eye'],
+            cam: { lens: 'p200600', f: 400, mode: 'S', T: 30, af: 'C', eye: false },
+            goal: {
+              text: 'Sharp eyes, soft hillside.',
+              checks: [['Sharp on the eyes', GOALS.sharp]],
+              fail: () => 'The hillside is sharp and the owl is not. Switch recognition on.'
+            }
+          }
+        },
+        `<p><b>The animal comes before the photo.</b></p><ul><li>Let the lens go closer, not your feet.</li><li>No flash, and stay away from nests.</li><li>If it stops eating, stares at you or moves off, you are too close. Step back slowly, or leave.</li></ul>`
+      ],
+      quiz: [
+        [
+          'At 50 mm the owl fills 8% of the height. And at 300 mm?',
+          ['About half', 'All of it', 'Twice as much, 16%'],
+          0,
+          'Six times the focal length makes it six times as large: 48%.'
+        ],
+        [
+          'SteadyShot is on and the bird sits still. Why 1/500?',
+          [
+            'SteadyShot does not work with long lenses',
+            'A fast shutter makes the photo brighter',
+            'The bird can turn its head at any moment'
+          ],
+          2,
+          'SteadyShot calms your hands. It cannot calm the bird.'
+        ],
+        [
+          'A deer stops eating and stares at you. You…',
+          ['Take two quick steps closer', 'Step back slowly and wait', 'Use the flash to light its eyes'],
+          1,
+          'It has noticed you. With more room it goes back to eating, and that is the better photo.'
+        ]
+      ],
+      onCamera:
+        'MENU → Focus → Subject Recognition → Recognition Target: Animal or Bird. For no shutter sound: MENU → Shooting → Shutter/Silent → Silent Mode Settings.',
+      onPhone: 'Photograph a bird in the park at 1×, then with the longest zoom from the same spot. Do not go closer when it looks up.'
     },
     {
       id: 'land',
