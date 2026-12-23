@@ -661,7 +661,7 @@ export const BRIEFS = [
     id: 'b45',
     t: 'In step with Kana',
     s: 'market',
-    d: 'A blog about city walks wants Kana walking, the eye sharp and the street soft. Kana keeps coming closer, so the focus has to keep up.',
+    d: 'A city blog wants Kana walking, the eye sharp and the street soft. Kana keeps coming closer, so the focus has to keep up.',
     cam: { subj: 'kana', mode: 'A', N: 18, af: 'S', eye: false, f: 35 },
     k: [
       ['Tracking follows Kana', GOALS.tracks],

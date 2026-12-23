@@ -95,7 +95,7 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>You can even do without autofocus. Set a distance by hand, close the aperture, and press when someone walks into the part that is sharp. This is <b>zone focus</b>. The camera cannot pick the wrong thing, because it does not search. (The focus area called Zone is something else.)</p>',
+          text: '<p>You can even do without autofocus. Set a distance by hand, close the aperture, and press when someone walks into the part that is sharp. This is <b>zone focus</b>, not the focus area called Zone. The camera does not search, so it cannot pick the wrong thing.</p>',
           o: {
             scene: 'market',
             dials: ['MF', 'A'],
@@ -327,7 +327,7 @@ export default {
       title: 'Kids, pets and action',
       minutes: 5,
       cards: [
-        `<p><b>Recipe:</b> S mode at 1/1000 (or M with Auto ISO), AF-C, Wide or Tracking, recognition on, Continuous Shooting Hi.</p><ul><li>Get down to their eye level.</li><li>Pre-focus where they <em>will</em> be and let them run into the frame.</li><li>Hold the button for a short <b>burst</b> of three to five photos, not for an endless one.</li></ul><p><b>How long can a burst last?</b> Photos wait in the camera’s memory, the <b>buffer</b>, until the card has saved them. When it is full, the camera slows down. Sony’s figures at top speed: about 59 photos with compressed RAW, 44 with RAW & JPEG, and only 23 with lossless compressed RAW. JPEG alone runs to 1000 or more. So RAW & JPEG gives you about four seconds, which is another reason for short bursts.</p>`,
+        `<p><b>Recipe:</b> S mode at 1/1000 (or M with Auto ISO), AF-C, Wide or Tracking, recognition on, Continuous Shooting Hi.</p><ul><li>Get down to their eye level.</li><li>Pre-focus where they <em>will</em> be and let them run into the frame.</li><li>Hold the button for a short <b>burst</b>: three to five photos, no more.</li></ul><p><b>How long can a burst last?</b> Photos wait in the camera’s memory, the <b>buffer</b>, until the card has saved them. When it is full, the camera slows down. Sony’s figures at top speed: about 59 photos with compressed RAW, 44 with RAW & JPEG, and only 23 with lossless compressed RAW. JPEG alone runs to 1000 or more. So RAW & JPEG gives you about four seconds, which is another reason for short bursts.</p>`,
         {
           w: 'cam',
           text: '<p>Tibu the husky never sits still. Use a faster shutter, and a focus that follows him.</p>',
@@ -459,7 +459,7 @@ export default {
               ],
               fail: x =>
                 !x.c.pan
-                  ? 'Turn panning on.'
+                  ? 'Switch on “Pan with the cyclist” first.'
                   : x.b.bgMotion <= 0.055
                     ? 'Slower, so the background has time to streak.'
                     : !GOALS.frozen(x)
@@ -823,7 +823,7 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>f/3.5 for 20 seconds needs ISO 20000 here, and the hill is full of noise. Open the aperture and take the ISO down.</p>',
+          text: '<p>This photo at f/3.5 and 20 seconds took ISO 20000, and the hill is full of noise. Open the aperture and take the ISO down.</p>',
           o: {
             scene: 'stars',
             dials: ['A', 'S'],
