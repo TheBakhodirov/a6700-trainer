@@ -135,7 +135,22 @@ export default {
       title: 'Metering and compensation',
       minutes: 5,
       cards: [
-        `<p>The camera’s meter assumes the world averages out to <b>middle grey</b>. Usually that works. It fails in a predictable way:</p><ul><li><b>Bright scenes</b> such as snow, beaches and backlight come out <b>too dark</b>. Dial <b>plus</b>.</li><li><b>Dark scenes</b> such as night streets, stages and black dogs come out <b>too bright</b>. Dial <b>minus</b>.</li></ul><p>It feels backwards at first. Remember: <b>white needs plus, black needs minus</b>.</p>`,
+        {
+          w: 'cam',
+          text: '<p>The camera’s meter assumes the world averages out to <b>middle grey</b>. Usually that works. Two kinds of scene fool it:</p><ul><li><b>Bright scenes</b> such as snow, beaches and backlight come out <b>too dark</b>. Dial <b>plus</b>.</li><li><b>Dark scenes</b> such as night streets, stages and black dogs come out <b>too bright</b>. Dial <b>minus</b>.</li></ul><p>Remember: <b>white needs plus, black needs minus</b>.</p>',
+          o: {
+            scene: 'snow',
+            dials: ['EC'],
+            modes: false,
+            cam: { mode: 'A', N: 9 },
+            goal: {
+              text: 'The snow came out grey. Make it white again.',
+              checks: [['White snow, with detail', x => Math.abs(x.r.off) <= 1]],
+              fail: x =>
+                x.r.off < 0 ? 'The snow is still grey. Turn further to plus.' : 'Too far. The snow has lost its detail. Turn back a little.'
+            }
+          }
+        },
         {
           w: 'cam',
           text: '<p>The meter sees a dark street and tries to turn night into day. Bring the mood back.</p>',
