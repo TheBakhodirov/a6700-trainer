@@ -83,6 +83,12 @@ const NEXT_TRIES = {
     'Zoom to 85 mm, drag the frame down to the binoculars and tap them. At f/1.4 the lamps in the water become soft discs.',
     'Dial exposure compensation to −0.7. The sky turns a deeper blue.'
   ],
+  falls: [
+    'Tripod, 6-stop filter, 1 second: the water turns to silk.',
+    'Now at 1/500. The drops stand still in the air.',
+    'Zoom to 35 mm, drag the frame down to the fern and tap it. At f/1.4 the waterfall becomes a soft veil.',
+    'Under Picture, try Daylight: in the shade everything turns blue.'
+  ],
   market: [
     'Zoom to 35 mm and press when the step is widest.',
     'Slow the shutter to 1/15 and let Kana blur through a sharp street.',
@@ -115,6 +121,10 @@ export function reviewWords(x, sh) {
   if (main && s.moment && c.pose === s.moment[0] && sharp) {
     W.push(s.moment[1]);
   }
+  if (main && s.looks && by('Focus')) {
+    // Drops, flow and silk are three good photos of the same water, so the comment names the one it sees
+    W.push(s.looks.find(([time]) => x.r.Tv <= time)[1]);
+  }
   if (by('Brightness').why) {
     W.push(by('Brightness').why);
   }
@@ -132,7 +142,7 @@ export function reviewWords(x, sh) {
   if (by('Stars') && by('Stars').v === 1 && sharp) {
     W.push('Every star is a point.');
   }
-  if (s.water && x.r.Tv > 5) {
+  if (s.water && !s.looks && x.r.Tv > 5) {
     W.push(s.water === 1 ? 'The waves have melted into mist.' : 'The ripples have gone. The harbour lies still.');
   }
   if (s.cars && x.r.Tv > 5) {

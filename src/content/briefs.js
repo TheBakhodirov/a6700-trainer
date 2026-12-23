@@ -505,6 +505,37 @@ export const BRIEFS = [
     h: 'Zoom out to 16 mm. So little light is left that you need no filter: on the tripod, ISO 100 and f/11 take about six seconds. In that time every ripple evens out.'
   },
   {
+    id: 'b38',
+    t: 'Silk at noon',
+    s: 'falls',
+    d: 'A spa wants water like silk on its wall, photographed in the middle of the day. The rocks stay sharp and the white water keeps its detail.',
+    cam: { mode: 'S', T: 27 },
+    k: [
+      ['1 second or longer', x => x.r.Tv >= 0.99],
+      ['f/11 or wider', x => x.r.N <= 21],
+      ['Waterfall sharp', GOALS.at('fall')],
+      CHECKS.steady,
+      ['White with detail', x => x.r.off <= 1 && x.r.off >= -2]
+    ],
+    h: 'By day the lens cannot close far enough for one second. Under Lens and support, add the tripod and the 6-stop ND filter, then use S mode. Dark rocks fool the meter, so compensation −1 saves the white.'
+  },
+  {
+    id: 'b39',
+    t: 'Slow by hand',
+    s: 'falls',
+    d: 'No tripod and no filter, but a hiking guide wants water that flows and still has shape. How slow can your hands go?',
+    cam: { mode: 'S', T: 21, f: 50 },
+    k: [
+      CHECKS.hand,
+      ['No ND filter', x => !x.c.nd],
+      ['1/8 to 1/4 second', x => x.r.Tv >= 0.12 && x.r.Tv <= 0.26],
+      ['Waterfall sharp', GOALS.at('fall')],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'SteadyShot gives your hands about three stops. At 50 mm that is not enough for 1/8, at 16 mm it is. Zoom out and use S mode at 1/8. Dark rocks fool the meter, so set compensation to −1.'
+  },
+  {
     id: 'b40',
     t: 'A sky full of points',
     s: 'stars',

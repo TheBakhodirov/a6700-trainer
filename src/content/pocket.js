@@ -61,6 +61,15 @@ export const CHEAT_SHEETS = [
   ],
   ['Night, tripod', 'M', 'f/8 to f/11', '5 to 20 s', '100', 'AF-S, then switch to MF', '2 s timer. SteadyShot off.'],
   ['Stars', 'M', 'Widest', '10 to 20 s', '1600 to 6400', 'MF on a bright star', 'Use a wide lens. Get far from town and moonlight.'],
+  [
+    'Waterfall',
+    'S',
+    'Auto',
+    '1/500, 1/8 or 1 s',
+    '100',
+    'AF-S',
+    '1/500 shows drops, 1/8 flow, 1 s silk. For 1 s by day: tripod and 6-stop ND filter. Dark rocks around it? Compensation about −1.'
+  ],
   ['Silky water', 'S', 'Auto', '1/2 to 10 s', '100', 'AF-S', 'Tripod and ND filter. Wipe spray off the lens.'],
   ['Panning', 'S', 'Auto', '1/15 to 1/60', '100', 'AF-C, burst', 'Turn from the hips and follow through.'],
   ['Food', 'A', 'f/2.8 to f/4', '1/100', 'Auto to 3200', 'AF-S, Spot', 'Window light from the side or behind. No ceiling lamp.'],
