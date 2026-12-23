@@ -14,7 +14,7 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 
 ## Phase 2: people, sport and snow
 
-- [ ] Husky in the snow: compensation in white scenes. `snowy_forest_path_01` and Tibu. First, because it proves the render tools with parts that are known
+- [x] Husky in the snow: compensation in white scenes. `snowy_forest_path_01` and Tibu. First, because it proves the render tools with parts that are known
 - [ ] Person in the market: street, portrait, architecture, Human recognition. `leadenhall_market` and "Free 018 Kana Walk" (`f465652729944a66aed790cd88fa0b0f`, ddd). Waist up or wider, the face is soft close up
 - [ ] Cyclist passing: sport and panning. `urban_street_04` and "Ciclocurier" (`d2aebe860d864f20861fa132119d8e99`, liviujurca). Free the comments that are written only for the gull
 
@@ -35,6 +35,16 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 - [ ] Burst shooting and choosing the best frame
 - [ ] Exposure bracketing
 - [ ] Tracking as a focus area in the Studio
+
+## Phase 6: loose ends found on the way
+
+- [ ] Recognition focuses a subject that is outside the photo, so an empty picture can meet older briefs. It should only find what is in the frame
+- [ ] Phones 640 to 664 px high: with many checks the shutter button begins under the tab bar. With the Lens or Picture tab open also at 844 px
+- [ ] Phone held sideways: a brief shows its checks, but not its description
+- [ ] Briefs in S mode open on the aperture dial, which is locked there
+- [ ] Tips say "Zoom to 70 mm", which the prime lenses do not have
+- [ ] Comments on a photo that are longer than their box at 390 px
+- [ ] `DAILY_FROM`: one date for all new scenes, a little after the day this goes online
 
 ## For every new scene
 
