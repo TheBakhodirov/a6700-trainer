@@ -9,6 +9,7 @@ from mathutils import Vector, Euler
 S = os.environ.get('TRAINER_RENDER', os.path.abspath('render-work'))  # models, panoramas and results live here, see README.md
 Q = float(os.environ.get('Q', '1'))  # scale: 0.3 preview
 SPP = int(os.environ.get('SPP', '64'))
+THREADS = int(os.environ.get('THREADS', '4'))  # processor cores, fewer when others need the computer
 
 
 def reset():
@@ -29,7 +30,7 @@ def reset():
     c.caustics_refractive = False
     c.sample_clamp_indirect = 6
     s.render.threads_mode = 'FIXED'
-    s.render.threads = 3
+    s.render.threads = THREADS
     s.render.use_persistent_data = True
     s.view_layers[0].use_pass_z = True
     s.render.image_settings.media_type = 'MULTI_LAYER_IMAGE' if hasattr(s.render.image_settings, 'media_type') else 'IMAGE'

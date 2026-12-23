@@ -13,7 +13,7 @@ def est(rgb, size=770):
     global _s
     if _s is None:
         o = ort.SessionOptions()
-        o.intra_op_num_threads = 4
+        o.intra_op_num_threads = int(os.environ.get('THREADS', '4'))
         _s = ort.InferenceSession(os.environ.get('TRAINER_RENDER', os.path.abspath('render-work')) + '/depth/model.onnx', o)
     h, w = rgb.shape[:2]
     H = size // 14 * 14
