@@ -39,7 +39,7 @@ P = {
     'falls': dict(l=['bg', 'pool', ['fall', 'fallb', 'fallc'], 'near'], mid=0.105, wide={'bg': 2160, 'pool': 2160, 'near1': 760, 'fallb': 1300, 'fallc': 1300}, q=52, detail=66, far={'pool': 60, 'fall': 60, 'fallb': 48, 'fallc': 48, 'near': 66}, close=60),
     # white houses stand behind Kana, so a meter makes the face 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
     'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0, q=80, detail=80, wide={n: 1170 for n in ['near', 'kana'] + ['kana' + x for x in 'bcdefghi']}),
-    'stage': dict(l=['bg', ['kana', 'kanab', 'kanac'], 'mic', 'crowd'], mid=('kana', 0.36), clear=0.07, q=78, detail=80, wide={n: 1080 for n in ('kana', 'kanab', 'kanac', 'mic', 'crowd')}),
+    'stage': dict(l=['bg', ['kana', 'kanab', 'kanac'], 'mic', 'crowd'], mid=('kana', 0.36), clear=0.07, q=74, detail=76, wide={n: 1080 for n in ('kana', 'kanab', 'kanac', 'mic', 'crowd')}),
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {

@@ -31,7 +31,7 @@ const HERO_SETTINGS = {
   market: { mode: 'A', N: 3, f: 35, af: 'C', ec: 2 },
   falls: { mode: 'S', T: 0, auto: false, ec: -3, tripod: true, nd: 6 },
   stars: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
-  stage: { mode: 'M', N: 9, T: 23, f: 70, af: 'C', ec: -5 }
+  stage: { mode: 'M', N: 9, T: 23, f: 70, af: 'C', ec: -7 }
 };
 export function todayPage() {
   const n = nextLesson();

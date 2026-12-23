@@ -90,7 +90,7 @@ export const CHEAT_SHEETS = [
     '1/200',
     'Auto',
     'AF-C, Zone',
-    'Spot metering on the face, or compensation about −1.7. Silent Mode, no flash. Talks and plays, too.'
+    'Spot metering on the face, or compensation around −2. Silent Mode, no flash. Talks and plays, too.'
   ],
   [
     'Video, PAL',

@@ -642,7 +642,7 @@ export default {
             live: true,
             dials: ['A', 'T'],
             modes: false,
-            cam: { mode: 'M', auto: true, N: 15, T: 18, ec: -5, lens: 'zoom28', f: 85, af: 'C', isoMax: 24, pose: 2 },
+            cam: { mode: 'M', auto: true, N: 15, T: 18, ec: -7, lens: 'zoom28', f: 85, af: 'C', isoMax: 24, pose: 2 },
             goal: {
               text: 'Both arms open, the hands sharp, little noise.',
               checks: [

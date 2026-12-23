@@ -588,7 +588,7 @@ export const BRIEFS = [
     t: 'Open arms',
     s: 'stage',
     d: 'The organisers want the moment in which Kana opens both arms. You sit in the second row, by hand and without a flash.',
-    cam: { mode: 'M', N: 18, T: 18, lens: 'zoom28', f: 135, af: 'C', ec: -5, pose: 2 },
+    cam: { mode: 'M', N: 18, T: 18, lens: 'zoom28', f: 135, af: 'C', ec: -7, pose: 2 },
     k: [
       ['Both arms open', x => x.c.pose === 2],
       [

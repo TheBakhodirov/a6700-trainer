@@ -172,7 +172,7 @@ def relight(name, k, t, at):
     e = cv2.GaussianBlur(cv2.resize(e, (w, h), interpolation=cv2.INTER_CUBIC), (0, 0), 2 * Q + 0.3)
     v = pano.view(pano.load(VIEW[0]), scenes.CAM.B, scenes.CAM.f0, w, h, cut(t), ss=2 if t[2] < 2 else 1)
     q, front = distance(t, w, h)
-    rest = np.array([0.006, 0.0053, 0.006]) * np.where(front, 0.3, 1)[..., None]  # what is left of the light in the hall
+    rest = np.array([0.0175, 0.0155, 0.0175]) * np.where(front, 0.3, 1)[..., None]  # what is left of the light in the hall: 5 stops less than the lamp
     c = v * 0.75 * (np.maximum(e, 0) + rest)
     np.savez(f'{RS}{name}/bg_{k}.npz', c=c.astype('f4'), q=q, t=np.array(t))
     print('DONE', name, 'bg', k, flush=True)
