@@ -376,13 +376,13 @@ button.lr:hover .br {
   color: var(--soft);
   width: 26%;
 }
-.pl {
+ul.pl {
   list-style: none;
   margin: 0 0 16px;
   padding: 0;
   border-top: 1px solid var(--line);
 }
-.pl li {
+ul.pl li {
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
   max-width: 62ch;
