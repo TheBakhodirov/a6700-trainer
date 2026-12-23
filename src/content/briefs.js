@@ -405,5 +405,39 @@ export const BRIEFS = [
       CHECKS.bright
     ],
     h: 'Shade is blue: set white balance to Cloudy. Then zoom to 85 mm at f/2, and dial +1.7 for the snow.'
+  },
+  {
+    id: 'b32',
+    t: 'Rush hour',
+    s: 'bike',
+    d: 'A courier service wants speed on its poster: the whole bike, and the street behind it drawn into long lines.',
+    cam: { mode: 'S', T: 30, af: 'C', f: 35 },
+    k: [
+      ['35 mm or wider', x => x.c.f <= 35],
+      ['Whole bike in the photo', x => x.across('main') > 0.3 && x.across('main') < 0.85], // where the head must be so that both wheels fit at 35 mm
+      ['Panning', x => x.c.pan],
+      ['Long lines behind', x => x.b.bgMotion > 0.08],
+      ['Cyclist sharp', x => GOALS.frozen(x) && GOALS.sharp(x)],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Under Lens, pan with the cyclist. A short lens draws short lines, so 1/30 is not slow enough here. Go to 1/15. The spokes disappear, and that looks right.'
+  },
+  {
+    id: 'b33',
+    t: 'Through the town',
+    s: 'bike',
+    d: 'A city guide wants the street as much as the cyclist: cars, café and houses, and free road ahead. You only have the kit zoom.',
+    cam: { mode: 'S', T: 33, af: 'C', f: 50, lens: 'kit' },
+    k: [
+      ['Kit zoom at 20 mm or wider', x => x.c.lens === 'kit' && x.c.f <= 20],
+      ['Cyclist in the left half', x => x.seen('main') && x.across('main') < 0.5],
+      ['Movement frozen', GOALS.frozen],
+      ['ISO 200 or lower', x => x.r.S <= 3],
+      CHECKS.focus,
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Zoom out to 18 mm. The cyclist is small there and crosses only a little of the photo, so 1/250 freezes the movement and the ISO stays low. Press while the cyclist is on the left.'
   }
 ];

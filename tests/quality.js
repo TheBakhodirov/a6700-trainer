@@ -30,7 +30,9 @@ const HINT = {
   b26: { wb: 0, N: 3 },
   b27: { meter: 'spot', area: 'spot', fx: 0.68, fy: 0.72 },
   b28: { ec: 5 },
-  b29: { wb: 2, f: 85, N: 6, ec: 5 }
+  b29: { wb: 2, f: 85, N: 6, ec: 5 },
+  b32: { pan: true, T: 12 },
+  b33: { f: 18, T: 24 }
 };
 go({ n: 'quality' }, async p => {
   await p.waitForTimeout(800);

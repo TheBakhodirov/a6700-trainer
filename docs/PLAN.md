@@ -16,7 +16,7 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 
 - [x] Husky in the snow: compensation in white scenes. `snowy_forest_path_01` and Tibu. First, because it proves the render tools with parts that are known
 - [ ] Person in the market: street, portrait, architecture, Human recognition. `leadenhall_market` and "Free 018 Kana Walk" (`f465652729944a66aed790cd88fa0b0f`, ddd). Waist up or wider, the face is soft close up
-- [ ] Cyclist passing: sport and panning. `urban_street_04` and "Ciclocurier" (`d2aebe860d864f20861fa132119d8e99`, liviujurca). Free the comments that are written only for the gull
+- [x] Cyclist passing: sport and panning. `vatican_road`, because `urban_street_04` has only a narrow strip of road, and "Ciclocurier" (`d2aebe860d864f20861fa132119d8e99`, liviujurca). Free the comments that are written only for the gull
 
 ## Phase 3: metering, close-ups and blue hour
 

@@ -7,7 +7,7 @@ import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
 import { makeSettings, resolveExposure } from './exposure.js';
 import { blurScale, focusOf, nearLimit, subjectOf, toMetres } from './focus.js';
-import { cropOf, depthAt, mainSubject, pictureToView, viewToPicture } from './framing.js';
+import { cropOf, depthAt, follow, mainSubject, pictureToView, viewToPicture } from './framing.js';
 import { SIMPLE_LENSES, fitsScene, lensOf, starRaysOf } from './lenses.js';
 import { loadedScenes } from './loaded.js';
 import { METERS, SPOT_RADIUS, isMeter, spotPoint } from './metering.js';
@@ -42,6 +42,7 @@ export const Sim = {
   blurs: blursOf,
   focus: focusOf,
   crop: cropOf,
+  follow: follow,
   toPicture: viewToPicture,
   toView: pictureToView,
   depthAt,

@@ -51,18 +51,29 @@ export const IDEAS = {
   ],
   look: ['Wait for the look', s => `Do not press until ${s.who || 'the subject'} looks at you.`, ['Looking at you', x => x.c.pose === 2]],
   freeze: [
-    'Stop the wings',
-    () => 'Freeze the gull so that every feather is drawn.',
+    'Not one blurred line',
+    s => `Freeze ${s.who} in the middle of the movement.`,
     ['Nothing smeared', x => x.b.motion * 1080 < 4 && !x.c.pan]
   ],
   pan: [
-    'Fly along',
-    () => 'Follow the gull with the camera, so that the harbour streaks behind it.',
+    'Go along',
+    s => `Follow ${s.who} with the camera, so that everything behind turns into streaks.`,
     ['Streaked background', x => x.c.pan && x.b.bgMotion > 0.03]
   ],
   glass: ['Turn water to glass', () => 'Hold the shutter open until the waves disappear.', ['6 seconds or longer', x => x.r.Tv >= 5.9]],
   river: ['Draw with headlights', () => 'Let the cars paint their way through the street.', ['8 seconds or longer', x => x.r.Tv >= 7.9]],
   stars: ['Lamps into stars', () => 'Close the aperture until every street lamp grows rays.', ['f/16 or smaller', x => x.r.N >= 24]]
+};
+/* Where a scene has better words for an idea than the general ones: scene: {idea: [title, what to do]} */
+const OWN_WORDS = {
+  fox: {
+    freeze: ['Stop the wings', 'Freeze the gull so that every feather is drawn.'],
+    pan: ['Fly along', 'Follow the gull with the camera, so that the harbour streaks behind it.']
+  },
+  bike: {
+    freeze: ['Every spoke', 'Freeze the cyclist so well that one could count the spokes.'],
+    pan: ['Ride along', 'Follow the cyclist with the camera, so that the street behind turns into streaks.']
+  }
 };
 export const DAILY_LIMITS = {
   hand: ['No tripod.', ['Handheld', x => !x.c.tripod]],
@@ -86,11 +97,12 @@ export const DAILY_PLAN = {
   pet: 'third-hand close-hand airy-hand melt-man warm-hand close-fast third-clean melt-hand',
   lookout: 'dark-hand third-hand deep-clean warm-man',
   lounge: 'warm-night melt-hand third-hand deep-clean dark-man',
-  snow: 'third-hand look-man deep-clean warm-hand melt-clean'
+  snow: 'third-hand look-man deep-clean warm-hand melt-clean',
+  bike: 'pan-hand freeze-clean warm-fast pan-man freeze-kit'
 };
 /* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.
    That is why a new scene gets its first day here, a little after the day it goes online. Every day before that keeps the photo it always had. */
-export const DAILY_FROM = { lookout: '2027-01-01', lounge: '2027-01-01', snow: '2027-01-01' };
+export const DAILY_FROM = { lookout: '2027-01-01', lounge: '2027-01-01', snow: '2027-01-01', bike: '2027-01-01' };
 export const dailyList = day => {
   const L = Object.entries(DAILY_PLAN)
     .filter(([s]) => !(DAILY_FROM[s] > day))
@@ -124,6 +136,10 @@ export function dailyPhoto(d = dayKey()) {
   if (!I[3]) {
     k.push(['Correct brightness', GOALS.bright]);
   }
-  return { id: s + '-' + i + '-' + l, s, t: I[0], d: I[1](S0), lim: K[0], k, i, l, cam: { mode: 'P', subj: 'main' } };
+  if (S0.passes) {
+    k.push([`${S0.who[0].toUpperCase() + S0.who.slice(1)} in the photo`, x => x.seen('main')]);
+  }
+  const [t, what] = (OWN_WORDS[s] || {})[i] || [I[0], I[1](S0)];
+  return { id: s + '-' + i + '-' + l, s, t, d: what, lim: K[0], k, i, l, cam: { mode: 'P', subj: 'main' } };
 }
 export const dailyDone = () => !!(progress.chk.photo && progress.chk.photo.d === dayKey() && progress.chk.photo.v);

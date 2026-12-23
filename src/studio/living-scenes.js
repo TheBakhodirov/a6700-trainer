@@ -55,6 +55,21 @@ const MOVES = {
       return 2;
     };
   },
+  bike: () => {
+    // The cyclist enters on the left, leaves on the right and comes back. It takes about three times as long as in real life, or nobody could press in time.
+    const [from, to, gap] = [-0.45, 0.87, 1];
+    const speed = 0.285;
+    let t0 = 0;
+    return (c, t) => {
+      t0 = t0 || t + from / speed;
+      const x = Math.min(to, from + ((t - t0) % ((to - from) / speed + gap)) * speed);
+      if (x === c.mx) {
+        return 0;
+      }
+      c.mx = x;
+      return 2;
+    };
+  },
   lookout: () => {
     let at = 0;
     return (c, t) => {

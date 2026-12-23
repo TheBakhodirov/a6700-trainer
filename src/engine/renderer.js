@@ -4,7 +4,7 @@ import { loadSceneData } from '#assets';
 import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
 import { resolveExposure, sceneLift } from './exposure.js';
-import { cropOf, tileFor } from './framing.js';
+import { cropOf, moves, tileFor } from './framing.js';
 import { keepLightMap, lightCells } from './light-map.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
@@ -514,7 +514,8 @@ export function drawPhoto(out, c, o) {
     W = [(1 - m) * (1 - l), m * (1 - l), l];
   }
   L.layers.forEach((L0, i) => {
-    const kk = (c.mx || c.my) && L0.n === s.mover ? { z: k.z, cx: k.cx - c.mx, cy: k.cy - c.my } : k;
+    const goes = moves(c.scene, L0.n);
+    const kk = (c.mx || c.my) && goes ? { z: k.z, cx: k.cx - c.mx, cy: k.cy - c.my } : k;
     const l = tileFor(L0, kk, c.pose);
     const K = [0.5 + (kk.cx - l.k[0]) * l.k[2], 0.5 + (kk.cy - l.k[1]) * l.k[2], k.z / l.k[2]];
     const span = l.hi - l.lo;
@@ -539,9 +540,22 @@ export function drawPhoto(out, c, o) {
     gl.uniform3fv(u.W, i ? [1, 0, 0] : W);
     gl.uniform4f(u.K, K[0], K[1], K[2], 0);
     gl.uniform1f(u.A, i ? 1 : 0);
-    const mv = L0.n === s.mover ? b.motion : -b.bgMotion;
-    const px = Math.abs(mv) * w;
-    gl.uniform2f(u.V, mv, L0.n === s.mover ? mv * 0.03 : 0);
+    const mv = goes ? b.motion : -b.bgMotion;
+    let px = Math.abs(mv) * w;
+    gl.uniform2f(u.V, mv, goes && !s.wheels ? mv * 0.03 : 0); // wheels stay on the road
+    const wh = s.wheels && s.wheels.n === L0.n ? s.wheels : null;
+    if (wh) {
+      // they roll without slipping: the way so far sets how far they have turned, the shutter speed how far they turn during the photo
+      const way = ((c.mx || 0) * 23.3 * s.subj.z) / s.f0;
+      const turn = (s.move * r.Tv) / wh.r;
+      gl.uniform2f(u.wt, way / wh.r, turn);
+      wh.at.forEach((a, j) => {
+        gl.uniform2f(u['wc' + j], a[0], a[1]);
+        gl.uniform4f(u['wm' + j], a[2], a[3], a[4], a[5]);
+      });
+      px = Math.max(px, turn * wh.at[0][2] * k.z * w);
+    }
+    gl.uniform1i(u.wn, wh ? 1 : 0);
     gl.uniform1i(u.n, px < 0.8 ? 1 : clamp(Math.ceil(px / (hi ? 1.6 : 4)), 4, hi ? 110 : 30));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
