@@ -161,6 +161,8 @@ export const SCENES = {
   lounge: {
     name: 'Evening room',
     lab: 1,
+    studio: 1,
+    tag: 'Interiors',
     lamps: 0,
     ev: 5,
     f0: 10,
@@ -168,8 +170,15 @@ export const SCENES = {
     zmin: 1.421,
     k: 3000,
     bias: 0,
-    subj: { n: 'Ella’s eye', short: 'Ella', x: 0.5003, y: 0.6982, z: 1.992 },
+    wbm: { '-6': -5, '-4': -2.5, '-1': 4, 0: 0, 2: 6, 4: 8 },
+    subj: { n: 'Ella’s eye', of: 'eye', short: 'Ella', x: 0.5003, y: 0.6982, z: 1.992 },
+    trap: { x: 0.41, y: 0.63, z: 2.7 },
     poses: [{}, { x: 0.4575, y: 0.6946, z: 2.019 }],
+    subs: {
+      chair: { n: 'the armchair', x: 0.15, y: 0.77, z: 1.48, r: 0.07 },
+      lamp: { n: 'the floor lamp', x: 0.722, y: 0.405, z: 7.01, r: 0.03 },
+      painting: { n: 'the painting', x: 0.48, y: 0.427, z: 7.26, r: 0.035 }
+    },
     who: 'Ella'
   },
   close: {
