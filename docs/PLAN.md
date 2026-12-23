@@ -50,10 +50,10 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 
 ## Phase 7: what the last two reviews left open
 
-- [ ] "Close" photos of the day pass with the middle of the tower or the waterfall outside the frame. Ask `x.seen('main')` there
-- [ ] A photo that meets `harbour-dark-hand` is marked down for brightness, although the task asks for dark
-- [ ] Stage: "Zoom to 135 mm" with both arms should say 105 mm, because the hands do not fit in the frame. Limit the scene to 120 mm
-- [ ] b32 does not check top and bottom, b34 refuses f/11
+- [x] "Close" photos of the day pass with the middle of the tower or the waterfall outside the frame. Ask `x.seen('main')` there
+- [x] A photo that meets `harbour-dark-hand` is marked down for brightness, although the task asks for dark
+- [x] Stage: "Zoom to 135 mm" with both arms should say 105 mm, because the hands do not fit in the frame. Limit the scene to 120 mm
+- [x] b32 does not check top and bottom, b34 refuses f/11
 - [x] Read all words of the new lessons and of Pocket once more, and cut
 - [x] Unit 7 has grown to eleven lessons: people, then movement, then the tripod
 - [ ] Turning a phone sideways and back scrolls the Studio down. Manual focus stays on after the stars, and a simple zoom is lost after the butterfly
