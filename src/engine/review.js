@@ -63,29 +63,29 @@ export function reviewPhoto(c) {
   const f = b.fo;
   const me = mainSubject(c);
   const main = sub === me || Math.hypot(sub.x - me.x, sub.y - me.y) < 0.02;
+  add(
+    'Focus',
+    df < 3 ? 1 : df < 8 ? 0.5 : 0,
+    df < 3 ? `Sharp on ${S}.` : `Focus missed ${S}.`,
+    df < 3
+      ? ''
+      : f.close
+        ? `This lens cannot focus nearer than ${nearLimit(c) < 1 ? Math.round(nearLimit(c) * 100) + ' cm' : nearLimit(c).toFixed(1) + ' m'}. Step back, or use one that can.`
+        : f.manual
+          ? `The ring is set too ${f.q > b.qs ? 'near. Turn it to a longer' : 'far. Turn it to a shorter'} distance. Peaking outlines what is sharp.`
+          : f.moved && main
+            ? `AF-S locked, then ${who} moved. Use AF-C for anything that moves.`
+            : c.area === 'wide' && !c.eye
+              ? `The camera guessed. ${main ? 'Turn on subject recognition, or place a Spot yourself.' : `Place a Spot on ${S}.`}`
+              : c.area === 'wide' && !main
+                ? `Recognition chose ${s.subj.n}. Place a Spot on ${S}.`
+                : `Put the focus point on ${S}.`
+  );
   const inside = (x, y) => pictureToView(c, x, y).every(p => p > 0 && p < 1);
-  const gone = s.passes && !inside(me.x, me.y) && !inside(s.whole.x + (c.mx || 0), s.whole.y); // not there yet, or already past
+  const gone = s.passes && !inside(me.x, me.y) && !(s.whole && inside(s.whole.x + (c.mx || 0), s.whole.y)); // not there yet, or already past
   if (gone && main) {
+    out.pop(); // nothing to say about focus then
     add('Timing', 0, `${Who} is not in the photo.`, `Press while ${who} is in the frame${c.pan ? '' : ', or pan along'}.`);
-  } else {
-    add(
-      'Focus',
-      df < 3 ? 1 : df < 8 ? 0.5 : 0,
-      df < 3 ? `Sharp on ${S}.` : `Focus missed ${S}.`,
-      df < 3
-        ? ''
-        : f.close
-          ? `This lens cannot focus nearer than ${nearLimit(c) < 1 ? Math.round(nearLimit(c) * 100) + ' cm' : nearLimit(c).toFixed(1) + ' m'}. Step back, or use one that can.`
-          : f.manual
-            ? `The ring is set too ${f.q > b.qs ? 'near. Turn it to a longer' : 'far. Turn it to a shorter'} distance. Peaking outlines what is sharp.`
-            : f.moved && main
-              ? `AF-S locked, then ${who} moved. Use AF-C for anything that moves.`
-              : c.area === 'wide' && !c.eye
-                ? `The camera guessed. ${main ? 'Turn on subject recognition, or place a Spot yourself.' : `Place a Spot on ${S}.`}`
-                : c.area === 'wide' && !main
-                  ? `Recognition chose ${s.subj.n}. Place a Spot on ${S}.`
-                  : `Put the focus point on ${S}.`
-    );
   }
   if (s.move && !gone) {
     const m = b.motion * 1080;

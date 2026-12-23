@@ -396,7 +396,7 @@ export default {
             dials: ['T'],
             modes: false,
             toggles: ['pan'],
-            cam: { mode: 'S', T: 30, af: 'C', f: 35 },
+            cam: { mode: 'S', T: 30, af: 'C', f: 35, cx: 0.36, cy: 0.67 },
             goal: {
               text: 'Sharp cyclist, streaked street.',
               checks: [
