@@ -1,7 +1,7 @@
 /* Lens missions, with their checks. */
 
 import { walkDistance } from './scenes.js';
-import { owlPart } from '../lens-lab/describe.js';
+import { owlPercent } from '../lens-lab/describe.js';
 
 /* L: the lenses on offer. k: [label, x => bool] with x = Sim.look(). h: help when the learner asks for it. */
 const farBlur = x => x.b.k * x.b.fo.q; // blur of the far background, as a part of the frame width
@@ -21,13 +21,13 @@ export const LENS_MISSIONS = [
     p: 'lookout',
     f: 50,
     L: ['p18135', 's50120', 'p70350', 's56'],
-    d: 'The owl on the post is 22 m away. Make it fill at least half of the height of the photo.',
+    d: 'The owl on the post is 22 m away. Make it fill at least a third of the height of the photo.',
     k: [
-      ['Owl half the height or more', x => owlPart(x.c.f) >= 0.5],
+      ['Owl a third of the height or more', x => owlPercent(x.c.f) >= 33],
       ['Owl sharp', x => x.b.defocus * 1080 < 4]
     ],
     h: 'Reach comes from the last number in the name.',
-    w: 'At 350 mm the owl fills more than half of the photo. The others leave it small.'
+    w: 'At 350 mm the owl fills more than a third of the height. The others leave it small.'
   },
   {
     t: 'Melt the park',
@@ -88,10 +88,10 @@ export const LENS_MISSIONS = [
     p: 'lookout',
     f: 50,
     L: ['p18135', 's1850', 't18300', 'p70350'],
-    d: 'You may take one lens. Photograph the wide valley, then the owl at a third of the height, with the same lens.',
+    d: 'You may take one lens. Photograph the wide valley, then the owl at a quarter of the height, with the same lens.',
     k: [
       ['Valley at 20 mm or wider', x => x.got.wide],
-      ['Owl a third of the height', x => x.got.far]
+      ['Owl a quarter of the height', x => x.got.far]
     ],
     h: 'You need a very low first number and a very high last number.',
     w: 'Only a superzoom does both. The price is a darker lens and some sharpness.'

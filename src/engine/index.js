@@ -7,9 +7,10 @@ import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
 import { makeSettings, resolveExposure } from './exposure.js';
 import { blurScale, focusOf, nearLimit, subjectOf, toMetres } from './focus.js';
-import { cropOf, depthAt, mainSubject, pictureToView, viewToPicture } from './framing.js';
+import { cropOf, depthAt, follow, mainSubject, pictureToView, viewToPicture } from './framing.js';
 import { SIMPLE_LENSES, fitsScene, lensOf, starRaysOf } from './lenses.js';
 import { loadedScenes } from './loaded.js';
+import { METERS, SPOT_RADIUS, isMeter, spotPoint } from './metering.js';
 import { drawPhoto, forgetContext, gl, gpuBusy, histogram, initWebgl, lastFrameTime, loadScene, noWebgl } from './renderer.js';
 import { lookAt, reviewPhoto } from './review.js';
 import { APERTURES, ISOS, SHUTTERS, apertureAt, apertureIndex, clamp, isoIndex, shutterIndex } from './scales.js';
@@ -34,9 +35,14 @@ export const Sim = {
   apertureAt: apertureAt,
   make: makeSettings,
   resolve: resolveExposure,
+  meters: METERS,
+  isMeter,
+  spotPoint,
+  spotRadius: SPOT_RADIUS,
   blurs: blursOf,
   focus: focusOf,
   crop: cropOf,
+  follow: follow,
   toPicture: viewToPicture,
   toView: pictureToView,
   depthAt,

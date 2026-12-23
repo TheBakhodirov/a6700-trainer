@@ -4,6 +4,10 @@ import { SCENES } from '../content/scenes.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
 
+/* Does this layer go along with the main subject? A cyclist has several: shadow, wheels, rider. */
+export const moves = (id, layer) => [].concat(SCENES[id].mover || []).includes(layer);
+/* A photographer who pans turns with a subject that passes, so the frame goes along with it by this much. */
+export const follow = c => (c.pan && SCENES[c.scene].passes && c.mx) || 0;
 export function cropOf(c) {
   // where the zoomed frame sits inside the full picture
   const s = SCENES[c.scene];
@@ -12,15 +16,22 @@ export function cropOf(c) {
   let cx = 0.5;
   let cy = 0.5;
   if (z > 1.02 && c.cx != null) {
-    cx = clamp(c.cx, h, 1 - h);
+    cx = clamp(c.cx + follow(c), h, 1 - h);
     cy = clamp(c.cy, h, 1 - h);
   } // framed by hand
   else if (z > 1.02) {
     const o = c.subj && s.subs && s.subs[c.subj];
     const u = o || s.subj;
-    const e = s.lab ? Math.min(0.06, 0.13 / z) : 0.06;
-    cx = clamp(u.x + e * (u.x < 0.5 ? 1 : -1), h, 1 - h);
-    cy = clamp(u.y + (s.lab ? s.aim || 0 : 0.02), h, 1 - h);
+    const e = s.lab || s.whole ? Math.min(0.06, 0.13 / z) : 0.06;
+    let x = u.x;
+    let y = u.y + (s.lab ? s.aim || 0 : 0.02);
+    if (!o && s.whole) {
+      const near = clamp((z / s.whole.zoom - 1) / 0.6, 0, 1);
+      x = s.whole.x + (x - s.whole.x) * near;
+      y = s.whole.y + (y - s.whole.y) * near;
+    } // all of it as long as it fits, then closer to the main subject
+    cx = clamp(x + e * (u.x < 0.5 ? 1 : -1) + follow(c), h, 1 - h);
+    cy = clamp(y, h, 1 - h);
     if (!o && (s.water === 1 || s.cars)) {
       cy = clamp(0.5, h, 1 - h);
     }
@@ -63,7 +74,7 @@ export function layerAt(id, x, y, pose, m) {
   for (let i = L.layers.length - 1; i >= 0; i--) {
     const l = L.layers[i];
     const P = tilesOfPose(l, pose);
-    const [dx, dy] = m && l.n === SCENES[id].mover ? m : [0, 0];
+    const [dx, dy] = m && moves(id, l.n) ? m : [0, 0];
     let g = null;
     let o = 0;
     for (const t of P) {

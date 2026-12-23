@@ -130,7 +130,7 @@ if (part === 'all' || part === 'num') {
                   if (f <= 20) {
                     got.wide = 1;
                   }
-                  if (owlPart(f) >= 0.33) {
+                  if (owlPercent(f) >= 25) {
                     got.far = 1;
                   }
                 }

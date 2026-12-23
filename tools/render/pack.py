@@ -30,6 +30,8 @@ P = {
     'close': dict(l=['table', 'watch'], mid=0.17),
     # snow is about three times as bright as what a meter makes of it (0.20), which is the bias in scenes.js. wb: the blue of the shade, taken back by about two thirds
     'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=90),
+    # dark: a layer that holds only a shadow, and how much stronger it gets
+    'bike': dict(l=['bg', 'shadow', 'wheels', 'cyclist'], mid=0.20, wb=(1.02, 1.02, 0.95), dark={'shadow': 2.2}, q=86, close=88),
     # wide: the panorama has 24k, so one large picture serves for every place that no close tile covers
     'harbour': dict(l=['bg', ['water', 'waterb'], 'rail'], mid=0.12, wide={'bg': 3240, 'water': 2700}, grain=1.1, detail=88),
 }
@@ -119,6 +121,12 @@ def pack(name):
                 s_ = np.clip(cv2.GaussianBlur(a, (0, 0), 1.2) - 0.01, 0, 1) * np.clip(1.4 - far / 0.07, 0, 1)
                 rim = ~pure & (a < 0.98) & (cv2.GaussianBlur(a * pure, (0, 0), 2) > 0.02)  # half fur, half shadow
                 a = np.where(pure, s_ + (p['shade'] - 1) * s_ * (1 - s_), np.where(rim, a + (p['shade'] - 1) * a * (1 - a), a)).astype('f4')
+            if l in p.get('dark', {}):  # strongest under the tyres, and nothing left at the border of the picture
+                H, W = a.shape
+                x = np.minimum(np.arange(W), np.arange(W)[::-1])[None] / W
+                y = np.minimum(np.arange(H), np.arange(H)[::-1])[:, None] / H
+                a = np.clip(a - 0.02, 0, 1) * np.clip(np.minimum(x, y) / 0.08, 0, 1)
+                a = (1 - (1 - a) ** p['dark'][l]).astype('f4')
             T[l][k] = (c, a, z, t, b)
     comp = over(name, first, T)
     mid = p['mid']

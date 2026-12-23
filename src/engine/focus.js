@@ -3,7 +3,7 @@
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { resolveExposure } from './exposure.js';
-import { clampToView, cropOf, depthAt, layerAt, mainSubject, viewToPicture } from './framing.js';
+import { clampToView, cropOf, depthAt, layerAt, mainSubject, moves, viewToPicture } from './framing.js';
 
 /* Where autofocus looks: {x, y, q: inverse distance, eye: recognition took over, k: the named thing it landed on}.
    Like the camera, it prefers an object to the gaps around it, unless something else stands in front. */
@@ -57,10 +57,10 @@ export function focusOf(c) {
   }
   const a = aimAutofocus(c);
   const on = a.eye || a.k ? null : layerAt(c.scene, a.x, a.y, c.pose, [c.mx, c.my]);
-  if (s.move && c.af === 'S' && (a.eye || (!a.k && (on ? on.n === s.mover : Math.abs(a.q - s.zmin / mainSubject(c).z) < 0.01)))) {
-    a.q = s.zmin / (s.zmin / a.q + s.move * 0.43);
+  if (s.move && c.af === 'S' && (a.eye || (!a.k && (on ? moves(c.scene, on.n) : Math.abs(a.q - s.zmin / mainSubject(c).z) < 0.01)))) {
+    a.q = s.zmin / (s.zmin / a.q + (s.drift || s.move * 0.43));
     a.moved = true;
-  } // it kept moving for 0.43 s after the focus locked
+  } // it kept moving for 0.43 s after the focus locked. Who rides past stays almost equally far away: that is drift, in m
   if (nearLimit(c) && a.q > s.zmin / nearLimit(c)) {
     a.q = s.zmin / nearLimit(c);
     a.close = true;

@@ -6,6 +6,7 @@ import { resolveExposure } from './exposure.js';
 import { nearLimit, subjectOf } from './focus.js';
 import { mainSubject, pictureToView } from './framing.js';
 import { lensOf } from './lenses.js';
+import { thingInSpot } from './metering.js';
 import { lampRays } from './renderer.js';
 import { SHUTTERS } from './scales.js';
 
@@ -16,13 +17,66 @@ function judgeSubject(c) {
   const sub = subjectOf(c);
   return { sub, r: sub.ev ? Object.assign({}, r, { off: r.off + sub.ev }) : r };
 }
-/* judge a photo: list of {k, v: 1 good, .5 so-so, 0 bad, m: message, fix} */
+/* What the metering mode has to do with the brightness of this photo: {m: what it did, fix}, or null when it is not the reason.
+   r: the exposure as the subject sees it. */
+function meterWords(c, r, sub) {
+  if (r.read == null || (c.mode === 'M' && !c.auto)) {
+    return null;
+  }
+  const name = u => u.short || u.n;
+  const are = sub.pl && !sub.short ? 'are' : 'is';
+  const fooled = r.read - (sub.ev || 0); // how much too bright (+) or too dark (−) the camera believed the subject to be
+  const multi = r.multi - (sub.ev || 0); // the same in Multi
+  const seen = c.meter === 'spot' ? thingInSpot(c) : null;
+  const hit = seen && seen.n === sub.n;
+  if (Math.abs(r.off) <= 2) {
+    // Right, where Multi would have been wrong
+    if (Math.abs(c.ec - multi) <= 2) {
+      return null;
+    }
+    return hit
+      ? { m: `Spot metering read ${name(sub)} and left out the rest.` }
+      : c.meter === 'highlight'
+        ? { m: 'Highlight metering kept the brightest parts from turning white.' }
+        : null;
+  }
+  const dark = r.off < 0;
+  if (dark !== fooled > 0 || Math.abs(fooled) <= Math.max(2, Math.abs(c.ec), Math.abs(multi) + 1)) {
+    return null;
+  }
+  const comp = `Turn exposure compensation ${dark ? 'up' : 'down'}`;
+  if (hit) {
+    return {
+      m: `Spot metering turns whatever it reads into middle grey, and ${name(sub)} ${are} ${dark ? 'brighter' : 'darker'} than that.`,
+      fix: comp + '.'
+    };
+  }
+  return {
+    spot: {
+      m: `Spot metering read ${seen ? name(seen) : `something ${dark ? 'bright' : 'dark'}`}, not ${name(sub)}.`,
+      fix: `Put the spot on ${name(sub)}.`
+    },
+    center: {
+      m: `Center metering counts the middle of the frame most, and it is ${dark ? 'bright' : 'dark'} there.`,
+      fix: comp + ', or use Multi.'
+    },
+    average: {
+      m: `Entire Screen Avg. counts everything the same, and most of this frame is ${dark ? 'bright' : 'dark'}.`,
+      fix: comp + '.'
+    },
+    highlight: {
+      m: `Highlight metering looked after the brightest parts, not ${name(sub)}.`,
+      fix: comp + `, or put Spot metering on ${name(sub)}.`
+    }
+  }[c.meter];
+}
+/* judge a photo: list of {k, v: 1 good, .5 so-so, 0 bad, m: message, fix, why: what the metering mode did well} */
 export function reviewPhoto(c) {
   const s = SCENES[c.scene];
   const { r, sub } = judgeSubject(c);
   const b = blursOf(c, r);
   const out = [];
-  const add = (k, v, m, fix) => out.push({ k, v, m, fix });
+  const add = (k, v, m, fix, why) => out.push({ k, v, m, fix, why });
   const e = r.off / 3;
   const S = sub.n;
   const who = s.who || 'the subject';
@@ -53,11 +107,14 @@ export function reviewPhoto(c) {
               P: 'The camera ran out of range. ' + (c.auto ? 'Look for more light.' : 'Use a higher ISO.'),
               M: 'ISO cannot go any higher. Use a slower shutter or a lower f-number.'
             }[c.mode];
+  const right = Math.abs(e) <= 0.7;
+  const by = end ? null : meterWords(c, r, sub);
   add(
     'Brightness',
-    Math.abs(e) <= 0.7 ? 1 : Math.abs(e) <= 1.4 ? 0.5 : 0,
-    Math.abs(e) <= 0.7 ? 'Exposure looks right.' : `About ${Math.abs(e).toFixed(1)} stops too ${e > 0 ? 'bright' : 'dark'}.`,
-    Math.abs(e) <= 0.7 ? '' : light
+    right ? 1 : Math.abs(e) <= 1.4 ? 0.5 : 0,
+    (right ? 'Exposure looks right.' : `About ${Math.abs(e).toFixed(1)} stops too ${e > 0 ? 'bright' : 'dark'}.`) + (by ? ' ' + by.m : ''),
+    right ? '' : by ? by.fix : light,
+    right && by ? by.m : undefined
   );
   const df = b.defocus * 1080;
   const f = b.fo;
@@ -81,7 +138,13 @@ export function reviewPhoto(c) {
                 ? `Recognition chose ${s.subj.n}. Place a Spot on ${S}.`
                 : `Put the focus point on ${S}.`
   );
-  if (s.move) {
+  const inside = (x, y) => pictureToView(c, x, y).every(p => p > 0 && p < 1);
+  const gone = s.passes && !inside(me.x, me.y) && !(s.whole && inside(s.whole.x + (c.mx || 0), s.whole.y)); // not there yet, or already past
+  if (gone && main) {
+    out.pop(); // nothing to say about focus then
+    add('Timing', 0, `${Who} is not in the photo.`, `Press while ${who} is in the frame${c.pan ? '' : ', or pan along'}.`);
+  }
+  if (s.move && !gone) {
     const m = b.motion * 1080;
     const t = SHUTTERS.find(x => (m / r.Tv) * x.v < 5) || SHUTTERS[SHUTTERS.length - 1];
     add(
@@ -91,7 +154,7 @@ export function reviewPhoto(c) {
         ? c.pan && b.bgMotion > 0.02
           ? `Lovely pan: ${who} sharp, background streaked.`
           : 'Movement frozen.'
-        : `${Who} is smeared by ${c.pan ? 'the long exposure, even while you pan' : 'its own movement'}.`,
+        : `${Who} is smeared by ${c.pan ? 'the long exposure, even while you pan' : (s.own || 'its') + ' own movement'}.`,
       m < 5 ? '' : `Use a faster shutter: ${t.s}${t.s.includes('"') ? '' : ' s'} or quicker at ${c.f} mm. Stabilization cannot fix this.`
     );
   }
@@ -131,7 +194,7 @@ export function reviewPhoto(c) {
   return { list: out, stars: v > 0.85 ? 3 : v > 0.5 ? 2 : v > 0.2 ? 1 : 0, r, b };
 }
 /* Everything a goal check may look at. at(key) is the blur of a named thing in pixels on a 1080 px wide photo; under 1 is truly sharp, under 3 looks sharp.
-   seen(key): the middle of a named thing is inside the photo, not at its very edge.
+   seen(key): the middle of a named thing is inside the photo, not at its very edge. across(key): where it stands in the photo, from 0 at the left to 1 at the right.
    goal: a brief or lesson is about the main subject unless it names another in cam.subj, wherever the focus point is. */
 export function lookAt(c, goal) {
   if (goal && !c.subj) {
@@ -149,6 +212,7 @@ export function lookAt(c, goal) {
     rev: reviewPhoto(c),
     sub,
     at: k => Math.abs(s.zmin / named(k).z - b.fo.q) * b.k * 1080,
+    across: k => pictureToView(c, named(k).x, named(k).y)[0],
     seen: k => pictureToView(c, named(k).x, named(k).y).every(p => p > 0.03 && p < 0.97)
   };
 }

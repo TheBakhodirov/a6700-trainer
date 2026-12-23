@@ -307,10 +307,10 @@
     margin: 0;
   }
   .stu .note {
+    grid-area: auto; /* there is no row for it here. With the name of one it would stand below everything */
     position: absolute;
     left: 0;
-    bottom: auto;
-    top: calc(var(--vh) - 58px);
+    bottom: calc(100% - var(--vh)); /* the lower edge of the photo */
     width: calc(100% - var(--side));
     min-height: 0;
     padding: 22px 12px 8px;
@@ -318,11 +318,15 @@
     pointer-events: none;
     z-index: 4;
     opacity: 0;
-    transition: opacity 0.2s;
+    transition: opacity 0.2s 6s; /* stays long enough to be read, also when the camera is ready again */
   }
   .stu .done .note,
   .stu .cam.done > .note {
     opacity: 1;
+    transition-delay: 0s;
+  }
+  .stu .cam.done > .note a {
+    pointer-events: auto;
   }
   .stu .note p {
     font-size: 14.5px;

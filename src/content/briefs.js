@@ -305,7 +305,7 @@ export const BRIEFS = [
     cam: { subj: 'owl', mode: 'A', N: 3, f: 135 },
     k: [
       ['35 to 60 mm', x => x.c.f >= 35 && x.c.f <= 60],
-      ['Owl sharp', GOALS.at('owl')],
+      ['Owl sharp', x => x.seen('owl') && x.at('owl') < 3],
       ['Valley sharp too', x => x.b.bg * 1080 < 1],
       CHECKS.steady,
       CHECKS.bright
@@ -320,8 +320,8 @@ export const BRIEFS = [
     cam: { subj: 'owl', lens: 'p70350', f: 70, mode: 'S', T: 18 },
     k: [
       ['300 mm or longer', x => x.c.f >= 300],
-      ['Face turned to you', x => !x.c.pose],
-      ['Eyes sharp', GOALS.at('owl')],
+      ['Face turned to you', x => x.seen('owl') && !x.c.pose],
+      ['Eyes sharp', x => x.seen('owl') && x.at('owl') < 3],
       ['1/500 or faster', x => x.r.T >= 27],
       ['ISO 800 or lower', x => x.r.S <= 9],
       CHECKS.steady,
@@ -362,6 +362,21 @@ export const BRIEFS = [
     h: 'White balance is still set to Tungsten, which takes the warmth away: go back to Auto. Zooming in would lose the lamp, so open the aperture instead.'
   },
   {
+    id: 'b27',
+    t: 'Ten plants',
+    s: 'window',
+    d: 'The florist has ten plants to photograph while the sun comes and goes. Let the camera measure the plant itself, without compensation.',
+    cam: { subj: 'plant', mode: 'A', N: 9 },
+    k: [
+      ['Compensation at zero', x => !x.c.ec],
+      ['Brightness set by the camera', x => x.c.mode !== 'M' || x.c.auto],
+      ['Plant bright enough', GOALS.bright],
+      ['Plant sharp', GOALS.at('plant')],
+      CHECKS.steady
+    ],
+    h: 'Under Exp. comp., set metering to Spot and tap the pot. The circle leaves out the window. For real, use it when everything around your subject is much brighter or darker, like a singer on a black stage.'
+  },
+  {
     id: 'b28',
     t: 'Fresh snow',
     s: 'snow',
@@ -390,6 +405,40 @@ export const BRIEFS = [
       CHECKS.bright
     ],
     h: 'Shade is blue: set white balance to Cloudy. Then zoom to 85 mm at f/2, and dial +1.7 for the snow.'
+  },
+  {
+    id: 'b32',
+    t: 'Rush hour',
+    s: 'bike',
+    d: 'A courier service wants speed on its poster: the whole bike, and the street behind it drawn into long lines.',
+    cam: { mode: 'S', T: 30, af: 'C', f: 35 },
+    k: [
+      ['35 mm or wider', x => x.c.f <= 35],
+      ['Whole bike in the photo', x => x.across('main') > 0.3 && x.across('main') < 0.85], // where the head must be so that both wheels fit at 35 mm
+      ['Panning', x => x.c.pan],
+      ['Long lines behind', x => x.b.bgMotion > 0.08],
+      ['Cyclist sharp', x => GOALS.frozen(x) && GOALS.sharp(x)],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Under Lens, pan with the cyclist. A short lens draws short lines, so 1/30 is not slow enough here. Go to 1/15. The spokes disappear, and that looks right.'
+  },
+  {
+    id: 'b33',
+    t: 'Through the town',
+    s: 'bike',
+    d: 'A city guide wants the street as much as the cyclist: cars, café and houses, and free road ahead. You only have the kit zoom.',
+    cam: { mode: 'S', T: 33, af: 'C', f: 50, lens: 'kit' },
+    k: [
+      ['Kit zoom at 20 mm or wider', x => x.c.lens === 'kit' && x.c.f <= 20],
+      ['Cyclist in the left half', x => x.seen('main') && x.across('main') < 0.5],
+      ['Movement frozen', GOALS.frozen],
+      ['ISO 200 or lower', x => x.r.S <= 3],
+      CHECKS.focus,
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Zoom out to 18 mm. The cyclist is small there and crosses only a little of the photo, so 1/250 freezes the movement and the ISO stays low. Press while the cyclist is on the left.'
   },
   {
     id: 'b34',

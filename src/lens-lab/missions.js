@@ -2,7 +2,7 @@
 
 import { LENS_MISSIONS } from '../content/lens-missions.js';
 import { lensById } from '../content/lenses.js';
-import { owlPart } from './describe.js';
+import { owlPercent } from './describe.js';
 import { mountFinder } from './finder.js';
 import { labHead } from './head.js';
 import { PLACES, fitsPlace } from './places.js';
@@ -75,7 +75,7 @@ export function lensMissionsPage(id) {
         if (x.c.f <= 20) {
           got.wide = 1;
         }
-        if (owlPart(x.c.f) >= 0.33) {
+        if (owlPercent(x.c.f) >= 25) {
           got.far = 1;
         }
       }

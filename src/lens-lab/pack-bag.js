@@ -76,7 +76,7 @@ export const BAG_JOBS = [
     L => {
       const m = Math.max(...L.map(l => l.f[1]));
       return m >= 350
-        ? [2, `${m} mm fills the frame with an owl.`]
+        ? [2, `${m} mm brings an owl close.`]
         : m >= 200
           ? [1, `${m} mm is fine for tame animals.`]
           : [0, 'Animals stay small in the photo.'];
