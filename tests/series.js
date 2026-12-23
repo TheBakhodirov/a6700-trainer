@@ -41,6 +41,35 @@ await go({ n: `series ${w}x${h}`, w, h, touch, hash: '#studio' }, async (p, errs
   const good = l => l.length > 0 && l.every(b => b[0] >= 44 && b[1] >= 44 && b[2] && b[3]);
   await wait(1200);
 
+  // a brief opens with a dial that turns, and with its task
+  const speed = await p.evaluate(() => BRIEFS.find(b => b.cam.mode === 'S').id);
+  await p.evaluate(id => (location.hash = 'brief-' + id), speed);
+  await wait(1500);
+  if (touch) {
+    ok('in S mode the shutter dial is open', (await p.getAttribute('.stu .vals [data-v=T]', 'aria-pressed')) === 'true');
+  }
+  const said = await p.evaluate(id => BRIEFS.find(b => b.id === id).d, speed);
+  ok('the task is to be read', (await p.innerText('.stu')).replace(/\s+/g, ' ').includes(said.replace(/\s+/g, ' ')), said);
+  if (h < 500) {
+    const parts = '.stu .vf canvas.v, .stu .ctl .dial.cur .wh, .stu .shut';
+    const before = await reach(parts);
+    ok('picture, dial and shutter button are on the screen with it', before.length === 3 && before.every(b => b[2]), before);
+    await p.focus('.stu .ctl .dial.cur .wh');
+    await p.keyboard.press('ArrowRight');
+    ok('at the first turn the checks take its place', (await p.isVisible('.stu .goal li')) && (await p.isHidden('.stu .goal p')));
+    ok('and nothing moves', JSON.stringify(await reach(parts)) === JSON.stringify(before), await reach(parts));
+    await p.click('.stu .goal li.tk button');
+    ok('a tap brings the task back', (await p.isVisible('.stu .goal p')) && (await p.isHidden('.stu .goal li')));
+  }
+  const small = await p.evaluate(() => ['Eye sharp', 'ISO 200 or lower', 'AF-C', 'Kana walking', 'f/2 or wider'].map(lowerFirst));
+  ok(
+    'only the first letter gets small, and not in names',
+    small.join() === 'eye sharp,ISO 200 or lower,AF-C,Kana walking,f/2 or wider',
+    small
+  );
+  await p.evaluate(() => (location.hash = 'studio'));
+  await wait(900);
+
   // one tap, one photo: nothing has changed for who does not look for it
   await scene('fox');
   ok(
