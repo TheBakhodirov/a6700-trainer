@@ -27,7 +27,7 @@ export const CHEAT_SHEETS = [
     '1/1000, in flight 1/2000',
     'Auto',
     'AF-C, Animal or Bird, Hi burst',
-    '200 mm or longer. Keep your distance, no flash. Step back when it stares at you.'
+    '200 mm or longer. Keep your distance, no flash. Step back if it keeps staring at you.'
   ],
   ['Landscape', 'A', 'f/8', 'Any, on a tripod', '100', 'AF-S, Spot', 'Protect the sky. Put something in the foreground.'],
   ['Buildings', 'A', 'f/8', 'Any, on a tripod', '100', 'AF-S, Spot', 'Hold the camera level, or walls lean. Step back, crop later.'],

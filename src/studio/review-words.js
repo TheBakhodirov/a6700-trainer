@@ -54,7 +54,7 @@ export const NEXT_TRIES = {
     'Under Lens, mount a real 70-350 or 200-600 and look for the owl again.',
     'Find the raven: tap it, then zoom in.',
     'Zoom all the way out. The valley is a photo too.',
-    'Wait until the owl looks at you.'
+    'Wait until the owl glances your way.'
   ],
   lounge: [
     'Under Lens, choose the f/2.8 zoom and go to 10 mm. The whole room fits.',
@@ -144,6 +144,13 @@ export function reviewWords(x, sh) {
   if (main && s.looks && by('Focus')) {
     // Drops, flow and silk are three good photos of the same water, so the comment names the one it sees
     W.push(s.looks.find(([time]) => x.r.Tv <= time)[1]);
+  }
+  if (s.view && c.f <= s.view[0] && s.view[1].every(k => x.seen(k) && x.at(k) < 1) && by('Steadiness').v === 1) {
+    // Whoever photographs the place wants to hear about the place, not about an eye in it
+    W.push(s.view[2]);
+  }
+  if (s.passes && !main && !c.pan && x.b.motion > 0.5 && x.across('main') > 0 && x.across('main') < 1 && by('Steadiness').v === 1) {
+    W.push(`${s.who[0].toUpperCase() + s.who.slice(1)} passed and left no trace.`);
   }
   if (by('Brightness').why) {
     W.push(by('Brightness').why);

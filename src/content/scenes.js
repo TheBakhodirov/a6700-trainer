@@ -6,6 +6,7 @@
    water: 1 when the whole place has pictures of smoother water, or the name of the layer with the ripples, which goes away with time.
       For falling water {layer: times}: the shutter time that each of its pictures shows, and the time when the layer is gone, as powers of two in seconds (−3 is 1/8 s, 0 is 1 s).
    looks: what a comment says about the water, [up to this shutter time in seconds, words].
+   view: what a comment says when the whole place is in the photo: [up to this focal length, these things sharp, words].
    trap: where Wide area looks when recognition is off. move: how fast the subject moves, in m/s. mover: the layer that moves, or several. poses: where the subject is in each pose, still: here it stands.
    white: what is white and turns grey when the photo is too dark. The comment on a photo names it. Such a scene needs wbm.
    lens: the lens a scene starts with. goes: this thing moves along with the subject, and poses may name another place for it in subs.
@@ -79,7 +80,7 @@ export const SCENES = {
     k: 6000,
     bias: 0,
     place: 1,
-    subj: { n: 'the wooden posts', x: 0.41, y: 0.8, z: 3.84 },
+    subj: { n: 'the wooden posts', pl: 1, x: 0.41, y: 0.8, z: 3.84 },
     trap: { x: 0.5, y: 0.5, z: 76 },
     subs: { light: { n: 'the green marker', x: 0.687, y: 0.487, z: 14.6, r: 0.05 } },
     water: 1
@@ -403,6 +404,7 @@ export const SCENES = {
       lamp: { n: 'the floor lamp', x: 0.722, y: 0.405, z: 7.01, r: 0.03 },
       painting: { n: 'the painting', x: 0.48, y: 0.427, z: 7.26, r: 0.035 }
     },
+    view: [12, ['chair', 'lamp'], 'The whole room is in the photo, sharp from the armchair to the floor lamp.'],
     who: 'Ella'
   },
   close: {
