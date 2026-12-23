@@ -244,7 +244,7 @@ export default {
         `${tip('What to protect', 'Lost highlights cannot be recovered. Dark shadows in a RAW file usually can. When unsure, protect the bright areas.')}`,
         {
           w: 'cam',
-          text: '<p>Here one photo cannot hold everything: either the garden turns white or the table goes dark. <b>Bracketing</b> takes three photos with one press: a dark, a normal and a bright one.</p>',
+          text: '<p>Here one photo cannot hold everything: either the garden turns white or the table goes dark. <b>Bracketing</b> takes three photos with one press: a dark, a normal and a bright one. “1 EV” means that they are one stop apart.</p>',
           o: {
             scene: 'window',
             dials: [],

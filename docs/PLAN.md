@@ -54,8 +54,8 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 - [ ] A photo that meets `harbour-dark-hand` is marked down for brightness, although the task asks for dark
 - [ ] Stage: "Zoom to 135 mm" with both arms should say 105 mm, because the hands do not fit in the frame. Limit the scene to 120 mm
 - [ ] b32 does not check top and bottom, b34 refuses f/11
-- [ ] Read all words of the new lessons and of Pocket once more, and cut
-- [ ] Unit 7 has grown to eleven lessons. Decide on an order (proposal in the review)
+- [x] Read all words of the new lessons and of Pocket once more, and cut
+- [x] Unit 7 has grown to eleven lessons: people, then movement, then the tripod
 - [ ] Turning a phone sideways and back scrolls the Studio down. Manual focus stays on after the stars, and a simple zoom is lost after the butterfly
 - [ ] The harbour's background is 3240 px wide and takes much memory. Make it smaller
 - [ ] Contrast and the light theme for the new controls; short messages cover the shutter button for a moment

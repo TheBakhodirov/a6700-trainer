@@ -337,7 +337,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'The real 70-350 is on the camera, so zoom in all the way. Its stabilizer calms your hands, not the owl: set 1/500. Then wait until it looks at you.'
+    h: 'The real 70-350 is on the camera, so zoom in all the way. Its stabilizer calms your hands, not the owl: set 1/500. Then wait until it glances your way.'
   },
   {
     id: 'b25',
@@ -353,7 +353,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'Zoom out to 10 mm. At that length f/8 keeps everything sharp, from the armchair to the far wall. Set ISO to 100 yourself: that takes two seconds, so use the tripod.'
+    h: 'Zoom out to 10 mm. There f/8 keeps everything sharp, from the armchair to the far wall. Set ISO to 100. The photo then takes about two seconds, so use the tripod.'
   },
   {
     id: 'b26',
@@ -446,7 +446,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'In 8 seconds a walker leaves nothing behind. Under Lens, add the tripod and the 6-stop ND filter, then use S mode. Press during the walk, not during the stop.'
+    h: 'In 8 seconds a walker leaves no trace. Under Lens, add the tripod and the 6-stop ND filter, then use S mode. Press while Kana walks, not while Kana stands still.'
   },
   {
     id: 'b32',
@@ -518,7 +518,7 @@ export const BRIEFS = [
     id: 'b36',
     t: 'Eye to eye',
     s: 'bloom',
-    d: 'A nature magazine wants the head of this butterfly as large as your macro lens can show it. The eye has to be sharp. The wings may melt.',
+    d: 'A nature magazine wants the head of this butterfly as large as your macro lens can show it. The eye has to be sharp. The wings may go soft.',
     cam: { subj: 'main', mode: 'A', N: 15, mag: 0.2 },
     k: [
       ['Life size, 1:1', x => x.c.mag > 0.99],
@@ -528,7 +528,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'Turn the Distance dial to the end. The flower sways a millimetre or two, and that is enough to lose the eye: use AF-C. S mode at 1/500 stops the wind and your hands.'
+    h: 'Turn the Distance dial to the end. The flower sways a millimetre or two, and that is enough to lose the eye: use AF-C. S mode at 1/500 freezes the sway and your own trembling.'
   },
   {
     id: 'b37',
@@ -664,7 +664,7 @@ export const BRIEFS = [
     id: 'b45',
     t: 'In step with Kana',
     s: 'market',
-    d: 'A blog about city walks wants Kana walking, the eye sharp and the street soft. Kana keeps coming closer, so the focus has to go along.',
+    d: 'A city blog wants Kana walking, the eye sharp and the street soft. Kana keeps coming closer, so the focus has to keep up.',
     cam: { subj: 'kana', mode: 'A', N: 18, af: 'S', eye: false, f: 35 },
     k: [
       ['Tracking follows Kana', GOALS.tracks],
@@ -676,6 +676,6 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
-    h: 'Under Focus, choose AF-C and Tracking. Zoom to 85 mm. In mode M with Auto ISO, set f/2 and 1/500. Tap Kana when the walk begins, and press while the frame goes along.'
+    h: 'Under Focus, choose AF-C and Tracking. Zoom to 85 mm. In mode M with Auto ISO, set f/2 and 1/500. Tap Kana when the walk begins, and press while the frame follows.'
   }
 ];

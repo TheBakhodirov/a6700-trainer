@@ -62,7 +62,7 @@ export const IDEAS = {
     ['Nothing smeared', x => x.b.motion * 1080 < 4 && !x.c.pan]
   ],
   pan: [
-    'Go along',
+    'Follow along',
     s => `Follow ${s.who} with the camera, so that everything behind turns into streaks.`,
     ['Streaked background', x => x.c.pan && x.b.bgMotion > 0.03]
   ],
@@ -71,7 +71,7 @@ export const IDEAS = {
   stars: ['Lamps into stars', () => 'Close the aperture until every street lamp grows rays.', ['f/16 or smaller', x => x.r.N >= 24]],
   points: [
     'Points, not lines',
-    () => 'Take the Milky Way before the sky turns too far: every star a point.',
+    () => 'Photograph the Milky Way before the sky has turned too far. Every star stays a point.',
     ['Stars are points', GOALS.points]
   ],
   trails: [

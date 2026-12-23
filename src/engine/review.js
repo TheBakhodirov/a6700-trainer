@@ -157,7 +157,7 @@ export function reviewPhoto(c) {
             : f.moved && main
               ? `AF-S locked, then ${who} moved. Use AF-C for anything that moves.`
               : c.locked && main && c.af === 'S'
-                ? 'AF-S locked on the first photo of the burst. With AF-C the focus goes along.'
+                ? 'AF-S locked on the first photo of the burst. With AF-C the focus follows.'
                 : c.area === 'track' && c.af === 'C'
                   ? trackingWords(c, sub)
                   : c.area === 'wide' && !c.eye

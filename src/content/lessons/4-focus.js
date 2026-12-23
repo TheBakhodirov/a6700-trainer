@@ -132,7 +132,7 @@ export default {
         `<p>A fence, a branch or a glass in front of your subject is where Wide fails and Spot wins.</p>`,
         {
           w: 'cam',
-          text: '<p>Now something that moves. Switch to <b>AF-C</b>, choose <b>Tracking</b> and tap Kana. The frame goes along, until Kana leaves the photo.</p>',
+          text: '<p>Now someone who moves. Kana walks towards you. Switch to <b>AF-C</b>, choose <b>Tracking</b> and tap Kana. The focus frame follows until Kana leaves the photo.</p>',
           o: {
             scene: 'market',
             live: true,
@@ -148,12 +148,12 @@ export default {
               ],
               fail: x =>
                 x.c.af !== 'C'
-                  ? 'Tracking is grey as long as the camera is on AF-S. Choose AF-C first.'
+                  ? 'Tracking stays grey while the camera is on AF-S. Choose AF-C first.'
                   : x.c.area !== 'track'
                     ? 'Choose Tracking, then tap Kana.'
                     : x.c.track === 'lost'
-                      ? 'Kana had left the frame. Wait until Kana comes again, and tap once more.'
-                      : 'Tap Kana first. Press when the frame is green and goes along.'
+                      ? 'Kana has left the photo. Wait until Kana comes back, and tap once more.'
+                      : 'Tap Kana first. Press while the frame is green and follows.'
             }
           }
         }
