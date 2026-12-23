@@ -117,7 +117,7 @@ async function empty(p) {
       const lens = limit === 'kit' ? 'kit' : scene === 'bloom' ? 's105' : idea === 'close' ? 'zoom28' : 'prime';
       const start = Sim.make({ scene, ...photo.cam, lens });
       const settings = [];
-      for (const [T, N] of [-9, -8, 9, 15, 18, 24, 27, 33].flatMap(T => [3, 9, 18, 21, 24].map(N => [T, N]))) {
+      for (const [T, N] of [-9, -8, 9, 15, 18, 24, 27, 30, 33].flatMap(T => [3, 9, 18, 21, 24].map(N => [T, N]))) {
         for (const ec of [0, -4, 3, 8, -7]) {
           settings.push({
             mode: 'M',
