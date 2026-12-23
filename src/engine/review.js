@@ -4,7 +4,7 @@ import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
 import { resolveExposure } from './exposure.js';
 import { isTracking, nearLimit, subjectOf } from './focus.js';
-import { mainSubject, pictureToView, thingsOf } from './framing.js';
+import { inPhoto, mainSubject, pictureToView, thingsOf } from './framing.js';
 import { isCloseUp, lensOf } from './lenses.js';
 import { thingInSpot } from './metering.js';
 import { lampRays } from './renderer.js';
@@ -133,7 +133,7 @@ export function reviewPhoto(c) {
   add(
     'Focus',
     df < limit ? 1 : df < limit + 5 ? 0.5 : 0,
-    df < limit ? `Sharp on ${S}.` : `Focus missed ${S}${sub.points ? ', so each of them is a soft disc' : ''}.`,
+    df < limit ? `Sharp on ${S}.` : `Focus missed ${S}${sub.points && sub.pl ? ', so each of them is a soft disc' : ''}.`,
     df < limit
       ? ''
       : f.lost
@@ -154,11 +154,14 @@ export function reviewPhoto(c) {
                       ? `Recognition chose ${s.subj.n}. Place a Spot on ${S}.`
                       : `Put the focus point on ${S}.`
   );
-  if (b.gone) {
+  const here = !b.gone && inPhoto(c, sub);
+  if (!here) {
     out.pop(); // nothing to say about focus then
+  }
+  if (b.gone) {
     add('Timing', 0, `${Who} is not in the photo.`, `Press while ${who} is in the frame${c.pan ? '' : ', or pan along'}.`);
   }
-  if (s.move && main && !b.gone) {
+  if (s.move && main && here) {
     const m = b.motion * 1080;
     const t = SHUTTERS.find(x => (m / r.Tv) * x.v < 5) || SHUTTERS[SHUTTERS.length - 1];
     add(
@@ -219,7 +222,8 @@ export function reviewPhoto(c) {
   const v = out.reduce((a, x) => a * (x.k === 'Noise' ? 0.7 + 0.3 * x.v : 0.25 + 0.75 * x.v), 1);
   return { list: out, stars: v > 0.85 ? 3 : v > 0.5 ? 2 : v > 0.2 ? 1 : 0, r, b };
 }
-/* Everything a goal check may look at. at(key) is the blur of a named thing in pixels on a 1080 px wide photo; under 1 is truly sharp, under 3 looks sharp.
+/* Everything a goal check may look at. at(key) is the blur of a named thing in pixels on a 1080 px wide photo; under 1 is truly sharp, under 3 looks sharp, and what is not in the photo is never sharp.
+   here: what the photo is judged on is in it.
    seen(key): the middle of a named thing is inside the photo, not at its very edge. across(key): where it stands in the photo, from 0 at the left to 1 at the right.
    goal: a brief or lesson is about the main subject unless it names another in cam.subj, wherever the focus point is. */
 export function lookAt(c, goal) {
@@ -228,6 +232,9 @@ export function lookAt(c, goal) {
   }
   const { r, sub } = judgeSubject(c);
   const b = blursOf(c, r);
+  if (!inPhoto(c, sub)) {
+    b.defocus = 1; // what is not in the photo cannot be sharp in it
+  }
   const s = SCENES[c.scene];
   const named = k => thingsOf(c)[k] || mainSubject(c);
   return {
@@ -237,7 +244,8 @@ export function lookAt(c, goal) {
     s,
     rev: reviewPhoto(c),
     sub,
-    at: k => (b.gone && !(s.subs || {})[k] ? 1 : Math.abs(s.zmin / named(k).z - b.fo.q) * b.k) * 1080,
+    here: inPhoto(c, sub),
+    at: k => ((b.gone && !(s.subs || {})[k]) || !inPhoto(c, named(k)) ? 1 : Math.abs(s.zmin / named(k).z - b.fo.q) * b.k) * 1080,
     across: k => pictureToView(c, named(k).x, named(k).y)[0],
     seen: k => pictureToView(c, named(k).x, named(k).y).every(p => p > 0.03 && p < 0.97)
   };

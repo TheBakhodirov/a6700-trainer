@@ -122,6 +122,11 @@ export const mainSubject = c => {
 };
 /* Is this thing inside the frame? */
 export const inFrame = (c, u) => pictureToView(c, u.x, u.y).every(p => p > 0 && p < 1);
+/* Is it in the photo? An eye is as good as a point. Of a tower, a waterfall or a row of posts much is still there when their middle is a little outside, and stars are everywhere in the sky. */
+export const inPhoto = (c, u) => {
+  const e = u.points ? Infinity : u.of ? 0 : 0.3;
+  return pictureToView(c, u.x, u.y).every(p => p > -e && p < 1 + e);
+};
 /* Someone who passes is not there yet, or already gone. */
 export const isGone = c => {
   const s = SCENES[c.scene];
