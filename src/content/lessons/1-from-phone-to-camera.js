@@ -85,20 +85,24 @@ export default {
         `<p><b>Exposure</b> means how much light ended up in the photo. Too much and bright areas turn pure white. Too little and shadows sink to black.</p><p>Photographers count light in <b>stops</b>. One stop brighter is <b>twice</b> the light. One stop darker is <b>half</b>.</p>`,
         {
           w: 'cam',
-          text: '<p>This dial is <b>exposure compensation</b>. It is the camera version of dragging the sun icon on your phone. Find the setting where Ella is bright but the leaves behind keep their colour.</p>',
+          text: '<p>This dial is <b>exposure compensation</b>, like the sun icon on your phone. The bright window made the camera darken the whole photo. Turn the dial until every leaf is easy to see.</p>',
           o: {
-            scene: 'portrait',
+            scene: 'window',
             dials: ['EC'],
             modes: false,
             toggles: ['hist'],
-            cam: { mode: 'A', N: 9, bias: 5, ec: 0 },
+            cam: { mode: 'A', N: 9, ec: 0 },
             goal: {
-              text: 'The camera made this backlit portrait too dark. Brighten it.',
-              checks: [['Bright subject', x => Math.abs(x.r.off) <= 2]]
+              text: 'The plant is too dark against the window. Brighten it.',
+              checks: [['Bright plant', GOALS.bright]],
+              fail: x =>
+                x.r.off < 0
+                  ? 'The leaves are still too dark. Turn further to plus.'
+                  : 'Too far. The leaves lose their colour. Turn back a little.'
             }
           }
         },
-        `<p>You just overruled the camera, and that is normal. The camera measures light but does not know <b>what matters to you</b> in the picture.</p>`
+        `<p>You just overruled the camera, and that is normal. The camera measures light but does not know <b>what matters to you</b> in the picture. Here it was the plant, so the garden outside may turn white.</p>`
       ],
       quiz: [
         [

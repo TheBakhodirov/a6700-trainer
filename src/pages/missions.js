@@ -127,7 +127,7 @@ export function realCameraPage(rid) {
   if (!REAL_MISSIONS.length) {
     section(
       '',
-      '<h2>Assignments are on their way</h2><p>Until then, every studio brief works as an assignment for the real camera too.</p><a class="btn" href="#studio">See the briefs</a>'
+      '<h2>Assignments are on their way</h2><p>Until then, every Studio brief works as an assignment for the real camera too.</p><a class="btn" href="#studio">See the briefs</a>'
     );
     return;
   }

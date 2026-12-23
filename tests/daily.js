@@ -1,113 +1,137 @@
 // Photo of the day: every pair in DAILY can be reached, and is not reached by the settings it starts with. `node daily.js list` prints all pairs that are possible.
+// And a day keeps its photo when scenes are added: these were the photos before the owl lookout and the evening room joined on 1 January 2027.
 import { go } from './lib.js';
+
+const KEPT = {
+  '2026-12-01': 'fox-close-fast',
+  '2026-12-23': 'cafe-third-hand',
+  '2026-12-24': 'portrait-deep-hand',
+  '2026-12-30': 'pet-close-fast',
+  '2026-12-31': 'cafe-melt-kit'
+};
 
 const list = process.argv[2] === 'list';
 go({ n: 'daily' }, async p => {
-  const r = await p.evaluate(async list => {
-    const out = {};
-    const bad = [];
-    const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-    const P = a => a[Math.floor(Math.random() * a.length)];
-    for (const s in Sim.scenes) {
-      if (Sim.scenes[s].lab || !(s in DAILY_PLAN)) {
-        continue;
-      }
-      try {
-        await Sim.load(s);
-      } catch (e) {}
-      const S0 = Sim.scenes[s];
-      out[s] = [];
-      for (const i in IDEAS) {
-        for (const l in DAILY_LIMITS) {
-          const want = DAILY_PLAN[s].split(' ').includes(i + '-' + l);
-          if (!list && !want) {
-            continue;
-          }
-          if (
-            ((i === 'freeze' || i === 'pan') && s !== 'fox') ||
-            (i === 'glass' && !S0.water) ||
-            ((i === 'river' || i === 'stars') && !S0.cars) ||
-            (i === 'look' && !S0.moment) ||
-            (i === 'airy' && !/portrait|window|pet/.test(s)) ||
-            (i === 'dark' && !/cafe|night|birthday|sea|window/.test(s)) ||
-            (i === 'third' && /night|sea/.test(s)) ||
-            (i === 'melt' && /night|sea|fox/.test(s)) ||
-            (i === 'deep' && /fox|pet|birthday/.test(s)) ||
-            (i === 'close' && /night|sea/.test(s)) ||
-            (l === 'kit' && !Object.keys(Sim.simpleLenses).includes('kit'))
-          ) {
-            continue;
-          }
-          const old = DAILY_PLAN[s];
-          DAILY_PLAN[s] = i + '-' + l;
-          const save = {};
-          for (const k in DAILY_PLAN) {
-            if (k !== s) {
-              save[k] = DAILY_PLAN[k];
-              DAILY_PLAN[k] = '';
+  const r = await p.evaluate(
+    async ({ list, KEPT }) => {
+      const out = {};
+      const bad = [];
+      const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+      const P = a => a[Math.floor(Math.random() * a.length)];
+      for (const s in Sim.scenes) {
+        if (!inStudio(Sim.scenes[s]) || !(s in DAILY_PLAN)) {
+          continue;
+        }
+        try {
+          await Sim.load(s);
+        } catch (e) {}
+        const S0 = Sim.scenes[s];
+        out[s] = [];
+        for (const i in IDEAS) {
+          for (const l in DAILY_LIMITS) {
+            const want = DAILY_PLAN[s].split(' ').includes(i + '-' + l);
+            if (!list && !want) {
+              continue;
             }
-          }
-          const D = dailyPhoto('2026-01-01');
-          Object.assign(DAILY_PLAN, save);
-          DAILY_PLAN[s] = old;
-          const ok = c => {
-            const x = Sim.look(c, true);
-            return D.k.every(k => k[1](x));
-          };
-          const c0 = Sim.make(Object.assign({ scene: s }, D.cam));
-          if (!list && ok(c0)) {
-            bad.push('starts solved: ' + D.id);
-          }
-          let sol = null;
-          const F = FOCALS.filter(f => f >= S0.f0 && f <= S0.fmax);
-          for (let n = 0; n < 30000 && !sol; n++) {
-            const c = Object.assign({}, c0, {
-              mode: P(['A', 'S', 'M', 'M']),
-              N: R(3, 27),
-              T: R(-15, 36),
-              ec: P([0, 0, 0, -3, -6, 3, -4, 4, 2, -2, 5]),
-              af: P(['S', 'C']),
-              tripod: Math.random() < 0.5,
-              nd: P([0, 0, 0, 3, 6]),
-              stab: Math.random() < 0.8,
-              wb: P([-6, -4, -1, 0, 2, 4]),
-              pan: S0.move ? Math.random() < 0.4 : false,
-              lens: P(['prime', 'zoom28', 'kit']),
-              pose: i === 'look' ? S0.moment[0] : 0
-            });
-            c.f = P(focalsFor(c).filter(f => F.includes(f)));
-            if (c.mode === 'M') {
-              c.auto = Math.random() < 0.4;
-              c.S = R(0, 18);
+            if (
+              ((i === 'freeze' || i === 'pan') && s !== 'fox') ||
+              (i === 'glass' && !S0.water) ||
+              ((i === 'river' || i === 'stars') && !S0.cars) ||
+              (i === 'look' && !S0.moment) ||
+              (i === 'airy' && !/portrait|window|pet/.test(s)) ||
+              (i === 'dark' && !/cafe|night|birthday|sea|window|lookout|lounge/.test(s)) ||
+              (i === 'third' && /night|sea/.test(s)) ||
+              (i === 'melt' && /night|sea|fox/.test(s)) ||
+              (i === 'deep' && /fox|pet|birthday/.test(s)) ||
+              (i === 'close' && /night|sea/.test(s)) ||
+              (l === 'kit' && !Object.keys(Sim.simpleLenses).includes('kit'))
+            ) {
+              continue;
             }
-            if (i === 'third') {
-              const h = 0.5 / (c.f / S0.f0);
-              const u = S0.subj.x + (Math.random() < 0.5 ? 1 : -1) * (1 / 6) * 2 * h;
-              c.cx = Math.max(h, Math.min(1 - h, u));
-              c.cy = Math.max(h, Math.min(1 - h, S0.subj.y));
+            const old = DAILY_PLAN[s];
+            DAILY_PLAN[s] = i + '-' + l;
+            const save = {};
+            for (const k in DAILY_PLAN) {
+              if (k !== s) {
+                save[k] = DAILY_PLAN[k];
+                DAILY_PLAN[k] = '';
+              }
             }
-            if (ok(c)) {
-              sol = c;
+            const D = dailyPhoto('2099-01-01'); // late enough for every scene
+            Object.assign(DAILY_PLAN, save);
+            DAILY_PLAN[s] = old;
+            const ok = c => {
+              const x = Sim.look(c, true);
+              return D.k.every(k => k[1](x));
+            };
+            const c0 = Sim.make(Object.assign({ scene: s }, D.cam));
+            if (!list && ok(c0)) {
+              bad.push('starts solved: ' + D.id);
             }
-          }
-          if (sol) {
-            out[s].push(i + '-' + l);
-          } else if (want) {
-            bad.push('cannot be reached: ' + D.id);
+            let sol = null;
+            const F = FOCALS.filter(f => f >= S0.f0 && f <= S0.fmax);
+            for (let n = 0; n < 30000 && !sol; n++) {
+              const c = Object.assign({}, c0, {
+                mode: P(['A', 'S', 'M', 'M']),
+                N: R(3, 27),
+                T: R(-15, 36),
+                ec: P([0, 0, 0, -3, -6, 3, -4, 4, 2, -2, 5]),
+                af: P(['S', 'C']),
+                tripod: Math.random() < 0.5,
+                nd: P([0, 0, 0, 3, 6]),
+                stab: Math.random() < 0.8,
+                wb: P([-6, -4, -1, 0, 2, 4]),
+                pan: S0.move ? Math.random() < 0.4 : false,
+                lens: P(['prime', 'zoom28', 'kit']),
+                pose: i === 'look' ? S0.moment[0] : 0
+              });
+              c.f = P(focalsFor(c).filter(f => F.includes(f)));
+              if (c.mode === 'M') {
+                c.auto = Math.random() < 0.4;
+                c.S = R(0, 18);
+              }
+              if (i === 'third') {
+                const h = 0.5 / (c.f / S0.f0);
+                const u = S0.subj.x + (Math.random() < 0.5 ? 1 : -1) * (1 / 6) * 2 * h;
+                c.cx = Math.max(h, Math.min(1 - h, u));
+                c.cy = Math.max(h, Math.min(1 - h, S0.subj.y));
+              }
+              if (ok(c)) {
+                sol = c;
+              }
+            }
+            if (sol) {
+              out[s].push(i + '-' + l);
+            } else if (want) {
+              bad.push('cannot be reached: ' + D.id);
+            }
           }
         }
       }
-    }
-    return {
-      out,
-      bad,
-      n: dailyList().length,
-      names: dailyList()
-        .slice(0, 9)
-        .map((x, i) => dailyPhoto('2026-12-' + (20 + i)))
-        .map(d => d.s + ' | ' + d.t + ' | ' + d.d + ' ' + d.lim)
-    };
-  }, list);
+      let was = '';
+      for (let i = 0; i < 800; i++) {
+        const d = new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10);
+        const D = dailyPhoto(d);
+        if (KEPT[d] && KEPT[d] !== D.id) {
+          bad.push(`${d} changed from ${KEPT[d]} to ${D.id}`);
+        }
+        if (D.s === was) {
+          bad.push(`${d}: ${was} twice in a row`);
+        }
+        was = D.s;
+      }
+      return {
+        out,
+        bad,
+        n: dailyList().length,
+        names: dailyList()
+          .slice(0, 9)
+          .map((x, i) => dailyPhoto('2027-01-0' + (1 + i)))
+          .map(d => d.s + ' | ' + d.t + ' | ' + d.d + ' ' + d.lim)
+      };
+    },
+    { list, KEPT }
+  );
   if (list) {
     for (const s in r.out) {
       console.log(`${s}: '${r.out[s].join(' ')}'`);

@@ -35,7 +35,7 @@ export const SETUP_STEPS = [
 /* Keep the order and add at the end, ticks are stored by position */
 export const SHOPPING_LIST = [
   ['Body', 'a6700, new or lightly used from a shop with returns. Check for a newer model and today’s price before you buy'],
-  ['Lens', 'One. See the lens list in the a6700 section'],
+  ['Lens', 'One. See the list in the Lens Lab, under Camera'],
   ['SD card', 'Two 64 or 128 GB cards, V30 or faster'],
   ['Spare battery', 'NP-FZ100'],
   ['Strap', 'Wider than the one in the box'],
@@ -151,6 +151,6 @@ export const FIRST_HOUR = [
     t: 'Where to go next',
     v: 'top',
     k: 'mode',
-    d: 'Open “Setup day” in this section and work down the list once. Then turn the mode dial to A and start with the first assignment under “My real camera”. The lessons are there whenever something surprises you.'
+    d: 'Open “Setup day” in this section and work down the list once. Then turn the mode dial to A and start with the first assignment under Practice, “Real camera”. The lessons are there whenever something surprises you.'
   }
 ];

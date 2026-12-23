@@ -52,6 +52,12 @@ const NEXT_TRIES = {
     'Zoom all the way out. The valley is a photo too.',
     'Wait until the owl looks at you.'
   ],
+  lounge: [
+    'Under Lens, choose the f/2.8 zoom and go to 10 mm. The whole room fits.',
+    'Set white balance to Tungsten and see the walls turn cream.',
+    'At 24 mm, move the frame until the floor lamp stands behind Ella.',
+    'Tripod, f/11 and ISO 100: every corner sharp, without grain.'
+  ],
   pet: [
     'Wait until Tibu looks straight at you.',
     'Use AF-C and 1/250, because Tibu never sits still for long.',

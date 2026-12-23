@@ -129,7 +129,7 @@ export const buttonsGame = (host, api) => {
       playSound('no');
       f('bad');
       miss++;
-      say(miss < 2 ? `That is: ${BODY_PARTS[k][0]}. Try once more.` : `It is the red one: ${fail()}. Tap it to go on, without a point.`);
+      say(miss < 2 ? `That is: ${BODY_PARTS[k][0]}. Try once more.` : `It is the green one: ${fail()}. Tap it to go on, without a point.`);
     }
   }
   sk.onclick = () => {
@@ -138,7 +138,7 @@ export const buttonsGame = (host, api) => {
     }
     playSound('tick');
     clock.cut(2);
-    say(`It was the red one: ${fail()}.`);
+    say(`It was the green one: ${fail()}.`);
     cur = null;
     wait = setTimeout(next, 900);
   };

@@ -3,7 +3,7 @@
 import { ringMarksOf } from '../content/lenses.js';
 import { Sim } from '../engine/index.js';
 
-export const FOCALS = [16, 18, 20, 22, 24, 26, 28, 30, 35, 40, 45, 50, 55, 60, 70, 75, 85, 90, 105, 120, 135, 150, 180, 200];
+export const FOCALS = [10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 35, 40, 45, 50, 55, 60, 70, 75, 85, 90, 105, 120, 135, 150, 180, 200];
 export const focalsFor = c => {
   const s = Sim.scenes[c.scene];
   const real = Sim.realLenses[c.lens];

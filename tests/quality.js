@@ -23,7 +23,11 @@ const HINT = {
   b19: { mode: 'S', T: 24, af: 'C' },
   b20: { wb: -6, area: 'spot', fx: 0.298, fy: 0.86, N: 15, auto: false, S: 3, tripod: true },
   b21: { ec: -2, N: 24 },
-  b22: { T: 18, pan: true }
+  b22: { T: 18, pan: true },
+  b23: { f: 50, N: 18 },
+  b24: { f: 350, T: 27 },
+  b25: { f: 10, N: 18, auto: false, S: 0, tripod: true },
+  b26: { wb: 0, N: 3 }
 };
 go({ n: 'quality' }, async p => {
   await p.waitForTimeout(800);
@@ -78,7 +82,11 @@ go({ n: 'quality' }, async p => {
         c.ec = R(-6, 6);
       }
       if (d.includes('F') || g) {
-        c.f = Math.random() < 0.5 ? s.f0 : P(FOCALS.filter(f => f >= s.f0 && f <= s.fmax));
+        if (Sim.realLenses[c.lens]) {
+          c.f = P(focalsFor(c));
+        } else {
+          c.f = Math.random() < 0.5 ? s.f0 : P(FOCALS.filter(f => f >= s.f0 && f <= s.fmax));
+        }
       }
       if (d.includes('WB')) {
         c.wb = P(WB_NAMES)[1];
@@ -111,6 +119,11 @@ go({ n: 'quality' }, async p => {
       }
       if (g || o.lensUI) {
         c.lens = P(Object.keys(Sim.simpleLenses));
+      }
+      if (Sim.realLenses[c0.lens]) {
+        // a brief that starts with a real lens is solved with that one
+        c.lens = c0.lens;
+        c.f = P(focalsFor(c));
       }
       if ((g || o.tap || o.focusUI) && c.af !== 'M' && Math.random() < 0.6) {
         c.area = P(['spot', 'zone']);

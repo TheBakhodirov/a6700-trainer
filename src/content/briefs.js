@@ -296,5 +296,69 @@ export const BRIEFS = [
       CHECKS.bright
     ],
     h: 'At 1/250 this lens needs ISO 6400. Follow the dog’s head with the camera instead: pan, and 1/60 is enough. With a real dog the paws still blur a little, and that looks right.'
+  },
+  {
+    id: 'b23',
+    t: 'Owl country',
+    s: 'lookout',
+    d: 'A nature magazine wants the place, not the feathers: a small owl, with the valley behind it sharp as well.',
+    cam: { subj: 'owl', mode: 'A', N: 3, f: 135 },
+    k: [
+      ['35 to 60 mm', x => x.c.f >= 35 && x.c.f <= 60],
+      ['Owl sharp', GOALS.at('owl')],
+      ['Valley sharp too', x => x.b.bg * 1080 < 1],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Zoom out until the owl is only a small part of the photo. A shorter length also keeps more of the valley sharp, and f/8 does the rest.'
+  },
+  {
+    id: 'b24',
+    t: 'Eye contact',
+    s: 'lookout',
+    d: 'A bird guide needs the owl large, with its face turned to you. It moves without warning, so keep the shutter at 1/500 or faster.',
+    cam: { subj: 'owl', lens: 'p70350', f: 70, mode: 'S', T: 18 },
+    k: [
+      ['300 mm or longer', x => x.c.f >= 300],
+      ['Face turned to you', x => !x.c.pose],
+      ['Eyes sharp', GOALS.at('owl')],
+      ['1/500 or faster', x => x.r.T >= 27],
+      ['ISO 800 or lower', x => x.r.S <= 9],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'The real 70-350 is on the camera, so zoom in all the way. Its stabilizer calms your hands, not the owl: set 1/500. Then wait until it looks at you.'
+  },
+  {
+    id: 'b25',
+    t: 'Room for rent',
+    s: 'lounge',
+    d: 'The owner wants the whole room in one clean, sharp photo. Ella may stay, she keeps still.',
+    cam: { subj: 'ella', lens: 's1018', f: 18, mode: 'A', N: 9 },
+    k: [
+      ['12 mm or wider', x => x.c.f <= 12],
+      ['Armchair and floor lamp sharp', x => x.at('chair') < 1 && x.at('lamp') < 1],
+      ['f/8 to f/11', x => x.r.N >= 18 && x.r.N <= 21],
+      ['ISO 100', x => x.r.S === 0],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'Zoom out to 10 mm. At that length f/8 keeps everything sharp, from the armchair to the far wall. Set ISO to 100 yourself: that takes two seconds, so use the tripod.'
+  },
+  {
+    id: 'b26',
+    t: 'Lamps on',
+    s: 'lounge',
+    d: 'Ella at home in the evening, with the floor lamp glowing softly behind her. The colours must feel as warm as the room.',
+    cam: { subj: 'ella', mode: 'A', N: 12, f: 24, cx: 0.61, cy: 0.58, wb: -6 },
+    k: [
+      ['Ella and the lamp in the photo', x => x.seen('ella') && x.seen('lamp')],
+      ['Ella sharp', GOALS.at('ella')],
+      ['Lamp clearly soft', x => x.at('lamp') > 5],
+      ['Warm colours', x => x.c.wb >= -1],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    h: 'White balance is still set to Tungsten, which takes the warmth away: go back to Auto. Zooming in would lose the lamp, so open the aperture instead.'
   }
 ];

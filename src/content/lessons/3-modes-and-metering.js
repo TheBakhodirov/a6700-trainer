@@ -15,7 +15,7 @@ export default {
         `<p>The mode dial decides who does what.</p><table class="stack"><thead><tr><th>Mode</th><th>You set</th><th>Camera sets</th><th>Good for</th></tr></thead><tbody><tr><td><b>Auto</b></td><td>Nothing</td><td>Everything</td><td>Handing it to a friend</td></tr><tr><td><b>P</b></td><td>ISO, compensation</td><td>Aperture and shutter</td><td>Quick snaps</td></tr><tr><td><b>A</b></td><td>Aperture</td><td>Shutter</td><td>Most photos</td></tr><tr><td><b>S</b></td><td>Shutter</td><td>Aperture</td><td>Movement</td></tr><tr><td><b>M</b></td><td>Both</td><td>Nothing, or just ISO</td><td>Night, studio, steady light</td></tr></tbody></table><p>The dial also has <b>1, 2 and 3</b>. They recall complete setups you saved yourself.</p>`,
         {
           w: 'cam',
-          text: '<p>Turn the mode dial and watch which dials lock. Orange numbers are chosen by the camera.</p>',
+          text: '<p>Turn the mode dial and watch which dials lock. Green numbers are chosen by the camera.</p>',
           o: {
             scene: 'portrait',
             dials: ['A', 'T', 'S'],
@@ -138,7 +138,7 @@ export default {
         `<p>The camera’s meter assumes the world averages out to <b>middle grey</b>. Usually that works. It fails in a predictable way:</p><ul><li><b>Bright scenes</b> such as snow, beaches and backlight come out <b>too dark</b>. Dial <b>plus</b>.</li><li><b>Dark scenes</b> such as night streets, stages and black dogs come out <b>too bright</b>. Dial <b>minus</b>.</li></ul><p>It feels backwards at first. Remember: <b>white needs plus, black needs minus</b>.</p>`,
         {
           w: 'cam',
-          text: '<p>The meter sees mostly black sky and tries to turn night into day. Bring the mood back.</p>',
+          text: '<p>The meter sees a dark street and tries to turn night into day. Bring the mood back.</p>',
           o: {
             scene: 'night',
             dials: ['EC'],
@@ -179,7 +179,7 @@ export default {
         `<p>Screens mislead. In sunlight every photo looks dark, and at night every photo looks bright. The <b>histogram</b> does not. It counts pixels from black on the left to white on the right.</p><ul><li>Piled against the <b>right</b> edge: highlights are lost to pure white.</li><li>Piled against the <b>left</b> edge: shadows are lost to pure black.</li><li>The middle shape does not matter. A night photo <em>should</em> lean left.</li></ul>`,
         {
           w: 'cam',
-          text: '<p><b>Zebra</b> paints stripes over anything about to turn pure white. Reduce exposure until stripes cover only lamps and the brightest glints.</p>',
+          text: '<p><b>Zebra</b> paints stripes over anything about to turn pure white. Reduce exposure until only a few small stripes are left on Ella’s fur.</p>',
           o: {
             scene: 'portrait',
             dials: ['EC'],
@@ -188,7 +188,7 @@ export default {
             toggles: ['zebra'],
             cam: { mode: 'A', N: 9, bias: 0, ec: 5, zebra: true },
             goal: {
-              text: 'Keep the detail in the bright path.',
+              text: 'Keep the detail in Ella’s white fur.',
               checks: [
                 ['Highlights safe', x => x.r.off <= 0],
                 ['Not too dark', x => x.r.off >= -2]
@@ -220,7 +220,7 @@ export default {
         ]
       ],
       onCamera: 'Press DISP (top of the control wheel) to cycle to the histogram. Zebra: MENU → Exposure/Color → Zebra Display.',
-      onPhone: 'Open one of your photos in the Photo reader in the Field section to see its histogram.'
+      onPhone: 'Open one of your photos in the Photo reader, under Practice, to see its histogram.'
     },
     {
       id: 'man',

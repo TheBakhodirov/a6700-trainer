@@ -4,7 +4,7 @@ import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
 import { resolveExposure } from './exposure.js';
 import { nearLimit, subjectOf } from './focus.js';
-import { mainSubject } from './framing.js';
+import { mainSubject, pictureToView } from './framing.js';
 import { lensOf } from './lenses.js';
 import { lampRays } from './renderer.js';
 import { SHUTTERS } from './scales.js';
@@ -131,6 +131,7 @@ export function reviewPhoto(c) {
   return { list: out, stars: v > 0.85 ? 3 : v > 0.5 ? 2 : v > 0.2 ? 1 : 0, r, b };
 }
 /* Everything a goal check may look at. at(key) is the blur of a named thing in pixels on a 1080 px wide photo; under 1 is truly sharp, under 3 looks sharp.
+   seen(key): the middle of a named thing is inside the photo, not at its very edge.
    goal: a brief or lesson is about the main subject unless it names another in cam.subj, wherever the focus point is. */
 export function lookAt(c, goal) {
   if (goal && !c.subj) {
@@ -139,6 +140,7 @@ export function lookAt(c, goal) {
   const { r, sub } = judgeSubject(c);
   const b = blursOf(c, r);
   const s = SCENES[c.scene];
+  const named = k => (s.subs || {})[k] || mainSubject(c);
   return {
     c,
     r,
@@ -146,9 +148,7 @@ export function lookAt(c, goal) {
     s,
     rev: reviewPhoto(c),
     sub,
-    at: k => {
-      const u = (s.subs || {})[k] || mainSubject(c);
-      return Math.abs(s.zmin / u.z - b.fo.q) * b.k * 1080;
-    }
+    at: k => Math.abs(s.zmin / named(k).z - b.fo.q) * b.k * 1080,
+    seen: k => pictureToView(c, named(k).x, named(k).y).every(p => p > 0.03 && p < 0.97)
   };
 }

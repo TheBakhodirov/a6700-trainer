@@ -6,11 +6,11 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 
 ## Phase 1: use what is already here
 
-- [ ] Correct wrong lesson text and old names (Practice, Camera, Studio)
-- [ ] Complete the guide "A scene" in `ADDING-CONTENT.md`
-- [ ] Owl lookout: briefs, photo of the day, and a wildlife lesson
-- [ ] Evening room in the Studio: briefs and photo of the day (interiors)
-- [ ] Window, birthday and husky in the lessons on backlight, low light and action
+- [x] Correct wrong lesson text and old names (Practice, Camera, Studio)
+- [x] Complete the guide "A scene" in `ADDING-CONTENT.md`
+- [x] Owl lookout: briefs, photo of the day, and a wildlife lesson
+- [x] Evening room in the Studio: briefs and photo of the day (interiors)
+- [x] Window, birthday and husky in the lessons on backlight, low light and action
 
 ## Phase 2: people, sport and snow
 
@@ -39,6 +39,6 @@ Tick a line when it is on the branch and the checks pass. Remove this file when 
 ## For every new scene
 
 - Under about 700 KB. All scenes together were 5.2 MB before this plan; stay under 10 MB.
-- Read the licence on the model's own page before the scene is published. The libraries' data says CC BY or CC0 for all of them.
+- Read the licence on the model's own page before the scene is published. Checked on Sketchfab on 23 December 2026: Kana Walk, Kana Tablet, Kana Talk, Ciclocurier and Melitaea britomartis are all CC BY, which allows changes and sharing when the author is named.
 - At least one lesson, two briefs and three photos of the day use it. A scene that nothing asks for is not finished.
 - Ids are for ever. Ids planned here: `snow`, `market`, `bike`, `stars`, `bloom`, `harbour`, `falls`, `stage`.

@@ -44,13 +44,13 @@ export function firstHour(host) {
         const ok = k === x.k;
         playSound(ok ? 'yes' : 'tick');
         if (w) {
-          w.textContent = ok ? `Yes, this is it: ${p[0]}.` : `That is: ${BODY_PARTS[k][0]}. You need the red one: ${p[0]}.`;
+          w.textContent = ok ? `Yes, this is it: ${p[0]}.` : `That is: ${BODY_PARTS[k][0]}. You need the green one: ${p[0]}.`;
         }
       });
       $$(`[data-k=${x.k}]`, s).forEach(g => g.classList.add('on'));
       $('.pc', q).append(s);
       if (w) {
-        w.textContent = `In red: ${p[0]}, on the view “${BODY_VIEWS[v][0]}”.`;
+        w.textContent = `In green: ${p[0]}, on the view “${BODY_VIEWS[v][0]}”.`;
       }
     }
     const r = fromHtml(

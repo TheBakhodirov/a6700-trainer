@@ -83,15 +83,22 @@ export const DAILY_PLAN = {
   night: 'river-wide stars-clean dark-hand warm-night river-man stars-man dark-man',
   birthday: 'melt-hand close-night dark-hand warm-hand third-night melt-man dark-man close-man',
   window: 'airy-hand airy-clean melt-hand deep-clean third-hand airy-man warm-hand close-clean',
-  pet: 'third-hand close-hand airy-hand melt-man warm-hand close-fast third-clean melt-hand'
+  pet: 'third-hand close-hand airy-hand melt-man warm-hand close-fast third-clean melt-hand',
+  lookout: 'dark-hand third-hand deep-clean warm-man',
+  lounge: 'warm-night melt-hand third-hand deep-clean dark-man'
 };
-export const dailyList = () => {
-  const L = Object.entries(DAILY_PLAN).map(([s, t]) =>
-    t
-      .split(' ')
-      .filter(Boolean)
-      .map(p => [s, ...p.split('-')])
-  );
+/* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.
+   That is why a new scene gets its first day here, a little after the day it goes online. Every day before that keeps the photo it always had. */
+export const DAILY_FROM = { lookout: '2027-01-01', lounge: '2027-01-01' };
+export const dailyList = day => {
+  const L = Object.entries(DAILY_PLAN)
+    .filter(([s]) => !(DAILY_FROM[s] > day))
+    .map(([s, t]) =>
+      t
+        .split(' ')
+        .filter(Boolean)
+        .map(p => [s, ...p.split('-')])
+    );
   const o = [];
   for (let i = 0; L.some(l => i < l.length); i++) {
     for (const l of L) {
@@ -102,12 +109,12 @@ export const dailyList = () => {
   }
   return o;
 }; // one scene after the other, so the same place never comes twice in a row
-export function dailyPhoto(d) {
-  const L = dailyList();
+export function dailyPhoto(d = dayKey()) {
+  const L = dailyList(d);
   if (!L.length) {
     return null;
   }
-  const [y, m, dd] = (d || dayKey()).split('-').map(Number);
+  const [y, m, dd] = d.split('-').map(Number);
   const [s, i, l] = L[((Math.round(Date.UTC(y, m - 1, dd) / 864e5) % L.length) + L.length) % L.length];
   const S0 = Sim.scenes[s];
   const I = IDEAS[i];
