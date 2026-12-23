@@ -97,6 +97,10 @@ go({ n: 'daily' }, async p => {
                 // autofocus and the light meter see nothing here
                 Object.assign(c, { af: 'M', mf: 0, mode: 'M', auto: false, tripod: true, nd: 0, N: R(3, 9), T: R(-15, -9) });
               }
+              if (i === 'glass' && Math.random() < 0.9) {
+                // six seconds need a tripod, and by day a filter: guesses without them would find a photo only now and then
+                Object.assign(c, { tripod: true, T: R(-15, -8), nd: P([0, 3, 6]) });
+              }
               if (i === 'third') {
                 const h = 0.5 / (c.f / S0.f0);
                 const u = S0.subj.x + (Math.random() < 0.5 ? 1 : -1) * (1 / 6) * 2 * h;
