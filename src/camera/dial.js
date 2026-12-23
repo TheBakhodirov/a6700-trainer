@@ -20,7 +20,8 @@ export function Dial(name, items, on, says) {
   tr.innerHTML = items.map(x => `<b>${x.s}</b>`).join('');
   const bs = $$('b', tr);
   const lw = Math.max(...items.map(x => x.s.length));
-  if (lw > 6) {
+  if (lw > 6 || items.some(x => /^\d{3} mm$/.test(x.s))) {
+    // “400 mm” is as wide as seven other letters
     el.style.setProperty('--u', lw * 8.6 + 22 + 'px');
   }
   const paint = () => {

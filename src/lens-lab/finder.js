@@ -188,7 +188,7 @@ export function mountFinder(host, o) {
       console.error(e);
       msg.textContent = Sim.works()
         ? 'The scene did not load. Check your connection, then turn a ring to try again.'
-        : 'The simulator needs WebGL 2. Try a current version of Chrome, Edge, Firefox or Safari.';
+        : 'The pictures here need WebGL 2. Try a current version of Chrome, Edge, Firefox or Safari.';
     }
   }
   function upd() {

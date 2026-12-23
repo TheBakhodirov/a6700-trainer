@@ -65,7 +65,7 @@ export default {
         { w: 'afdemo', text: '<p>The gull flies at you. Hold the shutter button and watch each mode.</p>' },
         {
           w: 'cam',
-          text: '<p>Same idea in the simulator. The gull keeps moving after focus locks.</p>',
+          text: '<p>Now take the photo yourself. The gull keeps moving after focus locks.</p>',
           o: {
             scene: 'fox',
             dials: ['T'],

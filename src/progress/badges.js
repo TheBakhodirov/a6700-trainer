@@ -12,11 +12,11 @@ import { streak } from './levels.js';
 import { progress, saveProgress } from './store.js';
 
 export const BADGES = [
-  ['first', 'First frame', 'Take your first photo in the simulator', () => progress.cnt.shot >= 1],
+  ['first', 'First frame', 'Take your first photo', () => progress.cnt.shot >= 1],
   ['lens5', 'Warming up', 'Finish 5 lessons', () => Object.keys(progress.les).length >= 5],
   ['lens20', 'Halfway there', 'Finish 20 lessons', () => Object.keys(progress.les).length >= 20],
   ['all', 'Course complete', 'Finish every lesson', () => LESSONS.every(l => progress.les[l.id])],
-  ['three', 'Clean shot', 'Score three stars in the simulator', () => progress.cnt.three >= 1],
+  ['three', 'Clean shot', 'Score three stars for a photo', () => progress.cnt.three >= 1],
   ['three10', 'Reliable eye', 'Score three stars 10 times', () => progress.cnt.three >= 10],
   ['man', 'Fully manual', 'Three stars in M with ISO set by hand', () => progress.cnt.manual >= 1],
   ['brief5', 'On assignment', 'Finish 5 briefs', () => Object.keys(progress.brief).length >= 5],

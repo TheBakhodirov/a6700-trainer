@@ -1136,7 +1136,7 @@ export function mountCamera(host, o) {
       failed = true;
       msg.textContent = Sim.works()
         ? 'The scene did not load. Check your connection, then change any setting to try again.'
-        : 'The simulator needs WebGL 2. Try a current version of Chrome, Edge, Firefox or Safari.';
+        : 'The pictures here need WebGL 2. Try a current version of Chrome, Edge, Firefox or Safari.';
     }
   }
   build();

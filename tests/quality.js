@@ -82,7 +82,11 @@ go({ n: 'quality' }, async p => {
         c.ec = R(-6, 6);
       }
       if (d.includes('F') || g) {
-        c.f = Math.random() < 0.5 ? s.f0 : P(FOCALS.filter(f => f >= s.f0 && f <= s.fmax));
+        if (Sim.realLenses[c.lens]) {
+          c.f = P(focalsFor(c));
+        } else {
+          c.f = Math.random() < 0.5 ? s.f0 : P(FOCALS.filter(f => f >= s.f0 && f <= s.fmax));
+        }
       }
       if (d.includes('WB')) {
         c.wb = P(WB_NAMES)[1];

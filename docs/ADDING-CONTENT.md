@@ -103,7 +103,13 @@ A scene is a stack of pictures with distances: `src/assets/scenes/<id>/scene.jso
 2. Describe the scene in `src/content/scenes.js`; the comment at its top explains the values.
 3. Add a small picture `src/assets/pictures/thumbs/<id>.webp`, 480 × 320.
 4. If something should move in the Studio, add it to `src/studio/living-scenes.js`.
-5. Add the people whose work is in it to `src/content/credits.js` and `CREDITS.md`.
-6. Run `engine goals quality daily`.
+5. Say how it looks best on Today: `HERO_SETTINGS` in `src/pages/today.js`. Without an entry it shows in A mode at f/2.8.
+6. Write four things to try next: `NEXT_TRIES` in `src/studio/review-words.js`. Without them the comment on a good photo is only "Change one dial and take it again."
+7. Use it in at least one lesson, two briefs and three photos of the day (`DAILY_PLAN`). A scene that nothing asks for is not finished.
+8. Give the scene its first day in `DAILY_FROM` in `src/studio/photo-of-the-day.js`, a little after the day it goes online. Without it the photo of every day changes, also for days that people have done.
+9. `tests/daily.js` names the scenes in which the ideas `airy` and `dark` are checked, and those in which `third`, `melt`, `deep` and `close` are not. Correct these lists for the new id: a pair they leave out is skipped, not checked.
+10. Add the people whose work is in it to `src/content/credits.js` and `CREDITS.md`.
+11. Correct the number of scenes in `README.md`, and of lessons and briefs if they changed.
+12. Run `engine goals quality daily`, and `flow` for the lesson.
 
 Keep a scene under about 700 KB. Everybody who installs the trainer downloads all of them.

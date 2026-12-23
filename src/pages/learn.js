@@ -8,7 +8,7 @@ import { progress } from '../progress/store.js';
 import { thumbnail } from '../ui/pictures.js';
 import { section } from '../ui/section.js';
 
-const UNIT_PICTURES = ['cafe', 'portrait', 'window', 'fox', 'birthday', 'pet', 'night', 'body']; // one photo for each unit
+const UNIT_PICTURES = ['cafe', 'portrait', 'window', 'fox', 'birthday', 'pet', 'night', 'body', 'sea']; // one photo for each unit
 export function learnPage() {
   const n = nextLesson();
   const d = lessonsDone();

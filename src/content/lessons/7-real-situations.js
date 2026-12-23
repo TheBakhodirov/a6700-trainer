@@ -1,10 +1,11 @@
 /* Unit 7: Real situations. How to write a lesson: docs/ADDING-CONTENT.md */
 
+import { owlPart } from '../../lens-lab/describe.js';
 import { GOALS } from '../goals.js';
 
 export default {
   title: 'Real situations',
-  about: 'Complete recipes you can shoot today in the simulator.',
+  about: 'Complete recipes, each with a camera to try them on.',
   lessons: [
     {
       id: 'portrait',
@@ -61,12 +62,37 @@ export default {
     {
       id: 'action',
       title: 'Kids, pets and action',
-      minutes: 4,
+      minutes: 5,
       cards: [
         `<p><b>Recipe:</b> S mode at 1/1000 (or M with Auto ISO), AF-C, Wide or Tracking, recognition on, Continuous Shooting Hi.</p><ul><li>Get down to their eye level.</li><li>Pre-focus where they <em>will</em> be and let them run into the frame.</li><li>Shoot short bursts of three to five frames, not one endless one.</li></ul><p><b>How long can a burst last?</b> Photos wait in the camera’s memory, the <b>buffer</b>, until the card has saved them. When it is full, the camera slows down. Sony’s figures at top speed: about 59 photos with compressed RAW, 44 with RAW & JPEG, and only 23 with lossless compressed RAW. JPEG alone runs to 1000 or more. So RAW & JPEG gives you about four seconds, which is another reason for short bursts.</p>`,
         {
           w: 'cam',
-          text: '<p>Everything is set wrong. Fix it.</p>',
+          text: '<p>Tibu the husky never sits still. He needs a faster shutter, and a focus that follows him.</p>',
+          o: {
+            scene: 'pet',
+            dials: ['T'],
+            modes: false,
+            toggles: ['afc'],
+            cam: { mode: 'S', T: 15, af: 'S', f: 85 },
+            goal: {
+              text: 'A sharp Tibu, with no more ISO than he needs.',
+              checks: [
+                ['Frozen', GOALS.frozen],
+                ['Sharp on the eye', GOALS.sharp],
+                ['ISO 1600 or lower', x => x.r.S <= 12]
+              ],
+              fail: x =>
+                !GOALS.sharp(x)
+                  ? 'Tibu moved after the focus had locked. Switch on AF-C, so that it follows him.'
+                  : !GOALS.frozen(x)
+                    ? 'He is still smeared. Turn the shutter speed towards 1/500.'
+                    : 'Faster than he needs. A slower shutter lets in more light, and the ISO goes down.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>Now a gull, with everything set wrong. Fix it.</p>',
           o: {
             scene: 'fox',
             groups: true,
@@ -84,7 +110,7 @@ export default {
                 !GOALS.sharp(x)
                   ? 'Open the Focus tab: AF-C, and recognition on.'
                   : !GOALS.frozen(x) || !GOALS.steady(x)
-                    ? 'The shutter is too slow for running.'
+                    ? 'The shutter is too slow for a gull in flight. Use S mode at 1/1000 or faster.'
                     : 'Check the brightness.'
             }
           }
@@ -106,6 +132,98 @@ export default {
       ],
       onCamera: 'Hi+ reaches about 11 frames per second, but the screen does not show the subject live. Hi gives about 8.',
       onPhone: 'Use burst on a jumping friend. Pick the one frame with the best shape.'
+    },
+    {
+      id: 'wild',
+      title: 'Wild animals',
+      minutes: 5,
+      cards: [
+        `<p><b>Recipe:</b> S mode at 1/1000 with Auto ISO, 200 mm or longer, AF-C, recognition set to Animal or Bird, Continuous Shooting Hi. Birds in flight need 1/2000 or faster.</p><p>Wild animals keep their distance, so <b>reach</b> comes first. Twice the focal length makes the animal twice as large in the photo.</p>`,
+        {
+          w: 'cam',
+          text: '<p>An owl, 22 m away. Turn the length dial and stop at 135 mm on the way: even there it is small.</p>',
+          o: {
+            scene: 'lookout',
+            dials: ['F'],
+            modes: false,
+            cam: { lens: 't18300', f: 50, mode: 'S', T: 30, af: 'C' },
+            goal: {
+              text: 'Let the owl fill a third of the height of the photo.',
+              checks: [['Owl a third of the height or more', x => owlPart(x.c.f) >= 0.32]], // 200 mm passes: 32.5%
+              fail: x => `The owl fills ${Math.round(owlPart(x.c.f) * 100)}% of the height. Turn the dial to a longer lens.`
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>600 mm, by hand. A long lens enlarges the trembling of your hands too. <b>SteadyShot</b> calms that, but it cannot stop a bird that turns its head. Only a fast shutter can.</p>',
+          o: {
+            scene: 'lookout',
+            dials: ['T'],
+            modes: false,
+            toggles: ['stab'],
+            cam: { lens: 'p200600', f: 600, mode: 'S', T: 15, af: 'C' },
+            goal: {
+              text: 'Ready for the moment when the owl turns its head.',
+              checks: [
+                ['1/500 or faster', x => x.r.T >= 27],
+                ['No shake', GOALS.steady],
+                ['ISO 1600 or lower', x => x.r.S <= 12]
+              ],
+              fail: x =>
+                x.r.T < 27
+                  ? 'If the owl moves now, its face is smeared. Choose 1/500 or faster.'
+                  : !GOALS.steady(x)
+                    ? 'Your hands shook. Switch SteadyShot on, or use a faster shutter.'
+                    : 'Faster than a sitting owl needs. A slower shutter lets in more light, and the ISO goes down.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>The camera focused on the hillside, because nobody told it to look for a bird. Switch recognition on. On the a6700, also set the target to <b>Animal</b> or <b>Bird</b>.</p>',
+          o: {
+            scene: 'lookout',
+            dials: ['F'],
+            modes: false,
+            toggles: ['eye'],
+            cam: { lens: 'p200600', f: 400, mode: 'S', T: 30, af: 'C', eye: false },
+            goal: {
+              text: 'Sharp eyes, soft hillside.',
+              checks: [['Sharp on the eyes', GOALS.sharp]],
+              fail: () => 'The hillside is sharp and the owl is not. Switch recognition on.'
+            }
+          }
+        },
+        `<p><b>The animal comes before the photo.</b></p><ul><li>Let the lens go closer, not your feet.</li><li>No flash, and stay away from nests.</li><li>If it stops eating, stares at you or moves off, you are too close. Step back slowly, or leave.</li></ul>`
+      ],
+      quiz: [
+        [
+          'At 50 mm the owl fills 8% of the height. And at 300 mm?',
+          ['About half', 'All of it', 'Twice as much, 16%'],
+          0,
+          'Six times the focal length makes it six times as large: 48%.'
+        ],
+        [
+          'SteadyShot is on and the bird sits still. Why 1/500?',
+          [
+            'SteadyShot does not work with long lenses',
+            'A fast shutter makes the photo brighter',
+            'The bird can turn its head at any moment'
+          ],
+          2,
+          'SteadyShot calms your hands. It cannot calm the bird.'
+        ],
+        [
+          'A deer stops eating and stares at you. You…',
+          ['Take two quick steps closer', 'Step back slowly and wait', 'Use the flash to light its eyes'],
+          1,
+          'It has noticed you. With more room it goes back to eating, and that is the better photo.'
+        ]
+      ],
+      onCamera:
+        'MENU → Focus → Subject Recognition → Recognition Target: Animal or Bird. For no shutter sound: MENU → Shooting → Shutter/Silent → Silent Mode Settings.',
+      onPhone: 'Photograph a bird in the park at 1×, then with the longest zoom from the same spot. Do not go closer when it looks up.'
     },
     {
       id: 'land',
@@ -216,9 +334,9 @@ export default {
         `<p>Restaurants, birthdays and concerts are the hardest everyday light. Work through this list:</p><ol><li>Open the aperture all the way.</li><li>Choose the <b>slowest shutter that is safe for the subject</b>: 1/60 for people sitting, 1/200 for people dancing.</li><li>Let ISO go where it must. Auto ISO stops at 6400 until you raise its maximum.</li><li>Move the subject towards the light. One step can win two stops.</li></ol>`,
         {
           w: 'cam',
-          text: '<p>Someone at this table is talking with their hands, so 1/60 is your limit.</p>',
+          text: '<p>Today the guest of honour is a bear. A real guest would move, so 1/60 is your limit.</p>',
           o: {
-            scene: 'cafe',
+            scene: 'birthday',
             groups: true,
             dials: ['A', 'T', 'S', 'EC'],
             cam: { mode: 'A', N: 15, lens: 'prime', isoMax: 21 },
@@ -233,8 +351,16 @@ export default {
               ],
               fail: x =>
                 !GOALS.sharp(x)
-                  ? 'Focus missed. Tap something on the table, or use recognition.'
-                  : 'The only free light left is in the aperture. Open it up.'
+                  ? 'Focus missed. Tap the bear’s eyes, or switch recognition on.'
+                  : x.c.tripod
+                    ? 'Guests move, tripod or not. Hold the camera by hand.'
+                    : x.r.T < 18
+                      ? 'Slower than 1/60. Choose S mode and set the shutter yourself.'
+                      : !GOALS.steady(x)
+                        ? 'The camera shook. Switch SteadyShot on.'
+                        : x.r.S > 15
+                          ? 'Too much grain. Open the aperture first, then use no more speed than you need.'
+                          : 'Check the brightness.'
             }
           }
         }

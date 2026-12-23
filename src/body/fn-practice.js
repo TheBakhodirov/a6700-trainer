@@ -69,7 +69,7 @@ export function fnPractice(host, done) {
         if (miss > 1) {
           mark(bs[qs[i][1]], 1);
         }
-        ms.textContent = `That is ${x[0]}. ${miss > 1 ? `You need ${FN_ITEMS[qs[i][1]][0]}, marked in orange.` : 'Try again.'}`;
+        ms.textContent = `That is ${x[0]}. ${miss > 1 ? `You need ${FN_ITEMS[qs[i][1]][0]}, now with a white border.` : 'Try again.'}`;
       }
     };
     f.append(b);
