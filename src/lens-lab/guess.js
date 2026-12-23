@@ -3,7 +3,7 @@
 import { LENS_LIST } from '../content/lenses.js';
 import { walkDistance } from '../content/scenes.js';
 import { Sim } from '../engine/index.js';
-import { owlPart } from './describe.js';
+import { owlPercent } from './describe.js';
 import { labHead } from './head.js';
 import { PLACES, fitsPlace } from './places.js';
 import { apertureText, distanceText, lengthText, stopText } from './words.js';
@@ -50,7 +50,7 @@ export function guessRound(i) {
       continue;
     }
     const why = {
-      lookout: `At ${f} mm ${owlPart(f) < 0.05 ? 'you see the whole valley' : `the owl fills ${Math.min(100, Math.round(owlPart(f) * 100))}% of the height`}. None of the others has that length.`,
+      lookout: `At ${f} mm ${owlPercent(f) < 4 ? 'you see the whole valley' : `the owl fills ${owlPercent(f)}% of the height`}. None of the others has that length.`,
       walk: `Taken at ${f} mm and ${l.say(N, f) || stopText(N)}, from ${distanceText(walkDistance(f))} away. Look at how large and how soft the background is.`,
       lounge: `Taken at ${f} mm and ${l.say(N, f) || stopText(N)}. The framing and the blur behind Ella give it away.`,
       close: `This is as close as it goes: ${Math.max(1, Math.round(2.33 / Math.max(...l.mg)))} cm fill the photo.`
