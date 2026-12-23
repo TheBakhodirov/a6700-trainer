@@ -189,7 +189,8 @@ await go({ n: 'orders, a lesson', ...size, hash: '#lesson-action' }, async (p, e
   await p.click('.pick .btn:not(.q)');
   await p.waitForFunction(() => !document.querySelector('.pick'));
   await p.evaluate(() => (window.broken = false));
-  await p.waitForTimeout(1500);
+  // Kana may stand still for up to three seconds, and then nothing has to be drawn
+  await p.waitForFunction(() => window.live > 0, null, { timeout: 10000 }).catch(() => 0);
   const live = await p.evaluate(() => window.live);
   ok('the camera goes on after a photo that could not be drawn', live > 0 && (await p.isVisible('.cam .shut')), live);
   ok('no page errors', !errs.length, errs);
