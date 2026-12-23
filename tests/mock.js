@@ -1,5 +1,13 @@
 import { EXIF_PHOTO, launch, serve } from './lib.js';
 
+/* On a busy computer the first sync takes longer, so wait for what should happen and not for a fixed time. */
+async function until(done, most = 30000) {
+  const end = Date.now() + most;
+  while (!(await done()) && Date.now() < end) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+}
+
 (async () => {
   const site = await serve();
   const b = await launch();
@@ -60,10 +68,20 @@ import { EXIF_PHOTO, launch, serve } from './lib.js';
   };
   const base = { v: 1, ep: 0, set: { snd: 0 } };
   const A = await mk('A', { ...base, les: { why: 3 }, xp: { 'a:2026-12-22': 30 } });
-  await A.waitForTimeout(3600);
+  await until(() => writes);
   console.log('A wrote', writes, JSON.parse(store.data).les, await A.evaluate(() => [window.__path, cloudState]));
   const B = await mk('B', { ...base, les: { press: 2 }, xp: { 'b:2026-12-22': 10 }, set: { snd: 1 } });
-  await B.waitForTimeout(6500);
+  const lessonsSeen = page => page.evaluate(() => Object.keys(progress.les).length);
+  await until(async () => (await lessonsSeen(A)) > 1 && (await lessonsSeen(B)) > 1);
+  let quietSince = Date.now();
+  let seen = writes;
+  await until(() => {
+    if (writes !== seen) {
+      seen = writes;
+      quietSince = Date.now();
+    }
+    return Date.now() - quietSince > 6000;
+  });
   console.log(
     'after B: writes',
     writes,
@@ -105,4 +123,7 @@ import { EXIF_PHOTO, launch, serve } from './lib.js';
   console.log('lesson resumes at widget', await A.locator('.lb .cam').count());
   await b.close();
   site.close();
-})().catch(e => console.log('FAIL', e.message.slice(0, 300)));
+})().catch(e => {
+  console.log('FAIL', e.message.slice(0, 300));
+  process.exit(1); // the browser is still open and would keep this running
+});
