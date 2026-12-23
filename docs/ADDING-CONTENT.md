@@ -106,7 +106,7 @@ Add an entry to `src/content/lenses.js`; the comment at its top explains every v
 
 A scene is a stack of pictures with distances: `src/assets/scenes/<id>/scene.json` and its files. For each layer (`n`) there are poses, and for each pose tiles: a picture `c`, its distances `d`, where it sits (`k`: middle x, middle y, zoom), and what black and white in the distances mean (`lo`, `hi`, as nearest distance divided by distance).
 
-1. Make the pictures: `tools/render/README.md`.
+1. Make the pictures: `tools/render/README.md`. Read the licence on the page of every model and place first: it has to allow changes and sharing. A scene takes up to about 700 KB, and all of them together less than 10 MB, because every phone downloads them.
 2. Describe the scene in `src/content/scenes.js`; the comment at its top explains the values. `bias` is for Multi only: Center, Spot, Entire Screen Avg. and Highlight measure the pictures and need nothing.
 3. Add a small picture `src/assets/pictures/thumbs/<id>.webp`, 480 × 320.
    A close-up has `macro`, the size on the sensor that the whole picture shows. The dial then changes the distance instead of the focal length, a brief sets it with `mag` (0.5 is 1:2), and `lens` names the lens the scene starts with.

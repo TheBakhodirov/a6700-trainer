@@ -1056,6 +1056,43 @@ const P = {
       K
     );
   },
+  /* How much room the scenes take in the graphics chip, in megabytes, while one after the other is opened. */
+  async memory(p) {
+    const r = await p.evaluate(async () => {
+      const G = WebGL2RenderingContext.prototype;
+      const { bindTexture, texImage2D, deleteTexture } = G;
+      const sizes = new Map();
+      let bound = null;
+      let most = 0;
+      let open = 0;
+      const now = () => [...sizes.values()].reduce((a, b) => a + b, 0) / 2 ** 20;
+      G.bindTexture = function (k, t) {
+        bound = t;
+        return bindTexture.call(this, k, t);
+      };
+      G.texImage2D = function (...a) {
+        const im = a[5];
+        if (a.length === 6) {
+          sizes.set(bound, im.width * im.height * 4);
+          most = Math.max(most, now());
+        }
+        return texImage2D.apply(this, a);
+      };
+      G.deleteTexture = function (t) {
+        sizes.delete(t);
+        return deleteTexture.call(this, t);
+      };
+      let two = 0; // the most that two neighbours need together
+      for (const id of Object.keys(Sim.scenes)) {
+        await Sim.load(id);
+        two = Math.max(two, now());
+        open = Object.keys(Sim.scenes).filter(k => Sim.isLoaded(k)).length;
+      }
+      Object.assign(G, { bindTexture, texImage2D, deleteTexture });
+      return [Math.round(most), Math.round(two), open];
+    });
+    ok('never more than two scenes in the graphics chip, not even while a third one comes', r[0] <= r[1] && r[1] > 50 && r[2] === 2, r);
+  },
   async reset(p) {
     const r = await p.evaluate(async () => {
       const o = [];

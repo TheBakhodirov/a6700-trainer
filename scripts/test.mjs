@@ -24,6 +24,7 @@ engine macro
 engine drive
 engine stars
 engine ui
+engine memory
 engine reset
 engine cloud
 state

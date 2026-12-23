@@ -143,6 +143,29 @@ function renderTarget(k, w, h, mip) {
   return (framebuffers[k] = { t, f: x, w, h });
 }
 const loadingScenes = {};
+/* Two scenes stay in the graphics chip, so going back is quick. The oldest leaves before a new one comes, or three of them would need room for a moment, and a weak phone does not have it. */
+function makeRoom() {
+  while (loadOrder.length > 1) {
+    const o = loadOrder.shift();
+    const G = loadedScenes[o];
+    if (G) {
+      G.layers.forEach(l =>
+        l.p.flat().forEach(t => {
+          gl.deleteTexture(t.c);
+          gl.deleteTexture(t.d);
+        })
+      );
+      if (G.mid) {
+        gl.deleteTexture(G.mid);
+        gl.deleteTexture(G.long);
+      }
+      if (G.tr) {
+        gl.deleteTexture(G.tr.t);
+      }
+      delete loadedScenes[o];
+    }
+  }
+}
 export async function loadScene(id) {
   if (!initWebgl() && noWebgl) {
     throw Error('nogl');
@@ -163,7 +186,11 @@ export async function loadScene(id) {
     );
     for (let n = 0; ; n++) {
       // a reset while loading spoils the textures, so then do it again
-      const L = initWebgl() && uploadScene(d, ims, SCENES[id].lamps === 0);
+      const ready = initWebgl();
+      if (ready) {
+        makeRoom();
+      }
+      const L = ready && uploadScene(d, ims, SCENES[id].lamps === 0);
       if (L && !gl.isContextLost()) {
         loadedScenes[id] = L;
         keepLightMap(id, L.light);
@@ -175,26 +202,6 @@ export async function loadScene(id) {
       await new Promise(k => setTimeout(k, 200 * (n + 1)));
     }
     loadOrder.push(id);
-    while (loadOrder.length > 2) {
-      const o = loadOrder.shift();
-      const G = loadedScenes[o];
-      if (G) {
-        G.layers.forEach(l =>
-          l.p.flat().forEach(t => {
-            gl.deleteTexture(t.c);
-            gl.deleteTexture(t.d);
-          })
-        );
-        if (G.mid) {
-          gl.deleteTexture(G.mid);
-          gl.deleteTexture(G.long);
-        }
-        if (G.tr) {
-          gl.deleteTexture(G.tr.t);
-        }
-        delete loadedScenes[o];
-      }
-    }
     return loadedScenes[id];
   })().finally(() => delete loadingScenes[id]));
 }
