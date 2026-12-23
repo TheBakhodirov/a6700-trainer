@@ -308,19 +308,20 @@ export function mountCamera(host, o) {
         ctl.append(opts('Technique', [['Pan with ' + (s.who || 'the subject'), () => c.pan, () => (c.pan = !c.pan)]]));
       }
     }
+    // the ring and the magnifier belong to manual focus, the areas to autofocus
+    const focusWith = mode => () => {
+      const other = (c.af === 'M') !== (mode === 'M');
+      c.af = mode;
+      if (other) {
+        build();
+      }
+    };
     const focusOpts = () => {
       ctl.append(
         opts('Focus mode', [
-          ['AF-S', () => c.af === 'S', () => (c.af = 'S')],
-          ['AF-C', () => c.af === 'C', () => (c.af = 'C')],
-          [
-            'Manual',
-            () => c.af === 'M',
-            () => {
-              c.af = 'M';
-              build();
-            }
-          ]
+          ['AF-S', () => c.af === 'S', focusWith('S')],
+          ['AF-C', () => c.af === 'C', focusWith('C')],
+          ['Manual', () => c.af === 'M', focusWith('M')]
         ])
       );
       if (c.af !== 'M') {

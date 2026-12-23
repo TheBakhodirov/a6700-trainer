@@ -226,7 +226,7 @@ const P = {
       const o = {};
       const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
       const text = x => JSON.stringify([x.r, x.b, x.rev]);
-      // Multi: the bias of the scene and nothing else, before a scene is loaded and after
+      // Multi: the bias of the scene and nothing else, before a scene is loaded and after. blind: under the stars the meter stops, and `stars` checks that it does so nowhere else
       o.multi = [];
       o.known = ['before'].concat(Object.keys(Sim.scenes));
       for (const id of o.known) {
@@ -259,7 +259,7 @@ const P = {
           if (
             !same ||
             x.r.read !== null ||
-            Math.abs(x.r.meter - x.r.off + (x.sub.ev || 0) - (c.bias === undefined ? s.bias : c.bias)) > 1e-6
+            Math.abs(x.r.meter - x.r.off + (x.sub.ev || 0) - (c.bias === undefined ? s.bias : c.bias) - x.r.blind) > 1e-6
           ) {
             o.multi.push(c);
           }
