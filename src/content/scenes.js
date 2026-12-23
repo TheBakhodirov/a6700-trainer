@@ -353,7 +353,8 @@ export const SCENES = {
     trap: { x: 0.5, y: 0.5, z: 1e6 },
     subs: {
       tree: { n: 'the quiver tree', x: 0.7718, y: 0.3117, z: 2.08, r: 0.1 },
-      hill: { n: 'the rocky hill', x: 0.454, y: 0.795, z: 10.8, r: 0.1 }
+      hill: { n: 'the rocky hill', x: 0.454, y: 0.795, z: 10.8, r: 0.1 },
+      way: { n: 'the Milky Way', points: 1, x: 0.28, y: 0.47, z: 1e6, r: 0.1 }
     },
     sky: { n: 'bg', pole: [0.77473, -0.23302, -0.58779] }
   },

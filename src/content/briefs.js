@@ -431,7 +431,7 @@ export const BRIEFS = [
     cam: { subj: 'column', mode: 'A', N: 9, f: 35 },
     k: [
       ['The whole street: 18 mm or shorter', x => x.c.f <= 18],
-      ['Nobody to be seen', x => x.b.motion > 0.5],
+      ['Nobody to be seen', x => x.b.motion > 0.5 || x.across('kana') > 1.12], // walked through, or walked out
       ['Sharp from the chair to the columns', x => x.at('chair') < 1 && x.at('column') < 1],
       CHECKS.steady,
       CHECKS.bright
@@ -572,10 +572,10 @@ export const BRIEFS = [
     id: 'b40',
     t: 'A sky full of points',
     s: 'stars',
-    d: 'A friend wants the Milky Way above the hill, printed large. On a print this size, everyone sees when a star is a disc or a line.',
-    cam: { mode: 'A', N: 9, f: 24 },
+    d: 'A friend wants the Milky Way above the hill for the living room wall. Every star has to be a point, not a disc and not a line.',
+    cam: { mode: 'A', N: 9, f: 24, cx: 0.34, cy: 0.62 },
     k: [
-      ['Hill in the photo', x => x.seen('hill')],
+      ['Milky Way and hill in the photo', x => x.seen('way') && x.seen('hill')],
       ['Stars in focus', GOALS.at('main', 1.5)],
       ['Stars are points, not lines', GOALS.points],
       ['ISO 3200 or lower', GOALS.clean],
@@ -620,7 +620,7 @@ export const BRIEFS = [
     id: 'b43',
     t: 'Open arms',
     s: 'stage',
-    d: 'The organisers want the moment in which Kana opens both arms. You sit in the second row, by hand and without a flash.',
+    d: 'The organisers want the moment in which Kana opens both arms. You sit in the second row, without a tripod and without a flash.',
     cam: { mode: 'M', N: 18, T: 18, lens: 'zoom28', f: 135, af: 'C', ec: -7, pose: 2 },
     k: [
       ['Both arms open', x => x.c.pose === 2],
