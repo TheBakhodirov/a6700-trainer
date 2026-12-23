@@ -29,7 +29,7 @@ export const IDEAS = {
   ],
   third: [
     'Off centre',
-    s => `Zoom in, then move the frame until ${s.subj.short || s.subj.n} sits a third of the way in.`,
+    s => `Zoom in, then move the frame until ${s.subj.short || s.subj.n} is a third of the way in.`,
     ['Subject on a third', x => Sim.crop(x.c).z > 1.25 && x.c.cx != null && onThird(x)]
   ],
   dark: [
@@ -81,7 +81,8 @@ const OWN_WORDS = {
     pan: ['Fly along', 'Follow the gull with the camera, so that the harbour streaks behind it.']
   },
   stage: {
-    look: ['Arms wide open', 'Do not press until Kana opens both arms and faces you.']
+    look: ['Arms wide open', 'Do not press until Kana opens both arms and faces you.', ['Both arms open', x => x.c.pose === 2]],
+    warm: ['By candlelight', 'Give the stage the warm light of candles.']
   },
   bike: {
     freeze: ['Every spoke', 'Freeze the cyclist so well that one could count the spokes.'],
@@ -89,7 +90,7 @@ const OWN_WORDS = {
   },
   bloom: {
     close: ['Nose to nose', 'Go so near that the butterfly fills the photo.', ['Half life size or larger', x => Sim.sizeOf(x.c) >= 0.5]],
-    third: ['Off centre', 'Go near, then move the frame until the butterfly sits a third of the way in.'],
+    third: ['Off centre', 'Go near, then move the frame until the butterfly is a third of the way in.'],
     deep: [
       'From head to wing',
       'Keep the whole butterfly sharp, from the head to the wing.',
@@ -176,7 +177,8 @@ export function dailyPhoto(d = dayKey()) {
   const I = IDEAS[i];
   const K = DAILY_LIMITS[l];
   const [t, what, own] = (OWN_WORDS[s] || {})[i] || [I[0], I[1](S0)];
-  const k = [own || I[2], K[1], [`Sharp ${S0.subj.of || 'subject'}`, GOALS.sharp], ['No camera shake', GOALS.steady]];
+  const sharp = x => GOALS.sharp(x) && (!S0.move || GOALS.frozen(x)); // smeared is not sharp either
+  const k = [own || I[2], K[1], [`Sharp ${S0.subj.of || 'subject'}`, sharp], ['No camera shake', GOALS.steady]];
   if (!I[3]) {
     k.push(['Correct brightness', GOALS.bright]);
   }
