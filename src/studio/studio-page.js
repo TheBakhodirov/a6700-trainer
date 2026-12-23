@@ -327,6 +327,15 @@ export function studioPage(bid) {
           }
         })
     );
+    // ten scenes are wider than most screens, so the current one comes into view by itself
+    const on = $('.sc[aria-pressed=true]', s);
+    if (on) {
+      const a = s.getBoundingClientRect();
+      const z = on.getBoundingClientRect();
+      if (z.left < a.left || z.right > a.right) {
+        s.scrollLeft += z.left + z.width / 2 - (a.left + a.width / 2);
+      }
+    }
   };
   const refresh = () => {
     head();

@@ -1042,15 +1042,15 @@ export function mountCamera(host, o) {
       if (o.review !== false) {
         result(shot, ok, g);
       }
-      if (o.onShot) {
-        o.onShot(x, ok, shot);
-      }
       if (quick) {
         el.classList.add('done');
       }
       if (quick && !o.hold) {
         clearTimeout(backT);
         backT = setTimeout(thaw, o.calm ? 2600 : 1500);
+      }
+      if (o.onShot) {
+        o.onShot(x, ok, shot); // may call cancelBack(), so the timer has to run already
       }
     } finally {
       busy = false;
