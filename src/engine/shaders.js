@@ -42,7 +42,7 @@ void main(){if(rm<.6){o=textureLod(C,vec2(v.x,1.-v.y),0.);return;}
 export const FINISH_SHADER =
   SHADER_HEAD +
   `
-uniform sampler2D C;uniform vec2 R,SH;uniform float G,NS,soft,seed,vig;uniform vec3 wb;uniform int zb,pk,n;
+uniform sampler2D C;uniform vec2 R,SH;uniform float G,NS,soft,seed,vig;uniform vec3 wb;uniform int zb,pk,n,wt;
 vec3 g(vec2 u){return texture(C,vec2(u.x,1.-u.y)).rgb;}
 vec3 tone(vec3 x){x=max(x,0.)*1.25;return clamp(x*(1.+x/7.)/(1.+x),0.,1.);}
 float gs(vec2 p){float a=h21(p+seed),b=h21(p*1.31+seed+17.);return sqrt(-2.*log(max(a,1e-5)))*cos(6.2831*b);}
@@ -55,7 +55,23 @@ void main(){vec3 c=pic(v);vec2 d=v-.5;c*=1.-vig*dot(d,d)*1.6;c*=G*wb;
   if(pk==1){vec2 e=1.2/R;vec3 L=vec3(.21,.72,.07);float a=dot(pow(tone(g(v)*G),vec3(.45)),L),bx=dot(pow(tone(g(v+vec2(e.x,0))*G),vec3(.45)),L),by=dot(pow(tone(g(v+vec2(0,e.y))*G),vec3(.45)),L);
     if(abs(a-bx)+abs(a-by)>.085)t=mix(t,vec3(1.,.1,.08),.9);}
   if(zb==1&&max(t.r,max(t.g,t.b))>.985&&lu>.93){float k=mod(gl_FragCoord.x+gl_FragCoord.y,12.);if(k<5.)t=vec3(.12);}
-  o=vec4(t,1);}`;
+  /* A photo that will be joined with others carries in its alpha how well each place is exposed: most in the middle of the scale, almost nothing at black and white. */
+  float a=1.;if(wt==1){vec3 e=(t-.5)/.22;a=.004+.996*exp(-.5*dot(e,e));}
+  o=vec4(t,a);}`;
+/* Joins the photos of a bracket by exposure fusion (Mertens, Kautz and Van Reeth, 2007): every place comes from the photos that show it best.
+   It is done separately for fine and coarse structure, so that no edge shows where one photo gives way to another. The mip levels of the photos are these sizes. */
+export const JOIN_SHADER =
+  SHADER_HEAD +
+  `
+uniform sampler2D P0,P1,P2,P3,P4;uniform vec2 R;uniform int n,levels;
+vec4 at(sampler2D P,vec2 u,float l){if(l<.5)return textureLod(P,u,0.);vec2 e=.5*exp2(l)/R;
+  return .25*(textureLod(P,u+e,l)+textureLod(P,u-e,l)+textureLod(P,u+vec2(e.x,-e.y),l)+textureLod(P,u+vec2(-e.x,e.y),l));}
+vec4 photo(int i,vec2 u,float l){return i==0?at(P0,u,l):i==1?at(P1,u,l):i==2?at(P2,u,l):i==3?at(P3,u,l):at(P4,u,l);}
+void main(){vec2 u=vec2(v.x,1.-v.y);vec3 c=vec3(0);vec4 now[5];for(int i=0;i<n;i++)now[i]=photo(i,u,0.);
+  for(int l=0;l<=levels;l++){vec3 s=vec3(0);float w=0.;
+    for(int i=0;i<n;i++){vec4 a=now[i],b=vec4(0);if(l<levels){b=photo(i,u,float(l+1));now[i]=b;}s+=a.a*(a.rgb-b.rgb);w+=a.a;}
+    c+=s/max(w,1e-4);}
+  o=vec4(clamp(c,0.,1.),1);}`;
 /* Star rays around a lamp: each edge of the closed-down aperture spreads light at a right angle to itself, falling with distance squared. */
 export const RAYS_SHADER =
   SHADER_HEAD +

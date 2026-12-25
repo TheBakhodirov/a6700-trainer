@@ -715,6 +715,34 @@ const P = {
       r.bracket
     );
     const changes = b => ['fN', 'fT', 'fS'].filter((k, i) => new Set(b.slice(1).map(q => q[i + 1])).size > 1).join();
+    // joined photos: right is what lies between the darkest and the brightest, and the picture shows it
+    const j = await p.evaluate(async () => {
+      await Sim.load('bedroom');
+      const cv = document.createElement('canvas');
+      cv.width = 300;
+      cv.height = 200;
+      const white = m => {
+        const c = Sim.make({ scene: 'bedroom', f: 10, mode: 'A', N: 18, S: 0, auto: false, tripod: true, ...m });
+        Sim.draw(cv, c, { w: 300, shot: true });
+        const x = Sim.look(c, true);
+        const at = (u, v) =>
+          Array.from(cv.getContext('2d').getImageData(u * 300 - 8, v * 200 - 8, 16, 16).data).filter((_, i) => i % 4 < 3);
+        const mean = l => l.reduce((a, b) => a + b, 0) / l.length;
+        return [x.light('main'), x.light('view'), Math.round(mean(at(0.12, 0.58))), Math.round(mean(at(0.8, 0.3))), x.b.shake];
+      };
+      return {
+        one: white({}),
+        five: white({ drive: 'bracket5', joined: true }),
+        three: white({ drive: 'bracket2', joined: true }),
+        plain: Sim.make({ scene: 'bedroom', drive: 'single', joined: true }).joined,
+        hand: [{}, { drive: 'bracket5', joined: true }].map(m => white({ tripod: false, ...m })[4])
+      };
+    });
+    ok('one photo loses the view', j.one[0] < 3 && j.one[1] > 6 && j.one[2] > 245, j);
+    ok('five joined hold room and view', !j.five[0] && !j.five[1] && j.five[2] < 235 && j.five[3] > 90, j);
+    ok('three around the room do not reach the view', j.three[1] > 2, j);
+    ok('a single photo cannot be joined', j.plain === false, j);
+    ok('joined photos shake as much as the longest of them', j.hand[1] > j.hand[0] * 10, j);
     ok('it changes what the camera changes', r.bracket.map(changes).join(' ') === 'fT fN fN,fT fT fS', r.bracket.map(changes));
     ok('Tracking stays on the eye', r.eye.on > 60 && r.eye.off < 0.01 && r.eye.soft < 1, r.eye);
     ok('Tracking without recognition stays on the cyclist', r.head.on > 60 && r.head.off < 0.12, r.head);

@@ -127,6 +127,7 @@ export const DAILY_PLAN = {
   pet: 'third-hand close-hand airy-hand melt-man warm-hand close-fast third-clean melt-hand',
   lookout: 'dark-hand third-hand deep-clean warm-man',
   lounge: 'warm-night melt-hand third-hand deep-clean dark-man',
+  bedroom: 'deep-clean dark-hand third-clean warm-man',
   snow: 'third-hand look-man deep-clean warm-hand melt-clean',
   bike: 'pan-hand freeze-clean warm-fast pan-man freeze-kit',
   harbour: 'glass-wide stars-clean dark-hand third-man close-clean',
@@ -139,6 +140,7 @@ export const DAILY_PLAN = {
 export const DAILY_FROM = {
   lookout: '2027-01-01',
   lounge: '2027-01-01',
+  bedroom: '2027-01-08',
   snow: '2027-01-01',
   bike: '2027-01-01',
   harbour: '2027-01-01',

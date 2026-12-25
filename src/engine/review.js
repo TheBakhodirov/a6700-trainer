@@ -2,6 +2,7 @@
 
 import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
+import { photosOf } from './drive.js';
 import { resolveExposure } from './exposure.js';
 import { isTracking, nearLimit, subjectOf } from './focus.js';
 import { inPhoto, isGone, mainSubject, pictureToView, thingsOf } from './framing.js';
@@ -15,12 +16,30 @@ import { SHUTTERS } from './scales.js';
 function judgeSubject(c) {
   const r = resolveExposure(c);
   const sub = subjectOf(c);
-  return { sub, r: sub.ev ? Object.assign({}, r, { off: r.off + sub.ev }) : r };
+  return { sub, r: sub.ev || c.joined ? Object.assign({}, r, { off: lightOn(c, sub) }, c.joined && { S: grainiest(c) }) : r };
 }
+/* How much too bright (+) or too dark (−) a thing is in this photo, in third-stops. When photos were joined, a thing between the darkest and the brightest of them is right. */
+function lightOn(c, thing) {
+  const all = photosOf(c).map(p => resolveExposure(p).off + (thing.ev || 0));
+  const least = Math.min(...all);
+  const most = Math.max(...all);
+  return least > 0 ? least : most < 0 ? most : all.length > 1 ? 0 : least;
+}
+const grainiest = c => Math.max(...photosOf(c).map(p => resolveExposure(p).S));
+/* Joined photos are as steady as the one that took longest. */
+const blursIn = (c, r) =>
+  c.joined
+    ? blursOf(
+        c,
+        photosOf(c)
+          .map(resolveExposure)
+          .reduce((a, b) => (b.Tv > a.Tv ? b : a))
+      )
+    : blursOf(c, r);
 /* What the metering mode has to do with the brightness of this photo: {m: what it did, fix}, or null when it is not the reason.
    r: the exposure as the subject sees it. */
 function meterWords(c, r, sub) {
-  if (r.read == null || (c.mode === 'M' && !c.auto)) {
+  if (r.read == null || c.joined || (c.mode === 'M' && !c.auto)) {
     return null;
   }
   const name = u => u.short || u.n;
@@ -86,7 +105,7 @@ export const notThere = sub => `${sub.n[0].toUpperCase() + sub.n.slice(1)} ${sub
 export function reviewPhoto(c) {
   const s = SCENES[c.scene];
   const { r, sub } = judgeSubject(c);
-  const b = blursOf(c, r);
+  const b = blursIn(c, r);
   const out = [];
   const add = (k, v, m, fix, why) => out.push({ k, v, m, fix, why });
   const { tone, trails } = c.asks || {};
@@ -132,7 +151,9 @@ export function reviewPhoto(c) {
     (right
       ? tone
         ? `The mood is right: ${stopsWords(Math.abs(r.off) / 3)} ${r.off < 0 ? 'darker' : 'brighter'} than usual.`
-        : 'Exposure looks right.'
+        : c.joined
+          ? 'Joined, the photos hold the brightness of this place.'
+          : 'Exposure looks right.'
       : `About ${Math.abs(e).toFixed(1)} stops too ${e > 0 ? 'bright' : 'dark'}${tone ? ' for this photo' : ''}.`) + (by ? ' ' + by.m : ''),
     right ? '' : by ? by.fix : light,
     right && by ? by.m : undefined
@@ -248,6 +269,7 @@ export function reviewPhoto(c) {
 }
 /* Everything a goal check may look at. at(key) is the blur of a named thing in pixels on a 1080 px wide photo; under 1 is truly sharp, under 3 looks sharp, and what is not in the photo is never sharp.
    here: what the photo is judged on is in it.
+   light(key): how much too bright (+) or too dark (−) a named thing is, in third-stops.
    seen(key): the middle of a named thing is inside the photo, not at its very edge. across(key) and down(key): where it stands in the photo, from 0 at the left or the top to 1 at the right or the bottom.
    goal: a brief or lesson is about the main subject unless it names another in cam.subj, wherever the focus point is. */
 export function lookAt(c, goal) {
@@ -255,7 +277,7 @@ export function lookAt(c, goal) {
     c = Object.assign({}, c, { subj: 'main' });
   }
   const { r, sub } = judgeSubject(c);
-  const b = blursOf(c, r);
+  const b = blursIn(c, r);
   const here = !b.gone && inPhoto(c, sub);
   if (!here) {
     b.defocus = 1; // what is not in the photo cannot be sharp in it
@@ -272,6 +294,7 @@ export function lookAt(c, goal) {
     sub,
     here,
     at: k => (missing(k) ? 1 : Math.abs(s.zmin / named(k).z - b.fo.q) * b.k) * 1080,
+    light: k => lightOn(c, named(k)),
     across: k => pictureToView(c, named(k).x, named(k).y)[0],
     down: k => pictureToView(c, named(k).x, named(k).y)[1],
     seen: k => pictureToView(c, named(k).x, named(k).y).every(p => p > 0.03 && p < 0.97)
