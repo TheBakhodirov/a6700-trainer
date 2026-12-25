@@ -17,9 +17,6 @@ PH = S + '/ph/m/'
 CR = S + '/obj/cherami.glb'
 W, H = 1620, 1080
 SNOW = (0.93, 0.95, 0.97)
-# Kana's poses in the market: name, frame of the walk, head turned (degrees to her left, down), with a close tile. The third looks at us: the trainer counts on that
-MARKET = [('kana', 22.8, (0, 0), 1), ('kanab', 26.6, (0, 0), 0), ('kanac', 30.4, (-26, 3), 1)]
-MARKET += [(f'kana{x}', 3.8 * i, (0, 0), 0) for i, x in enumerate('defghi')]
 
 
 class Cam:
@@ -119,9 +116,9 @@ def curve(x, y, n=48):
     return lambda d: np.interp(d, X, Y) + np.maximum(d - X[-1], 0) * k
 
 
-def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None, lane=None, rows=None):
+def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None, lane=None, rows=None, big='16k'):
     """photo tiles with metric distances: h = camera height, gnd = part of the first tile (u0,v0,u1,v1) that shows only level ground"""
-    p = pano.load(i)
+    p = pano.load(i, big)
     os.makedirs(RS + name, exist_ok=True)
     first = None
     for k, t in enumerate(tiles):
@@ -410,6 +407,51 @@ def lounge():
             x, y, _ = CAM.uvz(mid + [0, 0, 0.12])
             out('lounge', n, 1, (x, y, 6), m | {c})
             [bpy.data.objects.remove(q) for q in m]
+
+
+def bedroom():
+    """only the place: a level camera keeps the walls upright. In 24k, so that one can zoom in from 10 mm"""
+    start('relax_inn_seaview_suite', 76, 0, 10)
+    h = 1.5
+    whole = []
+
+    def outside(k, t, q, v):
+        """the estimate takes the open door for a wall, so the balcony, the trees and the sea get their distances here"""
+        if k == 2:
+            return q  # the bed: no door in it
+        H_, W_ = q.shape
+        if k == 0:
+            whole.append(q)
+        else:  # back() has fitted this tile to distances that were already corrected, so fit it again to the first estimate
+            x0, y0, x1, y1 = rect(t)
+            part = whole[0][int(y0 * H_) : int(y1 * H_), max(0, int(x0 * W_)) : int(x1 * W_)]
+            part = cv2.resize(part, (W_, H_))
+            q = np.polyval(np.polyfit(q.ravel()[::37].astype('f8'), part.ravel()[::37].astype('f8'), 1), q)
+        U, V = np.meshgrid(t[0] + ((np.arange(W_) + 0.5) / W_ - 0.5) / t[2], t[1] + ((np.arange(H_) + 0.5) / H_ - 0.5) / t[2])
+        door = (U < 0.413) & (V > 0.367 + 0.125 * U) & (V < 0.985 - 0.4 * U)
+        frame = (U > 0.246) & (U < 0.277)
+        sky = np.percentile(q[(U < 0.24) & (V > 0.42) & (V < 0.5)], 20)
+        rail = (U < 0.246) & (V > 0.55) & (q > sky + 0.022)  # its bars, seen against the trees
+        floor = V > 0.81 - 0.3 * U
+        ground = (V - 0.5) * 23.3 / 1.5 / CAM.f0 / h
+        far = np.where(V > 0.53, 1 / 40, 1 / 2000)
+        new = np.where(floor, ground, np.where(rail, 1 / 4.2, far))
+        return np.where(door & ~frame, new, q).astype('f4')
+
+    back(
+        'bedroom',
+        'relax_inn_seaview_suite',
+        [(0.5, 0.5, 1), (0.26, 0.52, 2.1), (0.74, 0.6, 2.1)],
+        h,
+        (0.36, 0.86, 0.46, 0.99),
+        w=2430,
+        hh=1620,
+        fix=outside,
+        big='24k',
+    )
+    for n, u, v, z in (('bed', 0.655, 0.695, 0), ('lamp', 0.582, 0.575, 0), ('lantern', 0.496, 0.21, 0)):
+        d = np.load(RS + 'bedroom/bg_0.npz')['q']
+        print('SUB', n, u, v, round(1 / float(d[int(v * d.shape[0]), int(u * d.shape[1])]), 2))
 
 
 def cafe():
@@ -805,48 +847,6 @@ def snow():
             bpy.context.view_layer.update()
             for k, t in enumerate([(0.5, 0.5, 1), (0.33, 0.375, 2.6)]):
                 out('snow', n, k, t, m | {c})
-
-
-def market():
-    """Kana comes down a covered street: eight moments of one walk, 20 cm apart, and one in which Kana stands still and looks at us"""
-    from kana import EYE, STRIDE, kana, points
-
-    view = ('leadenhall_market', 1, 0, 16)  # a level camera, so the walls stay upright
-    h = 1.05  # the doors, a notice board and the bollards say that the panorama was taken from this low
-    start(*view)
-    if want('bg'):
-        back('market', view[0], [(0.5, 0.5, 1), (0.6, 0.45, 2.0)], h, (0.3, 0.7, 0.62, 0.99), rows=(0.47, 0.512, 0.5, 0.99, 0.16))
-    if want('near'):  # a table outside a café, along the kerb
-        p = onplane(0.24, 3.3, h)
-        m = stand(ph3('outdoor_table_chair_set_01'), p, 0.86, rz=sm('NRZ') - 0.46)
-        out('market', 'near', 0, (0.5, 0.5, 1), m | {catcher(-h, 5, p[:2])})
-        start(*view)
-    d, r = yawdir()
-    a = math.radians(10)
-    way = -d * math.cos(a) + r * math.sin(a)  # across the street a little, on the way to us
-    end = np.array(onplane(0.68, 5, h))  # here Kana stops
-    print('in one walk', math.cos(a) * STRIDE, 'm nearer and', math.sin(a) * STRIDE, 'm to the right')
-    for n, f, look, tall in MARKET:
-        if not want(n):
-            continue
-        q = kana(f, look, stand=look[0] != 0)
-        q.rotation_euler = (0, 0, math.atan2(way[0], -way[1]))
-        q.location = Vector(end - way * STRIDE)
-        bpy.context.view_layer.update()
-        P = points(q)
-        print(n, 'eye', CAM.uvz(P[EYE]), 'lowest', P[:, 2].min() + h, 'highest', P[:, 2].max() + h)
-        x, y, z = CAM.uvz((P.min(0) + P.max(0)) / 2)
-        c = catcher(-h, 4, P.mean(0)[:2])
-        for k, t in enumerate([(x, y + 0.01, 2.7), (x, CAM.uvz(P.max(0))[1] + 0.09, 5.0)][: 1 + tall]):
-            out('market', n, k, t, {q, c})
-        [bpy.data.objects.remove(x) for x in (q, c)]
-
-
-def stage():
-    """Kana gives a talk under a spotlight"""
-    from theater import stage
-
-    stage()
 
 
 def bike():

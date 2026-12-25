@@ -30,7 +30,8 @@ export const DRIVE_ICONS = {
   hi: stackIcon('<path d="M8 11v5.5M12.5 11v5.5M8 13.8h4.5"/>'),
   lo: stackIcon('<path d="M8.5 11v5.5h4"/>'),
   bracket1: bracketIcon,
-  bracket2: bracketIcon
+  bracket2: bracketIcon,
+  bracket5: bracketIcon
 };
 export const stars = n =>
   `<span class="stars" role="img" aria-label="${n} of 3 stars">${[1, 2, 3].map(i => ICONS.star.replace('<svg', `<svg class="${i <= n ? 'y' : ''}"`)).join('')}</span>`;

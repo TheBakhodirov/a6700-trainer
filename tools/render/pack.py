@@ -29,6 +29,7 @@ P = {
     'lookout': dict(l=['bg', 'raven', ['owl', 'owla']], mid=0.20),
     'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16),
     'close': dict(l=['table', 'watch'], mid=0.17),
+    'bedroom': dict(l=['bg'], mid=0.24, wide={'bg': 2430, 'bg1': 2160, 'bg2': 2160}, q=88, detail=86),
     # snow is about three times as bright as what a meter makes of it (0.20), which is the bias in scenes.js. wb: the blue of the shade, taken back by about two thirds
     'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=90),
     # dark: a layer that holds only a shadow, and how much stronger it gets
@@ -37,8 +38,6 @@ P = {
     'harbour': dict(l=['bg', ['water', 'waterb'], 'rail'], mid=0.12, wide={'bg': 2430, 'water': 2430}, q=84, grain=1.1, detail=88),
     # dark rocks around white water: a meter makes the water too bright (bias in scenes.js). The white itself is held in falls.py
     'falls': dict(l=['bg', 'pool', ['fall', 'fallb', 'fallc'], 'near'], mid=0.105, wide={'bg': 2160, 'pool': 2160, 'near1': 760, 'fallb': 1300, 'fallc': 1300}, q=52, detail=66, far={'pool': 60, 'fall': 60, 'fallb': 48, 'fallc': 48, 'near': 66}, close=60),
-    # white houses stand behind Kana, so a meter makes the face 2/3 of a stop too dark (bias in scenes.js). roof: the white walls keep their windows
-    'market': dict(l=['bg', 'near', ['kana'] + ['kana' + x for x in 'bcdefghi']], mid=0.29, shade=1.4, roof=1.0, q=80, detail=80, wide={n: 1170 for n in ['near', 'kana'] + ['kana' + x for x in 'bcdefghi']}),
     # the meadow is never sharp, so a small picture is enough
     'bloom': dict(
         l=['bg', 'behind', 'flower', ['fly', 'flyb'], 'front', 'near'],
@@ -48,12 +47,9 @@ P = {
         far=56,
         close=74,
     ),
-    'stage': dict(l=['bg', ['kana', 'kanab', 'kanac'], 'mic', 'crowd'], mid=('kana', 0.36), clear=0.07, q=74, detail=76, wide={n: 1080 for n in ('kana', 'kanab', 'kanac', 'mic', 'crowd')}),
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {
-    'market': {n: (1.1, 1.15, (1.27, 1.2, 1.12)) for n in ['kana'] + ['kana' + x for x in 'bcdefghi']},
-    'stage': {n: (1.25, 1.3, (1.1, 1, 0.91)) for n in ('kana', 'kanab', 'kanac')},
     'pet': {'dog': (1.18, 1.05, (1, 1, 1))},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
     'stars': {'bg': (1.7, 1.2, (0.95, 1, 1.07)), 'tree': (1, 1, (1.05, 1, 0.92))},
@@ -63,13 +59,6 @@ GRADE = {
         'owla': (1.35, 1.15, (1.05, 1, 0.86)),
         'raven': (1.5, 0.8, (0.80, 0.76, 0.70)),
     },
-}
-# Kana's scan has a very pale face, which looks grey beside a warm neck, and green in the light of a stage. {scene: {layer: ((x, y) of the right eye, half the width of the face in the picture, (r,g,b))}}
-WALK = [(0.6614, 0.424), (0.6714, 0.4153), (0.6764, 0.4083), (0.6081, 0.4301), (0.618, 0.4341), (0.6291, 0.4346), (0.639, 0.4275), (0.6466, 0.4204), (0.6542, 0.4232)]
-FAR = [5.25, 5.05, 4.88, 6.47, 6.25, 6.04, 5.83, 5.63, 5.45]
-SKIN = {
-    'stage': {n: (e, 0.0101, (1.15, 0.94, 0.78)) for n, e in (('kana', (0.5825, 0.4459)), ('kanab', (0.5885, 0.4428)), ('kanac', (0.5899, 0.4428)))},
-    'market': {'kana' + ' bcdefghi'[i].strip(): (e, 0.0524 / FAR[i], (1.09, 0.965, 0.86)) for i, e in enumerate(WALK)},
 }
 for i in range(8):
     P['walk%d' % i] = dict(l=['bg', 'bust'], mid=0.20)
@@ -191,14 +180,6 @@ def pack(name):
                 0,
             )
             T[l][k] = (np.maximum(g_, 0).astype('f4') * al[..., None], al, z, t, b_)
-    for l, ((x, y), rx, tn) in SKIN.get(name, {}).items():
-        x, y, ry = x + rx * 0.46, y + rx * 0.7, rx * 1.73  # from the eye to the middle of the face
-        for k, (c, al, z, t, b_) in enumerate(T[l]):
-            H, W = al.shape
-            X = ((np.arange(W) + 0.5) / W - 0.5) / t[2] + t[0]
-            Y = ((np.arange(H) + 0.5) / H - 0.5)[:, None] / t[2] + t[1]
-            face = np.clip((1.15 - ((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2) / 0.3, 0, 1).astype('f4')
-            T[l][k] = (c * (1 + face[..., None] * (np.array(tn, 'f4') - 1)), al, z, t, b_)
     if name == 'lookout':  # the posts stand in the grass of the slope: the ground hides their feet, with a ragged edge
         rng = np.random.default_rng(4)
         for l in flat[1:]:

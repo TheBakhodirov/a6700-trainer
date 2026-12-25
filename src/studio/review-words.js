@@ -62,6 +62,12 @@ export const NEXT_TRIES = {
     'At 24 mm, move the frame until the floor lamp is in the photo too.',
     'Tripod, f/11 and ISO 100: every corner sharp, without grain.'
   ],
+  bedroom: [
+    'Tripod, f/8, Bracketing 2 EV, 5 photos: join them, and the sea comes back.',
+    'Set compensation to −3. The room goes dark and the view comes out.',
+    'Under Exp. comp., set metering to Spot. Tap the sea, then the bed, and compare.',
+    'Under Lens, choose the f/2.8 zoom, go to 35 mm and look for a small picture in the room.'
+  ],
   bike: [
     'Under Lens, pan with the cyclist at 1/30. The street turns into lines.',
     'Zoom out to 24 mm and press while the cyclist is on the left, with free road ahead.',
@@ -92,12 +98,6 @@ export const NEXT_TRIES = {
     'Zoom to 35 mm, drag the frame down to the fern and tap it. At f/1.4 the waterfall becomes a soft veil.',
     'Under Picture, try Daylight: in the shade everything turns blue.'
   ],
-  market: [
-    'Zoom to 35 mm and press when the step is widest.',
-    'Slow the shutter to 1/15 and let Kana blur through a sharp street.',
-    'Zoom to 85 mm at f/1.4 and wait until Kana stops and looks at you.',
-    'Go back to 16 mm and let Kana be small. The street is a photo too.'
-  ],
   bloom: [
     'Go to the nearest distance and open to f/2.8. What is still sharp?',
     'Tap the wing, then the head, and compare the two photos.',
@@ -109,12 +109,6 @@ export const NEXT_TRIES = {
     'Go to 35 mm and 30 seconds. The stars become short lines.',
     'Under Lens, choose the f/2.8 zoom and go to 10 mm. More of the Milky Way fits.',
     'At 16 mm and f/2, find the focus that keeps both the tree and the stars sharp.'
-  ],
-  stage: [
-    'Under Exp. comp., set metering to Spot. Tap the face, then the curtain, and compare.',
-    'Zoom to 105 mm and wait until Kana opens both arms.',
-    'At 24 mm, let the heads in front stay in the photo. They show where you sit.',
-    'Slow the shutter to 1/30 and see what the hands do.'
   ]
 };
 const nextTryAt = {};
@@ -172,6 +166,12 @@ export function reviewWords(x, sh) {
   }
   if (by('Stars') && by('Stars').v === 1 && sharp) {
     W.push(trails ? by('Stars').m : 'Every star is a point.');
+  }
+  if (c.joined && by('Steadiness').v === 1) {
+    const bright = Object.entries(s.subs || {}).find(([k, t]) => t.ev && x.seen(k) && Math.abs(x.light(k)) <= 2);
+    if (bright && Math.abs(x.light('main')) <= 2) {
+      W.push(`Joined, the photo keeps both: ${Sim.mainSubject(c).n} and ${bright[1].n}.`);
+    }
   }
   if (s.water && !s.looks && x.r.Tv > 5) {
     W.push(s.water === 1 ? 'The waves have melted into mist.' : 'The ripples have gone. The harbour lies still.');

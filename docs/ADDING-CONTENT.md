@@ -58,7 +58,7 @@ Lessons live in `src/content/lessons/`, one file for each unit. Their order in t
 
 A check can ask for a metering mode: `['Spot metering', x => x.c.meter === 'spot']`. The modes are `multi`, `center`, `spot`, `average` and `highlight`. In a brief all five are there, under Exp. comp. Spot follows a tap, and it is in the middle until then.
 
-The same goes for the drive mode: `['From a burst', x => x.c.drive === 'hi']`. The modes are `single`, `hi` (8 photos a second), `lo` (3), `bracket1` and `bracket2`; in a brief they are under Shutter. A burst or a bracket is judged photo by photo, and the one the person keeps counts. `GOALS.tracks` asks whether Tracking (`area: 'track'`, only with AF-C) follows the main subject at the moment of the photo.
+The same goes for the drive mode: `['From a burst', x => x.c.drive === 'hi']`. The modes are `single`, `hi` (8 photos a second), `lo` (3), `bracket1`, `bracket2` and `bracket5`; in a brief they are under Shutter. A burst or a bracket is judged photo by photo, and the one the person keeps counts. A joined bracket (`x.c.joined`) counts as one photo: `x.light('view')` says how much too bright or dark a named thing is in it, and what lies between the darkest and the brightest photo is right. `GOALS.tracks` asks whether Tracking (`area: 'track'`, only with AF-C) follows the main subject at the moment of the photo.
 
 A new unit is a new file, added to `lessons/index.js`, and a picture in `UNIT_PICTURES` in `src/pages/learn.js`.
 

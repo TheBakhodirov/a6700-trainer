@@ -470,6 +470,13 @@
 .cam .pick .one {
   color: var(--soft);
 }
+/* three buttons for a bracket: on a phone they fit beside each other only with less room inside */
+.pick .row:has(.join) {
+  gap: 8px;
+}
+.pick .row:has(.join) .btn {
+  padding-inline: 9px;
+}
 .few {
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
