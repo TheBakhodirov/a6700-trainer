@@ -132,28 +132,28 @@ export default {
         `<p>A fence, a branch or a glass in front of your subject is where Wide fails and Spot wins.</p>`,
         {
           w: 'cam',
-          text: '<p>Now someone who moves. Kana walks towards you. Switch to <b>AF-C</b>, choose <b>Tracking</b> and tap Kana. The focus frame follows until Kana leaves the photo.</p>',
+          text: '<p>Now something that moves. The gull never stays in one place. Switch to <b>AF-C</b>, choose <b>Tracking</b> and tap the gull. The focus frame follows it through the photo.</p>',
           o: {
-            scene: 'market',
+            scene: 'fox',
             live: true,
             dials: [],
             modes: false,
             focusUI: true,
-            cam: { subj: 'kana', mode: 'A', N: 3, f: 35, af: 'S', area: 'wide', eye: false, minT: 24 },
+            cam: { mode: 'S', T: 33, f: 70, af: 'S', area: 'wide', eye: false },
             goal: {
-              text: 'Kana sharp in mid-walk, with Tracking.',
+              text: 'The gull sharp in flight, with Tracking.',
               checks: [
-                ['Tracking follows Kana', GOALS.tracks],
+                ['Tracking follows the gull', GOALS.tracks],
                 ['Sharp on the eye', GOALS.sharp]
               ],
               fail: x =>
                 x.c.af !== 'C'
                   ? 'Tracking stays grey while the camera is on AF-S. Choose AF-C first.'
                   : x.c.area !== 'track'
-                    ? 'Choose Tracking, then tap Kana.'
+                    ? 'Choose Tracking, then tap the gull.'
                     : x.c.track === 'lost'
-                      ? 'Kana has left the photo. Wait until Kana comes back, and tap once more.'
-                      : 'Tap Kana first. Press while the frame is green and follows.'
+                      ? 'The gull has left the photo. Wait until it comes back, and tap once more.'
+                      : 'Tap the gull first. Press while the frame is green and follows.'
             }
           }
         }

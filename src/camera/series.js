@@ -13,12 +13,11 @@ const MOMENTS = {
   portrait: looks('Ella'),
   pet: looks('Tibu'),
   snow: looks('Tibu'),
-  market: looks('Kana'),
   fox: [x => x.c.pose === 0, 'the wings are at the very top', 'The wings did not come up this time. Press while they beat.'],
   bike: [x => x.across('main') > 0.12 && x.across('main') < 0.45, 'there is free road ahead of the cyclist']
 };
 const moment = x => !!(MOMENTS[x.c.scene] && x.here && MOMENTS[x.c.scene][0](x));
-/* A task has its own moment: Kana may have to walk instead of look. */
+/* A task has its own moment: it may ask for another one than this. */
 const counts = f => moment(f.x) && f.ok === null;
 const part = (x, k) => x.rev.list.find(l => l.k === k) || { v: 0, m: '' };
 const quality = x => x.rev.list.reduce((a, l) => a * (0.25 + 0.75 * l.v), 1);

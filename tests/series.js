@@ -61,10 +61,10 @@ await go({ n: `series ${w}x${h}`, w, h, touch, hash: '#studio' }, async (p, errs
     await p.click('.stu .goal li.tk button');
     ok('a tap brings the task back', (await p.isVisible('.stu .goal p')) && (await p.isHidden('.stu .goal li')));
   }
-  const small = await p.evaluate(() => ['Eye sharp', 'ISO 200 or lower', 'AF-C', 'Kana walking', 'f/2 or wider'].map(lowerFirst));
+  const small = await p.evaluate(() => ['Eye sharp', 'ISO 200 or lower', 'AF-C', 'Tibu looking', 'f/2 or wider'].map(lowerFirst));
   ok(
     'only the first letter gets small, and not in names',
-    small.join() === 'eye sharp,ISO 200 or lower,AF-C,Kana walking,f/2 or wider',
+    small.join() === 'eye sharp,ISO 200 or lower,AF-C,Tibu looking,f/2 or wider',
     small
   );
   await p.evaluate(() => (location.hash = 'studio'));
@@ -217,7 +217,7 @@ await go({ n: `series ${w}x${h}`, w, h, touch, hash: '#studio' }, async (p, errs
   await drive('single');
 
   // Tracking
-  await scene('market');
+  await scene('bike');
   await p.click('.stu .ctl .tabs button:nth-child(2)');
   const track = p.locator('.stu .chip:has-text("Tracking")');
   ok(
@@ -229,7 +229,7 @@ await go({ n: `series ${w}x${h}`, w, h, touch, hash: '#studio' }, async (p, errs
   await track.click();
   await wait(100);
   ok('it waits for a tap', /Tap what it should follow/.test(await text('.stu .areas em')), await text('.stu .areas em'));
-  /* The frame, and where Kana is. */
+  /* The frame, and where the cyclist is. */
   const state = () =>
     p.evaluate(() => {
       const f = document.querySelector('.stu .af');
@@ -247,11 +247,11 @@ await go({ n: `series ${w}x${h}`, w, h, touch, hash: '#studio' }, async (p, errs
     await p.mouse.click(v.x + v.width * x, v.y + v.height * 0.5);
     await wait(80);
     s = await state();
-    if (s.follows && !/Kana/.test(s.said)) {
-      s.follows = false; // the column
+    if (s.follows && !/cyclist/.test(s.said)) {
+      s.follows = false; // the parked car
     }
   }
-  ok('a tap on Kana starts it', s.follows && /Follows Kana/.test(s.said), s);
+  ok('a tap on the cyclist starts it', s.follows && /Follows the cyclist/.test(s.said), s);
   const xs = [];
   for (let i = 0; i < 220 && s.follows; i++) {
     xs.push(s.x);
@@ -259,11 +259,11 @@ await go({ n: `series ${w}x${h}`, w, h, touch, hash: '#studio' }, async (p, errs
     s = await state();
   }
   ok('the frame goes along', Math.max(...xs) - Math.min(...xs) > 3, xs);
-  ok('and Tracking ends where Kana leaves the photo', /left the frame/.test(s.said) && s.s === 'Tracking lost', [
+  ok('and Tracking ends where the cyclist leaves the photo', /left the frame/.test(s.said) && s.s === 'Tracking lost', [
     s,
     xs.length,
     xs.slice(-60).join(' '),
-    await p.evaluate(() => [Sim.isLoaded('market'), Sim.pending(), document.hidden, Sim.frameTime()])
+    await p.evaluate(() => [Sim.isLoaded('bike'), Sim.pending(), document.hidden, Sim.frameTime()])
   ]);
   await p.click('.stu .chip:has-text("AF-S")');
   await wait(100);
