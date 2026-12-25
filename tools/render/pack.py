@@ -27,7 +27,7 @@ P = {
     'birthday': dict(l=['bg', 'guest', 'cake'], mid=0.10),
     'window': dict(l=['bg', 'table', 'plant', 'cup'], mid=('plant', 0.15)),
     # light: the lamps of the room are deep orange, and white fur in them is yellow. A camera takes that back
-    'pet': dict(l=['bg', 'ball', 'dog', 'near'], mid=0.20, light={'dog': (0.507, 1, 4.98)}),
+    'pet': dict(l=['bg', 'ball', 'dog', 'near'], mid=0.20, light={'dog': (0.54, 1, 4.98)}),
     'fox': dict(l=['bg', ['gull', 'gullb', 'gullc'], 'near'], mid=0.22),
     'sea': dict(l=['bg'], mid=0.14),
     'lookout': dict(l=['bg', 'raven', ['owl', 'owla']], mid=0.20),
