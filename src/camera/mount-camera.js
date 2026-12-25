@@ -1495,11 +1495,18 @@ export function mountCamera(host, o) {
     }
   }
   const secondsText = r => (r.fT.includes('"') ? r.fT.replace('"', ' s') : r.fT + ' s');
-  const timeText = x => {
+  /* A joined picture has the settings of several photos. With Auto ISO, the ISO may change between them too. */
+  const lightText = x => {
     const all = Sim.photosOf(x.c).map(Sim.resolve);
-    return all.length > 1 ? `${all.length} photos from ${secondsText(all[0])} to ${secondsText(all[all.length - 1])}` : secondsText(x.r);
+    if (all.length < 2) {
+      return `${secondsText(x.r)}, ISO ${x.r.fS}`;
+    }
+    const first = all[0];
+    const last = all[all.length - 1];
+    const iso = first.fS === last.fS ? first.fS : `${first.fS} to ${last.fS}`;
+    return `${all.length} photos from ${secondsText(first)} to ${secondsText(last)}, ISO ${iso}`;
   };
-  const exif = x => `${x.r.fN}, ${timeText(x)}, ISO ${x.r.fS}, ${x.c.f} mm${reachKey(x.c) === 'mag' ? ', ' + sizeText(x.c.mag) : ''}`;
+  const exif = x => `${x.r.fN}, ${lightText(x)}, ${x.c.f} mm${reachKey(x.c) === 'mag' ? ', ' + sizeText(x.c.mag) : ''}`;
   function result(sh, ok, g) {
     const L = sh.x.rev.list;
     rb.textContent = '';
