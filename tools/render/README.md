@@ -49,6 +49,8 @@ python tools/render/ph.py hdri snowy_forest_path_01
 python tools/render/ph.py scan dddedb7d4fd7498fb5bd918ce911f478
 ```
 
+`ph.py scan` takes the copy of a model from Objaverse, and there every texture is shrunk to 1024 pixels. That is enough for a thing on a table. An animal or a person looks out of focus with it, however sharp the photo is: download the original from its Sketchfab page (GLB, 4K, needs a free account) and put it in `obj/g/` under the same name. Husky, Ella, gull, owl, raven and cyclist were made from the originals. 8K shows nothing more at the sizes used here.
+
 All names and links are in [CREDITS.md](../../CREDITS.md). Check the licence before you use another model: it must allow changes and sharing.
 
 ## Making a scene
@@ -57,7 +59,7 @@ All names and links are in [CREDITS.md](../../CREDITS.md). Check the licence bef
 export TRAINER_RENDER=~/trainer-render
 Q=.4 python tools/render/scenes.py pet dog
 python tools/render/scenes.py pet
-python tools/render/pack.py pet
+python tools/render/pack.py pet        # or pet:dog, to renew only the layer dog
 python tools/render/to_assets.py pet
 ```
 
@@ -67,6 +69,8 @@ The size printed at the end is that of the text pack. The files in `src/assets/s
 
 What cost time to find out:
 
+- A scan is a smooth skin with a picture of fur on it. `furry()` in `scenes.py` grows 2 million real strands on it, for each pose anew. Mark the eyes by a point of the mesh (`eyes`), or hair grows over them.
+- `pack.py pet:dog` renews one layer and leaves all other files as they are. The layer keeps the brightness it had, so the meter, briefs and saved photos stay right.
 - Create the shadow catcher after importing models, and give each moving thing its own shadow in its own layer. Otherwise the shadow stays behind when the thing moves.
 - Many scans are "unlit": light passes through them and they throw no shadow. `husky.py` shows the cure.
 - `husky.py` leaves the scan's own light on the side that the camera sees. That is right in a room, and wrong outdoors: `lit=True` gives him real fur that takes the light of the place.

@@ -15,12 +15,12 @@
       "n": "raven",
       "p": [
         [
-          { "c": "raven.webp", "d": "raven-depth.webp", "k": [0.5, 0.66989, 26.80851], "lo": 0, "hi": 0.06298, "whole": 1 },
+          { "c": "raven.webp", "d": "raven-depth.webp", "k": [0.50002, 0.66983, 26.90391], "lo": 0.05754, "hi": 0.06298, "whole": 1 },
           {
             "c": "raven-close1.webp",
             "d": "raven-close1-depth.webp",
             "k": [0.50002, 0.66013, 58.30334],
-            "lo": 0,
+            "lo": 0.05754,
             "hi": 0.06298,
             "free": [1, 1, 1, 0]
           }
@@ -31,23 +31,37 @@
       "n": "owl",
       "p": [
         [
-          { "c": "owl-pose1.webp", "d": "owl-pose1-depth.webp", "k": [0.66616, 0.71697, 11.52], "lo": 0, "hi": 0.07938, "whole": 1 },
+          {
+            "c": "owl-pose1.webp",
+            "d": "owl-pose1-depth.webp",
+            "k": [0.66613, 0.71726, 11.44371],
+            "lo": 0.07378,
+            "hi": 0.07938,
+            "whole": 1
+          },
           {
             "c": "owl-pose1-close1.webp",
             "d": "owl-pose1-close1-depth.webp",
             "k": [0.66628, 0.68601, 41.85555],
-            "lo": 0,
+            "lo": 0.07378,
             "hi": 0.07939,
             "free": [1, 1, 1, 0]
           }
         ],
         [
-          { "c": "owl-pose2.webp", "d": "owl-pose2-depth.webp", "k": [0.66535, 0.71644, 11.37674], "lo": 0, "hi": 0.07961, "whole": 1 },
+          {
+            "c": "owl-pose2.webp",
+            "d": "owl-pose2-depth.webp",
+            "k": [0.66532, 0.71678, 11.31878],
+            "lo": 0.07428,
+            "hi": 0.07961,
+            "whole": 1
+          },
           {
             "c": "owl-pose2-close1.webp",
             "d": "owl-pose2-close1-depth.webp",
             "k": [0.66537, 0.68551, 40.20305],
-            "lo": 0,
+            "lo": 0.07428,
             "hi": 0.07961,
             "free": [1, 1, 1, 0]
           }

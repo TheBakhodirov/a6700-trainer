@@ -45,9 +45,23 @@
       "n": "cyclist",
       "p": [
         [
-          { "c": "cyclist.webp", "d": "cyclist-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.68073, "hi": 0.75582 },
-          { "c": "cyclist-close1.webp", "d": "cyclist-close1-depth.webp", "k": [0.305, 0.63, 2.75], "lo": 0.67972, "hi": 0.75584 },
-          { "c": "cyclist-close2.webp", "d": "cyclist-close2-depth.webp", "k": [0.32, 0.555, 4.8], "lo": 0.68591, "hi": 0.75584 }
+          { "c": "cyclist.webp", "d": "cyclist-depth.webp", "k": [0.29228, 0.61111, 3.19527], "lo": 0.68073, "hi": 0.75582, "whole": 1 },
+          {
+            "c": "cyclist-close1.webp",
+            "d": "cyclist-close1-depth.webp",
+            "k": [0.29277, 0.61098, 3.27333],
+            "lo": 0.67972,
+            "hi": 0.75584,
+            "whole": 1
+          },
+          {
+            "c": "cyclist-close2.webp",
+            "d": "cyclist-close2-depth.webp",
+            "k": [0.31576, 0.55924, 5.00386],
+            "lo": 0.68591,
+            "hi": 0.75584,
+            "free": [0, 1, 1, 0]
+          }
         ]
       ]
     }

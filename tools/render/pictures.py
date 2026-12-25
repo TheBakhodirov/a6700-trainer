@@ -69,6 +69,11 @@ def enc(c):
     return np.clip(np.log2(1 + K * np.clip(c, 0, M)) / LK, 0, 1)
 
 
+def dec(e):
+    """the way back from enc()"""
+    return (np.exp2(e * LK) - 1) / K
+
+
 def lum(c):
     return c @ np.array([0.2126, 0.7152, 0.0722], 'f4')
 

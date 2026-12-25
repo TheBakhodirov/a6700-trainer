@@ -405,10 +405,11 @@ def lounge():
             hd = V[V[:, 2] > b[2] - 0.10].mean(0)
             sub('dog', hd)
             n = 'dog' + ['', 'a'][i]
+            f = furry(m, **ELLA)
             x, y, _ = CAM.uvz(mid)
-            out('lounge', n, 0, (x, y, 2.4), m | {c})
+            out('lounge', n, 0, (x, y, 2.4), f | {c})
             x, y, _ = CAM.uvz(mid + [0, 0, 0.12])
-            out('lounge', n, 1, (x, y, 6), m | {c})
+            out('lounge', n, 1, (x, y, 6), f | {c}, 2160, 1440)
             [bpy.data.objects.remove(q) for q in m]
 
 
@@ -452,6 +453,18 @@ def cafe():
     if want('cup'):
         out('cafe', 'cup', 0, (0.5, 0.5, 1), cup)
         out('cafe', 'cup', 1, (0.72, 0.74, 2.0), cup)
+
+
+def furry(ms, **k):
+    """the same animal with strands of fur, seen from the camera. Husky and Ella are scans of nearly the same size"""
+    from fur import grow
+
+    [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.type == 'CURVES']  # of the last pose
+    return set(ms) | {grow(ms, tuple(bpy.context.scene.camera.location), **k)}
+
+
+HUSKY = dict(neck=(0.52, 0.62), eyes=(('mainMeshNode_Material_0_0', 54384), ('mainMeshNode_Material_0_0.003', 232)))
+ELLA = dict(neck=(0.48, 0.60), dark=0.18, bare=0.002)
 
 
 def cupset(p, rz=0.4, s=1.0):
@@ -559,16 +572,18 @@ def portrait():
     if want('table'):
         out('portrait', 'table', 0, (0.5, 0.5, 1), tb)
     if want('dog'):
-        out('portrait', 'dog', 0, (0.5, 0.5, 1), dog)
-        out('portrait', 'dog', 1, (0.56, 0.42, 2.1), dog)
+        f = furry(dog, **ELLA)
+        out('portrait', 'dog', 0, (0.5, 0.5, 1), f)
+        out('portrait', 'dog', 1, (0.56, 0.42, 2.1), f, 2160, 1440)
     if want('turn'):
         done = 0
         for nm, deg in (('dogb', float(os.environ.get('TW', '20'))), ('dogc', float(os.environ.get('TW', '20')) * 2)):
             twist(dog, (tgt[0], tgt[1], 0), math.radians(deg - done), z0 + 0.36, z0 + 0.56, math.radians(float(os.environ.get('TL', '13'))))
             done = deg
             bpy.context.view_layer.update()
-            out('portrait', nm, 0, (0.5, 0.5, 1), dog)
-            out('portrait', nm, 1, (0.56, 0.42, 2.1), dog)
+            f = furry(dog, **ELLA)
+            out('portrait', nm, 0, (0.5, 0.5, 1), f)
+            out('portrait', nm, 1, (0.56, 0.42, 2.1), f, 2160, 1440)
 
 
 def night():
@@ -693,7 +708,7 @@ def pet():
         out('pet', 'ball', 0, (0.5, 0.5, 1), ball | {c})
         start('lythwood_lounge', 35, -16, 35, st=1)
     if want('dog'):
-        m = husky(p, math.atan2(-p[0], p[1]) + math.pi + 3.65)
+        m = furry(husky(p, math.atan2(-p[0], p[1]) + math.pi + 3.65, lit=True), **HUSKY)
         c = catcher(-h, 4, p[:2])
         for k, t in enumerate([(0.5, 0.5, 1), (0.58, 0.5, 2.0), (0.475, 0.50, 3.3)]):
             out('pet', 'dog', k, t, m | {c})
@@ -803,8 +818,9 @@ def snow():
             twist(m, (hd[0], hd[1], 0), math.radians(deg - done), z0 + 0.42, z0 + 0.57, 0 if done else math.radians(14))
             done = deg
             bpy.context.view_layer.update()
+            f = furry(m, **HUSKY)
             for k, t in enumerate([(0.5, 0.5, 1), (0.33, 0.375, 2.6)]):
-                out('snow', n, k, t, m | {c})
+                out('snow', n, k, t, f | {c})
 
 
 def market():
@@ -1022,7 +1038,7 @@ def fox():
         for i, ph_ in enumerate(eval(os.environ.get('PH', '(.08,.62,.36)'))):
             g = gull(ph_, p, y)
             out('fox', 'gull%s' % ('' if i == 0 else 'abcdef'[i]), 0, (0.5, 0.5, 1), g)
-            out('fox', 'gull%s' % ('' if i == 0 else 'abcdef'[i]), 1, (0.62, 0.44, 2.2), g)
+            out('fox', 'gull%s' % ('' if i == 0 else 'abcdef'[i]), 1, (0.62, 0.44, 2.2), g, 2160, 1440)
             [bpy.data.objects.remove(o) for o in g]
     if want('near'):
         n = CAM.at(0.15, 1.0, 1.8)

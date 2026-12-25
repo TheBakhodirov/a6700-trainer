@@ -40,9 +40,10 @@ def surface(o):
 unit = lambda d: d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
 
 
-def grow(ms, eye, neck, body=0.030, face=0.012, count=2200000, dark=0.10, bare=0.005, thick=0.00022, seed=1):
+def grow(ms, eye, neck, body=0.030, face=0.012, count=2200000, dark=0.10, bare=0.005, thick=0.00022, seed=1, eyes=(), lid=0.0102):
     """ms: the meshes of the animal. eye: where the camera stands. neck: heights between which the long fur of the body becomes the short fur of the face, in m above its feet.
-    body, face: lengths in m. dark: what is darker than this on the head is an eye, the nose or a lip, and stays bare, with a rim of bare (m)"""
+    body, face: lengths in m. dark: what is darker than this on the head is an eye, the nose or a lip, and stays bare, with a rim of bare (m).
+    eyes: (mesh, vertex) in the middle of each eye. Nothing grows within lid (m) of it"""
     rng = np.random.default_rng(seed)
     F = [surface(o) for o in ms if o.type == 'MESH' and len(o.data.polygons)]
     z0 = min(f['v'][:, 2].min() for f in F)
@@ -66,8 +67,15 @@ def grow(ms, eye, neck, body=0.030, face=0.012, count=2200000, dark=0.10, bare=0
     r, n, col = np.concatenate(R), unit(np.concatenate(NN)), np.concatenate(C)
     z = r[:, 2] - z0
     head = np.clip((z - neck[0]) / (neck[1] - neck[0]), 0, 1)
-    skin = (z > neck[0]) & ((col.mean(1) < dark) | (col[:, 0] > col[:, 1] * 1.45))  # dark, or the red of a tongue
-    spots = r[skin][:: max(1, skin.sum() // 40000)]
+    red = col[:, 0] > col[:, 1] * 1.45  # a tongue
+    grey = col.mean(1)
+    seen = np.zeros(len(r), bool)
+    for name, i in eyes:
+        o = bpy.data.objects[name]
+        seen |= np.linalg.norm(r - np.array(o.matrix_world @ o.data.vertices[i].co), axis=1) < lid
+    sure = seen | ((z > neck[0]) & ((grey < dark * 0.7) | red))
+    skin = sure | ((z > neck[0]) & (grey < dark * rng.uniform(0.7, 1.3, len(r))))  # the fur begins gradually, not at a line
+    spots = r[sure][:: max(1, sure.sum() // 40000)]
     tree = kdtree.KDTree(len(spots))
     for i, q in enumerate(spots):
         tree.insert(q, i)
