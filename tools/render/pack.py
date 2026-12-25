@@ -31,10 +31,10 @@ P = {
     'fox': dict(l=['bg', ['gull', 'gullb', 'gullc'], 'near'], mid=0.22),
     'sea': dict(l=['bg'], mid=0.14),
     'lookout': dict(l=['bg', 'raven', ['owl', 'owla']], mid=0.20),
-    'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16, wide={'dog1': 2160, 'doga1': 2160}, far=70, close=68),
+    'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16, wide={'dog': 1200, 'doga': 1200, 'dog1': 1800, 'doga1': 1800}, far=56, close=58),
     'close': dict(l=['table', 'watch'], mid=0.17),
     # snow is about three times as bright as what a meter makes of it (0.20), which is the bias in scenes.js. wb: the blue of the shade, taken back by about two thirds
-    'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=90),
+    'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=84, far=62),
     # dark: a layer that holds only a shadow, and how much stronger it gets
     'bike': dict(l=['bg', 'shadow', 'wheels', 'cyclist'], mid=0.20, wb=(1.02, 1.02, 0.95), dark={'shadow': 2.2}, q=86, close=88),
     # wide: the panorama has 24k, so one large picture serves for every place that no close tile covers. 2430 fill a window of 1080 pixels at 35 mm. 3240 looked the same and took 16 MB more of graphics memory
@@ -193,6 +193,17 @@ def pack(name, only=()):
                 y = np.minimum(np.arange(H), np.arange(H)[::-1])[:, None] / H
                 a = np.clip(a - 0.02, 0, 1) * np.clip(np.minimum(x, y) / 0.08, 0, 1)
                 a = (1 - (1 - a) ** p['dark'][l]).astype('f4')
+            if k and not b:  # a faint shadow at the edge would say that the thing goes on there, and the trainer would take the coarse picture instead of this one
+                pure = lum(c) <= 0.01 * a
+                H, W = a.shape
+                body = (a > 0.02) & ~pure
+                x, y = np.arange(W)[None] / W, np.arange(H)[:, None] / H
+                fade = np.ones((H, W), 'f4')
+                for touches, d in ((body[:, 0].any(), x), (body[0].any(), y), (body[:, -1].any(), 1 - 1 / W - x), (body[-1].any(), 1 - 1 / H - y)):
+                    if not touches:
+                        fade = fade * np.clip((d - 0.008) / 0.08, 0, 1)
+                f = np.where(body, 1, fade).astype('f4')
+                c, a = c * f[..., None], np.where(a * f < 0.004, 0, a * f)
             T[l][k] = (c, a, z, t, b)
     comp = None if only else over(name, first, T)
     mid = p['mid']
@@ -317,6 +328,8 @@ def pack(name, only=()):
                     H, W = a.shape
                     q = dilate(np.repeat((q * ok)[..., None], 3, -1), ok.astype('f4'))[..., 0]
                     cc = dilate(c * g, a, t=0.02)
+                    top = np.percentile(cc[a > 0.95], 99.8, axis=0)  # a spark in a nearly empty pixel would grow into a coloured patch beside the thing
+                    cc = np.where(a[..., None] < 0.5, np.minimum(cc, top * np.minimum(1, lum(cc) / lum(top))[..., None]), cc)
                 else:
                     whole = 0
                     free = 0

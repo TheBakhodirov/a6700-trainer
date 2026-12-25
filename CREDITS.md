@@ -2,8 +2,8 @@
 
 The trainer shows this list at the end of the Pocket guide. Its source is `src/content/credits.js`; change both together.
 
-- **Ella, the golden retriever**: [Ella of Golden House](https://sketchfab.com/3d-models/1100336a3ab94d478e41e3136429cae4) by 3DFascination, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Head turned for the second and third pose.
-- **Tibu, the husky in the living room and in the snow**: [Tibu Ron Adrian 002](https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478) by my-take3D, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Head turned for the pictures in the snow.
+- **Ella, the golden retriever**: [Ella of Golden House](https://sketchfab.com/3d-models/1100336a3ab94d478e41e3136429cae4) by 3DFascination, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Head turned for the second and third pose, and strands of fur grown on the scan.
+- **Tibu, the husky in the living room and in the snow**: [Tibu Ron Adrian 002](https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478) by my-take3D, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Head turned for the pictures in the snow, and strands of fur grown on the scan.
 - **Kana, in the market and on the stage**: [Free 018 Kana Walk](https://sketchfab.com/3d-models/f465652729944a66aed790cd88fa0b0f) and [Free 018 Kana Talk](https://sketchfab.com/3d-models/0cb49eca498e4ce1b44d271a98d07148) by ddd, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nine moments of the walk and three of the talk, with the head turned in the two that face you, and a warmer colour on the face.
 - **The gull**: [seagull v1](https://sketchfab.com/3d-models/f3fa166ff6bd4ffe8133f6f6eed74d64) by Julian Johnson-Mortimer, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Wings moved to make it fly.
 - **The cyclist**: [Ciclocurier](https://sketchfab.com/3d-models/d2aebe860d864f20861fa132119d8e99) by liviujurca, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Street underneath removed, wheels mended and made to turn.

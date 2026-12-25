@@ -72,6 +72,21 @@ const P = {
       }
       o.petals = [hit, n];
       o.saucer = foc({ area: 'spot', fx: 0.79, fy: 0.93 });
+      o.coarse = [];
+      for (const [scene, f, layer] of [
+        ['snow', 105, 'dog'],
+        ['lounge', 85, 'dog'],
+        ['pet', 135, 'dog'],
+        ['fox', 200, 'gull'],
+        ['bike', 135, 'cyclist']
+      ]) {
+        const l = (await Sim.load(scene)).layers.find(l => l.n === layer);
+        l.p.forEach((pose, i) => {
+          if (tileFor(l, Sim.crop(Sim.make({ scene, f })), i) === pose[0]) {
+            o.coarse.push([scene, f, i]);
+          }
+        });
+      }
       await Sim.load('fox');
       const fx = c => {
         const x = Sim.look(Sim.make(Object.assign({ scene: 'fox', mode: 'S', T: 30, f: 85, N: 3 }, c)));
@@ -203,6 +218,7 @@ const P = {
         /faster shutter: 1\/800 s/.test(r.fox[3]),
       r.fox
     );
+    ok('a long lens gets the detailed picture of the subject', !r.coarse.length, r.coarse);
     ok('scene distances match the depth maps', !r.z.length, r.z);
     ok('hand shake agrees with the pocket calculator', !r.shake.length, r.shake);
     ok('blinking values', r.blink.join('|') === 'T:Too bright|N:Too dark|TN:Too bright|S:Too dark|S:Too bright|:|:|:', r.blink);
