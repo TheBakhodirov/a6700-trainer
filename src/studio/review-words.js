@@ -92,12 +92,6 @@ export const NEXT_TRIES = {
     'Zoom to 35 mm, drag the frame down to the fern and tap it. At f/1.4 the waterfall becomes a soft veil.',
     'Under Picture, try Daylight: in the shade everything turns blue.'
   ],
-  market: [
-    'Zoom to 35 mm and press when the step is widest.',
-    'Slow the shutter to 1/15 and let Kana blur through a sharp street.',
-    'Zoom to 85 mm at f/1.4 and wait until Kana stops and looks at you.',
-    'Go back to 16 mm and let Kana be small. The street is a photo too.'
-  ],
   bloom: [
     'Go to the nearest distance and open to f/2.8. What is still sharp?',
     'Tap the wing, then the head, and compare the two photos.',
@@ -109,12 +103,6 @@ export const NEXT_TRIES = {
     'Go to 35 mm and 30 seconds. The stars become short lines.',
     'Under Lens, choose the f/2.8 zoom and go to 10 mm. More of the Milky Way fits.',
     'At 16 mm and f/2, find the focus that keeps both the tree and the stars sharp.'
-  ],
-  stage: [
-    'Under Exp. comp., set metering to Spot. Tap the face, then the curtain, and compare.',
-    'Zoom to 105 mm and wait until Kana opens both arms.',
-    'At 24 mm, let the heads in front stay in the photo. They show where you sit.',
-    'Slow the shutter to 1/30 and see what the hands do.'
   ]
 };
 const nextTryAt = {};

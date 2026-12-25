@@ -16,6 +16,7 @@
    place: the place itself is the subject, and subj only says where it is judged. So a photo of it counts without that thing.
    whole: the middle of the whole subject, and the zoom up to which all of it fits. wheels: the layer n with wheels of the radius r in m; at holds for each its middle and the way from there to the tyre, forward and up. */
 /* wbm (optional): how each white balance setting looks under this scene's light, {setting: strength}. In lamp light Daylight looks warm and Tungsten neutral. */
+/* The ids market and stage are gone. Old albums and backups may still name them, so never use them again. */
 export const SCENES = {
   cafe: {
     name: 'Café table',
@@ -251,43 +252,6 @@ export const SCENES = {
       [Infinity, 'The water turned to silk.']
     ]
   },
-  /* Kana walks towards us. The nine poses are eight moments of one walk and, third, the one in which Kana stands and looks at us.
-     White houses stand at the far end, so Multi metering makes Kana 2/3 of a stop too dark. */
-  market: {
-    name: 'Market street',
-    lamps: 0,
-    tag: 'People in the street',
-    ev: 10,
-    f0: 16,
-    fmax: 85,
-    zmin: 2.105,
-    k: 5000,
-    bias: 2,
-    subj: { n: 'Kana’s eye', of: 'eye', short: 'Kana', x: 0.6614, y: 0.424, z: 5.25 },
-    whole: { x: 0.66, y: 0.56, zoom: 2.2 },
-    poses: [
-      { z: 5.25 },
-      { x: 0.6714, y: 0.4153, z: 5.05 },
-      { x: 0.6764, y: 0.4083, z: 4.88, still: 1 },
-      { x: 0.6081, y: 0.4301, z: 6.47 },
-      { x: 0.618, y: 0.4341, z: 6.25 },
-      { x: 0.6291, y: 0.4346, z: 6.04 },
-      { x: 0.639, y: 0.4275, z: 5.83 },
-      { x: 0.6466, y: 0.4204, z: 5.63 },
-      { x: 0.6542, y: 0.4232, z: 5.45 }
-    ],
-    trap: { x: 0.175, y: 0.63, z: 2.5 },
-    subs: {
-      chair: { n: 'the chair', x: 0.175, y: 0.63, z: 2.5, r: 0.07 },
-      column: { n: 'the column', x: 0.755, y: 0.55, z: 9.5, r: 0.05 }
-    },
-    move: 1.3,
-    mover: 'kana',
-    passes: 1,
-    who: 'Kana',
-    own: 'their',
-    moment: [2, 'You pressed just as Kana looked at you.']
-  },
   /* The whole picture is 23 cm wide, the butterfly 18 mm long. In the second pose the wings are closed a little further. */
   bloom: {
     name: 'Butterfly in the meadow',
@@ -313,33 +277,6 @@ export const SCENES = {
     mover: ['flower', 'fly', 'front'],
     drift: 0.0012,
     who: 'the butterfly'
-  },
-  stage: {
-    name: 'Talk on a stage',
-    lamps: 0,
-    tag: 'Dark room, bright face',
-    ev: 7,
-    f0: 24,
-    fmax: 120,
-    zmin: 2.03,
-    k: 8000,
-    bias: -7,
-    wbm: { '-6': -1, '-4': 1.5, '-1': 5, 0: 0, 2: 7, 4: 9 },
-    subj: { n: 'Kana’s eye', of: 'eye', short: 'Kana', x: 0.5825, y: 0.4459, z: 7.786 },
-    whole: { x: 0.59, y: 0.56, zoom: 2.3 },
-    poses: [{ z: 7.786 }, { x: 0.5885, y: 0.4428, z: 7.778 }, { x: 0.5899, y: 0.4428, z: 7.75 }],
-    trap: { x: 0.3556, y: 0.85, z: 2.13 },
-    subs: {
-      mic: { n: 'the microphone', x: 0.5965, y: 0.4768, z: 7.68, r: 0.006 },
-      curtain: { n: 'the curtain', x: 0.25, y: 0.64, z: 9.07, r: 0.09 },
-      row: { n: 'the person in front', x: 0.3556, y: 0.85, z: 2.13, r: 0.07 }
-    },
-    move: 1,
-    drift: 0.06,
-    mover: 'kana',
-    who: 'Kana',
-    own: 'their',
-    moment: [2, 'You pressed just as Kana opened both arms.']
   },
   /* Nothing here is brighter than starlight. Below −3 EV autofocus and light meter find nothing, see src/engine/night.js. The pole was measured from 17 known stars in the panorama. */
   stars: {
