@@ -407,6 +407,27 @@ export const SCENES = {
     view: [12, ['chair', 'lamp'], 'The whole room is in the photo, sharp from the armchair to the floor lamp.'],
     who: 'Ella'
   },
+  /* The light outside is four stops brighter than the room. No single photo holds both, so this is the place for a bracket. */
+  bedroom: {
+    name: 'Bedroom by the sea',
+    tag: 'Rooms and bright windows',
+    lamps: 0,
+    ev: 7,
+    f0: 10,
+    fmax: 35,
+    zmin: 1.435,
+    k: 4200,
+    bias: 1,
+    place: 1,
+    lens: 's1018',
+    subj: { n: 'the bed', x: 0.655, y: 0.695, z: 2.58 },
+    trap: { x: 0.496, y: 0.21, z: 1.49 },
+    subs: {
+      view: { n: 'the sea view', x: 0.12, y: 0.55, z: 40, r: 0.1, ev: 12 },
+      lantern: { n: 'the ceiling lamp', x: 0.496, y: 0.21, z: 1.49, r: 0.07 },
+      paintings: { n: 'the pictures on the wall', pl: 1, x: 0.79, y: 0.465, z: 2.7, r: 0.06 }
+    }
+  },
   close: {
     name: 'Close-up table',
     lab: 1,

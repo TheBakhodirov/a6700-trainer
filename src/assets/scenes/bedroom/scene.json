@@ -1,0 +1,15 @@
+{
+  "zmin": 1.435,
+  "layers": [
+    {
+      "n": "bg",
+      "p": [
+        [
+          { "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0, "hi": 0.98803 },
+          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.26, 0.52, 2.1], "lo": 0, "hi": 0.78532 },
+          { "c": "bg-close2.webp", "d": "bg-close2-depth.webp", "k": [0.74, 0.6, 2.1], "lo": 0.46265, "hi": 0.66627 }
+        ]
+      ]
+    }
+  ]
+}

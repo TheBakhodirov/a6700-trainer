@@ -524,7 +524,9 @@ export function mountCamera(host, o) {
     const d = Sim.drives[c.drive];
     if (key === 'drive' && c.drive !== 'single' && full) {
       toast(
-        d.steps ? 'One press takes three photos: dark, normal, bright' : `Press once for ${BURST[0]} photos, or hold for up to ${BURST[1]}`
+        d.steps
+          ? `One press takes ${d.steps.length === 5 ? 'five' : 'three'} photos, from dark to bright`
+          : `Press once for ${BURST[0]} photos, or hold for up to ${BURST[1]}`
       );
     }
   };
@@ -1451,6 +1453,21 @@ export function mountCamera(host, o) {
       drop() {
         live();
         refocus('shut');
+      },
+      join() {
+        const middle = frames.find(f => f.step === 0);
+        const cfg = Object.assign({}, middle.cfg, { joined: true });
+        const pic = document.createElement('canvas');
+        pic.width = 360;
+        pic.height = 240;
+        if (!Sim.draw(pic, cfg, { w: 360, shot: true, q: 'live' })) {
+          failedPhoto();
+          load();
+          return false;
+        }
+        const [ticks, g] = o.goal && o.goal.checks ? met(cfg) : [];
+        frames.push({ cfg, x: Sim.look(cfg), g, pic, ticks, ok: ticks ? ticks.every(Boolean) : null, joined: true });
+        return true;
       }
     });
     el.classList.add('picking');
@@ -1477,8 +1494,12 @@ export function mountCamera(host, o) {
       }
     }
   }
-  const exif = x =>
-    `${x.r.fN}, ${x.r.fT.includes('"') ? x.r.fT.replace('"', ' s') : x.r.fT + ' s'}, ISO ${x.r.fS}, ${x.c.f} mm${reachKey(x.c) === 'mag' ? ', ' + sizeText(x.c.mag) : ''}`;
+  const secondsText = r => (r.fT.includes('"') ? r.fT.replace('"', ' s') : r.fT + ' s');
+  const timeText = x => {
+    const all = Sim.photosOf(x.c).map(Sim.resolve);
+    return all.length > 1 ? `${all.length} photos from ${secondsText(all[0])} to ${secondsText(all[all.length - 1])}` : secondsText(x.r);
+  };
+  const exif = x => `${x.r.fN}, ${timeText(x)}, ISO ${x.r.fS}, ${x.c.f} mm${reachKey(x.c) === 'mag' ? ', ' + sizeText(x.c.mag) : ''}`;
   function result(sh, ok, g) {
     const L = sh.x.rev.list;
     rb.textContent = '';

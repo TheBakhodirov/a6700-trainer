@@ -263,7 +263,8 @@ export function studioPage(bid) {
             asks: null,
             read: null,
             track: null,
-            locked: null
+            locked: null,
+            joined: false
           })
         );
         scrollToCamera();

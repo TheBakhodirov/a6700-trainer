@@ -3,7 +3,7 @@
 
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
-import { isDrive } from './drive.js';
+import { DRIVES, isDrive } from './drive.js';
 import { SIMPLE_LENSES, closeLoss, closestOf, fitsScene, isCloseUp, lensOf, sizeOf } from './lenses.js';
 import { isMeter, readMeter } from './metering.js';
 import { beyondReach } from './night.js';
@@ -42,6 +42,7 @@ const START_SETTINGS = {
   tx: null,
   ty: null,
   drive: 'single',
+  joined: false,
   locked: null,
   mf: null,
   stab: true,
@@ -59,6 +60,7 @@ const START_SETTINGS = {
 };
 /* What changes by itself in the studio: pose (which position the subject is in), mx, my (how far it moved in the picture), ms (how much larger it became, because it came nearer), lt (light gained or lost, in third-stops), ct (seconds the traffic has driven).
    What Tracking remembers: track (what it follows, see focus.js), tx, ty (the place on the subject where it began). locked: a later photo of a burst with AF-S keeps the focus of the first one: [mx, my, ms, pose, seconds since then].
+   joined: the photos of a bracket in one picture. The settings are those of the middle photo, and drive says which bracket it was.
    What a task brings along: subj (what the photo is judged on), asks (what it wants although it would be a fault in any other photo: tone, the brightness from and to, in third-stops, or trails, stars that are lines). */
 export const makeSettings = o => {
   const c = Object.assign({}, START_SETTINGS, o || {});
@@ -73,6 +75,9 @@ export const makeSettings = o => {
   }
   if (!isDrive(c.drive)) {
     c.drive = START_SETTINGS.drive;
+  }
+  if (!DRIVES[c.drive].steps) {
+    c.joined = false;
   }
   const s = SCENES[c.scene];
   if (REAL_LENSES[c.lens] && (!s.lab || s.studio) && !fitsScene(c.lens, c.scene)) {

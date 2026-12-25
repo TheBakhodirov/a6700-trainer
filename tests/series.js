@@ -197,6 +197,23 @@ await go({ n: `series ${w}x${h}`, w, h, touch, hash: '#studio' }, async (p, errs
     await p.evaluate(() => photoRoll[0].c.ec)
   );
   ok('the camera itself stays as it was', (await p.$eval('.stu .osd .b', e => e.textContent)).includes('±0'), await text('.stu .osd .b'));
+  // joined: the garden and the plant in one photo
+  await drive('bracket2');
+  await p.click('.stu .shut');
+  await p.waitForSelector('.pick .join');
+  await p.click('.pick .join');
+  await wait(700);
+  ok(
+    'joining adds one photo and shows it',
+    (await p.$$eval('.few small', l => l.map(e => e.textContent).join())) === '−2 EV,±0 EV,+2 EV,Joined' &&
+      (await p.getAttribute('.few button:last-child', 'aria-pressed')) === 'true' &&
+      !(await p.isVisible('.pick .join')),
+    await p.$$eval('.few small', l => l.map(e => e.textContent).join())
+  );
+  await p.click('.pick .btn:not(.q)');
+  await wait(1200);
+  const kept = await p.evaluate(() => ({ joined: photoRoll[0].c.joined, drive: photoRoll[0].c.drive, e: photoRoll[0].e }));
+  ok('the album keeps the joined photo', kept.joined === true && kept.drive === 'bracket2' && /3 photos from/.test(kept.e), kept);
   await drive('single');
 
   // Tracking

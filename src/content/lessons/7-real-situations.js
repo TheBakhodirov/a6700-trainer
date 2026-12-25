@@ -2,6 +2,7 @@
 
 import { owlPercent } from '../../lens-lab/describe.js';
 import { GOALS } from '../goals.js';
+import { tip } from '../tip.js';
 
 /* Is something at this distance, in m, truly sharp? */
 const sharpAt = m => x => Math.abs(x.s.zmin / m - x.b.fo.q) * x.b.k * 1080 < 1;
@@ -725,6 +726,96 @@ export default {
       ],
       onCamera: 'Bracketing in Drive Mode takes a dark, a normal and a bright frame to blend later.',
       onPhone: 'Kneel down and put a rock or flower large in the foreground of a wide shot.'
+    },
+    {
+      id: 'rooms',
+      title: 'Rooms with bright windows',
+      minutes: 5,
+      cards: [
+        `<p>Photos for a rental or a sale should show the whole room, upright and sharp.</p><ul><li><b>Stand in a corner or a doorway</b>, with 10 to 16 mm.</li><li><b>Hold the camera level.</b> Tilted up or down, it makes the walls lean.</li><li><b>Tripod, A mode, f/8, ISO 100.</b> Nothing moves here, so the time may be long.</li><li>Tidy up first. A wide lens shows everything.</li></ul>`,
+        {
+          w: 'cam',
+          text: '<p>First the frame. How much of the room fits, and what is sharp?</p>',
+          o: {
+            scene: 'bedroom',
+            dials: ['F', 'A'],
+            modes: false,
+            cam: { f: 18, mode: 'A', N: 9, auto: false, S: 0, tripod: true },
+            goal: {
+              text: 'The whole room, sharp from the ceiling lamp to the sea.',
+              checks: [
+                ['12 mm or wider', x => x.c.f <= 12],
+                ['f/8 to f/11', x => x.r.N >= 18 && x.r.N <= 21],
+                ['Lamp, bed and sea view sharp', x => ['lantern', 'main', 'view'].every(k => x.at(k) < 1.5)]
+              ],
+              fail: x => (x.c.f > 12 ? 'Part of the room is missing. Zoom out.' : 'Set f/8. At 10 mm that is enough for the whole room.')
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>That photo had a white hole where the sea should be. Your eyes see both, because they adapt. The light outside is about four stops brighter than the bed. Expose for the view and look at the room.</p>',
+          o: {
+            scene: 'bedroom',
+            dials: ['T'],
+            modes: false,
+            cam: { subj: 'view', f: 10, mode: 'M', N: 18, T: 3, auto: false, S: 0, tripod: true },
+            goal: {
+              text: 'Make the sea view right with the shutter alone.',
+              checks: [['Sea view right', x => Math.abs(x.light('view')) <= 2]],
+              fail: x =>
+                x.light('view') > 0 ? 'The view is still too bright. Use a faster shutter.' : 'Now even the view is dark. Go back a little.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>One photo cannot hold both, but five can. <b>Bracketing 2 EV, 5 photos</b> goes from four stops darker to four stops brighter. Then press <b>Join the photos</b>: the view comes from the dark ones, the room from the bright ones.</p>',
+          o: {
+            scene: 'bedroom',
+            dials: [],
+            modes: false,
+            drives: ['single', 'bracket5'],
+            cam: { f: 10, mode: 'A', N: 18, auto: false, S: 0, tripod: true },
+            goal: {
+              text: 'Bed and sea view, both right in one photo.',
+              checks: [
+                ['Bed right', x => Math.abs(x.light('main')) <= 2],
+                ['Sea view right', x => Math.abs(x.light('view')) <= 2]
+              ],
+              fail: x =>
+                x.c.drive === 'single'
+                  ? 'Choose the bracket first, then press once.'
+                  : 'Take the bracket again and press “Join the photos”.'
+            }
+          }
+        },
+        `${tip('Nothing may move', 'All five photos have to show the same thing. Use a tripod and the self-timer, and keep the f-number the same. A curtain in the wind or a person walking by appears twice.')}<p>The camera saves the photos one by one. You join them on a computer, in a program that can merge a bracket, often under the name <b>HDR</b>. Keep it natural: a window should still be the brightest thing in the room.</p>`
+      ],
+      quiz: [
+        [
+          'The room is right, the window is white. What helps?',
+          ['A bracket, joined later', 'A higher ISO for the room', 'A wider aperture, f/2.8'],
+          0,
+          'The dark photos hold the view, the bright ones hold the room.'
+        ],
+        [
+          'Why does the aperture stay the same in a bracket?',
+          ['The lens would wear out sooner', 'The sharp zone would change', 'The colours would get colder'],
+          1,
+          'In A mode only the time changes. So all photos have the same sharpness and fit together.'
+        ],
+        [
+          'The walls lean inwards in your photo. Next time…',
+          ['Zoom in and step back', 'Close the aperture', 'Hold the camera level'],
+          2,
+          'Walls stay upright when the camera points neither up nor down.'
+        ]
+      ],
+      onCamera:
+        'Drive Mode, left on the control wheel → Cont. Bracket, where you hold the button until all photos are taken. For the tripod: MENU → Shooting → Drive Mode → Bracket Settings, and switch on the self-timer there.',
+      onPhone:
+        'Stand in a doorway and photograph a room with a window. Tap the window, then the darkest corner, and compare the two photos.'
     },
     {
       id: 'night',

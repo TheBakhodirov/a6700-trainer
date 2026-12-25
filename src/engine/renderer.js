@@ -3,13 +3,14 @@
 import { loadSceneData } from '#assets';
 import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
+import { photosOf } from './drive.js';
 import { resolveExposure, sceneLift } from './exposure.js';
 import { cropOf, mainSubject, moves, tileFor } from './framing.js';
 import { keepLightMap, lightCells } from './light-map.js';
 import { closeLoss } from './lenses.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
-import { DEPTH_SHADER, FINISH_SHADER, LAYER_SHADER, RAYS_SHADER, VERTEX_SHADER } from './shaders.js';
+import { DEPTH_SHADER, FINISH_SHADER, JOIN_SHADER, LAYER_SHADER, RAYS_SHADER, VERTEX_SHADER } from './shaders.js';
 import { smoothed, waterIn } from './water.js';
 import { loadImage } from '../lib/load-image.js';
 
@@ -86,7 +87,8 @@ export function initWebgl() {
       L: buildProgram(LAYER_SHADER),
       D: buildProgram(DEPTH_SHADER),
       F: buildProgram(FINISH_SHADER),
-      R: buildProgram(RAYS_SHADER)
+      R: buildProgram(RAYS_SHADER),
+      J: buildProgram(JOIN_SHADER)
     };
   } catch (e) {
     if (g.isContextLost()) {
@@ -118,7 +120,7 @@ function makeTexture(im, mip) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   return t;
 }
-function renderTarget(k, w, h, mip) {
+function renderTarget(k, w, h, mip, small) {
   const f = framebuffers[k];
   if (f && f.w === w && f.h === h) {
     return f;
@@ -129,7 +131,7 @@ function renderTarget(k, w, h, mip) {
   }
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
-  if (halfFloat) {
+  if (halfFloat && !small) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
   } else {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -142,6 +144,18 @@ function renderTarget(k, w, h, mip) {
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
   return (framebuffers[k] = { t, f: x, w, h });
 }
+function dropTarget(k) {
+  gl.deleteTexture(framebuffers[k].t);
+  gl.deleteFramebuffer(framebuffers[k].f);
+  delete framebuffers[k];
+}
+const bind = (u, t, l) => {
+  gl.activeTexture(gl.TEXTURE0 + u);
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  if (l) {
+    gl.uniform1i(l, u);
+  }
+};
 const loadingScenes = {};
 /* Two scenes stay in the graphics chip, so going back is quick. The oldest leaves before a new one comes, or three of them would need room for a moment, and a weak phone does not have it. */
 function makeRoom() {
@@ -485,10 +499,60 @@ export const gpuBusy = () => {
 };
 export function drawPhoto(out, c, o) {
   o = o || {};
-  const L = initWebgl() && loadedScenes[c.scene];
-  if (!L) {
+  if (!initWebgl() || !loadedScenes[c.scene]) {
     return null;
   }
+  const w = window.SIMQ ? 300 : o.w || out.width;
+  const h = Math.round(w / 1.5);
+  if (glCanvas.width !== w || glCanvas.height !== h) {
+    glCanvas.width = w;
+    glCanvas.height = h;
+  }
+  const photos = photosOf(c);
+  const done = photos.length > 1 ? joinPhotos(photos, o, w, h) : paint(c, o, w, h, null);
+  if (gl.isContextLost()) {
+    forgetContext();
+    return null;
+  }
+  const x = out.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(glCanvas, 0, 0, out.width, out.height);
+  if (fence) {
+    gl.deleteSync(fence);
+  }
+  fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  fenceStart = performance.now();
+  gl.flush();
+  return done;
+}
+/* Every photo of the bracket goes into a texture of its own, and then all of them into one picture. The textures leave at once, because a phone has little room for them. */
+function joinPhotos(photos, o, w, h) {
+  let done = null;
+  const targets = photos.map((c, i) => {
+    const target = renderTarget('join' + i, w, h, true, true);
+    const drawn = paint(c, o, w, h, target.f);
+    done = c === photos[photos.length >> 1] ? drawn : done;
+    return target;
+  });
+  gl.useProgram(programs.J.p);
+  const u = programs.J.u;
+  for (let i = 0; i < 5; i++) {
+    bind(i, targets[Math.min(i, targets.length - 1)].t, u['P' + i]);
+    if (i < targets.length) {
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.uniform2f(u.R, w, h);
+  gl.uniform1i(u.n, targets.length);
+  gl.uniform1i(u.levels, Math.floor(Math.log2(h)) - 1);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  photos.forEach((_, i) => dropTarget('join' + i));
+  return done;
+}
+/* One photo, onto the canvas of the graphics chip or into a texture (into), where its alpha says how well each place is exposed. */
+function paint(c, o, w, h, into) {
+  const L = loadedScenes[c.scene];
   const s = SCENES[c.scene];
   const r = resolveExposure(c);
   let b = blursOf(c, r);
@@ -500,25 +564,12 @@ export function drawPhoto(out, c, o) {
     b = Object.assign({}, b, { star: 0 });
     ['k', 'motion', 'bgMotion', 'shake', 'trail'].forEach(n => (b[n] *= LOUPE));
   }
-  const w = window.SIMQ ? 300 : o.w || out.width;
-  const h = Math.round(w / 1.5);
   const hi = o.q !== 'live';
   const ns = window.SIMQ ? 14 : hi ? o.n || 150 : 44;
   const big = (80 * w) / 1080;
-  if (glCanvas.width !== w || glCanvas.height !== h) {
-    glCanvas.width = w;
-    glCanvas.height = h;
-  }
   gl.viewport(0, 0, w, h);
   const A = renderTarget('a', w, h);
   const M = renderTarget('m', w, h, true);
-  const bind = (u, t, l) => {
-    gl.activeTexture(gl.TEXTURE0 + u);
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    if (l) {
-      gl.uniform1i(l, u);
-    }
-  };
   gl.bindFramebuffer(gl.FRAMEBUFFER, A.f);
   gl.disable(gl.BLEND);
   gl.clearColor(0, 0, 0, 1);
@@ -645,7 +696,7 @@ export function drawPhoto(out, c, o) {
   gl.viewport(0, 0, w, h);
   gl.disable(gl.BLEND);
   gl.useProgram(programs.F.p);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, into);
   const u = programs.F.u;
   bind(0, A.t, u.C);
   gl.uniform2f(u.R, w, h);
@@ -662,22 +713,10 @@ export function drawPhoto(out, c, o) {
   gl.uniform1f(u.vig, r.N - r.nmin < 5 ? 0.34 - 0.05 * (r.N - r.nmin) : 0.08);
   const m = s.wbm && s.wbm[c.wb] != null ? s.wbm[c.wb] : c.wb;
   gl.uniform3f(u.wb, Math.exp(m * 0.085), 1, Math.exp(-m * 0.11));
+  gl.uniform1i(u.wt, into ? 1 : 0);
   gl.uniform1i(u.zb, c.zebra && !o.shot ? 1 : 0);
   gl.uniform1i(u.pk, c.peak && c.af === 'M' && !o.shot ? 1 : 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
-  if (gl.isContextLost()) {
-    forgetContext();
-    return null;
-  }
-  const x = out.getContext('2d');
-  x.imageSmoothingQuality = 'high';
-  x.drawImage(glCanvas, 0, 0, out.width, out.height);
-  if (fence) {
-    gl.deleteSync(fence);
-  }
-  fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-  fenceStart = performance.now();
-  gl.flush();
   return { r, b };
 }
 export function histogram(src) {

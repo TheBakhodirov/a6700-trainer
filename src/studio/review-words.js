@@ -62,6 +62,12 @@ export const NEXT_TRIES = {
     'At 24 mm, move the frame until the floor lamp is in the photo too.',
     'Tripod, f/11 and ISO 100: every corner sharp, without grain.'
   ],
+  bedroom: [
+    'Tripod, f/8, Bracketing 2 EV, 5 photos: join them, and the sea comes back.',
+    'Set compensation to −3. The room goes dark and the view comes out.',
+    'Under Exp. comp., set metering to Spot. Tap the sea, then the bed, and compare.',
+    'Under Lens, choose the f/2.8 zoom, go to 35 mm and look for a small picture in the room.'
+  ],
   bike: [
     'Under Lens, pan with the cyclist at 1/30. The street turns into lines.',
     'Zoom out to 24 mm and press while the cyclist is on the left, with free road ahead.',
@@ -172,6 +178,12 @@ export function reviewWords(x, sh) {
   }
   if (by('Stars') && by('Stars').v === 1 && sharp) {
     W.push(trails ? by('Stars').m : 'Every star is a point.');
+  }
+  if (c.joined && by('Steadiness').v === 1) {
+    const bright = Object.entries(s.subs || {}).find(([k, t]) => t.ev && x.seen(k) && Math.abs(x.light(k)) <= 2);
+    if (bright && Math.abs(x.light('main')) <= 2) {
+      W.push(`Joined, the photo keeps both: ${Sim.mainSubject(c).n} and ${bright[1].n}.`);
+    }
   }
   if (s.water && !s.looks && x.r.Tv > 5) {
     W.push(s.water === 1 ? 'The waves have melted into mist.' : 'The ripples have gone. The harbour lies still.');

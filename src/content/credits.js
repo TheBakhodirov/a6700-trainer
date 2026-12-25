@@ -43,7 +43,7 @@ export const CREDITS = [
   ],
   [
     'Places',
-    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road, Golden Bay, Leadenhall Market, Blue Grotto, Meadow 2, Rogland Clear Night and Theater 01, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Andreas Mischok, Jenelle van Heerden, Sergej Majboroda and Oliksiy Yakovlyev'
+    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road, Golden Bay, Leadenhall Market, Blue Grotto, Meadow 2, Rogland Clear Night, Theater 01 and Relax Inn Seaview Suite, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Andreas Mischok, Jenelle van Heerden, Sergej Majboroda, Oliksiy Yakovlyev and Dario Barresi'
   ],
   [
     'Things on tables',

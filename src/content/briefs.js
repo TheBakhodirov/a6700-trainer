@@ -677,5 +677,36 @@ export const BRIEFS = [
       CHECKS.bright
     ],
     h: 'Under Focus, choose AF-C and Tracking. Zoom to 85 mm. In mode M with Auto ISO, set f/2 and 1/500. Tap Kana when the walk begins, and press while the frame follows.'
+  },
+  {
+    id: 'b46',
+    t: 'Bed and sea',
+    s: 'bedroom',
+    d: 'A guesthouse wants one photo for its website: the whole room in good light, and the sea through the open door.',
+    cam: { lens: 's1018', mode: 'A', N: 9, f: 18 },
+    k: [
+      ['12 mm or wider', x => x.c.f <= 12],
+      ['Bed bright enough', x => x.seen('main') && Math.abs(x.light('main')) <= 2],
+      ['Sea view kept', x => x.seen('view') && Math.abs(x.light('view')) <= 2],
+      ['Bed and sea view sharp', x => x.at('main') < 1.5 && x.at('view') < 1.5],
+      ['ISO 100', x => x.r.S === 0],
+      CHECKS.steady
+    ],
+    h: 'Tripod, 10 mm, f/8 and ISO 100. Under Shutter, set the drive mode to Bracketing 2 EV, 5 photos. After the press, choose Join the photos.'
+  },
+  {
+    id: 'b47',
+    t: 'Three are enough',
+    s: 'bedroom',
+    d: 'An agent has twenty rooms to photograph today, so three photos for each have to do. Bed and sea view must both be right.',
+    cam: { lens: 's1018', mode: 'A', N: 18, f: 10, auto: false, S: 0, tripod: true },
+    k: [
+      ['Three photos, joined', x => x.c.joined && x.c.drive !== 'bracket5'],
+      ['Bed bright enough', x => x.seen('main') && Math.abs(x.light('main')) <= 2],
+      ['Sea view kept', x => x.seen('view') && Math.abs(x.light('view')) <= 2],
+      ['Bed and sea view sharp', x => x.at('main') < 1.5 && x.at('view') < 1.5],
+      CHECKS.steady
+    ],
+    h: 'The bright photo of a normal bracket is wasted here. Set compensation to −2, so that Bracketing 2 EV reaches from the bright view to the room. Then join the photos.'
   }
 ];

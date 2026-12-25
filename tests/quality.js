@@ -48,7 +48,9 @@ const HINT = {
   b42: { meter: 'spot', area: 'spot', fx: 0.5865, fy: 0.45, f: 120 },
   b43: { N: 9, T: 23, f: 70 },
   b44: { drive: 'hi', mode: 'S', T: 33, af: 'C' },
-  b45: { area: 'track', track: 'main', tx: 0.6614, ty: 0.424, af: 'C', f: 85, N: 6, mode: 'M', auto: true, T: 27 }
+  b45: { area: 'track', track: 'main', tx: 0.6614, ty: 0.424, af: 'C', f: 85, N: 6, mode: 'M', auto: true, T: 27 },
+  b46: { f: 10, N: 18, auto: false, S: 0, tripod: true, drive: 'bracket5', joined: true },
+  b47: { ec: -6, drive: 'bracket2', joined: true }
 };
 /* Looks for settings that meet a goal with its subject in the photo. Then moves the frame until the subject is outside, and focuses in every way. */
 async function empty(p) {
@@ -270,7 +272,7 @@ async function goals(p) {
       if (o.drives || (g && Math.random() < 0.3)) {
         c.drive = P(o.drives || Object.keys(Sim.drives));
         if (Sim.drives[c.drive].steps) {
-          Object.assign(c, Sim.bracketed(c, P(Sim.drives[c.drive].steps)));
+          Object.assign(c, Math.random() < 0.5 ? { joined: true } : Sim.bracketed(c, P(Sim.drives[c.drive].steps)));
         }
       }
       if (g || o.lensUI) {
