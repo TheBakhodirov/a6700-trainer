@@ -19,12 +19,12 @@ export default {
         `<p><b>Recipe:</b> A mode, f/1.8 to f/2.8, 50 mm or longer, AF-C with recognition set to Human, minimum shutter 1/125.</p><ol><li>Find soft light first: open shade or a window.</li><li>Move the person away from the background.</li><li>Shoot at eye level and focus on the nearest eye.</li><li>Talk. The frame after the smile is often the best one.</li></ol>`,
         {
           w: 'cam',
-          text: '<p>Full controls. Kana has stopped for you, five metres away. Make a portrait that you would send to Kana.</p>',
+          text: '<p>Full controls. Ella has sat down for you, less than two metres away. For a dog the recipe is the same, only the recognition target is Animal. Make a portrait that Ella’s family would put on the wall.</p>',
           o: {
-            scene: 'market',
+            scene: 'portrait',
             groups: true,
             dials: ['A', 'T', 'S', 'EC'],
-            cam: { subj: 'kana', mode: 'P', N: 15, pose: 2 },
+            cam: { subj: 'ella', mode: 'P', N: 15, pose: 2 },
             goal: {
               text: 'Flattering portrait: longer lens, soft background, sharp eye, bright face.',
               checks: [
@@ -38,10 +38,10 @@ export default {
                 !GOALS.steady(x)
                   ? 'Too slow to hold by hand. Use 1/125 or faster.'
                   : Math.abs(x.r.off) > 1
-                    ? 'The white houses behind Kana fool the meter. Add a little compensation.'
+                    ? 'The bright park behind Ella fools the meter. Add a little compensation.'
                     : x.at('eye') >= 3
-                      ? 'Focus went somewhere else. Tap Kana’s eye, or go back to Wide with recognition on.'
-                      : 'Open the aperture. If the street is still clear, use a longer lens: 85 mm, under Lens and support.'
+                      ? 'Focus went somewhere else. Tap Ella’s eye, or go back to Wide with recognition on.'
+                      : 'Open the aperture. If the park is still clear, use a longer lens: 85 mm, under Lens and support.'
             }
           }
         }
@@ -71,48 +71,48 @@ export default {
         `<p><b>Recipe:</b> A mode at f/8, Auto ISO with a minimum shutter of 1/250, 24 to 35 mm, AF-C with recognition set to Human.</p><p>In the street, the moment is over before you have turned a dial. So work in this order: first the settings, then a good place, then wait until someone walks into it.</p>`,
         {
           w: 'cam',
-          text: '<p>Kana is on the way. Get ready: aperture and shutter are yours, and Auto ISO takes care of the brightness.</p>',
+          text: '<p>A cyclist is on the way, and that is faster than a walk: 1/250 is not enough. Get ready: aperture and shutter are yours, and Auto ISO takes care of the brightness.</p>',
           o: {
-            scene: 'market',
+            scene: 'bike',
             dials: ['A', 'T'],
             modes: false,
-            cam: { subj: 'kana', mode: 'M', auto: true, N: 13, T: 18, f: 35, af: 'C' },
+            cam: { mode: 'M', auto: true, N: 13, T: 18, f: 35, af: 'C' },
             goal: {
-              text: 'Kana in mid-step, and the street behind sharp too.',
+              text: 'The cyclist frozen, and the street behind sharp too.',
               checks: [
-                ['Step frozen', GOALS.frozen],
+                ['Movement frozen', GOALS.frozen],
                 ['Far end of the street sharp', x => x.b.bg * 1080 < 2],
                 ['ISO 3200 or lower', x => x.r.S <= 15]
               ],
               fail: x =>
                 !GOALS.frozen(x)
-                  ? 'The step is smeared. Choose 1/250.'
+                  ? 'The cyclist is smeared. Choose 1/500.'
                   : x.b.bg * 1080 >= 2
-                    ? 'Only Kana is sharp. Close the aperture to about f/8.'
-                    : 'The ISO is too high. f/8 and 1/250 are enough for a step.'
+                    ? 'Only the cyclist is sharp. Close the aperture to about f/8.'
+                    : 'The ISO is too high. f/8 and 1/500 are enough here.'
             }
           }
         },
         {
           w: 'cam',
-          text: '<p>You can even do without autofocus. Set a distance by hand, close the aperture, and press when someone walks into the part that is sharp. This is <b>zone focus</b>, not the focus area called Zone. The camera does not search, so it cannot pick the wrong thing.</p>',
+          text: '<p>You can even do without autofocus. Set a distance by hand, close the aperture, and press when someone comes into the part that is sharp. This is <b>zone focus</b>, not the focus area called Zone. The camera does not search, so it cannot pick the wrong thing.</p>',
           o: {
-            scene: 'market',
+            scene: 'bike',
             dials: ['MF', 'A'],
             modes: false,
-            cam: { subj: 'kana', mode: 'A', N: 6, f: 35, af: 'M', mf: 0.35, minT: 24 },
+            cam: { mode: 'A', N: 6, f: 35, af: 'M', mf: 0.35, minT: 27 },
             goal: {
-              text: 'Everything sharp between 3 and 10 m. Kana may step anywhere in it.',
+              text: 'Everything sharp between 4.5 and 15 m. The cyclist may ride anywhere in it.',
               checks: [
-                ['Sharp at 3 m', sharpAt(3)],
-                ['Sharp at 10 m', sharpAt(10)]
+                ['Sharp at 4.5 m', sharpAt(4.5)],
+                ['Sharp at 15 m', sharpAt(15)]
               ],
               fail: x => {
                 const m = x.s.zmin / x.b.fo.q;
-                return m > 6
-                  ? 'The focus is too far away. Turn the ring to about 5 m.'
-                  : m < 4
-                    ? 'The focus is too near. Turn the ring to about 5 m.'
+                return m > 12
+                  ? 'The focus is too far away. Turn the ring to about 8 m.'
+                  : m < 6
+                    ? 'The focus is too near. Turn the ring to about 8 m.'
                     : 'The distance is good. Now close the aperture until the zone is deep enough.';
               }
             }
@@ -120,22 +120,22 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>Now let Kana blur on purpose. A slow shutter shows the movement, as long as the street around it stays sharp.</p>',
+          text: '<p>Now let the cyclist blur on purpose. A slow shutter shows the movement, as long as the street around it stays sharp.</p>',
           o: {
-            scene: 'market',
+            scene: 'bike',
             dials: ['T'],
             modes: false,
-            cam: { subj: 'column', mode: 'S', T: 24, f: 35, af: 'C' },
+            cam: { subj: 'car', mode: 'S', T: 30, f: 35, af: 'C', cx: 0.42, cy: 0.6 },
             goal: {
-              text: 'Kana a soft blur, the street sharp.',
+              text: 'The cyclist a soft blur, the street sharp.',
               checks: [
                 ['Clearly blurred', x => x.b.motion * 1080 > 12],
                 ['No shake', GOALS.steady]
               ],
               fail: x =>
                 GOALS.steady(x)
-                  ? 'Kana is still almost frozen. Turn to 1/30 or slower.'
-                  : 'Too slow to hold by hand, so the street blurs as well. Stay between 1/30 and 1/8.'
+                  ? 'The cyclist is still almost frozen. Turn to 1/60 or slower.'
+                  : 'Too slow to hold by hand, so the street blurs as well. Stay between 1/60 and 1/15.'
             }
           }
         },
@@ -228,73 +228,23 @@ export default {
         `<p>A stage is the opposite of snow: one person in bright light, and black all around. The camera tries to lift the black, and the <b>face turns white</b>.</p><p><b>Recipe:</b> M mode, the widest aperture, 1/200, Auto ISO, AF-C. And measure the <b>face</b>, not the hall.</p>`,
         {
           w: 'cam',
-          text: '<p>Kana gives a talk. Multi counts the dark hall as well, so the skin has lost its colour. Turn compensation down until the face looks alive.</p>',
+          text: '<p>Practise on a waterfall. It is the same problem: something white, and dark rock all around. Multi counts the rock as well, so the water has lost its detail. Turn compensation down until you see single strands.</p>',
           o: {
-            scene: 'stage',
+            scene: 'falls',
             dials: ['EC'],
             modes: false,
-            cam: { mode: 'A', N: 9, lens: 'zoom28', f: 85, af: 'C', isoMax: 21 },
+            cam: { mode: 'A', N: 9, f: 50, af: 'C', minT: 24 },
             goal: {
-              text: 'Skin with colour, in a hall that stays black.',
-              checks: [['Face right', x => Math.abs(x.r.off) <= 1]],
+              text: 'White water with detail, between rocks that stay dark.',
+              checks: [['Water right', x => Math.abs(x.r.off) <= 1]],
               fail: x =>
                 x.r.off > 0
-                  ? 'The face is still too bright. Go further to the minus side.'
-                  : 'Now the face is too dark. Come back a little.'
+                  ? 'The water is still too bright. Go further to the minus side.'
+                  : 'Now the water is too dark. Come back a little.'
             }
           }
         },
-        {
-          w: 'cam',
-          text: '<p>Or let the camera measure the face alone. Choose <b>Spot</b> and tap the face. The circle leaves out the hall, and compensation stays at 0.</p>',
-          o: {
-            scene: 'stage',
-            dials: [],
-            modes: false,
-            tap: true,
-            meters: ['multi', 'spot'],
-            cam: { mode: 'A', N: 9, lens: 'zoom28', f: 120, af: 'C', isoMax: 21 },
-            goal: {
-              text: 'Let the camera measure the face.',
-              checks: [
-                ['Spot metering', x => x.c.meter === 'spot'],
-                ['Face right', GOALS.bright],
-                ['Eye sharp', GOALS.sharp]
-              ],
-              fail: x =>
-                x.c.meter !== 'spot'
-                  ? 'Multi still counts the dark hall. Choose Spot.'
-                  : GOALS.bright(x)
-                    ? 'Bright enough, but the focus is not on Kana. Tap the face.'
-                    : `The circle reads something ${x.r.off < 0 ? 'bright' : 'dark'}. Tap the middle of the face.`
-            }
-          }
-        },
-        {
-          w: 'cam',
-          text: '<p>Hands speak too. At 1/60 they smear, 1/200 holds them. Then <b>wait</b>. Sooner or later Kana opens both arms, and that is the photo.</p>',
-          o: {
-            scene: 'stage',
-            live: true,
-            dials: ['A', 'T'],
-            modes: false,
-            cam: { mode: 'M', auto: true, N: 15, T: 18, ec: -7, lens: 'zoom28', f: 85, af: 'C', isoMax: 24, pose: 2 },
-            goal: {
-              text: 'Both arms open, the hands sharp, little noise.',
-              checks: [
-                ['Both arms open', x => x.c.pose === 2],
-                ['1/200 or faster', x => x.r.T >= 23],
-                ['ISO 3200 or lower', GOALS.clean]
-              ],
-              fail: x =>
-                x.r.T < 23
-                  ? 'The hands are smeared. Set 1/200 or faster.'
-                  : !GOALS.clean(x)
-                    ? 'The fast shutter raised the ISO. Open the aperture all the way.'
-                    : 'The settings are right. Press while both arms are open.'
-            }
-          }
-        },
+        `<p><b>Or let the camera measure the face alone.</b> Choose Spot and tap the face, as you did with the plant at the window. The circle leaves out the hall, and compensation stays at 0.</p><p><b>Hands speak too.</b> At 1/60 they smear, 1/200 holds them. The fast shutter raises the ISO, so open the aperture all the way. Then <b>wait</b>. Sooner or later the speaker opens both arms, and that is the photo.</p>`,
         `<p><b>Be a good guest</b></p><ul><li>Ask first whether photos are allowed, and from where.</li><li><b>No flash.</b> It disturbs everyone, and it wipes out the stage light that you came for.</li><li>Switch on Silent Mode, and switch off the AF Illuminator, the small orange lamp.</li><li>Keep your screen dark and your elbows in. The people behind you want to see too.</li></ul>`
       ],
       quiz: [
@@ -380,29 +330,29 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>Now a burst: eight photos a second. Kana comes towards you. Press once for four photos, or hold the button for up to eight. Then tap through them: with AF-S each one is softer than the one before.</p>',
+          text: '<p>Now a burst: eight photos a second. Tibu comes nearer, and now and then he looks at you. Press once for four photos, or hold the button for up to eight. Then tap through them: with AF-S each one is softer than the one before.</p>',
           o: {
-            scene: 'market',
+            scene: 'pet',
             live: true,
             dials: [],
             modes: false,
             toggles: ['afc'],
             drives: ['single', 'hi'],
-            cam: { subj: 'kana', mode: 'A', N: 3, af: 'S', f: 70, minT: 27 },
+            cam: { mode: 'A', N: 3, af: 'S', f: 70, minT: 27, pose: 2 },
             goal: {
-              text: 'Keep the best photo of a burst: Kana walking, the eye sharp.',
+              text: 'Keep the best photo of a burst: Tibu looks at you, the eye sharp.',
               checks: [
                 ['Continuous Shooting Hi', x => x.c.drive === 'hi'],
                 ['Focus follows: AF-C', x => x.c.af === 'C'],
-                ['Kana walking', x => x.seen('kana') && x.c.pose !== 2],
+                ['Tibu looks at you', x => x.c.pose === 2],
                 ['Sharp on the eye', GOALS.sharp]
               ],
               fail: x =>
                 x.c.drive !== 'hi'
                   ? 'Set the drive mode to Continuous Shooting Hi first.'
                   : x.c.af !== 'C'
-                    ? 'AF-S keeps the distance of the first photo, and Kana walks on. Switch to AF-C and take another burst.'
-                    : 'Begin while Kana is walking, and keep a photo with the whole face in it.'
+                    ? 'AF-S keeps the distance of the first photo, and Tibu moves on. Switch to AF-C and take another burst.'
+                    : 'Begin when Tibu starts to turn his head, and keep a photo in which he looks at you.'
             }
           }
         }

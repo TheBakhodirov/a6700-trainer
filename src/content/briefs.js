@@ -12,6 +12,7 @@ const allOf =
     return u - left * zoom > edge && u + right * zoom < 1 - edge && v - up * zoom > edge && v + down * zoom < 1 - edge;
   };
 
+/* b30, b31, b42, b43 and b45 are gone with their scenes. People have stars saved under these ids, so never use them again. */
 export const BRIEFS = [
   {
     id: 'b1',
@@ -417,38 +418,6 @@ export const BRIEFS = [
     h: 'Shade is blue: set white balance to Cloudy. Then zoom to 85 mm at f/2, and dial +1.7 for the snow.'
   },
   {
-    id: 'b30',
-    t: 'Mid-step',
-    s: 'market',
-    d: 'A travel magazine wants Kana on the way through the market: in mid-step, large in the frame, and the street behind sharp too.',
-    cam: { subj: 'kana', mode: 'A', N: 6 },
-    k: [
-      ['In mid-step', x => x.c.pose !== 2],
-      ['At least half as tall as the photo', x => x.seen('kana') && (1.6 * x.c.f) / (15.5 * x.sub.z) >= 0.5], // Kana is 1.6 m tall
-      ['Step frozen', GOALS.frozen],
-      ['Eye sharp', GOALS.at('kana')],
-      ['Far end of the street sharp', x => x.b.bg * 1080 < 2],
-      CHECKS.steady,
-      CHECKS.bright
-    ],
-    h: 'Get ready before Kana comes: 35 mm, f/8, AF-C, and mode M with Auto ISO at 1/250. Then watch the feet, and press when the step is widest.'
-  },
-  {
-    id: 'b31',
-    t: 'An empty market',
-    s: 'market',
-    d: 'An architect wants the whole street, sharp and without people. But Kana walks through it again and again.',
-    cam: { subj: 'column', mode: 'A', N: 9, f: 35 },
-    k: [
-      ['The whole street: 18 mm or shorter', x => x.c.f <= 18],
-      ['Nobody to be seen', x => x.b.motion > 0.5 || x.across('kana') > 1.12], // walked through, or walked out
-      ['Sharp from the chair to the columns', x => x.at('chair') < 1 && x.at('column') < 1],
-      CHECKS.steady,
-      CHECKS.bright
-    ],
-    h: 'In 8 seconds a walker leaves no trace. Under Lens, add the tripod and the 6-stop ND filter, then use S mode. Press while Kana walks, not while Kana stands still.'
-  },
-  {
     id: 'b32',
     t: 'Rush hour',
     s: 'bike',
@@ -611,40 +580,6 @@ export const BRIEFS = [
     h: 'Close the aperture to f/2 and focus by hand between the two, at about 5 m. 20 seconds win back some of the light, and at 16 mm the stars are still points.'
   },
   {
-    id: 'b42',
-    t: 'A circle on the face',
-    s: 'stage',
-    d: 'The poster for the next festival: Kana’s face with all its colour, in a black hall. The light changes all the time, so let the camera measure the face itself, without compensation.',
-    cam: { mode: 'A', N: 9, lens: 'zoom28', f: 50, af: 'C' },
-    k: [
-      ['Spot metering', x => x.c.meter === 'spot'],
-      ['Compensation at zero', x => !x.c.ec],
-      ['Face right', GOALS.bright],
-      ['Eye sharp', GOALS.at('eye')],
-      ['Movement frozen', GOALS.frozen],
-      CHECKS.steady
-    ],
-    h: 'At 50 mm the circle is larger than the face, so it reads dark hair and curtain as well. Zoom to 120 mm, choose Spot under Exp. comp. and tap between the eyes and the mouth.'
-  },
-  {
-    id: 'b43',
-    t: 'Open arms',
-    s: 'stage',
-    d: 'The organisers want the moment in which Kana opens both arms. You sit in the second row, without a tripod and without a flash.',
-    cam: { mode: 'M', N: 18, T: 18, lens: 'zoom28', f: 120, af: 'C', ec: -7, pose: 2 },
-    k: [
-      ['Both arms open', x => x.c.pose === 2],
-      ['Room around both hands', allOf('main', [0.055, 0, 0.06, 0.083], 0.05)],
-      ['Hands frozen', GOALS.frozen],
-      ['ISO 1600 or lower', x => x.r.S <= 12],
-      ['Handheld', x => !x.c.tripod],
-      CHECKS.focus,
-      CHECKS.steady,
-      CHECKS.bright
-    ],
-    h: 'Open to f/2.8 first, then set 1/200. Zoom out to 70 mm, so that the hands have room. Now wait, and press when the arms go up.'
-  },
-  {
     id: 'b44',
     t: 'Wings up',
     s: 'fox',
@@ -659,23 +594,5 @@ export const BRIEFS = [
       CHECKS.bright
     ],
     h: 'S mode at 1/2000 and AF-C. Under Shutter, set the drive mode to Continuous Shooting Hi. Hold the button while the wings beat, then keep the photo with the wings up.'
-  },
-  {
-    id: 'b45',
-    t: 'In step with Kana',
-    s: 'market',
-    d: 'A city blog wants Kana walking, the eye sharp and the street soft. Kana keeps coming closer, so the focus has to keep up.',
-    cam: { subj: 'kana', mode: 'A', N: 18, af: 'S', eye: false, f: 35 },
-    k: [
-      ['Tracking follows Kana', GOALS.tracks],
-      ['50 mm or longer', x => x.c.f >= 50],
-      ['Kana in the photo, walking', x => x.seen('kana') && x.c.pose !== 2],
-      ['Eye sharp', GOALS.at('kana')],
-      ['Soft street behind', x => x.b.bg * 1080 > 9],
-      ['Step frozen', GOALS.frozen],
-      CHECKS.steady,
-      CHECKS.bright
-    ],
-    h: 'Under Focus, choose AF-C and Tracking. Zoom to 85 mm. In mode M with Auto ISO, set f/2 and 1/500. Tap Kana when the walk begins, and press while the frame follows.'
   }
 ];

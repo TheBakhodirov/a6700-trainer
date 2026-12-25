@@ -346,28 +346,17 @@ const P = {
       o.pot = look(pot).r.off;
       o.leaf = look(Object.assign({}, pot, { fx: 0.565, fy: 0.27 })).r.off;
       o.garden = look(garden).r.off;
-      // on a phone a finger misses the middle of a face, and Kana moves while they speak
-      await Sim.load('stage');
+      // on a phone a finger misses the middle of the lantern
+      await Sim.load('night');
       o.finger = [];
-      for (const pose of [0, 1, 2]) {
-        for (let a = 0; a < 8; a++) {
-          const c = {
-            scene: 'stage',
-            mode: 'A',
-            N: 9,
-            lens: 'zoom28',
-            f: Sim.scenes.stage.fmax,
-            meter: 'spot',
-            area: 'spot',
-            subj: 'main',
-            pose
-          };
-          const [x, y] = Sim.toPicture(Sim.make(c), 0, 0);
-          const [x1, y1] = Sim.toPicture(Sim.make(c), 0.02 * Math.cos((a * Math.PI) / 4), 0.03 * Math.sin((a * Math.PI) / 4)); // 8 px on a phone
-          const r = Sim.look(Sim.make(Object.assign(c, { fx: 0.5885 + x1 - x, fy: 0.45 + y1 - y }))).r;
-          if (Math.abs(r.off) > 2) {
-            o.finger.push([pose, a, r.off]);
-          }
+      const lantern = Sim.scenes.night.subj;
+      for (let a = 0; a < 8; a++) {
+        const c = { scene: 'night', mode: 'A', N: 6, f: Sim.scenes.night.fmax, meter: 'spot', area: 'spot', subj: 'main' };
+        const [x, y] = Sim.toPicture(Sim.make(c), 0, 0);
+        const [x1, y1] = Sim.toPicture(Sim.make(c), 0.02 * Math.cos((a * Math.PI) / 4), 0.03 * Math.sin((a * Math.PI) / 4)); // 8 px on a phone
+        const r = Sim.look(Sim.make(Object.assign(c, { fx: lantern.x + x1 - x, fy: lantern.y + y1 - y }))).r;
+        if (Math.abs(r.off) > 2) {
+          o.finger.push([a, r.off]);
         }
       }
       await Sim.load('window');
@@ -435,7 +424,7 @@ const P = {
     ok('Multi is as before in every scene, and unknown modes are Multi', !r.multi.length, r.multi);
     ok('Spot on the window makes the room dark', r.off.spot <= -9 && r.garden <= -9 && r.off.multi === -5, r.off);
     ok('Spot on the plant saves it', Math.abs(r.pot) <= 2 && Math.abs(r.leaf) <= 2, [r.pot, r.leaf]);
-    ok('a tap beside the middle of the face is good enough', !r.finger.length, r.finger);
+    ok('a tap beside the middle of the lantern is good enough', !r.finger.length, r.finger);
     ok('with Wide and Zone the circle stays in the middle', r.middle.every(Boolean), r.middle);
     ok('Highlight keeps the curtains', r.off.highlight < -8 && r.white[0] < 0.02 && r.white[1] > 0.2, [r.off, r.white]);
     ok('Center and the average count the window, too', r.off.center < -6 && r.off.average < -6, r.off);
@@ -660,15 +649,15 @@ const P = {
       const most = (cam, value) => Math.max(...[...Array(24).keys()].map(i => value(burst(cam, i * 0.6))));
       const kinds = l => new Set(l.map(q => q[0])).size;
       o.moments = Object.fromEntries(
-        ['fox', 'pet', 'bike', 'market', 'portrait'].map(scene => [scene, most({ scene, mode: 'S', T: 30, af: 'C', f: 35 }, kinds)])
+        ['fox', 'pet', 'bike', 'portrait'].map(scene => [scene, most({ scene, mode: 'S', T: 30, af: 'C', f: 35 }, kinds)])
       );
-      const kana = { scene: 'market', subj: 'kana', f: 50, mode: 'A', N: 3, area: 'wide', eye: true };
+      const dog = { scene: 'pet', f: 50, mode: 'A', N: 3, area: 'wide', eye: true };
       const bike = { scene: 'bike', f: 35, mode: 'A', N: 6, area: 'wide', eye: true };
       const grows = l => (l.some(q => q[1] > 90) ? 0 : l[7][1] - l[0][1]); // gone is not soft
       const softest = l => (l.some(q => q[1] > 90) ? 0 : Math.max(...l.map(q => q[1])));
       o.softer = {
-        S: most(Object.assign({ af: 'S' }, kana), grows),
-        C: most(Object.assign({ af: 'C' }, kana), softest),
+        S: most(Object.assign({ af: 'S' }, dog), grows),
+        C: most(Object.assign({ af: 'C' }, dog), softest),
         bikeS: most(Object.assign({ af: 'S' }, bike), grows),
         bikeC: most(Object.assign({ af: 'C' }, bike), softest)
       };
@@ -677,10 +666,10 @@ const P = {
         const c = Sim.make({ scene: 'window', mode: m === 'auto' ? 'M' : m, auto: m === 'auto', N: 12, T: m === 'auto' ? 33 : 21, S: 6 });
         return [m].concat([-3, 0, 3].map(k => Sim.look(Sim.bracketed(c, k)).r).map(q => [q.off, q.fN, q.fT, q.fS]));
       });
-      // Tracking on Kana, frame by frame
+      // Tracking on the cyclist, frame by frame
       const walk = (cam, begin, beside = 0) => {
         const step = liveStep();
-        const c = Sim.make(Object.assign({ scene: 'market', af: 'C', area: 'track', N: 3, mode: 'A' }, cam));
+        const c = Sim.make(Object.assign({ scene: 'bike', af: 'C', area: 'track', N: 3, mode: 'A' }, cam));
         const seen = { on: 0, off: 0, soft: 0, lost: 0, back: 0 };
         for (let t = 0; t < 30; t += 0.05) {
           step(c, 100 + t);
@@ -693,47 +682,47 @@ const P = {
           }
           if (Sim.isTracking(c)) {
             const f = Sim.focus(c);
+            const x = Sim.look(c);
             seen.on++;
-            seen.off = Math.max(seen.off, Math.hypot(f.x - m.x, f.y - m.y));
-            seen.soft = Math.max(seen.soft, Sim.look(c).at('main'));
+            if (x.seen('main')) {
+              // the head leaves first, and then the frame stays on the back
+              seen.off = Math.max(seen.off, Math.hypot(f.x - m.x, f.y - m.y));
+              seen.soft = Math.max(seen.soft, x.at('main'));
+            }
             seen.back += seen.lost;
           }
         }
         return seen;
       };
-      await Sim.load('market');
-      o.eye = walk({ f: 24, eye: true }, 1);
-      o.head = walk({ f: 24, eye: false }, 1);
-      o.beside = [16, 24, 50].map(f => walk({ f, eye: true }, 1, -0.05).lost);
-      const cam = m => Sim.make(Object.assign({ scene: 'market', af: 'C', area: 'track', f: 35 }, m));
-      const chair = cam({ cx: 0.3, cy: 0.6 });
-      o.chair = [Sim.startTracking(chair, 0.18, 0.64), chair.track, Sim.look(chair).sub.n];
-      chair.cx = 0.4;
-      o.chair.push(Sim.watchTracking(chair), Sim.isTracking(chair));
-      chair.cx = 0.8;
-      o.chair.push(Sim.watchTracking(chair), chair.track, Sim.watchTracking(chair));
-      chair.cx = 0.3;
-      o.chair.push(Sim.isTracking(chair));
+      await Sim.load('bike');
+      o.eye = walk({ f: 18, eye: true }, 4.7);
+      o.head = walk({ f: 18, eye: false }, 4.7);
+      o.beside = [18, 24, 50].map(f => walk({ f, eye: true }, 1, -0.05).lost);
+      const cam = m => Sim.make(Object.assign({ scene: 'bike', af: 'C', area: 'track', f: 35 }, m));
+      const car = cam({ cx: 0.58, cy: 0.55 });
+      o.car = [Sim.startTracking(car, 0.58, 0.55), car.track, Sim.look(car).sub.n];
+      car.cx = 0.4;
+      o.car.push(Sim.watchTracking(car), Sim.isTracking(car));
+      car.cx = 0.3;
+      o.car.push(Sim.watchTracking(car), car.track, Sim.watchTracking(car));
+      car.cx = 0.58;
+      o.car.push(Sim.isTracking(car));
       const still = cam({ af: 'S' });
-      Sim.startTracking(still, 0.6614, 0.424);
+      Sim.startTracking(still, 0.338, 0.503);
       const nothing = cam({});
       o.not = [Sim.isTracking(still), Sim.startTracking(nothing, 0.45, 0.1), nothing.track];
       // photos from storage or from a backup
-      const clean = c => cleanPhoto({ c: Object.assign({ scene: 'market' }, c), i: 'data:image/x' }).c;
+      const clean = c => cleanPhoto({ c: Object.assign({ scene: 'bike' }, c), i: 'data:image/x' }).c;
       o.clean = [
         clean({}),
-        clean({ drive: 'hi', track: 'chair', area: 'track', locked: [0, 0, 1, 0, 0.5] }),
+        clean({ drive: 'hi', track: 'car', area: 'track', locked: [0, 0, 1, 0, 0.5] }),
         clean({ drive: 'x', track: 'main', locked: [1, 'a'] }),
         clean({ track: 'toString', drive: { a: 1 } })
       ];
       return o;
     });
     ok('drive mode and waiting Tracking change no photo', !r.same.length, r.same.slice(0, 2));
-    ok(
-      'the photos of a burst differ',
-      Object.values(r.moments).every(n => n > 1) && r.moments.bike === 8 && r.moments.market > 5,
-      r.moments
-    );
+    ok('the photos of a burst differ', Object.values(r.moments).every(n => n > 1) && r.moments.bike === 8, r.moments);
     ok('with AF-S who comes nearer gets softer from photo to photo', r.softer.S > 2 && r.softer.bikeS > 0.5, r.softer);
     ok('with AF-C they stay sharp', r.softer.C < 1.5 && r.softer.bikeC < 1.5, r.softer);
     ok(
@@ -744,19 +733,19 @@ const P = {
     const changes = b => ['fN', 'fT', 'fS'].filter((k, i) => new Set(b.slice(1).map(q => q[i + 1])).size > 1).join();
     ok('it changes what the camera changes', r.bracket.map(changes).join(' ') === 'fT fN fN,fT fT fS', r.bracket.map(changes));
     ok('Tracking stays on the eye', r.eye.on > 60 && r.eye.off < 0.01 && r.eye.soft < 1, r.eye);
-    ok('Tracking without recognition stays on Kana', r.head.on > 60 && r.head.off < 0.12, r.head);
+    ok('Tracking without recognition stays on the cyclist', r.head.on > 60 && r.head.off < 0.12, r.head);
     ok('who leaves the frame is lost for good', r.eye.lost === 1 && !r.eye.back && r.head.lost === 1 && !r.head.back, [r.eye, r.head]);
     ok('also after a tap at the edge of the back', r.beside.join() === '1,1,1', r.beside);
     ok(
       'it follows a thing while the frame moves, and loses it at the edge',
-      r.chair.join() === 'true,chair,the chair,false,true,true,lost,false,false',
-      r.chair
+      r.car.join() === 'true,car,the parked car,false,true,true,lost,false,false',
+      r.car
     );
     ok('not with AF-S, and not on the empty street', r.not.join() === 'false,false,', r.not);
     ok(
       'photos from outside: only what exists',
       JSON.stringify(r.clean) ===
-        '[{"scene":"market"},{"scene":"market","drive":"hi","track":"chair","area":"track","locked":[0,0,1,0,0.5]},{"scene":"market","drive":"single","track":null,"locked":null},{"scene":"market","track":null,"drive":"single"}]',
+        '[{"scene":"bike"},{"scene":"bike","drive":"hi","track":"car","area":"track","locked":[0,0,1,0,0.5]},{"scene":"bike","drive":"single","track":null,"locked":null},{"scene":"bike","track":null,"drive":"single"}]',
       r.clean
     );
   },
