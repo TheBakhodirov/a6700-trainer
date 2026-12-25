@@ -19,6 +19,7 @@ import { dailyDone, dailyPhoto } from './photo-of-the-day.js';
 import { viewPhoto } from './photo-viewer.js';
 import { notYet, reviewWords } from './review-words.js';
 import { chipButtons } from '../ui/controls.js';
+import { hearScene, isQuiet, playBackground, setQuiet, stopBackground } from '../sound/background.js';
 import { ICONS, stars } from '../ui/icons.js';
 import { thumbnail } from '../ui/pictures.js';
 import { cleanups, section, setAddress } from '../ui/section.js';
@@ -71,7 +72,12 @@ export function studioPage(bid) {
   const open = () => BRIEFS.filter(x => !progress.brief[x.id] && x !== b);
   const goal = () =>
     b ? { title: b.t, text: b.d, checks: b.k, fail: () => b.h } : A ? { title: A.t, text: `${A.d} ${A.lim}`, checks: A.k } : null;
-  const step = liveStep();
+  const live = liveStep();
+  const step = (c, t) => {
+    const r = live(c, t);
+    hearScene(c);
+    return r;
+  };
   if (!b && P0 && !first && !freeShooting) {
     A = P0;
   }
@@ -147,6 +153,22 @@ export function studioPage(bid) {
   fsb.onclick = () => (isF() ? leaveFull() : enter());
   paintF();
   vf.append(fsb);
+  // the sound of the place, and its music
+  const snb = fromHtml('<button class="snb" type="button"></button>');
+  const paintS = () => {
+    const quiet = isQuiet();
+    snb.innerHTML = quiet ? ICONS.silent : ICONS.sound;
+    snb.setAttribute('aria-label', quiet ? 'Turn on music and sounds of the place' : 'Turn off music and sounds of the place');
+    snb.title = snb.getAttribute('aria-label');
+  };
+  snb.onclick = () => {
+    setQuiet(!isQuiet());
+    paintS();
+    playBackground(K.cam.scene);
+  };
+  paintS();
+  fsb.before(snb);
+  cleanups.push(stopBackground);
   const onKey = e => {
     if (e.key === 'Escape' && isF() && !document.fullscreenElement && !$('dialog[open]')) {
       leaveFull();
@@ -398,6 +420,7 @@ export function studioPage(bid) {
     }
   };
   const refresh = () => {
+    playBackground(K.cam.scene);
     head();
     intro();
     strip();
