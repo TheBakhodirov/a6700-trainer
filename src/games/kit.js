@@ -29,11 +29,17 @@ export function countdown(sec, on, end) {
   const why = new Set();
   const now = () => used + (why.size ? 0 : (performance.now() - t0) / 1000);
   const left = () => Math.max(0, sec - now());
+  let shown = Infinity;
   const id = setInterval(() => {
     if (why.size) {
       return;
     }
-    on(Math.ceil(left()));
+    const n = Math.ceil(left());
+    on(n);
+    if (n && n <= 5 && n < shown) {
+      playSound('tick'); // the last seconds can be heard, because the eyes are busy
+    }
+    shown = n;
     if (!left()) {
       clearInterval(id);
       if (!dead) {

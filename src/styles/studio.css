@@ -268,7 +268,8 @@
 .stu .picking > .note {
   visibility: hidden;
 }
-.fsb {
+.fsb,
+.snb {
   position: absolute;
   right: 6px;
   top: 6px;
@@ -282,10 +283,15 @@
   display: grid;
   place-items: center;
 }
-.fsb:hover {
+.snb {
+  right: 50px;
+}
+.fsb:hover,
+.snb:hover {
   background: #000a;
 }
-.fsb svg {
+.fsb svg,
+.snb svg {
   width: 22px;
   fill: none;
   stroke: currentColor;
@@ -294,7 +300,7 @@
   stroke-linejoin: round;
 }
 .stu .osd .t {
-  right: 52px;
+  right: 98px;
 }
 .vf .dragging,
 .stu .vf.pan > canvas.v {
