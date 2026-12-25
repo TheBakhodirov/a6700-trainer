@@ -94,7 +94,9 @@ def catcher(z=None, size=8, loc=(0, 0), rz=0):
 
 
 def out(name, layer, k, t, objs, w=W, h=H):
-    """render the objects of one layer for one tile"""
+    """render the objects of one layer for one tile. TILES=0 or TILES=0,2 leaves the others as they are"""
+    if str(k) not in os.environ.get('TILES', str(k)).split(','):
+        return
     for o in bpy.data.objects:
         if o.type in ('MESH', 'CURVE', 'CURVES'):
             o.visible_camera = o in objs

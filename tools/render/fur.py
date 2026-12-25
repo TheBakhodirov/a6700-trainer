@@ -40,9 +40,9 @@ def surface(o):
 unit = lambda d: d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
 
 
-def grow(ms, eye, neck, body=0.030, face=0.012, count=2200000, dark=0.10, bare=0.005, thick=0.00022, seed=1, eyes=(), lid=0.0102):
+def grow(ms, eye, neck, body=0.030, face=0.012, paw=0.007, legs=(0.12, 0.34), count=2200000, dark=0.10, bare=0.005, thick=0.00022, seed=1, eyes=(), lid=0.0102):
     """ms: the meshes of the animal. eye: where the camera stands. neck: heights between which the long fur of the body becomes the short fur of the face, in m above its feet.
-    body, face: lengths in m. dark: what is darker than this on the head is an eye, the nose or a lip, and stays bare, with a rim of bare (m).
+    body, face, paw: lengths in m. legs: heights between which the short fur of the paws becomes that of the body. dark: what is darker than this on the head is an eye, the nose or a lip, and stays bare, with a rim of bare (m).
     eyes: (mesh, vertex) in the middle of each eye. Nothing grows within lid (m) of it"""
     rng = np.random.default_rng(seed)
     F = [surface(o) for o in ms if o.type == 'MESH' and len(o.data.polygons)]
@@ -89,7 +89,8 @@ def grow(ms, eye, neck, body=0.030, face=0.012, count=2200000, dark=0.10, bare=0
             away[i] = r[i] - np.array(q)
     ok = ~skin & (far > bare)
     r, n, col, head, far, away = (q[ok] for q in (r, n, col, head, far, away))
-    L = (body * (1 - head) + face * head) * (0.2 + 0.8 * np.clip((far - bare) / 0.035, 0, 1)) * rng.uniform(0.6, 1.2, len(r))
+    low = np.clip((r[:, 2] - z0 - legs[0]) / (legs[1] - legs[0]), 0, 1)
+    L = ((paw + (body - paw) * low) * (1 - head) + face * head) * (0.2 + 0.8 * np.clip((far - bare) / 0.035, 0, 1)) * rng.uniform(0.6, 1.2, len(r))
     nose = spots.mean(0) if len(spots) else r.mean(0)
     # on the body it hangs, on the head it lies away from the nose, and beside an eye away from the eye
     lay = unit(r - nose) * head[:, None] + np.array([0, 0, -1.0]) * (1 - head)[:, None]

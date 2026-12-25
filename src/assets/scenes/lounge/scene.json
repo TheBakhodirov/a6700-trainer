@@ -25,7 +25,7 @@
           }
         ],
         [
-          { "c": "dog-pose2.webp", "d": "dog-pose2-depth.webp", "k": [0.4847, 0.7631, 2.4], "lo": 0.35361, "hi": 0.73895 },
+          { "c": "dog-pose2.webp", "d": "dog-pose2-depth.webp", "k": [0.4847, 0.7631, 2.4], "lo": 0.35361, "hi": 0.7389 },
           {
             "c": "dog-pose2-close1.webp",
             "d": "dog-pose2-close1-depth.webp",
