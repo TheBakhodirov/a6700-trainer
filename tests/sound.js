@@ -29,6 +29,7 @@ await go({ n: 'sound', w: 390, h: 844, hash: '#studio' }, async p => {
 
   await p.evaluate(() => (location.hash = 'lesson-ap'));
   await p.waitForFunction(() => !document.querySelector('.stu'));
+  await wait(() => heard() === null);
   ok('lessons are silent', (await heardNow()) === null);
 
   await p.evaluate(() => (location.hash = 'progress'));
@@ -81,6 +82,29 @@ await go({ n: 'sound', w: 390, h: 844, hash: '#studio' }, async p => {
     return bad;
   });
   ok('every scene can be heard and none is too loud', !scenes.length, scenes);
+
+  /* After the last chord the first one comes again. There the music must not get quieter than between any two other chords, and nothing may click. */
+  const seams = await p.evaluate(async () => {
+    const bad = [];
+    for (const id of ['stars', 'birthday', 'pet']) {
+      const m = SOUNDSCAPES[id].music;
+      const bars = m.theme ? m.theme.length * 3 : m.chords.length * 5;
+      const seam = 1.2 + bars * m.beats * m.beat;
+      const rate = 8000;
+      const ctx = new OfflineAudioContext(1, Math.ceil((seam + 20) * rate), rate);
+      makeSoundscape(ctx, ctx.destination, id, 'music', 0).fill(seam + 20);
+      const d = (await ctx.startRendering()).getChannelData(0);
+      const loud = t => Math.sqrt(d.subarray(t * rate, (t + 1) * rate).reduce((sum, v) => sum + v * v, 0) / rate);
+      const all = Array.from({ length: Math.floor(seam) }, (_, i) => loud(i + 8)).sort((a, b) => a - b);
+      const usual = all[all.length >> 1];
+      const least = Math.min(...Array.from({ length: 16 }, (_, i) => loud(Math.floor(seam) - 8 + i)));
+      if (least < usual * 0.4) {
+        bad.push([id, least, usual]);
+      }
+    }
+    return bad;
+  });
+  ok('the music goes round without a gap', !seams.length, seams);
 
   /* The button stands beside the one for the whole screen, and the words of the viewfinder keep clear of both. */
   await p.evaluate(() => (location.hash = 'studio'));

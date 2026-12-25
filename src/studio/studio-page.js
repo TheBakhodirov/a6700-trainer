@@ -19,7 +19,7 @@ import { dailyDone, dailyPhoto } from './photo-of-the-day.js';
 import { viewPhoto } from './photo-viewer.js';
 import { notYet, reviewWords } from './review-words.js';
 import { chipButtons } from '../ui/controls.js';
-import { hearScene, isQuiet, playBackground, setQuiet, stopBackground } from '../sound/background.js';
+import { hearScene, isQuiet, leaveBackground, playBackground, setQuiet } from '../sound/background.js';
 import { ICONS, stars } from '../ui/icons.js';
 import { thumbnail } from '../ui/pictures.js';
 import { cleanups, section, setAddress } from '../ui/section.js';
@@ -168,7 +168,7 @@ export function studioPage(bid) {
   };
   paintS();
   fsb.before(snb);
-  cleanups.push(stopBackground);
+  cleanups.push(leaveBackground);
   const onKey = e => {
     if (e.key === 'Escape' && isF() && !document.fullscreenElement && !$('dialog[open]')) {
       leaveFull();

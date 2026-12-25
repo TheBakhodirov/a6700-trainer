@@ -1,10 +1,10 @@
-/* Plays the music of a scene. A piece in src/content/sounds.js says which chords, how fast and which instruments. The melody is made up while it plays:
-   a short idea comes back again and again, a little different, so it sounds like a tune and never repeats exactly.
-   After some rounds the music rests for one, and the place is heard alone. */
+/* Plays the music of a scene. A piece in src/content/sounds.js says which chords, how fast, which instruments and the theme.
+   The Milky Way and scenes without a theme have a melody that is made up while it plays: a short idea comes back again and again, a little different.
+   The music has no end and no beginning again: each chord fades into the next one, also from the last to the first. Only the melody rests now and then. */
 
 import { INSTRUMENTS, bass, makeEcho, pad } from './instruments.js';
 
-const ROUNDS = 4; // through all chords, before one round of rest
+const ROUNDS = 4; // through all chords with a melody, before one round of chords alone
 
 /* The notes of a scale around a height, as piano keys. */
 const ladder = (piece, low, high) => {
@@ -52,7 +52,7 @@ export function makeMusic(ctx, out, piece, start, random = Math.random) {
   soft.connect(some).connect(wet);
 
   const beats = piece.beats || 8;
-  const notes = ladder(piece, piece.high - 9, piece.high + 9);
+  const notes = piece.theme ? [] : ladder(piece, piece.high - 9, piece.high + 9);
   const human = v => v * (0.82 + random() * 0.36);
   const late = () => random() * 0.018; // nobody plays like a clock
   let idea = makeIdea(beats, random);
@@ -65,24 +65,20 @@ export function makeMusic(ctx, out, piece, start, random = Math.random) {
     const long = beats * piece.beat;
     const tones = chord.map(n => piece.root + n);
     const first = round === 0;
-    pad(ctx, soft, t, tones.slice(piece.bass ? 1 : 0), piece.pad, long, piece.bright);
+    pad(ctx, soft, t, tones.slice(piece.bass ? 1 : 0), piece.pad, long, piece.bright, piece.sound);
     if (piece.bass) {
       bass(ctx, dry, t, tones[0] - 12, piece.bass, Math.min(5, long));
     }
-    if (piece.figure && !(first && i < 1)) {
-      const each = piece.figure.each || 0.5;
-      const steps = piece.figure.steps;
-      for (let k = 0; k * each < beats; k++) {
-        const s = steps[k % steps.length];
-        if (s !== null) {
-          const n = tones[s % tones.length] + 12 * Math.floor(s / tones.length) + (piece.figure.up || 0);
-          INSTRUMENTS[piece.figure.with](ctx, both, t + k * each * piece.beat + late(), n, human(piece.figure.level) * (k ? 0.85 : 1));
-        }
-      }
+    if (piece.roll) {
+      const { with: name, level, spread } = piece.roll;
+      tones.forEach((n, k) => INSTRUMENTS[name](ctx, both, t + k * spread * piece.beat + late(), n + (k ? 0 : 12), human(level)));
+    }
+    if (piece.theme) {
+      return;
     }
     // the tune: idea, idea, other, silence
     const part = i % 4;
-    if (!piece.tune || (first && i < 2) || (part === 3 && random() < 0.75)) {
+    if (!piece.tune || round === ROUNDS || (first && i < 2) || (part === 3 && random() < 0.75)) {
       return;
     }
     const inChord = notes.filter(n => tones.some(x => (n - x) % 12 === 0));
@@ -100,15 +96,41 @@ export function makeMusic(ctx, out, piece, start, random = Math.random) {
     });
   }
 
+  /* One line of a written theme. The second time some notes are answered an octave higher, from far away. */
+  function themeAt(t, line, again) {
+    for (const [at, step, length] of line) {
+      const n = piece.root + step;
+      const when = t + at * piece.beat + late();
+      INSTRUMENTS[piece.tune.with](ctx, both, when, n, human(piece.tune.level), length * piece.beat);
+      if (again && length >= 3 && random() < 0.4) {
+        INSTRUMENTS.bell(ctx, wet, when + 1.5 * piece.beat, n + 12, piece.tune.level * 0.25);
+      }
+    }
+  }
+  const theme = piece.theme && piece.theme.map(line => line.split(', ').map(note => note.split(' ').map(Number)));
+  /* The theme twice, then its chords alone, and so on without a gap. */
+  function fillTheme(until) {
+    for (; next < until; next += beats * piece.beat, bar++) {
+      const n = theme.length;
+      const i = bar % (n * 3);
+      chordAt(next, i % piece.chords.length, 1);
+      if (i < n * 2) {
+        themeAt(next, theme[i % n], i >= n);
+      }
+    }
+  }
+
   return {
     fill(until) {
+      if (theme) {
+        fillTheme(until);
+        return;
+      }
       while (next < until) {
         const n = piece.chords.length;
         const i = bar % n;
         const round = Math.floor(bar / n) % (ROUNDS + 1);
-        if (round < ROUNDS) {
-          chordAt(next, i, round);
-        }
+        chordAt(next, i, round);
         bar++;
         next += beats * piece.beat;
         if (bar % (n * 2) === 0) {

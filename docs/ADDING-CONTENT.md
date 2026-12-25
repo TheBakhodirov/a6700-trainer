@@ -110,7 +110,7 @@ A scene is a stack of pictures with distances: `src/assets/scenes/<id>/scene.jso
 2. Describe the scene in `src/content/scenes.js`; the comment at its top explains the values. `bias` is for Multi only: Center, Spot, Entire Screen Avg. and Highlight measure the pictures and need nothing.
 3. Add a small picture `src/assets/pictures/thumbs/<id>.webp`, 480 × 320.
    A close-up has `macro`, the size on the sensor that the whole picture shows. The dial then changes the distance instead of the focal length, a brief sets it with `mag` (0.5 is 1:2), and `lens` names the lens the scene starts with.
-4. If something should move in the Studio, add it to `src/studio/living-scenes.js`. Write what one hears there in `src/content/sounds.js`: only what could really be near. Without an entry it gets a quiet room and plain music. `node tests/sound.js` checks that it is neither silent nor too loud.
+4. If something should move in the Studio, add it to `src/studio/living-scenes.js`. Write what one hears there in `src/content/sounds.js`: only what could really be near. It needs a theme of its own, too. Without an entry it gets a quiet room and plain music. `node tests/sound.js` checks that it is neither silent nor too loud.
 5. Say how it looks best on Today: `HERO_SETTINGS` in `src/pages/today.js`. Without an entry it shows in A mode at f/2.8.
 6. Write four things to try next: `NEXT_TRIES` in `src/studio/review-words.js`. Without them the comment on a good photo is only "Change one dial and take it again." Name only lengths that the prime lenses have: 16, 24, 30, 35, 50, 85, 105 and 135 mm.
 7. Use it in at least one lesson, two briefs and three photos of the day (`DAILY_PLAN`). A scene that nothing asks for is not finished.

@@ -113,6 +113,7 @@ function start(scene) {
 }
 /* Plays what belongs to this scene. The same scene again goes on without a break. */
 export function playBackground(scene) {
+  clearTimeout(leaving);
   if (isQuiet()) {
     stopBackground();
     return;
@@ -131,9 +132,16 @@ export function playBackground(scene) {
   waiting = scene;
 }
 export function stopBackground() {
+  clearTimeout(leaving);
   waiting = '';
   STARTS.forEach(k => removeEventListener(k, begin, true));
   end(0.8);
+}
+/* For a page that goes away. If the next one wants the same scene, as with two briefs in one place, the music goes on as if nothing had happened. */
+let leaving = 0;
+export function leaveBackground() {
+  clearTimeout(leaving);
+  leaving = setTimeout(stopBackground, 60);
 }
 /* What plays at the moment, for the checks. */
 export const heard = () => (now ? { scene: now.scene, choice: now.choice, state: now.ctx.state } : null);
@@ -143,14 +151,19 @@ export function hearScene(c) {
     now.scape.place.hear(c);
   }
 }
-/* Nobody wants to hear a page they do not see. */
+/* Nobody wants to hear a page they do not see. The sound fades out and in, because a hard cut can be heard. */
+let hiding = 0;
 document.addEventListener('visibilitychange', () => {
+  clearTimeout(hiding);
   if (!now) {
     return;
   }
+  const { ctx } = now;
   if (document.hidden) {
-    now.ctx.suspend().catch(() => {});
+    master.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
+    hiding = setTimeout(() => ctx.suspend().catch(() => {}), 300);
   } else {
     wakeAudio();
+    master.gain.setTargetAtTime(loudness(), ctx.currentTime, 0.4);
   }
 });
