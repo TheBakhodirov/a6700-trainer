@@ -17,7 +17,16 @@ import { level, streak } from '../progress/levels.js';
 import { progress, saveProgress, startOver } from '../progress/store.js';
 import { cloudState } from '../progress/sync.js';
 import { photoRoll } from '../studio/album.js';
-import { ownCameraSwitch } from '../ui/controls.js';
+import {
+  BACKGROUNDS,
+  backgroundChoice,
+  backgroundVolume,
+  chooseBackground,
+  playBackground,
+  setBackgroundVolume,
+  stopBackground
+} from '../sound/background.js';
+import { ownCameraSwitch, slider } from '../ui/controls.js';
 import { cleanups, main, section } from '../ui/section.js';
 import { cannotSave, saveNote } from '../ui/status.js';
 
@@ -153,7 +162,7 @@ export function progressPage(redraw) {
   // settings and start over
   const z = section(
     '',
-    `<h2>Settings</h2><div class="row"><label class="row ckl"><input type="checkbox" class="sn" ${progress.set.snd ? 'checked' : ''}> Sounds</label><span class="o"></span></div><h2 class="h3" style="margin-top:28px">Start over</h2><p>Erases your progress and begins again from the first lesson.</p><button class="btn q s wipe" type="button" aria-expanded="false">Start over</button><div class="card wp" hidden><h3>Erase everything?</h3><p>This removes your lessons, XP, streak, badges, briefs, missions, notes, game records, checklists and album. ${inClaude ? 'It also clears every other device that is synced to your Claude account. ' : ''}It cannot be undone, except by restoring a backup.</p><div class="row"><button class="btn sv" type="button">Save a backup first</button><button class="btn q er" type="button">Erase everything</button><button class="btn q no" type="button">Keep my progress</button></div><p class="st" role="status"></p></div>`
+    `<h2>Settings</h2><div class="row"><label class="row ckl"><input type="checkbox" class="sn" ${progress.set.snd ? 'checked' : ''}> Clicks and signals</label><span class="o"></span></div><div class="row bgs"><label>Music and sounds in the Studio <select>${BACKGROUNDS.map(([k, n]) => `<option value="${k}"${k === backgroundChoice() ? ' selected' : ''}>${n}</option>`).join('')}</select></label><span class="v"></span></div><p class="sm soft">The music is made by the trainer itself while it plays, so it is never quite the same twice. Lessons stay quiet, because music makes reading harder.</p><h2 class="h3" style="margin-top:28px">Start over</h2><p>Erases your progress and begins again from the first lesson.</p><button class="btn q s wipe" type="button" aria-expanded="false">Start over</button><div class="card wp" hidden><h3>Erase everything?</h3><p>This removes your lessons, XP, streak, badges, briefs, missions, notes, game records, checklists and album. ${inClaude ? 'It also clears every other device that is synced to your Claude account. ' : ''}It cannot be undone, except by restoring a backup.</p><div class="row"><button class="btn sv" type="button">Save a backup first</button><button class="btn q er" type="button">Erase everything</button><button class="btn q no" type="button">Keep my progress</button></div><p class="st" role="status"></p></div>`
   );
   const wp = $('.wp', z);
   const wb = $('.wipe', z);
@@ -169,6 +178,32 @@ export function progressPage(redraw) {
     saveProgress(true);
     playSound('yes');
   };
+  const vol = slider('How loud', 10, 100, backgroundVolume(), (n, out) => {
+    out.textContent = n + ' %';
+    if (n !== backgroundVolume()) {
+      progress.set.vol = n;
+      saveProgress(true);
+      setBackgroundVolume();
+    }
+  });
+  vol.go();
+  $('.v', z).replaceWith(vol);
+  /* What you choose here is heard for a few seconds, or one would have to go to the Studio to find out. */
+  let trial = 0;
+  const hearIt = () => {
+    clearTimeout(trial);
+    playBackground('stars');
+    trial = setTimeout(stopBackground, 9000);
+  };
+  cleanups.push(() => {
+    clearTimeout(trial);
+    stopBackground();
+  });
+  $('.bgs select', z).onchange = e => {
+    chooseBackground(e.target.value);
+    hearIt();
+  };
+  $('input', vol).onchange = hearIt;
   bindBackup(wp);
   wb.onclick = () => flip(true);
   $('.no', z).onclick = () => flip(false);

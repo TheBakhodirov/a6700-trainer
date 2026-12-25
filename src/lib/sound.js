@@ -3,15 +3,31 @@
 import { progress } from '../progress/store.js';
 
 let audio;
+/* One audio context for everything one hears. A browser lets it speak only after a tap or a key, and a phone call may silence it later, so every touch wakes it again. */
+export function audioContext() {
+  if (!audio) {
+    try {
+      navigator.audioSession.type = 'ambient'; // on an iPhone: obeys the mute switch, and your own music goes on
+    } catch (e) {}
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    for (const k of ['click', 'touchend', 'keydown']) {
+      addEventListener(k, wakeAudio, { capture: true, passive: true });
+    }
+  }
+  return audio;
+}
+export function wakeAudio() {
+  if (audio && audio.state !== 'running' && !document.hidden) {
+    audio.resume().catch(() => {});
+  }
+}
 export function playSound(k) {
   if (!progress.set.snd) {
     return;
   }
   try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') {
-      audio.resume();
-    }
+    audioContext();
+    wakeAudio();
     const t = audio.currentTime;
     const tone = (f, a, d, g, ty) => {
       const o = audio.createOscillator();

@@ -15,6 +15,7 @@ src/
   engine/               the simulator: light, focus, blur, drawing with WebGL, judging a photo
   camera/               the camera on the screen: viewfinder, dials, shutter button
   studio/  lens-lab/    the two large sections built on it
+  sound/                music and sounds of the place, calculated while they play
   games/  exercises/    games in Practice, and the small tools inside lessons
   body/                 the drawings of the a6700, its menus, the first hour
   progress/             what is saved: cleaning, joining, backup, daily set, points
@@ -45,6 +46,7 @@ Which check covers what:
 | layout or styles              | `pages fit side small contrast`   |
 | games, exercises              | `flow widgets camera`             |
 | the camera on the screen      | `flow series orders tap side fit` |
+| music, sounds of the place    | `sound state`                     |
 | build, offline use            | `install off keep artifact`       |
 
 ## Rules that protect people's progress

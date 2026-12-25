@@ -124,6 +124,15 @@ In the Studio the subjects themselves may move, because that is what you photogr
 
 `prefers-reduced-motion` switches movement off (`reducedMotion` in `src/lib/motion.js`). Sounds (`playSound`) follow the person's setting: tick, open, shut, af, yes, no, win.
 
+In the Studio one also hears the place and quiet music (`src/sound/`, what belongs to which scene is in `src/content/sounds.js`). Both are calculated while they play, so they need no files. The rules:
+
+- Only in the Studio. Lessons, questions and games stay without music, because it makes reading and remembering harder.
+- No words, nothing sudden, slower than a heartbeat where the scene is calm. The music never ends and begins again: chords fade into each other, only the melody rests now and then.
+- Every scene has its own theme, key and instruments, written down in `src/content/sounds.js`. The model is the Milky Way: a chord lasts five seconds or more, few notes, much air.
+- One hears only what could really be there. A barn owl does not hoot.
+- It begins after a touch, ends when one leaves, and the button in the viewfinder turns it off for good. Which of the two one hears and how loud is a setting on Progress.
+- No information is given by sound alone.
+
 ## 6. Parts
 
 Class names are short because they are written often. This is what they mean.
