@@ -1660,8 +1660,8 @@ export function mountCamera(host, o) {
       rb.textContent = '';
       build();
       upd();
-      if (!Sim.isLoaded(c.scene)) {
-        load();
+      if (!ready || !Sim.isLoaded(c.scene)) {
+        load(); // also when the scene is there: the one before it may still be loading, and its message must go
       }
     },
     resume,

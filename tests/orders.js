@@ -11,7 +11,8 @@ const ok = (n, v, x) => {
 const size = { w: 1280, h: 850, hash: '#studio' };
 const failed = e => {
   bad++;
-  console.log('FAIL', e.message.slice(0, 400));
+  const line = /orders\.js:\d+/.exec(e.stack);
+  console.log('FAIL', line ? line[0] : '', e.message.slice(0, 400));
 };
 
 await go({ n: 'orders', ...size }, async (p, errs) => {
@@ -193,6 +194,33 @@ await go({ n: 'orders, a lesson', ...size, hash: '#lesson-action' }, async (p, e
   await p.waitForFunction(() => window.live > 0, null, { timeout: 20000 }).catch(() => 0);
   const live = await p.evaluate(() => window.live);
   ok('the camera goes on after a photo that could not be drawn', live > 0 && (await p.isVisible('.cam .shut')), live);
+  ok('no page errors', !errs.length, errs);
+}).catch(failed);
+
+/* A scene that is still loading is left for one that is there already. */
+await go({ n: 'orders, a slow scene', ...size }, async (p, errs) => {
+  const ready = id => p.waitForFunction(s => Sim.isLoaded(s) && !document.querySelector('.stu .msg').textContent, id);
+  await p.waitForFunction(() => !document.querySelector('.stu .msg').textContent);
+  await p.click('.sc[data-s=fox]');
+  await ready('fox');
+  let letGo;
+  const later = new Promise(k => (letGo = k));
+  await p.route('**/*.webp', async route => {
+    await later;
+    await route.continue();
+  });
+  await p.click('.sc[data-s=night]');
+  await p.waitForTimeout(300);
+  const waiting = await p.evaluate(() => !Sim.isLoaded('night'));
+  await p.click('.sc[data-s=fox]');
+  letGo();
+  await p.waitForFunction(() => Sim.isLoaded('night'));
+  await p.waitForTimeout(300);
+  const said = await p.$eval('.stu .msg', e => e.textContent);
+  await p.click('.stu .shut');
+  await p.waitForFunction(() => photoRoll.length, null, { timeout: 5000 }).catch(() => 0);
+  const taken = await p.evaluate(() => photoRoll.length);
+  ok('the camera works after a scene that was left while it loaded', waiting && !said && taken === 1, [waiting, said, taken]);
   ok('no page errors', !errs.length, errs);
 }).catch(failed);
 
