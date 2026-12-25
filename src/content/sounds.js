@@ -544,7 +544,6 @@ export const SOUNDSCAPES = {
       level: 0.47
     }
   },
-  /* The scene with this id is still on its way into the trainer. */
   /* A morning by the sea: a harp and a light choir. */
   bedroom: {
     place: [
