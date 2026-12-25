@@ -14,6 +14,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `depth.py` | estimates distances in a panorama view |
 | `scenes.py` | one function for each scene: what stands where, and which tiles are rendered |
 | `husky.py` | takes the husky off the disc he was scanned on |
+| `fur.py` | grows strands of fur on a scanned animal, in the colours of the scan, and leaves eyes, nose and tongue bare |
 | `cyclist.py` | takes the cyclist off his street, and his wheels out of the bike |
 | `harbour.py` | makes the harbour's water: takes the lamps' streaks and rays out of the panorama, and tilts its mirror image with computed ripples |
 | `falls.py` | makes the waterfall's water: strands and drops that move along a hand-drawn flow, and waves on the pool |
