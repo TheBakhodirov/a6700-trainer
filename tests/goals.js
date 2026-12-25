@@ -74,7 +74,7 @@ go({ n: 'goals' }, async p => {
           c.drive = d[R(0, d.length - 1)];
           const l = Sim.drives[c.drive].steps;
           if (l) {
-            Object.assign(c, Sim.bracketed(c, l[R(0, 2)]));
+            Object.assign(c, R(0, 1) ? { joined: true } : Sim.bracketed(c, l[R(0, l.length - 1)]));
           }
         }
         for (const t of tg) {

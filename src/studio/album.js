@@ -46,6 +46,9 @@ const cleanSettings = c => {
   if (c.drive !== undefined && !Sim.isDrive(c.drive)) {
     o.drive = 'single';
   }
+  if (c.joined && !(c.joined === true && Sim.isDrive(c.drive) && Sim.drives[c.drive].steps)) {
+    o.joined = false; // only the photos of a bracket can be joined
+  }
   if (c.locked && !(Array.isArray(c.locked) && c.locked.length === 5 && c.locked.every(Number.isFinite))) {
     o.locked = null;
   }

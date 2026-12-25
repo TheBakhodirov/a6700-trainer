@@ -33,6 +33,7 @@ P = {
     'lookout': dict(l=['bg', 'raven', ['owl', 'owla']], mid=0.20),
     'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16, wide={'dog': 1200, 'doga': 1200, 'dog1': 1800, 'doga1': 1800}, far=56, close=58),
     'close': dict(l=['table', 'watch'], mid=0.17),
+    'bedroom': dict(l=['bg'], mid=0.24, wide={'bg': 2430, 'bg1': 2160, 'bg2': 2160}, q=88, detail=86),
     # snow is about three times as bright as what a meter makes of it (0.20), which is the bias in scenes.js. wb: the blue of the shade, taken back by about two thirds
     'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=84, far=62),
     # dark: a layer that holds only a shadow, and how much stronger it gets

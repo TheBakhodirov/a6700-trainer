@@ -30,6 +30,15 @@ export const CHEAT_SHEETS = [
     '200 mm or longer. Keep your distance, no flash. Step back if it keeps staring at you.'
   ],
   ['Landscape', 'A', 'f/8', 'Any, on a tripod', '100', 'AF-S, Spot', 'Protect the sky. Put something in the foreground.'],
+  [
+    'Rooms',
+    'A',
+    'f/8',
+    'Any, on a tripod',
+    '100',
+    'AF-S, Spot',
+    'Camera level, 10 to 16 mm. With a bright window take a bracket of five photos, 2 EV apart, and join them on a computer.'
+  ],
   ['Buildings', 'A', 'f/8', 'Any, on a tripod', '100', 'AF-S, Spot', 'Hold the camera level, or walls lean. Step back, crop later.'],
   [
     'Blue hour',

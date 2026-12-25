@@ -5,7 +5,7 @@ import { loadPictures } from '#assets';
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { blursOf } from './blur.js';
-import { DRIVES, bracketed, isDrive } from './drive.js';
+import { DRIVES, bracketed, isDrive, photosOf } from './drive.js';
 import { makeSettings, resolveExposure } from './exposure.js';
 import { blurScale, focusOf, isTracking, nearLimit, startTracking, subjectOf, toMetres, watchTracking } from './focus.js';
 import { cropOf, depthAt, follow, isGone, mainSubject, pictureToView, viewToPicture } from './framing.js';
@@ -47,6 +47,7 @@ export const Sim = {
   drives: DRIVES,
   isDrive,
   bracketed,
+  photosOf,
   isTracking,
   startTracking,
   watchTracking,

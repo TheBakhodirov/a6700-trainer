@@ -118,9 +118,9 @@ def curve(x, y, n=48):
     return lambda d: np.interp(d, X, Y) + np.maximum(d - X[-1], 0) * k
 
 
-def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None, lane=None, rows=None):
+def back(name, i, tiles, h, gnd, w=W, hh=H, ss=2, far=None, fix=None, anch=None, lane=None, rows=None, big='16k'):
     """photo tiles with metric distances: h = camera height, gnd = part of the first tile (u0,v0,u1,v1) that shows only level ground"""
-    p = pano.load(i)
+    p = pano.load(i, big)
     os.makedirs(RS + name, exist_ok=True)
     first = None
     for k, t in enumerate(tiles):
@@ -410,6 +410,51 @@ def lounge():
             x, y, _ = CAM.uvz(mid + [0, 0, 0.12])
             out('lounge', n, 1, (x, y, 6), f | {c}, 2160, 1440)
             [bpy.data.objects.remove(q) for q in m]
+
+
+def bedroom():
+    """only the place: a level camera keeps the walls upright. In 24k, so that one can zoom in from 10 mm"""
+    start('relax_inn_seaview_suite', 76, 0, 10)
+    h = 1.5
+    whole = []
+
+    def outside(k, t, q, v):
+        """the estimate takes the open door for a wall, so the balcony, the trees and the sea get their distances here"""
+        if k == 2:
+            return q  # the bed: no door in it
+        H_, W_ = q.shape
+        if k == 0:
+            whole.append(q)
+        else:  # back() has fitted this tile to distances that were already corrected, so fit it again to the first estimate
+            x0, y0, x1, y1 = rect(t)
+            part = whole[0][int(y0 * H_) : int(y1 * H_), max(0, int(x0 * W_)) : int(x1 * W_)]
+            part = cv2.resize(part, (W_, H_))
+            q = np.polyval(np.polyfit(q.ravel()[::37].astype('f8'), part.ravel()[::37].astype('f8'), 1), q)
+        U, V = np.meshgrid(t[0] + ((np.arange(W_) + 0.5) / W_ - 0.5) / t[2], t[1] + ((np.arange(H_) + 0.5) / H_ - 0.5) / t[2])
+        door = (U < 0.413) & (V > 0.367 + 0.125 * U) & (V < 0.985 - 0.4 * U)
+        frame = (U > 0.246) & (U < 0.277)
+        sky = np.percentile(q[(U < 0.24) & (V > 0.42) & (V < 0.5)], 20)
+        rail = (U < 0.246) & (V > 0.55) & (q > sky + 0.022)  # its bars, seen against the trees
+        floor = V > 0.81 - 0.3 * U
+        ground = (V - 0.5) * 23.3 / 1.5 / CAM.f0 / h
+        far = np.where(V > 0.53, 1 / 40, 1 / 2000)
+        new = np.where(floor, ground, np.where(rail, 1 / 4.2, far))
+        return np.where(door & ~frame, new, q).astype('f4')
+
+    back(
+        'bedroom',
+        'relax_inn_seaview_suite',
+        [(0.5, 0.5, 1), (0.26, 0.52, 2.1), (0.74, 0.6, 2.1)],
+        h,
+        (0.36, 0.86, 0.46, 0.99),
+        w=2430,
+        hh=1620,
+        fix=outside,
+        big='24k',
+    )
+    for n, u, v, z in (('bed', 0.655, 0.695, 0), ('lamp', 0.582, 0.575, 0), ('lantern', 0.496, 0.21, 0)):
+        d = np.load(RS + 'bedroom/bg_0.npz')['q']
+        print('SUB', n, u, v, round(1 / float(d[int(v * d.shape[0]), int(u * d.shape[1])]), 2))
 
 
 def cafe():
