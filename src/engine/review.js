@@ -12,11 +12,20 @@ import { lampRays } from './renderer.js';
 import { SHUTTERS } from './scales.js';
 
 /* The exposure as seen by the thing the photo is judged on. A named thing may be brighter than the main subject by ev third-stops,
-   like a view through a window; then off is the error for that thing. The meter, zebra and warnings still show the whole scene, as on the camera. */
+   like a view through a window; then off is the error for that thing. The meter, zebra and warnings still show the whole scene, as on the camera.
+   Joined photos count with the grainiest ISO and the slowest shutter among them, so that a goal such as “1/500 or faster” holds for each of them. */
 function judgeSubject(c) {
   const r = resolveExposure(c);
   const sub = subjectOf(c);
-  return { sub, r: sub.ev || c.joined ? Object.assign({}, r, { off: lightOn(c, sub) }, c.joined && { S: grainiest(c) }) : r };
+  if (!sub.ev && !c.joined) {
+    return { sub, r };
+  }
+  const seen = Object.assign({}, r, { off: lightOn(c, sub) });
+  if (c.joined) {
+    const { T, Tv } = slowest(c);
+    Object.assign(seen, { S: grainiest(c), T, Tv });
+  }
+  return { sub, r: seen };
 }
 /* How much too bright (+) or too dark (−) a thing is in this photo, in third-stops. When photos were joined, a thing between the darkest and the brightest of them is right. */
 function lightOn(c, thing) {
@@ -26,16 +35,12 @@ function lightOn(c, thing) {
   return least > 0 ? least : most < 0 ? most : all.length > 1 ? 0 : least;
 }
 const grainiest = c => Math.max(...photosOf(c).map(p => resolveExposure(p).S));
+const slowest = c =>
+  photosOf(c)
+    .map(resolveExposure)
+    .reduce((a, b) => (b.Tv > a.Tv ? b : a));
 /* Joined photos are as steady as the one that took longest. */
-const blursIn = (c, r) =>
-  c.joined
-    ? blursOf(
-        c,
-        photosOf(c)
-          .map(resolveExposure)
-          .reduce((a, b) => (b.Tv > a.Tv ? b : a))
-      )
-    : blursOf(c, r);
+const blursIn = (c, r) => blursOf(c, c.joined ? slowest(c) : r);
 /* What the metering mode has to do with the brightness of this photo: {m: what it did, fix}, or null when it is not the reason.
    r: the exposure as the subject sees it. */
 function meterWords(c, r, sub) {

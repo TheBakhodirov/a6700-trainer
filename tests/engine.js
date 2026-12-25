@@ -751,6 +751,10 @@ const P = {
         five: white({ drive: 'bracket5', joined: true }),
         three: white({ drive: 'bracket2', joined: true }),
         plain: Sim.make({ scene: 'bedroom', drive: 'single', joined: true }).joined,
+        // the middle photo is quick enough for the butterfly, but the slowest of the five is not
+        slow: Sim.look(
+          Sim.make({ scene: 'bloom', lens: 's105', mode: 'A', N: 15, S: 15, auto: false, mag: 1, af: 'C', drive: 'bracket5', joined: true })
+        ).r.T,
         hand: [{}, { drive: 'bracket5', joined: true }].map(m => white({ tripod: false, ...m })[4])
       };
     });
@@ -758,6 +762,7 @@ const P = {
     ok('five joined hold room and view', !j.five[0] && !j.five[1] && j.five[2] < 235 && j.five[3] > 90, j);
     ok('three around the room do not reach the view', j.three[1] > 2, j);
     ok('a single photo cannot be joined', j.plain === false, j);
+    ok('joined photos are only as fast as the slowest of them', j.slow < 27, j.slow);
     ok('joined photos shake as much as the longest of them', j.hand[1] > j.hand[0] * 10, j);
     ok('it changes what the camera changes', r.bracket.map(changes).join(' ') === 'fT fN fN,fT fT fS', r.bracket.map(changes));
     ok('Tracking stays on the eye', r.eye.on > 60 && r.eye.off < 0.01 && r.eye.soft < 1, r.eye);
