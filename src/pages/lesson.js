@@ -6,7 +6,7 @@ import { $, $$, focusOn, fromHtml } from '../lib/dom.js';
 import { shuffle } from '../lib/random.js';
 import { playSound } from '../lib/sound.js';
 import { learnPage } from './learn.js';
-import { nextButton } from '../progress/daily.js';
+import { jobDone, nextButton } from '../progress/daily.js';
 import { answerQuestion, lessonById } from '../progress/lessons.js';
 import { gainXp } from '../progress/points.js';
 import { STORE_KEY } from '../progress/storage.js';
@@ -182,7 +182,15 @@ export function lessonPage(id) {
       )
     );
     ft.append(fromHtml('<a class="btn q" href="#learn">All lessons</a>'));
-    ft.append(fromHtml(nx ? `<a class="btn" href="#lesson-${nx.id}">Next: ${nx.t}</a>` : nextButton()));
+    ft.append(
+      fromHtml(
+        nx
+          ? `<a class="btn" href="#lesson-${nx.id}">Next: ${nx.t}</a>`
+          : jobDone()
+            ? nextButton()
+            : '<a class="btn" href="#job">Next: The final job</a>'
+      )
+    );
   };
   cleanups.push(() => un && un());
   show();

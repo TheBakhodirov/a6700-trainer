@@ -45,7 +45,12 @@ const HINT = {
   b41: { N: 6, T: -13, mf: 0.475 },
   b44: { drive: 'hi', mode: 'S', T: 33, af: 'C' },
   b46: { f: 10, N: 18, auto: false, S: 0, tripod: true, drive: 'bracket5', joined: true },
-  b47: { ec: -6, drive: 'bracket2', joined: true }
+  b47: { ec: -6, drive: 'bracket2', joined: true },
+  breakfast: { mode: 'A', N: 6, area: 'spot', fx: 0.781, fy: 0.212 },
+  ride: { mode: 'S', T: 15, pan: true, af: 'C', f: 35 },
+  snow: { mode: 'A', N: 6, f: 85, wb: 2, ec: 5 },
+  gorge: { mode: 'A', N: 21, auto: false, S: 0, tripod: true, nd: 6, ec: -3 },
+  night: { mode: 'A', N: 24, auto: false, S: 0, tripod: true, ec: -3 }
 };
 /* Looks for settings that meet a goal with its subject in the photo. Then moves the frame until the subject is outside, and focuses in every way. */
 async function empty(p) {
@@ -97,7 +102,7 @@ async function empty(p) {
     };
     /* A place is there in every frame. Only a brief that names a thing asks for that thing. */
     const about = (scene, subj) => !Sim.scenes[scene].place || (subj && subj !== 'main');
-    for (const b of BRIEFS.filter(b => about(b.s, b.cam.subj))) {
+    for (const b of [...BRIEFS, ...JOB_PHOTOS].filter(b => about(b.s, b.cam.subj))) {
       await Sim.load(b.s);
       check(b.id, Sim.make({ scene: b.s, ...b.cam, ...HINT[b.id] }), b.k, [{}]);
     }
@@ -184,6 +189,12 @@ async function words(p) {
         out.push(`NOT OK ${b.id}: no first hint`);
       }
       lengths(b.id, Sim.make({ scene: b.s, ...b.cam }), `${b.i} ${b.h}`);
+    }
+    for (const j of JOB_PHOTOS) {
+      lengths(j.id, Sim.make({ scene: j.s, ...j.cam }), `${j.d} ${j.h}`);
+      if (!lessonLink(j.l)) {
+        out.push(`NOT OK ${j.id}: no lesson ${j.l}`);
+      }
     }
     for (const l of LESSONS) {
       for (const { w, text = '', o } of l.cards) {
@@ -371,13 +382,15 @@ async function goals(p) {
       }
       return n;
     };
-    const todo = BRIEFS.map(b => [b.id, b.s, b.cam, b.k, ['A', 'T', 'S', 'EC', 'WB'], { groups: true }, 1]).concat(
-      LESSONS.flatMap(l =>
-        l.cards
-          .map((c, i) => c.w === 'cam' && c.o.goal && [l.id + '/' + i, c.o.scene, c.o.cam, c.o.goal.checks, c.o.dials, c.o])
-          .filter(Boolean)
-      )
-    );
+    const todo = [...BRIEFS, ...JOB_PHOTOS]
+      .map(b => [b.id, b.s, b.cam, b.k, ['A', 'T', 'S', 'EC', 'WB'], { groups: true }, 1])
+      .concat(
+        LESSONS.flatMap(l =>
+          l.cards
+            .map((c, i) => c.w === 'cam' && c.o.goal && [l.id + '/' + i, c.o.scene, c.o.cam, c.o.goal.checks, c.o.dials, c.o])
+            .filter(Boolean)
+        )
+      );
     todo.sort((a, b) => (a[1] < b[1] ? -1 : 1));
     const from = i => Math.round((todo.length * i) / parts);
     const mine = todo.slice(from(part - 1), from(part));

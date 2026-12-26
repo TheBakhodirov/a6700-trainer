@@ -10,7 +10,7 @@ Learn photography before you own a camera. A free course and a realistic camera 
 - **Studio**: a simulator that reacts like a camera. Aperture, shutter speed, ISO, focus, white balance, exposure compensation, metering and drive modes, tripod and filters in 17 living scenes, with a comment on every photo you take, 42 small assignments, a photo of the day and an album.
 - **Lens Lab**: 25 real lenses from 10 to 600 mm. See what each one shows, how it blurs, how close it focuses and what it weighs.
 - **Camera**: every button of the a6700 to tap, its menus to practise in, the first hour with a new camera, setup lists.
-- **Practice**: eight games of two minutes, missions for the phone you already have, and assignments for the real camera.
+- **Practice**: eight games of two minutes, missions for the phone you already have, and assignments for the real camera. Add your own photo to one, and the trainer checks its settings on your device.
 - **Pocket**: one search over settings, terms and lessons, for when you are outside.
 
 It works without internet after the first visit, needs no account, and sends nothing anywhere. Your progress stays in your browser, and you can save it to a file and open it on another device.

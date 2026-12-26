@@ -143,6 +143,9 @@ go({ n: 'goals' }, async p => {
     for (const b of BRIEFS) {
       await run('brief ' + b.id, b.s, b.cam, b.k, ['A', 'T', 'S', 'EC', 'WB'], { groups: true });
     }
+    for (const j of JOB_PHOTOS) {
+      await run('job ' + j.id, j.s, j.cam, j.k, ['A', 'T', 'S', 'EC', 'WB'], { groups: true });
+    }
     const inMenu = (tab, item) => {
       const t = MENU.find(x => x[0] === tab);
       return !!t && t[1].some(g => g[1].includes(item));

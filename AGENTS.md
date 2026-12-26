@@ -18,6 +18,7 @@ src/
   sound/                music and sounds of the place, calculated while they play
   games/  exercises/    games in Practice, and the small tools inside lessons
   body/                 the drawings of the a6700, its menus, the first hour
+  photos/               your own photos: what the file says, compared with an assignment, small copies on this device
   progress/             what is saved: cleaning, joining, backup, daily set, points
   ui/  lib/             shared parts of pages, and small helpers
   assets/               pictures of the scenes, fonts
@@ -41,12 +42,15 @@ Which check covers what:
 | Changed                       | Run                                     |
 | ----------------------------- | --------------------------------------- |
 | lessons, briefs, quizzes      | `goals quality flow`                    |
-| the simulator, scenes, lenses | `engine goals quality daily lab`        |
+| photos to repair, the review  | `repair flow state`                     |
+| the final job                 | `goals quality job fit`                 |
+| the simulator, scenes, lenses | `engine goals quality daily lab repair` |
 | saving, backup, sync          | `state mock keep visit`                 |
 | layout or styles              | `pages fit side small contrast`         |
 | games, exercises              | `flow widgets camera`                   |
 | the camera on the screen      | `flow series orders hints tap side fit` |
 | music, sounds of the place    | `sound state`                           |
+| your own photos, assignments  | `own-photo visit`                       |
 | build, offline use            | `install off keep artifact`             |
 
 ## Rules that protect people's progress
