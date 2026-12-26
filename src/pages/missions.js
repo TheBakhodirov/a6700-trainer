@@ -6,6 +6,7 @@ import { dayKey } from '../lib/dates.js';
 import { $, $$, escapeHtml, fromHtml } from '../lib/dom.js';
 import { playSound } from '../lib/sound.js';
 import { toast } from '../lib/toast.js';
+import { assignmentPhoto } from '../photos/assignment-photo.js';
 import { PRACTICE_TABS } from './practice.js';
 import { dailyPlan, markDone, nextButton } from '../progress/daily.js';
 import { gainXp } from '../progress/points.js';
@@ -13,18 +14,18 @@ import { progress, saveProgress } from '../progress/store.js';
 import { chipButtons, ownCameraSwitch } from '../ui/controls.js';
 import { section, subnav } from '../ui/section.js';
 
-/* Phone missions and real assignments work the same way. L: [{id, c: group, t, d, set, ok: [checks], b: brief}], st: progress.mis or progress.real. Returns repaint(group). */
+/* Phone missions and real assignments work the same way. L: [{id, c: group, t, d, set, ok: [checks], b: brief}], st: progress.mis or progress.real. o.photo: one can add an own photo. Returns repaint(group). */
 function missionList(host, L, st, o) {
   let cat = 'All';
   const one = m => {
     const s = st()[m.id] || {};
     const br = m.b && BRIEFS.find(b => b.id === m.b);
     const e = fromHtml(
-      `<details class="mis" data-id="${escapeHtml(m.id)}" ${m.id === o.open ? 'open' : ''}><summary><h2 class="h3">${s.d ? '<span class="tk">✓<span class="vh">Done: </span></span> ' : ''}${m.t}</h2></summary><p>${m.d}</p>${m.set ? `<p class="set"><b>Start with</b> ${m.set}</p>` : ''}<div>${m.ok.map((c, i) => `<label class="ck"><input type="checkbox" ${s.d || (s.c || []).includes(i) ? 'checked' : ''}><span>${c}</span></label>`).join('')}</div><label style="margin-top:12px" class="sm">What did you learn?<input type="text" maxlength="200"></label><p class="row" style="margin-top:12px"><button class="btn s" type="button">${s.d ? 'Save note' : o.done}</button>${br ? `<a class="btn q s" href="#brief-${br.id}">Practise in the studio: ${br.t}</a>` : ''}</p><div class="nx"></div></details>`
+      `<details class="mis" data-id="${escapeHtml(m.id)}" ${m.id === o.open ? 'open' : ''}><summary><h2 class="h3">${s.d ? '<span class="tk">✓<span class="vh">Done: </span></span> ' : ''}${m.t}</h2></summary><p>${m.d}</p>${m.set ? `<p class="set"><b>Start with</b> ${m.set}</p>` : ''}${o.photo ? '<div class="mine"></div>' : ''}<div class="cks">${m.ok.map((c, i) => `<label class="ck"><input type="checkbox" ${s.d || (s.c || []).includes(i) ? 'checked' : ''}><span>${c}</span></label>`).join('')}</div><label style="margin-top:12px" class="sm">What did you learn?<input type="text" maxlength="200"></label><p class="row" style="margin-top:12px"><button class="btn s dn" type="button">${s.d ? 'Save note' : o.done}</button>${br ? `<a class="btn q s" href="#brief-${br.id}">Practise in the studio: ${br.t}</a>` : ''}</p><div class="nx"></div></details>`
     );
     const t = $('input[type=text]', e);
-    const bt = $('button', e);
-    const cb = $$('input[type=checkbox]', e);
+    const bt = $('.dn', e);
+    const cb = $$('.cks input', e);
     t.value = s.n || '';
     const sync = () => {
       bt.disabled = !s.d && !cb.every(x => x.checked);
@@ -49,6 +50,24 @@ function missionList(host, L, st, o) {
     );
     t.onchange = () => keep();
     sync();
+    if (o.photo) {
+      const tick = i => {
+        if (!cb[i].checked) {
+          cb[i].checked = true;
+          keep();
+          sync();
+        }
+      };
+      let drawn = false;
+      const draw = () => {
+        if (e.open && !drawn) {
+          drawn = true;
+          assignmentPhoto($('.mine', e), m.id, tick);
+        }
+      };
+      e.ontoggle = draw;
+      draw();
+    }
     bt.onclick = () => {
       if (s.d) {
         keep();
@@ -118,7 +137,7 @@ export function realCameraPage(rid) {
       `${REAL_MISSIONS.filter(m => progress.real[m.id] && progress.real[m.id].d).length} of ${REAL_MISSIONS.length} assignments done`);
   const say = () => {
     $('.in', s).textContent = progress.set.own
-      ? 'Take each assignment with the a6700 itself. Start with the suggested settings, check your photo on the screen, then tick what worked.'
+      ? 'Take each assignment with the a6700 itself. Start with the suggested settings, add your photo, and the trainer says which settings fit. Then tick what worked.'
       : 'These assignments repeat what you practised here, with the a6700 in your hands. Turn the switch on when it arrives, and Today will suggest one of them each day.';
   };
   say();
@@ -135,6 +154,7 @@ export function realCameraPage(rid) {
   const p = missionList($('.misl', b), REAL_MISSIONS, () => progress.real, {
     open: rid,
     done: 'Assignment done',
+    photo: true,
     fin(m) {
       const D = dailyPlan();
       if (progress.set.own && !D.md) {
