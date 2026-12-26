@@ -6,8 +6,8 @@ export const CREDITS = [
     '<a href="https://sketchfab.com/3d-models/1100336a3ab94d478e41e3136429cae4">Ella of Golden House</a> by 3DFascination, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Head turned for the second and third pose, and strands of fur grown on the scan'
   ],
   [
-    'Tibu, the husky in the living room and in the snow',
-    '<a href="https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478">Tibu Ron Adrian 002</a> by my-take3D, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Head turned for the pictures in the snow, and strands of fur grown on the scan'
+    'Tibu, the husky in the snow',
+    '<a href="https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478">Tibu Ron Adrian 002</a> by my-take3D, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Head turned, and strands of fur grown on the scan'
   ],
   [
     'The gull',
@@ -34,8 +34,8 @@ export const CREDITS = [
     '<a href="https://sketchfab.com/3d-models/6d523d60eaf14b4097bcc953db69f8d2">Sitting Teddy Bear</a> by Mathias, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lettering on the scarf removed'
   ],
   [
-    'Vera, the painter, and Malik, the singer',
-    'Drawn for this trainer with the image model FLUX.2 [klein] 4B by Black Forest Labs, Apache License 2.0, and cut out with BiRefNet, MIT licence. They are not real people'
+    'Vera, the painter, Malik, the singer, Tibu and his ball in the living room, and the table with the lantern in the night street',
+    'Drawn for this trainer with the image model FLUX.2 [klein] 4B by Black Forest Labs, Apache License 2.0, and cut out with BiRefNet, MIT licence. Vera and Malik are not real people'
   ],
   [
     'The flowers',
@@ -47,7 +47,7 @@ export const CREDITS = [
   ],
   [
     'Things on tables',
-    '<a href="https://polyhaven.com/models">Poly Haven</a>, CC0: camera, tea set, vase, cake, potted plant, football, lifebuoy, wine barrel, lantern, picnic table, marble bust, pocket watch, compass, binoculars, shell, small fir, fern, moss, stone, quiver tree, grass, dandelions, croissant, cutting board, copper pot, table top, crate, paraffin lantern, hat and suitcase, by Rajil Jose Macatangay, James Ray Cock, Rico Cilliers, Jurita Burger, Kuutti Siitonen, Rohit Seervi, Hank Kaamura, Ulan Cabanilla, Tal Swicegood, Benny Weimer, Rob Tuytel, Luke, Dario Barresi, Kless Gyzen, Greg Zaal, Dimitrios Savva, Amal Kumar, PierreB3D and Maximilian Schuster'
+    '<a href="https://polyhaven.com/models">Poly Haven</a>, CC0: camera, tea set, vase, cake, potted plant, lifebuoy, wine barrel, lantern, picnic table, marble bust, pocket watch, compass, binoculars, shell, small fir, fern, moss, stone, quiver tree, grass, dandelions, croissant, cutting board, copper pot, table top, crate, paraffin lantern, hat and suitcase, by Rajil Jose Macatangay, James Ray Cock, Rico Cilliers, Jurita Burger, Kuutti Siitonen, Hank Kaamura, Ulan Cabanilla, Tal Swicegood, Benny Weimer, Rob Tuytel, Luke, Dario Barresi, Kless Gyzen, Greg Zaal, Dimitrios Savva, Amal Kumar, PierreB3D and Maximilian Schuster'
   ],
   ['Distances in the places', 'Estimated with Depth Anything V2 Small, Apache License 2.0, then set to real metres for this trainer'],
   ['Rendering', 'Every scene put together, lit and rendered in Blender for this trainer. They are made pictures, not photographs'],

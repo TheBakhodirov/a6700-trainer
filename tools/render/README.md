@@ -20,8 +20,8 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `falls.py` | makes the waterfall's water: strands and drops that move along a hand-drawn flow, and waves on the pool |
 | `butterfly.py` | takes the butterfly off its pin, folds its wings, and lights scans and grass so that the sun shines through them |
 | `theater.py` | puts the stage into the dark, lights it with a spot, and makes the listeners in front and the singer's shadow |
-| `people-draw.py`, `people.json` | an image model draws people into a view of the empty place, and what it was asked |
-| `people-join.py` | gives Vera's three looks one body |
+| `people-draw.py`, `people.json` | an image model draws people, Tibu at home and the table in the night street into a view of the empty place, and what it was asked |
+| `people-join.py` | gives Vera's three looks one body, and mends the first picture of Tibu |
 | `people.py` | cuts the drawn people out, takes the tone curve back and gives them distances |
 | `skyline.py` | cuts the land off a night sky, and takes satellites and grain out between the stars |
 | `pictures.py` | reads renders, applies the tone curve, writes WebP |
@@ -42,6 +42,7 @@ depth/model.onnx                      Depth Anything V2 Small
 bear.png                              the bear's texture without the lettering
 klein/                                FLUX.2 [klein] 4B, only for new people
 biref/onnx/model.onnx                 BiRefNet for portraits, which cuts people out
+biref-any/onnx/model.onnx             the general BiRefNet, for animals and things
 people/                               the drawn pictures
 rs/<scene>/                           what Blender rendered, with distances
 packs/, th/                           what pack.py makes of it
@@ -54,9 +55,11 @@ python tools/render/ph.py hdri snowy_forest_path_01
 python tools/render/ph.py scan dddedb7d4fd7498fb5bd918ce911f478
 ```
 
-`ph.py scan` takes the copy of a model from Objaverse, and there every texture is shrunk to 1024 pixels. That is enough for a thing on a table. An animal or a person looks out of focus with it, however sharp the photo is: download the original from its Sketchfab page (GLB, 4K, needs a free account) and put it in `obj/g/` under the same name. Husky, Ella, gull, owl, raven and cyclist were made from the originals. 8K shows nothing more at the sizes used here.
+`ph.py scan` takes the copy of a model from Objaverse, and there every texture is shrunk to 1024 pixels. That is enough for a thing on a table. An animal or a person looks out of focus with it, however sharp the photo is: download the original from its Sketchfab page (GLB, 4K, needs a free account) and put it in `obj/g/` under the same name. The husky in the snow, Ella, gull, owl, raven and cyclist were made from the originals. 8K shows nothing more at the sizes used here.
 
-People are different. A scan of a person looks like wax up close, so Vera and Malik were never scanned: an image model with a free licence (FLUX.2 [klein] 4B, Apache 2.0) drew them into a picture of the empty place, and `people.py` cuts them out. They do not exist, and the credits say so. The order is: `scenes.py atelier bg` (it writes the picture of the place), `people-draw.py`, `people-join.py`, then `scenes.py atelier vera`. For the singer: `scenes.py singer bg crowd`, `people-draw.py`, `scenes.py singer malik`. The models are `black-forest-labs/FLUX.2-klein-4B` and `onnx-community/BiRefNet-portrait-ONNX` on Hugging Face. The first needs `pip install torch diffusers transformers accelerate`.
+People are different. A scan of a person looks like wax up close, so Vera and Malik were never scanned: an image model with a free licence (FLUX.2 [klein] 4B, Apache 2.0) drew them into a picture of the empty place, and `people.py` cuts them out. They do not exist, and the credits say so. The order is: `scenes.py atelier bg` (it writes the picture of the place), `people-draw.py`, `people-join.py`, then `scenes.py atelier vera`. For the singer: `scenes.py singer bg crowd`, `people-draw.py`, `scenes.py singer malik`. The models are `black-forest-labs/FLUX.2-klein-4B`, `onnx-community/BiRefNet-portrait-ONNX` and `onnx-community/BiRefNet-ONNX` on Hugging Face. The first needs `pip install torch diffusers transformers accelerate`.
+
+Tibu at home and the lantern in the night street are made the same way, because the scan looked like a painted figure in a room, and the old lantern gave no light. The order is `scenes.py pet bg near`, `people-draw.py tibu tibu-ball`, `people-join.py tibu`, `people-draw.py`, `scenes.py pet ball dog`, and `scenes.py night bg`, `people-draw.py`, `scenes.py night lantern`.
 
 All names and links are in [CREDITS.md](../../CREDITS.md). Check the licence before you use another model: it must allow changes and sharing.
 
@@ -83,7 +86,7 @@ What cost time to find out:
 - Create the shadow catcher after importing models, and give each moving thing its own shadow in its own layer. Otherwise the shadow stays behind when the thing moves.
 - Many scans are "unlit": light passes through them and they throw no shadow. `solid()` in `kit.py` is the cure.
 - An animal without a shadow under its paws floats. Ella's scan leans by 25 degrees, so `level()` sets her upright first. Then the lowest points of the mesh go on the ground, not the corners of the box around it: after a turn those lie deeper.
-- `husky.py` leaves the scan's own light on the side that the camera sees. That is right in a room, and wrong outdoors: `lit=True` gives him real fur that takes the light of the place.
+- `husky.py` leaves the scan's own light on the side that the camera sees. That is wrong outdoors: `lit=True` gives him real fur that takes the light of the place.
 - Estimated distances are only relative. `back()` in `scenes.py` sets them to metres with the height of the camera above the ground. When the ground is level up to the horizon, name a strip of it as `lane`: then the far distances are right too, not only the near ones.
 - A long street needs more than that: with `rows`, every row of the picture gets the distance of the ground in it, and houses at its far end stay 80 m away.
 - The camera of a panorama stood at about 1.6 m, but a smaller height in `back()` and `onplane()` works as well: everything becomes nearer by the same factor, and nobody can see that. This is how the camera comes down to the eyes of a dog.
@@ -109,5 +112,8 @@ What cost time to find out:
 - In the whole picture the butterfly is tiny, so the small picture of `bloom` is a photo from the Studio at about 1:4. Save it as `th/bloom.png` before `pack_sets.py thumbs`.
 - An image model keeps the light, the camera and even the paintings of the place that it is given. So start from a view of the real place, not from words alone, and take only the person from the answer.
 - Draw a person small first, as they stand in the place. Then enlarge the face and ask for the same picture, sharp. New looks come from the sharp face, so it stays one person.
+- The model draws a thing as large as the picture lets it, and changes the ground around it. Both do no harm: `people.put()` makes the cut-out smaller and sets it on the real ground. Measure the size against the ground: a table is 70 cm high.
+- Take the light of a drawn lamp from its place, not from the drawn picture. `candle()` shines on the panorama with the distances of the picture, and the table top throws its shadow. So the wall keeps every brick.
+- Look at an animal between its hind legs before you go on.
 - Count the arms. Vera had three in the first picture.
 - Never draw a real person this way, and do not ask for anyone's likeness.

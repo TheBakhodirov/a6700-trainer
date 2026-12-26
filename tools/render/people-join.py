@@ -1,4 +1,7 @@
-"""Puts Vera's close pictures into the whole one, so that all three looks share one body. python people-join.py   Run it between people-draw.py and scenes.py atelier"""
+"""Puts Vera's close pictures into the whole one, so that all three looks share one body. python people-join.py   Run it between people-draw.py and scenes.py atelier
+python people-join.py tibu   covers what no family album needs with the fur of his belly. Run it right after tibu.png is drawn, before his other looks"""
+
+import sys
 
 import cv2
 import numpy as np
@@ -42,7 +45,16 @@ def join(whole, close):
     return np.clip(o + 0.5, 0, 255).astype('u1')
 
 
-if __name__ == '__main__':
+def belly(im):
+    fur = im[575:665, 590:662]
+    there = np.zeros(fur.shape[:2], 'u1')
+    cv2.ellipse(there, (36, 44), (31, 40), 0, 0, 360, 255, -1)
+    return cv2.seamlessClone(fur, im, there, (642, 652), cv2.NORMAL_CLONE)
+
+
+if __name__ == '__main__' and sys.argv[1:] == ['tibu']:
+    cv2.imwrite(DRAWN + 'tibu.png', belly(read('tibu')))
+elif __name__ == '__main__':
     body = read('vera-body')
     cv2.imwrite(DRAWN + 'verac-close.png', narrower(read('verac-wide')))
     for name in ('vera', 'verab', 'verac'):

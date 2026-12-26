@@ -137,5 +137,106 @@
     ],
     "seed": 1,
     "ask": "Restore this blurry enlargement into a very sharp high resolution concert photograph taken with a 200mm lens at f/8. Exactly the same man, pose, face, clothes, microphone, framing, curtain and light. Fine skin pores, single hairs of the beard, eyelashes, the metal mesh of the microphone, the weave of the cream jacket."
+  },
+  "tibu": {
+    "from": "pet-place",
+    "size": [
+      1248,
+      832
+    ],
+    "seed": 1,
+    "ask": "Add a real Siberian husky dog sitting on the carpet in the middle of this living room, between the sofa and the striped armchair. An adult dog with thick grey and white fur, a white face with a grey cap and brown eyes, wearing a thin dark leather collar. He sits upright and faces the camera, his head turned to the left, mouth closed, looking at something in the room. His head is a little left of the centre and at half the height of the picture, his ears reach to the seat of the sofa, and his front paws stand on the carpet near the lower edge, all four paws in the picture. Soft daylight from the windows behind and from the left, a soft shadow on the carpet under him. Photograph of a living animal, everything sharp, single hairs visible. Keep the room, the furniture, the camera angle and the light exactly the same."
+  },
+  "tibub": {
+    "from": "tibu",
+    "size": [
+      1248,
+      832
+    ],
+    "seed": 1,
+    "ask": "The same husky turns his head: his nose now points a little to the left of the camera, halfway between where he looked before and the camera, and he looks past it, ears up, mouth closed. His head stays in the same place and has the same size. His collar, body, legs and fur stay exactly the same. The room, the furniture, the light, his size, his paws and the framing stay exactly the same. Photograph of a living animal, everything sharp, single hairs visible."
+  },
+  "tibuc": {
+    "from": "tibu",
+    "size": [
+      1248,
+      832
+    ],
+    "seed": 1,
+    "ask": "The same husky has turned his head and looks straight into the camera with both eyes, attentive, ears up, mouth closed. His head stays in the same place and has the same size. His collar, body, legs and fur stay exactly the same. The room, the furniture, the light, his size, his paws and the framing stay exactly the same. Photograph of a living animal, everything sharp, single hairs visible."
+  },
+  "tibu-close": {
+    "from": "tibu",
+    "enlarge": [
+      0.255,
+      0.045,
+      2.6
+    ],
+    "size": [
+      1536,
+      1024
+    ],
+    "seed": 1,
+    "ask": "Restore this blurry enlargement into a very sharp high resolution photograph taken with an 85mm lens at f/8. Exactly the same husky, pose, look, face, ears, collar, framing, background and light. Single hairs of the fur, whiskers, moist nose leather, the pattern of the iris, the grain of the leather collar."
+  },
+  "tibub-close": {
+    "from": "tibub",
+    "enlarge": [
+      0.255,
+      0.045,
+      2.6
+    ],
+    "size": [
+      1536,
+      1024
+    ],
+    "seed": 1,
+    "ask": "Restore this blurry enlargement into a very sharp high resolution photograph taken with an 85mm lens at f/8. Exactly the same husky, pose, look, face, ears, collar, framing, background and light. Single hairs of the fur, whiskers, moist nose leather, the pattern of the iris, the grain of the leather collar."
+  },
+  "tibuc-close": {
+    "from": "tibuc",
+    "enlarge": [
+      0.255,
+      0.045,
+      2.6
+    ],
+    "size": [
+      1536,
+      1024
+    ],
+    "seed": 1,
+    "ask": "Restore this blurry enlargement into a very sharp high resolution photograph taken with an 85mm lens at f/8. Exactly the same husky, pose, look, face, ears, collar, framing, background and light. Single hairs of the fur, whiskers, moist nose leather, the pattern of the iris, the grain of the leather collar."
+  },
+  "tibu-ball": {
+    "from": "pet-place",
+    "size": [
+      1248,
+      832
+    ],
+    "seed": 1,
+    "ask": "Add a worn brown leather football, as large as a head, lying on the carpet in the front left of the picture, in the open space in front of the sofa. It rests on the carpet with a soft dark shadow under it. Scuffed old leather with stitched seams, photograph, everything sharp. Keep the room, the furniture, the camera angle and the light exactly the same."
+  },
+  "cafe-walk": {
+    "from": "night-place",
+    "size": [
+      1248,
+      832
+    ],
+    "seed": 2,
+    "ask": "Add a small round bistro table with a black iron base standing on the raised brick sidewalk on the right, close to the yellow brick wall, behind the kerb stones. The cobbled road stays completely empty. One folding wooden chair stands beside the table, also on the sidewalk. On the table stands a large black metal lantern with clear glass panes and a thick burning candle inside. The candle flame is bright, the lantern glows and throws warm light on the table top, the chair, the sidewalk and the wall behind. The lantern is at four fifths of the width and a little below the middle of the picture. The whole table is in the picture, its foot on the sidewalk. Night photograph from a tripod, everything sharp, real materials. Keep the street, the parked cars, the wall, the street lamps, the sky, the camera angle and the light exactly the same."
+  },
+  "cafe-walk-close": {
+    "from": "cafe-walk",
+    "enlarge": [
+      0.53,
+      0.35,
+      2.6
+    ],
+    "size": [
+      1536,
+      1024
+    ],
+    "seed": 3,
+    "ask": "Sharpen this photograph. Keep the exposure, the brightness, the colours and the bright golden street light on the brick wall exactly as they are: the wall, the table top, the chair and the pavement are brightly lit. Same lantern, same candle, same table, same chair, same framing. Only the fine detail becomes crisp: the edges of the black metal, the glass panes, the wood grain of the table top and the chair, the bricks."
   }
 }

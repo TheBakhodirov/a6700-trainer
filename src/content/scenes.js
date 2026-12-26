@@ -110,12 +110,12 @@ export const SCENES = {
     ev: 4,
     f0: 24,
     fmax: 85,
-    zmin: 3.306,
+    zmin: 3.297,
     k: 3600,
     bias: -2,
     place: 1,
-    subj: { n: 'the lantern', x: 0.7662, y: 0.6282, z: 4.58 },
-    trap: { x: 0.35, y: 0.55, z: 18 },
+    subj: { n: 'the lantern', x: 0.8597, y: 0.6596, z: 6.7 },
+    trap: { x: 0.35, y: 0.55, z: 26 },
     subs: { sign: { n: 'the street lamp', x: 0.17, y: 0.37, z: 21, r: 0.05 } },
     cars: 1
   },
@@ -164,11 +164,13 @@ export const SCENES = {
     k: 5200,
     bias: 0,
     subj: { n: 'Tibu’s eye', of: 'eye', short: 'Tibu', x: 0.4875, y: 0.486, z: 3.02 },
+    poses: [{}, { x: 0.4989, y: 0.4974 }, { x: 0.5049, y: 0.4925 }],
     trap: { x: 0.1, y: 0.85, z: 1.35 },
-    subs: { ball: { n: 'the ball', x: 0.8732, y: 0.8883, z: 3.08, r: 0.05 }, sofa: { n: 'the sofa', x: 0.25, y: 0.42, z: 3.85, r: 0.08 } },
+    subs: { ball: { n: 'the ball', x: 0.27, y: 0.865, z: 3.27, r: 0.05 }, sofa: { n: 'the sofa', x: 0.25, y: 0.42, z: 3.18, r: 0.08 } },
     move: 1.4,
     mover: 'dog',
-    who: 'Tibu'
+    who: 'Tibu',
+    moment: [2, 'You pressed just as Tibu looked at you.']
   },
   /* Snow is about three times as bright as the grey that a meter expects, so the photo comes out dark until one adds +1 to +2. */
   snow: {

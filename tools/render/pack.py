@@ -23,11 +23,11 @@ ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/ass
 P = {
     'cafe': dict(l=['bg', 'table', 'flowers', 'camera', 'cup'], mid=0.10),
     'portrait': dict(l=['bg', 'table', ['dog', 'dogb', 'dogc']], mid=0.20, wide={'dog1': 1850, 'dogb1': 1850, 'dogc1': 1850}, close=74),
-    'night': dict(l=['bg', 'lantern'], mid=0.075),
+    # the panorama has 24k, and its close tiles show that
+    'night': dict(l=['bg', 'lantern'], mid=0.075, wide={'bg': 2160, 'lantern': 2100}, detail=74, far=76),
     'birthday': dict(l=['bg', 'guest', 'cake'], mid=0.10),
     'window': dict(l=['bg', 'table', 'plant', 'cup'], mid=('plant', 0.15)),
-    # light: the lamps of the room are deep orange, and white fur in them is yellow. A camera takes that back
-    'pet': dict(l=['bg', 'ball', 'dog', 'near'], mid=0.20, light={'dog': (0.54, 1, 4.98)}),
+    'pet': dict(l=['bg', 'ball', ['dog', 'dogb', 'dogc'], 'near'], mid=0.20, wide={'bg': 2160, 'ball': 900, 'dog1': 1700, 'dogb1': 1700, 'dogc1': 1700}, far=70, close=68),
     'fox': dict(l=['bg', ['gull', 'gullb', 'gullc'], 'near'], mid=0.22),
     'sea': dict(l=['bg'], mid=0.14),
     'lookout': dict(l=['bg', 'raven', ['owl', 'owla']], mid=0.20),
@@ -65,7 +65,6 @@ P = {
 }
 GRADE = {
     'lounge': {n: (1.1, 1, (1.1, 0.98, 0.74)) for n in ('dog', 'doga')},
-    'pet': {'dog': (1.12, 0.8, (1, 1, 1))},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
     'stars': {'bg': (1.7, 1.2, (0.95, 1, 1.07)), 'tree': (1, 1, (1.05, 1, 0.92))},
     'lookout': {

@@ -649,40 +649,68 @@ def portrait():
             out('portrait', nm, 1, (0.56, 0.42, 2.1), f, 2160, 1440)
 
 
+def shown(name, mid):
+    """what the image model starts from: the first tile of the empty place, with a tone curve. Returns how much brighter it was made for that"""
+    import people
+
+    d = np.load(f'{RS}{name}/bg_0.npz')
+    c = d['dark'] if 'dark' in d else d['c']
+    g = mid / np.exp(np.mean(np.log(np.clip(c @ np.array([0.2126, 0.7152, 0.0722], 'f4'), 1e-4, None))))
+    path = f'{people.DRAWN}{name}-place.png'
+    if not os.path.exists(path):  # the drawn pictures belong to this one
+        os.makedirs(people.DRAWN, exist_ok=True)
+        cv2.imwrite(path, cv2.resize(pano.tone(c, g), (1248, 832), interpolation=cv2.INTER_AREA)[..., ::-1])
+    return float(g)
+
+
+def candle(d, at, stand, chair, colour=(1, 0.46, 0.13), power=8):
+    """how many times as bright every pixel of a tile of the place gets from a candle at the point at, on a round table that stands on the point stand. The table top keeps the light from the ground below, and table and chair take a little of the street's own light, or they would float"""
+    h, w = d['q'].shape
+    ray = np.stack(pano.view(None, CAM.B, CAM.f0, w, h, rect(d['t']), rays=True), -1)
+    p = ray / d['q'][..., None]
+    way = p - np.array(at, 'f4')
+    far = (way**2).sum(-1)
+    top = stand[2] + TABLE[0]
+    k = (top - at[2]) / np.minimum(way[..., 2], -1e-3)  # where the light on its way down passes the height of the table top
+    off = np.hypot(at[0] + k * way[..., 0] - stand[0], at[1] + k * way[..., 1] - stand[1])
+    under = np.where(p[..., 2] < top, np.clip((off - TABLE[1]) / 0.12 + 0.5, 0, 1), 1)
+    light = cv2.GaussianBlur((power / (far + 0.5) * under).astype('f4'), (0, 0), w * d['t'][2] / 900)
+    low = np.exp(-(((p[..., 2] - stand[2]) / 0.25) ** 2))
+    dim = 1 - low * sum(m * np.exp(-(((p[..., 0] - x) ** 2 + (p[..., 1] - y) ** 2) / r**2)) for (x, y, _), r, m in ((stand, 0.34, 0.5), (chair, 0.3, 0.4)))
+    return (dim[..., None] + light[..., None] * np.array(colour, 'f4')).astype('f4')
+
+
+TABLE = (0.70, 0.33)  # its height and half its width, in m
+
+
 def night():
+    """a street after dark. The table with the lantern is drawn, see people.py, and made smaller here until it stands on the pavement. The street stays the panorama, and the candle shines on it"""
+    import people
+
     start('cobblestone_street_night', 78, -1, 24, st=1)
     h = 1.6
     if want('bg'):
-        back('night', 'cobblestone_street_night', [(0.5, 0.5, 1), (0.55, 0.48, 2.2)], h, (0.35, 0.75, 0.75, 0.99))
-    z = 4.6
-    u = 0.765
-    p = onplane(u, z, h)
-    bar = stand(ph3('wine_barrel_01'), p, 0.92, rz=0.4)
-    q = (p[0], p[1], p[2] + 0.92)
-    lan = stand(ph3('wooden_lantern_01'), q, 0.50, rz=0.5)
-    w = cyl('wax', (q[0], q[1], q[2] + 0.07), 0.03, 0.12, mat('wax', (0.93, 0.86, 0.72), 0.45))
-    fm = flame((q[0], q[1], q[2] + 0.135), 0.05, st=90)
-    for l in bpy.data.lights:
-        l.energy = 6
-    for m in bpy.data.materials:
-        if 'lantern_01_glass' in m.name:
-            n = m.node_tree
-            n.nodes.clear()
-            ou = n.nodes.new('ShaderNodeOutputMaterial')
-            tr = n.nodes.new('ShaderNodeBsdfTransparent')
-            gl = n.nodes.new('ShaderNodeEmission')
-            gl.inputs[0].default_value = (1, 0.42, 0.10, 1)
-            gl.inputs[1].default_value = 1.5
-            mx = n.nodes.new('ShaderNodeMixShader')
-            mx.inputs[0].default_value = 0.35
-            n.links.new(tr.outputs[0], mx.inputs[1])
-            n.links.new(gl.outputs[0], mx.inputs[2])
-            n.links.new(mx.outputs[0], ou.inputs[0])
-    c = catcher(-h, 6, p[:2])
-    sub('lantern', np.array(q) + [0, 0, 0.22])
+        back('night', 'cobblestone_street_night', [(0.5, 0.5, 1), (0.5, 0.5, 2.2), (0.7727, 0.62, 2.2)], h, (0.35, 0.75, 0.75, 0.99), w=2160, hh=1440, ss=1, big='24k')
+    g = shown('night', 0.075)
     if want('lantern'):
-        out('night', 'lantern', 0, (0.5, 0.5, 1), bar | lan | {w, fm, c})
-        out('night', 'lantern', 1, (0.74, 0.66, 2.2), bar | lan | {w, fm, c})
+        size, foot = 0.57, (0.85, 0.842)
+        t = people.put((0.66, 0.88), foot, size)
+        inside = lambda x, y: (t[0] + (x - 0.5) * size, t[1] + (y - 0.5) * size)
+        stand = np.array(CAM.ground(*foot, h))
+        chair = np.array(CAM.ground(*inside(0.79, 0.85), h))
+        lantern = inside(0.677, 0.56)
+        flame = np.array(CAM.at(*lantern, CAM.uvz(stand)[2]))
+        sub('lantern', flame)
+        for k in range(3):
+            d = dict(np.load(f'{RS}night/bg_{k}.npz'))
+            d.setdefault('dark', d['c'])  # without the candle, for the next time
+            d['c'] = (d['dark'] * candle(d, flame, stand, chair)).astype('f4')
+            np.savez(f'{RS}night/bg_{k}.npz', **d)
+            if k == 0:
+                place = d['dark'], d['q']
+        close = 'cafe-walk-close', (*inside(0.53 + 0.5 / 2.6, 0.35 + 0.5 / 2.6), 2.6 / size)
+        shade = people.shadow('cafe-walk', place[0] * g, t, most=0)
+        people.layer('night', 'lantern', [('cafe-walk', t), close], place, SUBS['lantern'][2], lantern, body=0.4, shade=shade, close=[close], gain=1 / g, shine=3, alike=40, grow=1.4)
 
 
 def birthday():
@@ -751,30 +779,40 @@ def window():
         out('window', 'cup', 1, (0.27, 0.72, 2.2), cu)
 
 
+# his three looks: away, halfway, at the camera, and where the eye on the right is in each drawn picture
+TIBU = (('dog', 'tibub', (0.48, 0.2308)), ('dogb', 'tibu', (0.4968, 0.2476)), ('dogc', 'tibuc', (0.5056, 0.2404)))
+
+
 def pet():
-    """each layer holds only its own shadow, so the dog's shadow moves with the dog"""
-    from husky import husky
+    """Tibu at home. He and his ball are drawn, see people.py: as large as the picture allows, and made smaller here, to the size of a real dog. Each layer holds only its own shadow, so the dog's shadow moves with the dog"""
+    import people
 
     start('lythwood_lounge', 35, -16, 35, st=1)
     h = 1.5
-    p = onplane(0.45, 3.4, h)
-    q = onplane(0.87, 3.2, h)
     n = CAM.at(0.04, 0.95, 1.25)
     if want('bg'):
-        back('pet', 'lythwood_lounge', [(0.5, 0.5, 1), (0.5, 0.45, 2.0)], h, (0.35, 0.6, 0.6, 0.99))
+        back('pet', 'lythwood_lounge', [(0.5, 0.5, 1), (0.5, 0.45, 2.0)], h, (0.35, 0.6, 0.6, 0.99), w=2160, hh=1440, ss=1)
     if want('near'):
         out('pet', 'near', 0, (0.5, 0.5, 1), stand(ph3('potted_plant_02'), (n[0], n[1], n[2] - 0.35), 0.5))
-        start('lythwood_lounge', 35, -16, 35, st=1)
+    g = shown('pet', 0.20)
+    d = np.load(RS + 'pet/bg_0.npz')
+    place = d['c'], d['q']
     if want('ball'):
-        ball = stand(ph3('dirty_football'), q, 0.2)
-        c = catcher(-h, 4, p[:2])
-        out('pet', 'ball', 0, (0.5, 0.5, 1), ball | {c})
-        start('lythwood_lounge', 35, -16, 35, st=1)
+        middle = (0.27, 0.865)
+        t = people.put((0.187, 0.795), middle, 0.6)
+        z = CAM.uvz(CAM.ground(middle[0], 0.93, h))[2]
+        people.layer('pet', 'ball', [('tibu-ball', t)], place, z, middle, body=0.09, shade=people.shadow('tibu-ball', d['c'] * g, t), gain=1 / g)
+        print('ball', middle, z)
     if want('dog'):
-        m = furry(husky(p, math.atan2(-p[0], p[1]) + math.pi + 3.65, lit=True), **HUSKY)
-        c = catcher(-h, 4, p[:2])
-        for k, t in enumerate([(0.5, 0.5, 1), (0.58, 0.5, 2.0), (0.475, 0.50, 3.3)]):
-            out('pet', 'dog', k, t, m | {c})
+        size = 0.68  # drawn, he is as large as a pony
+        t = people.put(TIBU[0][2], (0.4875, 0.486), size)  # where the scan of him had the eye before, so briefs and saved photos stay right
+        inside = lambda x, y: (t[0] + (x - 0.5) * size, t[1] + (y - 0.5) * size)
+        face = *inside(0.255 + 0.5 / 2.6, 0.045 + 0.5 / 2.6), 2.6 / size
+        for k, name, eye in TIBU:
+            eye = inside(*eye)
+            print('eye', name, [round(v, 4) for v in eye])
+            close = name + '-close', face
+            people.layer('pet', k, [(name, t), close], place, 3.02, eye, body=0.22, shade=people.shadow(name, d['c'] * g, t), close=[close], gain=1 / g, alike=24, grow=1.4)
 
 
 def drift(p, size=5, amp=0.012, seed=3):
