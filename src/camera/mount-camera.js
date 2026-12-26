@@ -2,8 +2,10 @@
 
 import { Dial } from './dial.js';
 import { focalsFor, nearestIndex, reachFor, reachKey, reachText, ringFor, sizeText } from './focals.js';
+import { lampPlan } from './lamp-plan.js';
 import { chooser } from './series.js';
 import { LENS_LIST, stopsOf } from '../content/lenses.js';
+import { hoursOf } from '../content/scenes.js';
 import { Sim } from '../engine/index.js';
 import { $, $$, escapeHtml, fromHtml } from '../lib/dom.js';
 import { playSound } from '../lib/sound.js';
@@ -23,7 +25,7 @@ export const WB_NAMES = [
 /* focals(c): the lengths this lens offers here. A length set by a brief or an old photo stays even if no such prime exists. */
 /* o.studio: the studio's own arrangement. The photo shows for a moment, then the camera is ready again. The frame can be moved and zoomed with the fingers.
    o.step makes the scene live, and its subject moves on during a burst. */
-/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, drives: the drive modes to choose from, groups:true for the full studio, goal:{title: only in the Studio, text, checks:[[label, x=>bool]], fail(x)}, blind(): true while the goals are judged only on the finished photo, onShot(x, ok), hud} */
+/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, drives: the drive modes to choose from, groups:true for the full studio, light: true for the lamp or the hours of the day, where the scene has them, goal:{title: only in the Studio, text, checks:[[label, x=>bool]], fail(x)}, blind(): true while the goals are judged only on the finished photo, onShot(x, ok), hud} */
 /* The dial that is open first on a phone: one that can be turned in this mode. */
 const freeDial = mode => ({ S: 'T', P: 'EC' })[mode] || 'A';
 const BURST = [4, 8]; // photos: at least, and as long as the button is held at most. It is the memory of a phone that sets the limit
@@ -36,7 +38,8 @@ export function mountCamera(host, o) {
   let failed = false;
   let run = 0;
   let disp = o.disp || 0;
-  let tab = 'exp';
+  const hasLight = () => !!Sim.scenes[c.scene].rig || hoursOf(c.scene).length > 0;
+  let tab = o.goal && o.studio && hasLight() ? 'lig' : 'exp'; // a task in such a place is about its light
   let frozen = null;
   let cur = freeDial(c.mode);
   let backT = 0;
@@ -144,7 +147,8 @@ export function mountCamera(host, o) {
         ['exp', 'Exposure'],
         ['foc', 'Focus'],
         ['len', quick ? 'Lens' : 'Lens and support'],
-        ['dis', quick ? 'Picture' : 'Display']
+        ['dis', quick ? 'Picture' : 'Display'],
+        ...(hasLight() ? [['lig', 'Light']] : [])
       ].forEach(([k, n]) => {
         const b = fromHtml(`<button type="button" data-f="tab ${k}" aria-pressed="${tab === k}">${n}</button>`);
         b.onclick = () => {
@@ -353,6 +357,42 @@ export function mountCamera(host, o) {
         build();
       }
     };
+    /* The lamp that people place, and the hours of a place that has several. */
+    const lightOpts = () => {
+      if (s.rig) {
+        const plan = lampPlan(
+          () => c,
+          lamp => {
+            c.lamp = lamp;
+            playSound('tick');
+            upd();
+          }
+        );
+        const off = Sim.lampOff;
+        const size = soft => () => Object.assign(c, { soft, lamp: c.lamp === off ? 0 : c.lamp });
+        const kind = fromHtml('<div></div>');
+        kind.append(
+          opts('Lamp', [
+            ['Small', () => c.lamp !== off && !c.soft, size(false)],
+            ['Large', () => c.lamp !== off && c.soft, size(true)],
+            ['Off', () => c.lamp === off, () => (c.lamp = off)]
+          ]),
+          opts('Opposite the lamp', [['White card', () => c.card, () => (c.card = !c.card)]])
+        );
+        plan.append(kind);
+        chips.push(plan);
+        ctl.append(plan);
+      }
+      const hours = hoursOf(c.scene);
+      if (hours.length) {
+        ctl.append(
+          opts(
+            'Time of day',
+            hours.map(([id, name]) => [name, () => c.scene === id, () => c.scene === id || atHour(id)])
+          )
+        );
+      }
+    };
     const focusOpts = () => {
       ctl.append(
         opts('Focus mode', [
@@ -412,6 +452,9 @@ export function mountCamera(host, o) {
           ['Peaking', () => c.peak, () => (c.peak = !c.peak)]
         ])
       );
+    }
+    if ((full && tab === 'lig') || o.light) {
+      lightOpts();
     }
     if (o.meters) {
       meterChips(o.meters);
@@ -531,6 +574,15 @@ export function mountCamera(host, o) {
       ctl.append(row);
     }
     refocus(was);
+  }
+  /* The same place at another hour. Only the light is new, so frame, focus and task stay. */
+  function atHour(scene) {
+    const { f, fx, fy, cx, cy, mf, area, subj } = c;
+    camera.set({ scene, f, fx, fy, cx, cy, mf, area, subj });
+    playSound('tick');
+    if (o.onHour) {
+      o.onHour();
+    }
   }
   const explain = key => {
     const d = Sim.drives[c.drive];
@@ -1600,7 +1652,7 @@ export function mountCamera(host, o) {
     }
   });
   ro.observe(el);
-  return {
+  const camera = {
     el,
     get cam() {
       return c;
@@ -1660,6 +1712,7 @@ export function mountCamera(host, o) {
       stopPicking();
       frozen = null;
       cur = c.mode === mode ? cur : freeDial(c.mode);
+      tab = tab === 'lig' && !hasLight() ? 'exp' : tab;
       el.classList.remove('done');
       $('.osd .t', el).style.visibility = '';
       $('.vf', el).classList.remove('z');
@@ -1690,6 +1743,7 @@ export function mountCamera(host, o) {
       el.remove();
     }
   };
+  return camera;
 }
 const evText = i => {
   i = Math.round(i);

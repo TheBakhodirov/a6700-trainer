@@ -39,11 +39,11 @@ export const CREDITS = [
   ],
   [
     'Places',
-    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road, Golden Bay, Blue Grotto, Meadow 2, Rogland Clear Night and Relax Inn Seaview Suite, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Jenelle van Heerden, Sergej Majboroda, Oliksiy Yakovlyev and Dario Barresi'
+    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road, Golden Bay, Blue Grotto, Meadow 2, Rogland Clear Night, Relax Inn Seaview Suite, Photo Studio Loft Hall and Kiara 5 Noon, 8 Sunset and 9 Dusk, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Jenelle van Heerden, Sergej Majboroda, Oliksiy Yakovlyev and Dario Barresi'
   ],
   [
     'Things on tables',
-    '<a href="https://polyhaven.com/models">Poly Haven</a>, CC0: camera, tea set, vase, cake, potted plant, football, lifebuoy, wine barrel, lantern, picnic table, marble bust, pocket watch, compass, binoculars, shell, small fir, fern, moss, stone, quiver tree, grass and dandelions, by Rajil Jose Macatangay, James Ray Cock, Rico Cilliers, Jurita Burger, Kuutti Siitonen, Rohit Seervi, Hank Kaamura, Ulan Cabanilla, Tal Swicegood, Benny Weimer, Rob Tuytel, Luke, Dario Barresi and Kless Gyzen'
+    '<a href="https://polyhaven.com/models">Poly Haven</a>, CC0: camera, tea set, vase, cake, potted plant, football, lifebuoy, wine barrel, lantern, picnic table, marble bust, pocket watch, compass, binoculars, shell, small fir, fern, moss, stone, quiver tree, grass, dandelions, croissant, cutting board, copper pot, table top, crate, paraffin lantern, hat and suitcase, by Rajil Jose Macatangay, James Ray Cock, Rico Cilliers, Jurita Burger, Kuutti Siitonen, Rohit Seervi, Hank Kaamura, Ulan Cabanilla, Tal Swicegood, Benny Weimer, Rob Tuytel, Luke, Dario Barresi, Kless Gyzen, Greg Zaal, Dimitrios Savva, Amal Kumar, PierreB3D and Maximilian Schuster'
   ],
   ['Distances in the places', 'Estimated with Depth Anything V2 Small, Apache License 2.0, then set to real metres for this trainer'],
   ['Rendering', 'Every scene put together, lit and rendered in Blender for this trainer. They are made pictures, not photographs'],

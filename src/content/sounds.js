@@ -12,6 +12,13 @@
 const LYDIAN = [0, 2, 4, 6, 7, 9, 11];
 const MINOR = [0, 2, 3, 5, 7, 8, 10];
 
+const CAMP_CHORDS = [
+  [0, 7, 14, 16],
+  [-5, 7, 11, 14],
+  [-3, 7, 12, 16],
+  [-7, 5, 12, 14]
+];
+
 export const SOUNDSCAPES = {
   /* Late evening, an old electric piano. */
   cafe: {
@@ -578,6 +585,116 @@ export const SOUNDSCAPES = {
       ],
       echo: 0.85,
       level: 0.46
+    }
+  },
+  /* Breakfast in a quiet studio: a thumb piano, awake but unhurried. */
+  breakfast: {
+    place: [
+      ['room', 0.3],
+      ['cups', 0.12]
+    ],
+    music: {
+      root: 55,
+      beat: 1.0,
+      beats: 8,
+      chords: [
+        [0, 7, 12, 16],
+        [-7, 5, 9, 12],
+        [-3, 7, 12, 16],
+        [-5, 5, 9, 14]
+      ],
+      pad: 0.55,
+      sound: 'soft',
+      bright: 950,
+      bass: 0.3,
+      roll: { with: 'harp', level: 0.3, spread: 0.6 },
+      tune: { with: 'kalimba', level: 0.48 },
+      theme: [
+        '1 16 2, 4 19 3',
+        '1 21 2, 4 17 3',
+        '1 19 1.5, 3 16 1.5, 5 12 3',
+        '1 14 5',
+        '1 19 2, 4 24 3',
+        '1 21 1.5, 3 19 1.5, 5 17 3',
+        '1 16 2, 4 19 3',
+        '2 14 5'
+      ],
+      echo: 0.55,
+      level: 0.45
+    }
+  },
+  /* One camp at three hours: the same four chords. At noon a flute high over them. */
+  campnoon: {
+    place: [
+      ['wind', 0.2],
+      ['birds', 0.3]
+    ],
+    music: {
+      root: 52,
+      beat: 1.0,
+      beats: 8,
+      chords: CAMP_CHORDS,
+      pad: 0.7,
+      sound: 'strings',
+      bright: 1400,
+      roll: { with: 'harp', level: 0.34, spread: 0.5 },
+      tune: { with: 'flute', level: 0.42 },
+      theme: ['1 19 3, 5 24 2.5', '1 23 5', '1 21 3, 5 24 2.5', '1 19 5.5', '1 26 3, 5 24 2.5', '1 23 3, 5 19 2.5', '1 21 5', '1 19 6'],
+      echo: 0.85,
+      level: 0.35
+    }
+  },
+  /* In the low sun: the harp alone, warm and close. */
+  camp: {
+    place: [
+      ['wind', 0.16],
+      ['birds', 0.16],
+      ['crickets', 0.12]
+    ],
+    music: {
+      root: 52,
+      beat: 1.1,
+      beats: 8,
+      chords: CAMP_CHORDS,
+      pad: 0.7,
+      sound: 'strings',
+      bright: 1000,
+      bass: 0.25,
+      roll: { with: 'harp', level: 0.38, spread: 0.7 },
+      tune: { with: 'harp', level: 0.48 },
+      theme: [
+        '1 16 2, 4 19 3',
+        '1 14 2, 4 19 3',
+        '1 12 2, 4 16 3',
+        '1 14 5',
+        '1 19 2, 4 24 3',
+        '1 23 2, 4 19 3',
+        '1 21 2, 4 16 3',
+        '1 14 5'
+      ],
+      echo: 0.85,
+      level: 0.42
+    }
+  },
+  /* And after sunset: a far choir, single notes of an electric piano. */
+  campblue: {
+    place: [
+      ['wind', 0.1],
+      ['crickets', 0.3]
+    ],
+    music: {
+      root: 52,
+      beat: 1.2,
+      beats: 8,
+      chords: CAMP_CHORDS,
+      pad: 0.75,
+      sound: 'choir',
+      bright: 800,
+      bass: 0.3,
+      tune: { with: 'tine', level: 0.46 },
+      theme: ['2 16 4', '2 19 4', '2 21 2, 5 19 2.5', '2 14 5', '2 24 4', '2 23 2, 5 19 2.5', '2 16 4', '2 14 5'],
+      echo: 0.95,
+      level: 0.42
     }
   }
 };

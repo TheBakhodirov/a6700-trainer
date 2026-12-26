@@ -1,0 +1,22 @@
+{
+  "zmin": 2.7,
+  "layers": [
+    { "n": "bg", "p": [[{ "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.07549, "hi": 0.99335 }]] },
+    {
+      "n": "things",
+      "p": [
+        [
+          { "c": "things.webp", "d": "things-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.35695, "hi": 0.95839 },
+          {
+            "c": "things-close1.webp",
+            "d": "things-close1-depth.webp",
+            "k": [0.73985, 0.74255, 2.02121],
+            "lo": 0.35432,
+            "hi": 0.93901,
+            "whole": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

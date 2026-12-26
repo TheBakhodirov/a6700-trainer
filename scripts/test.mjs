@@ -23,6 +23,7 @@ engine meter
 engine macro
 engine drive
 engine stars
+engine light
 engine ui
 engine memory
 engine reset

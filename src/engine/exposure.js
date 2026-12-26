@@ -4,6 +4,7 @@
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { DRIVES, isDrive } from './drive.js';
+import { isLampPlace, lampStops } from './lamp.js';
 import { SIMPLE_LENSES, closeLoss, closestOf, fitsScene, isCloseUp, lensOf, sizeOf } from './lenses.js';
 import { isMeter, readMeter } from './metering.js';
 import { beyondReach } from './night.js';
@@ -16,6 +17,9 @@ const START_SETTINGS = {
   ms: 1,
   lt: 0,
   ct: 0,
+  lamp: null,
+  soft: false,
+  card: false,
   cx: null,
   cy: null,
   scene: 'portrait',
@@ -61,6 +65,7 @@ const START_SETTINGS = {
 /* What changes by itself in the studio: pose (which position the subject is in), mx, my (how far it moved in the picture), ms (how much larger it became, because it came nearer), lt (light gained or lost, in third-stops), ct (seconds the traffic has driven).
    What Tracking remembers: track (what it follows, see focus.js), tx, ty (the place on the subject where it began). locked: a later photo of a burst with AF-S keeps the focus of the first one: [mx, my, ms, pose, seconds since then].
    joined: the photos of a bracket in one picture. The settings are those of the middle photo, and drive says which bracket it was.
+   lamp, soft, card: in a scene with a lamp the place where it stands (0 in front, then to the right around the table, −1 off), whether it is large, and a white card opposite. null in every other scene.
    What a task brings along: subj (what the photo is judged on), asks (what it wants although it would be a fault in any other photo: tone, the brightness from and to, in third-stops, or trails, stars that are lines). */
 export const makeSettings = o => {
   const c = Object.assign({}, START_SETTINGS, o || {});
@@ -80,6 +85,11 @@ export const makeSettings = o => {
     c.joined = false;
   }
   const s = SCENES[c.scene];
+  if (!s.rig) {
+    c.lamp = null;
+  } else if (!isLampPlace(c.lamp)) {
+    c.lamp = 0;
+  }
   if (REAL_LENSES[c.lens] && (!s.lab || s.studio) && !fitsScene(c.lens, c.scene)) {
     c.lens = START_SETTINGS.lens;
   }
@@ -105,7 +115,7 @@ export const sceneLift = c => {
 };
 export function resolveExposure(c) {
   const s = SCENES[c.scene];
-  const E = s.ev * 3 + (c.lt || 0) - c.nd * 3 - sceneLift(c) - closeLoss(c);
+  const E = s.ev * 3 + (c.lt || 0) + lampStops(c) - c.nd * 3 - sceneLift(c) - closeLoss(c);
   const ln = lensOf(c);
   const nmin = ln.min(c.f);
   const nmax = ln.max ? ln.max(c.f) : 27;

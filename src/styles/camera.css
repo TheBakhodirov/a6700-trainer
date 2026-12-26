@@ -290,7 +290,79 @@
   font-size: 16px;
   padding: 7px 13px;
 }
+/* The lamp around the table, seen from above */
+.lamps {
+  display: grid;
+  grid-template-columns: 192px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.lamps > div:last-child {
+  display: grid;
+  gap: 12px;
+}
+.lamps .opts > em {
+  width: 100%;
+}
+.plan {
+  position: relative;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  aspect-ratio: 1;
+}
+.plan svg {
+  position: absolute;
+  inset: 0;
+  fill: var(--edge);
+}
+.plan .way {
+  fill: none;
+  stroke: var(--line);
+}
+.plan .beam {
+  fill: var(--ink);
+  opacity: 0.16;
+}
+.plan .card {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.plan .me {
+  fill: var(--soft);
+}
+.plan button {
+  position: relative; /* above the drawing */
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.plan i {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--edge);
+  border-radius: 50%;
+  background: var(--wash);
+}
+.plan button:hover i {
+  border-color: var(--ink);
+}
+.plan button[aria-pressed='true'] i {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.lamps.soft .plan button[aria-pressed='true'] i {
+  width: 32px;
+  height: 32px;
+}
 @media (max-width: 480px) {
+  .lamps {
+    grid-template-columns: 172px minmax(0, 1fr);
+  }
   .opts > em {
     width: 100%;
   }
