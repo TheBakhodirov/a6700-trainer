@@ -20,12 +20,12 @@ export default {
         `<p><b>Recipe:</b> A mode, f/1.8 to f/2.8, 50 mm or longer, AF-C with recognition set to Human, minimum shutter 1/125.</p><ol><li>Find soft light first: open shade or a window.</li><li>Move the person away from the background.</li><li>Shoot at eye level and focus on the nearest eye.</li><li>Talk. The frame after the smile is often the best one.</li></ol>`,
         {
           w: 'cam',
-          text: '<p>Full controls. Vera paints, and she has a minute for you beside her window. Its light comes from the left, large and soft. Make a portrait that Vera would hang up between her pictures.</p>',
+          text: '<p>Full controls. Ella has sat down for you, less than two metres away. For a dog the recipe is the same, only the recognition target is Animal. Make a portrait that Ella’s family would put on the wall.</p>',
           o: {
-            scene: 'atelier',
+            scene: 'portrait',
             groups: true,
             dials: ['A', 'T', 'S', 'EC'],
-            cam: { mode: 'P', N: 15, pose: 2 },
+            cam: { subj: 'ella', mode: 'P', N: 15, pose: 2 },
             goal: {
               text: 'Flattering portrait: longer lens, soft background, sharp eye, bright face.',
               checks: [
@@ -39,10 +39,32 @@ export default {
                 !GOALS.steady(x)
                   ? 'Too slow to hold by hand. Use 1/125 or faster.'
                   : Math.abs(x.r.off) > 1
-                    ? `The face is too ${x.r.off < 0 ? 'dark' : 'bright'}. Turn compensation back to 0.`
+                    ? 'The bright park behind Ella fools the meter. Add a little compensation.'
                     : x.at('eye') >= 3
-                      ? 'Focus went somewhere else. Tap Vera’s eye, or go back to Wide with recognition on.'
-                      : 'Open the aperture. If the wall is still clear, use a longer lens: 85 mm, under Lens and support.'
+                      ? 'Focus went somewhere else. Tap Ella’s eye, or go back to Wide with recognition on.'
+                      : 'Open the aperture. If the park is still clear, use a longer lens: 85 mm, under Lens and support.'
+            }
+          }
+        },
+        {
+          w: 'cam',
+          text: '<p>Sculptures never get tired, so they are good practice for faces. This lion turns its head, and one eye is farther away than the other. At f/1.4 only one of them can be sharp, and now it is the wrong one. Take the <b>nearer</b> eye, or everybody who sees the photo feels that something is off.</p>',
+          o: {
+            scene: 'lion',
+            tap: true,
+            dials: ['A'],
+            modes: false,
+            cam: { mode: 'A', N: 3, f: 85, area: 'spot', fx: 0.4097, fy: 0.5115 },
+            goal: {
+              text: 'Tap the eye that is nearer to you.',
+              checks: [
+                ['Nearer eye sharp', GOALS.at('near')],
+                ['f/2.8 or wider', x => x.r.N <= 9]
+              ],
+              fail: x =>
+                x.r.N > 9
+                  ? 'Now nearly everything is sharp. Open the aperture again and choose.'
+                  : 'The focus lies somewhere else. Tap the nearer eye exactly.'
             }
           }
         }
@@ -229,70 +251,64 @@ export default {
         `<p>A stage is the opposite of snow: one person in bright light, and black all around. The camera tries to lift the black, and the <b>face turns white</b>.</p><p><b>Recipe:</b> M mode, the widest aperture, 1/200, Auto ISO, AF-C. And measure the <b>face</b>, not the hall.</p>`,
         {
           w: 'cam',
-          text: '<p>Malik sings. Multi counts the dark hall as well, so the skin has lost its colour. Turn compensation down until the face looks alive.</p>',
+          text: '<p>The show has not begun, so there is time to practise. Multi counts the dark hall as well, and the wood of the ukulele has lost its colour. Turn compensation down until you see the grain again.</p>',
           o: {
-            scene: 'singer',
+            scene: 'ukulele',
             dials: ['EC'],
             modes: false,
-            cam: { mode: 'A', N: 9, f: 85, af: 'C', isoMax: 21 },
+            cam: { mode: 'A', N: 9, f: 105, isoMax: 21 },
             goal: {
-              text: 'Skin with colour, in a hall that stays dark.',
-              checks: [['Face right', x => Math.abs(x.r.off) <= 1]],
+              text: 'Wood with colour, in a hall that stays dark.',
+              checks: [['Wood right', x => Math.abs(x.r.off) <= 1]],
               fail: x =>
                 x.r.off > 0
-                  ? 'The face is still too bright. Go further to the minus side.'
-                  : 'Now the face is too dark. Come back a little.'
+                  ? 'The wood is still too bright. Go further to the minus side.'
+                  : 'Now the wood is too dark. Come back a little.'
             }
           }
         },
         {
           w: 'cam',
-          text: '<p>Or let the camera measure the face alone. Choose <b>Spot</b> and tap the face. The circle leaves out the hall, and compensation stays at 0.</p>',
+          text: '<p>Or let the camera measure the wood alone, as you would measure a face. Choose <b>Spot</b> and tap the ukulele. The circle leaves out the hall, and compensation stays at 0.</p>',
           o: {
-            scene: 'singer',
+            scene: 'ukulele',
             dials: [],
             modes: false,
             tap: true,
             meters: ['multi', 'spot'],
-            cam: { mode: 'A', N: 9, f: 135, af: 'C', isoMax: 21 },
+            cam: { mode: 'A', N: 9, f: 135, isoMax: 21 },
             goal: {
-              text: 'Let the camera measure the face.',
+              text: 'Let the camera measure the wood.',
               checks: [
                 ['Spot metering', x => x.c.meter === 'spot'],
-                ['Face right', GOALS.bright],
-                ['Eye sharp', GOALS.sharp]
+                ['Wood right', GOALS.bright],
+                ['Ukulele sharp', GOALS.sharp]
               ],
               fail: x =>
                 x.c.meter !== 'spot'
                   ? 'Multi still counts the dark hall. Choose Spot.'
                   : GOALS.bright(x)
-                    ? 'Bright enough, but the focus is not on Malik. Tap the face.'
-                    : `The circle reads something ${x.r.off < 0 ? 'bright' : 'dark'}. Tap the middle of the face.`
+                    ? 'Bright enough, but the focus is not on the ukulele. Tap it.'
+                    : `The circle reads something ${x.r.off < 0 ? 'bright' : 'dark'}. Tap the wood below the strings.`
             }
           }
         },
         {
           w: 'cam',
-          text: '<p>Arms sing too. At 1/60 they smear, 1/200 holds them. Then <b>wait</b>. Sooner or later Malik lets go of the microphone and opens both arms, and that is the photo.</p>',
+          text: '<p>Soon someone will play. The wood stands still, but hands do not: at 1/60 they smear, 1/200 holds them. Set the camera <b>before</b> the show, so that later you only watch and press.</p>',
           o: {
-            scene: 'singer',
-            live: true,
+            scene: 'ukulele',
             dials: ['A', 'T'],
             modes: false,
-            cam: { mode: 'M', auto: true, N: 15, T: 18, ec: -8, f: 50, af: 'C', isoMax: 24, pose: 2 },
+            cam: { mode: 'M', auto: true, N: 15, T: 18, ec: -9, f: 70, af: 'C', isoMax: 24 },
             goal: {
-              text: 'Both arms open, the hands sharp, little noise.',
+              text: 'Fast enough for hands, with little noise.',
               checks: [
-                ['Both arms open', x => x.c.pose === 2],
                 ['1/200 or faster', x => x.r.T >= 23],
                 ['ISO 3200 or lower', GOALS.clean]
               ],
               fail: x =>
-                x.r.T < 23
-                  ? 'The hands are smeared. Set 1/200 or faster.'
-                  : !GOALS.clean(x)
-                    ? 'The fast shutter raised the ISO. Open the aperture all the way.'
-                    : 'The settings are right. Press while both arms are open.'
+                x.r.T < 23 ? 'Hands would smear. Set 1/200 or faster.' : 'The fast shutter raised the ISO. Open the aperture all the way.'
             }
           }
         },
