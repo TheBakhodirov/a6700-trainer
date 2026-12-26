@@ -8,6 +8,7 @@ import { $ } from '../lib/dom.js';
 import { dailyBonus, dailyPlan, realMissionNow } from '../progress/daily.js';
 import { allQuestions, dueQuestions, lessonsDone, nextLesson } from '../progress/lessons.js';
 import { level, streak } from '../progress/levels.js';
+import { nextRepair } from '../progress/repairs.js';
 import { progress } from '../progress/store.js';
 import { dailyDone, dailyPhoto } from '../studio/photo-of-the-day.js';
 import { cleanups, section } from '../ui/section.js';
@@ -39,6 +40,7 @@ export function todayPage() {
   const n = nextLesson();
   const D = dailyPlan();
   const nd = dueQuestions().length;
+  const rep = nextRepair();
   const m = PHONE_MISSIONS.find(x => x[0] === D.m);
   const r = realMissionNow(D);
   const first = !lessonsDone() && !progress.cnt.shot;
@@ -91,7 +93,7 @@ export function todayPage() {
   const nm = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
   section(
     '',
-    `<h2 class="vh">Also today</h2><div class="also">${les}${cd(D.a, allQuestions().length ? 'review' : 'lesson-' + LESSONS[0].id, 'Quick review', D.a ? 'New questions come tomorrow.' : !allQuestions().length ? 'Opens after your first lesson.' : nd ? `${Math.min(8, nd)} ${nd === 1 ? 'question' : 'questions'} from lessons you finished.` : 'Nothing is due. A few mixed questions are ready if you like.')}${r ? cd(D.md, 'real-' + r.id, 'Real camera: ' + r.t, r.d) : cd(D.md, 'mission-' + m[0], 'With your phone: ' + m[2], m[3])}</div>`
+    `<h2 class="vh">Also today</h2><div class="also">${les}${cd(D.a, allQuestions().length ? 'review' : 'lesson-' + LESSONS[0].id, 'Quick review', D.a ? 'New questions come tomorrow.' : !allQuestions().length ? 'Opens after your first lesson.' : nd ? `${Math.min(8, nd)} ${nd === 1 ? 'question' : 'questions'} from lessons you finished${rep ? ', and a photo to repair' : ''}.` : rep ? 'A photo to repair, after a few mixed questions.' : 'Nothing is due. A few mixed questions are ready if you like.')}${r ? cd(D.md, 'real-' + r.id, 'Real camera: ' + r.t, r.d) : cd(D.md, 'mission-' + m[0], 'With your phone: ' + m[2], m[3])}</div>`
   );
   section(
     '',

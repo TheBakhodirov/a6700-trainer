@@ -23,7 +23,7 @@ export const WB_NAMES = [
 /* focals(c): the lengths this lens offers here. A length set by a brief or an old photo stays even if no such prime exists. */
 /* o.studio: the studio's own arrangement. The photo shows for a moment, then the camera is ready again. The frame can be moved and zoomed with the fingers.
    o.step makes the scene live, and its subject moves on during a burst. */
-/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, drives: the drive modes to choose from, groups:true for the full studio, goal:{title: only in the Studio, text, checks:[[label, x=>bool]], fail(x)}, blind(): true while the goals are judged only on the finished photo, onShot(x, ok), hud} */
+/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, drives: the drive modes to choose from, groups:true for the full studio, goal:{title: only in the Studio, text, checks:[[label, x=>bool]] (without them only the text is there), fail(x), met: the words when all are met}, blind(): true while the goals are judged only on the finished photo, onShot(x, ok), hud} */
 /* The dial that is open first on a phone: one that can be turned in this mode. */
 const freeDial = mode => ({ S: 'T', P: 'EC' })[mode] || 'A';
 const BURST = [4, 8]; // photos: at least, and as long as the button is held at most. It is the memory of a phone that sets the limit
@@ -638,7 +638,7 @@ export function mountCamera(host, o) {
   /* On a low screen the text of the task, its checks and the comment on the photo share one place, see studio.css. First stands the text, and the first touch of a control brings the checks. */
   const showGoal = g => {
     gb.innerHTML = g
-      ? `<div class="goal task"><p>${g.title ? `<b class="tt">${g.title}. </b>` : ''}${g.text}${quick ? ' <span class="tk"><button type="button">Goals</button></span>' : ''}</p><ul>${(g.checks || []).map(k => `<li>${k[0]}</li>`).join('')}${quick ? '<li class="tk"><button type="button">Task</button></li>' : ''}</ul></div>`
+      ? `<div class="goal task"><p>${g.title ? `<b class="tt">${g.title}. </b>` : ''}${g.text}${quick && g.checks ? ' <span class="tk"><button type="button">Goals</button></span>' : ''}</p>${g.checks ? `<ul>${g.checks.map(k => `<li>${k[0]}</li>`).join('')}${quick ? '<li class="tk"><button type="button">Task</button></li>' : ''}</ul>` : ''}</div>`
       : '';
   };
   showGoal(o.goal);
@@ -652,8 +652,10 @@ export function mountCamera(host, o) {
     ['pointerdown', 'keydown'].forEach(k =>
       el.addEventListener(k, e => {
         const g = $('.goal', gb);
-        if (g && e.target.closest('.ctl,.vals,.note') && !e.target.closest('a,.hint') && e.key !== 'Tab') {
-          g.classList.remove('task');
+        if (g && e.target.closest('.ctl,.vals,.note') && !e.target.closest('a,.hint,.note button') && e.key !== 'Tab') {
+          if (o.goal.checks) {
+            g.classList.remove('task');
+          }
           el.classList.remove('says');
         }
       })
@@ -1431,7 +1433,9 @@ export function mountCamera(host, o) {
     const live = () => (quick ? thaw() : resume()); // no photo was kept, so the camera goes on
     picking = true;
     hideFrame();
-    $$('.goal', gb).forEach(g => g.classList.remove('task'));
+    if (o.goal && o.goal.checks) {
+      $$('.goal', gb).forEach(g => g.classList.remove('task'));
+    }
     el.classList.remove('says');
     picking = chooser(frames, {
       blind: blind(),
@@ -1513,24 +1517,27 @@ export function mountCamera(host, o) {
     return `${all.length} photos from ${secondsText(first)} to ${secondsText(last)}, ISO ${iso}`;
   };
   const exif = x => `${x.r.fN}, ${lightText(x)}, ${x.c.f} mm${reachKey(x.c) === 'mag' ? ', ' + sizeText(x.c.mag) : ''}`;
+  /* Enlarges the photo where it was focused, or shows all of it again. */
+  function zoomIn(cfg) {
+    const s = Sim.subject(cfg);
+    const [u, v] = Sim.toView(cfg, s.x, s.y);
+    const k = x => Math.max(0, Math.min(100, x * 100));
+    cv.style.transformOrigin = `${k(u)}% ${k(v)}%`;
+    return $('.vf', el).classList.toggle('z');
+  }
   function result(sh, ok, g) {
     const L = sh.x.rev.list;
+    const met = (o.goal && o.goal.met) || 'Brief met.';
     rb.textContent = '';
     const a0 = document.activeElement;
     const mine = !a0 || a0 === document.body || el.contains(a0);
     const d = fromHtml(
-      `<div class="res" role="group" tabindex="-1" aria-label="Your photo: ${sh.stars} of 3 stars. ${ok ? 'Brief met. ' : ok === false ? 'Not all goals met. ' : ''}${escapeHtml(exif(sh.x))}"><div class="row sp"><b>${exif(sh.x)}</b>${stars(sh.stars)}</div>${ok === false && o.goal.fail ? `<p style="margin:8px 0">${o.goal.fail(g) || 'Not quite the brief yet. Look at the unticked goals.'}</p>` : ok ? '<p style="margin:8px 0"><b>Brief met.</b></p>' : ''}<ul>${L.map(l => `<li class="${l.v === 1 ? '' : l.v ? 'h' : 'n'}"><b>${l.k}</b><span>${l.m}${l.fix ? `<em>${l.fix}</em>` : ''}</span></li>`).join('')}</ul><div class="row"><button class="btn s" type="button">Shoot again</button><button class="btn q s" type="button">Zoom in</button></div></div>`
+      `<div class="res" role="group" tabindex="-1" aria-label="Your photo: ${sh.stars} of 3 stars. ${ok ? met + ' ' : ok === false ? 'Not all goals met. ' : ''}${escapeHtml(exif(sh.x))}"><div class="row sp"><b>${exif(sh.x)}</b>${stars(sh.stars)}</div>${ok === false && o.goal.fail ? `<p style="margin:8px 0">${o.goal.fail(g) || 'Not quite the brief yet. Look at the unticked goals.'}</p>` : ok ? `<p style="margin:8px 0"><b>${met}</b></p>` : ''}<ul>${L.map(l => `<li class="${l.v === 1 ? '' : l.v ? 'h' : 'n'}"><b>${l.k}</b><span>${l.m}${l.fix ? `<em>${l.fix}</em>` : ''}</span></li>`).join('')}</ul><div class="row"><button class="btn s" type="button">Shoot again</button><button class="btn q s" type="button">Zoom in</button></div></div>`
     );
     const [a, z] = $$('button', d);
     a.onclick = resume;
-    const vf = $('.vf', el);
     z.onclick = () => {
-      const on = vf.classList.toggle('z');
-      z.textContent = on ? 'Zoom out' : 'Zoom in';
-      const s = Sim.subject(sh.cfg);
-      const [u, v] = Sim.toView(sh.cfg, s.x, s.y);
-      const k = x => Math.max(0, Math.min(100, x * 100));
-      cv.style.transformOrigin = `${k(u)}% ${k(v)}%`;
+      z.textContent = zoomIn(sh.cfg) ? 'Zoom out' : 'Zoom in';
     };
     rb.append(d);
     el.classList.add('done');
@@ -1672,6 +1679,22 @@ export function mountCamera(host, o) {
     },
     resume,
     shoot,
+    zoom: () => !!frozen && zoomIn(frozen),
+    /* Shows a photo that was taken before, until a control is touched. */
+    show(cfg) {
+      if (busy || picking) {
+        return false;
+      }
+      const me = ++run;
+      clearTimeout(backT);
+      $('.vf', el).classList.remove('z');
+      frozen = cfg;
+      hideFrame();
+      el.classList.add('done');
+      const off = () => dead || me !== run || frozen !== cfg;
+      develop(cfg, off).then(drawn => drawn || off() || failedPhoto());
+      return true;
+    },
     goal(g) {
       o.goal = g;
       if (!g) {

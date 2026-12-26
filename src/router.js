@@ -20,7 +20,9 @@ import { dueQuestions, lessonsDone } from './progress/lessons.js';
 import { streak, xpTotal } from './progress/levels.js';
 import { progress, whenProgressChanges } from './progress/store.js';
 import { pushNow } from './progress/sync.js';
-import { scrollToCamera, studioPage } from './studio/studio-page.js';
+import { finalJobPage } from './studio/final-job.js';
+import { studioPage } from './studio/studio-page.js';
+import { scrollToCamera } from './studio/viewfinder.js';
 import { labelCells } from './ui/controls.js';
 import { cleanups, main, section, setCleanups, setSkipAddress, setTitle, skipAddress } from './ui/section.js';
 import { drawStatus } from './ui/status.js';
@@ -29,6 +31,7 @@ const PAGES = {
   today: [todayPage, 'today'],
   learn: [learnPage, 'learn'],
   lesson: [lessonPage, 'learn'],
+  job: [finalJobPage, 'learn'],
   review: [reviewPage, 'today'],
   studio: [() => studioPage(), 'studio'],
   brief: [studioPage, 'studio'],
