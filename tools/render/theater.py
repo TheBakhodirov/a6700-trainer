@@ -149,7 +149,7 @@ def relight(name, k, t, at):
     v = pano.view(pano.load(VIEW[0]), scenes.CAM.B, scenes.CAM.f0, w, h, cut(t), ss=2 if t[2] < 2 else 1)
     q, front = distance(t, w, h)
     rest = np.array([0.0175, 0.0155, 0.0175]) * np.where(front, 0.3, 1)[..., None]  # what is left of the light in the hall: 5 stops less than the lamp
-    c = v * 0.75 * (np.maximum(e, 0) + rest)
+    c = v * 0.41 * (np.maximum(e, 0) + rest)
     np.savez(f'{RS}{name}/bg_{k}.npz', c=c.astype('f4'), q=q, t=np.array(t))
     print('DONE', name, 'bg', k, flush=True)
 
@@ -206,6 +206,12 @@ def singer():
     if want('bg'):
         for k, t in enumerate([(0.5, 0.5, 1), (0.6, 0.5, 1.7)]):
             relight('singer', k, t, at)
+        c = np.load(f'{RS}singer/bg_0.npz')['c']  # what people-draw.py starts from
+        h, w = c.shape[:2]
+        x, y = int(WHOLE[0] * w), int(WHOLE[1] * h)
+        c = pano.tone(c * 0.4 / np.percentile(c.mean(-1), 99), 1)[y : y + h // 2, x : x + w // 2]
+        os.makedirs(S + '/people', exist_ok=True)
+        cv2.imwrite(S + '/people/singer-place.png', cv2.resize(c, (1248, 832), interpolation=cv2.INTER_CUBIC)[..., ::-1])
         start(*VIEW, st=0, rise=RISE)
     if want('crowd'):
         kit.light('AREA', (6.5, 0, 1.2), 7, (1, 0.8, 0.62), 2, (2, 0, -0.4))
@@ -222,4 +228,4 @@ def singer():
         whole, eye = (WHOLE[0] + 0.25, WHOLE[1] + 0.25, 2), (0.582, 0.35)
         for name in ('malik', 'malikb', 'malikc'):
             close = [(name + '-close', (WHOLE[0] + 0.495 / 2, WHOLE[1] + 0.22 / 2, 5))]
-            people.layer('singer', name, [(name, whole), (name, (0.589, 0.44, 3.4))], (d['c'], d['q']), STAND, eye, shade=shadow(at), close=close)
+            people.layer('singer', name, [(name, whole), (name, (0.589, 0.44, 3.4))], (d['c'], d['q']), STAND, eye, shade=shadow(at), close=close, gain=np.percentile(d['c'].mean(-1), 99) / 0.22)

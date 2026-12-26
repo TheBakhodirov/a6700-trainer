@@ -78,25 +78,38 @@ def part(im, t, w, h):
     return cv2.warpAffine(im, M, (w, h), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
 
 
-def finer(im, t, close):
-    """the picture of tile t twice as large, with the fine structure of closer pictures [(picture, its tile)] added where they are"""
-    h, w = im.shape[:2]
-    out = cv2.resize(im.astype('f4'), (2 * w, 2 * h), interpolation=cv2.INTER_CUBIC)
-    for c, (x, y, z) in close:
+def finer(name, t, close):
+    """a whole picture twice as large and its cut, with the lines and edges of closer pictures [(picture, its tile)] where they are"""
+    rgb, a = picture(name), cut(name)
+    h, w = rgb.shape[:2]
+    rgb, a = [cv2.resize(v.astype('f4'), (2 * w, 2 * h), interpolation=cv2.INTER_CUBIC) for v in (rgb, a)]
+    body = cv2.erode(a, np.ones((9, 9)))
+    wide = lambda v: cv2.GaussianBlur(v, (0, 0), 16)
+    for near, (x, y, z) in close:
         n, m = [2 * round(v * t[2] / z / 2) for v in (w, h)]
         i, j = 2 * round(((x - 0.5 / z - t[0]) * t[2] + 0.5) * w), 2 * round(((y - 0.5 / z - t[1]) * t[2] + 0.5) * h)
-        c = cv2.resize(c.astype('f4'), (2 * n, 2 * m), interpolation=cv2.INTER_AREA)
-        fine = c - cv2.resize(cv2.resize(c, (n, m), interpolation=cv2.INTER_AREA), (2 * n, 2 * m), interpolation=cv2.INTER_CUBIC)
+        there = np.s_[j : j + 2 * m, i : i + 2 * n]
+        c = cv2.resize(picture(near), (2 * n, 2 * m), interpolation=cv2.INTER_AREA)
+        # the model moves things by a few pixels when it draws them again. Move them back
+        grey = [cv2.GaussianBlur(cv2.cvtColor(v, cv2.COLOR_RGB2GRAY), (0, 0), 2) for v in (np.clip(rgb[there], 0, 255).astype('u1'), c)]
+        flow = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM).calc(*grey, None)
+        flow = cv2.GaussianBlur(np.dstack([cv2.medianBlur(flow[..., k], 5) for k in (0, 1)]), (0, 0), 9)
+        X, Y = np.meshgrid(np.arange(2 * n, dtype='f4'), np.arange(2 * m, dtype='f4'))
+        back = lambda v: cv2.remap(v.astype('f4'), X + flow[..., 0], Y + flow[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
         e = [np.clip(np.minimum(np.arange(v), np.arange(v)[::-1]) / 40, 0, 1) for v in (2 * n, 2 * m)]
         soft = (e[1][:, None] * e[0][None]).astype('f4')
-        out[j : j + 2 * m, i : i + 2 * n] += fine * (soft[..., None] if c.ndim == 3 else soft)
-    return out
+        c = back(c)
+        rgb[there] += (c - rgb[there] - wide(c) + wide(rgb[there])) * soft[..., None]  # in the colours of the whole one
+        if near not in NOT_CUT:
+            a[there] += (back(cv2.resize(cut(near), (2 * n, 2 * m), interpolation=cv2.INTER_AREA)) - a[there]) * soft
+    return np.clip(rgb + 0.5, 0, 255).astype('u1'), np.clip(np.maximum(a, body), 0, 1)  # close up, the stand of a microphone may count as something else
 
 
-def layer(folder, name, tiles, place, near, eye, body=0.16, shade=None, close=()):
+def layer(folder, name, tiles, place, near, eye, body=0.16, shade=None, close=(), gain=None):
     """write one pose as a layer. tiles: [(picture, (x, y, zoom))], the widest first. place: the view of the place without the person, in light, and 1 / its distance.
     near: distance of the face, eye: where it is in the whole picture. body: how far, in m, a person reaches from front to back.
-    shade: gives the shadow that this outline throws on the place, for the same tile. close: [(picture, tile)], which give the whole picture its fine structure. A tile that names the whole picture again is a part of it"""
+    shade: gives the shadow that this outline throws on the place, for the same tile. close: [(picture, tile)], which give the whole picture its fine structure. A tile that names the whole picture again is a part of it.
+    gain: from the light in the drawn picture to that of the place. Without it, the place around the person tells"""
     c0, q0 = place
     whole = None
     for k, (n, t) in enumerate(tiles):
@@ -104,8 +117,7 @@ def layer(folder, name, tiles, place, near, eye, body=0.16, shade=None, close=()
             t0 = t
         u = ((t[0] - t0[0]) * t0[2] + 0.5, (t[1] - t0[1]) * t0[2] + 0.5, t[2] / t0[2])  # the tile as a part of the first one
         if k == 0:
-            rgb = np.clip(finer(picture(n), t, [(picture(m), u) for m, u in close]) + 0.5, 0, 255).astype('u1')
-            a = np.clip(finer(cut(n), t, [(cut(m), u) for m, u in close if m not in NOT_CUT]), 0, 1)
+            rgb, a = finer(n, t, close)
             full = rgb, a
         elif n == tiles[0][0]:
             w = 1700
@@ -117,7 +129,7 @@ def layer(folder, name, tiles, place, near, eye, body=0.16, shade=None, close=()
         there = part(c0, t, w, h)
         out = cv2.erode((a < 0.01).astype('u1'), np.ones((51, 51))) > 0
         if whole is None:
-            gain = float(np.median(there[out].mean(-1) / np.maximum(c[out].mean(-1), 1e-3)))
+            gain = gain or float(np.median(there[out].mean(-1) / np.maximum(c[out].mean(-1), 1e-3)))
             whole = c * gain, None
         else:  # the close picture gets the brightness and colour that the person has in the whole one
             wide = part(whole[0], u, w, h)

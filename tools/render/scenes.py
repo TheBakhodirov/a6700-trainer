@@ -1158,6 +1158,8 @@ def atelier():
     print('distances', [(k[2], round(1 / float(np.polyval(A, a)), 2)) for k, (a, _) in zip(known, at)])
     q = np.maximum(np.polyval(A, d), 0.2).astype('f4')
     os.makedirs(RS + 'atelier', exist_ok=True)
+    os.makedirs(people.DRAWN, exist_ok=True)
+    cv2.imwrite(people.DRAWN + 'atelier-place.png', cv2.resize(pano.tone(v, g), (1248, 832), interpolation=cv2.INTER_AREA)[..., ::-1])
     np.savez(RS + 'atelier/bg_0.npz', c=(v * g).astype('f4'), q=q, t=np.array((0.5, 0.5, 1)))
     if want('vera'):
         eye = (0.413, 0.31)

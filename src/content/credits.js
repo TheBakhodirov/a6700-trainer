@@ -33,7 +33,10 @@ export const CREDITS = [
     'The teddy bear',
     '<a href="https://sketchfab.com/3d-models/6d523d60eaf14b4097bcc953db69f8d2">Sitting Teddy Bear</a> by Mathias, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lettering on the scarf removed'
   ],
-  ['Vera, the painter, and Malik, the singer', 'Drawn for this trainer with the image model FLUX.2 [klein] 4B by Black Forest Labs, Apache License 2.0, and cut out with BiRefNet, MIT licence. They are not real people'],
+  [
+    'Vera, the painter, and Malik, the singer',
+    'Drawn for this trainer with the image model FLUX.2 [klein] 4B by Black Forest Labs, Apache License 2.0, and cut out with BiRefNet, MIT licence. They are not real people'
+  ],
   [
     'The flowers',
     '<a href="https://sketchfab.com/3d-models/dce5bb1f7abf4ed3b8d5ca2610d63023">Flower bouquet</a> by Overhead4D, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'

@@ -102,7 +102,11 @@ const OWN_WORDS = {
     melt: ['As near as it gets', 'Even the kit zoom makes the meadow melt away, if you go as near as it can focus.']
   },
   singer: {
-    look: ['Arms wide open', 'Do not press until Malik lets go of the microphone and opens both arms.', ['Both arms open', x => x.c.pose === 2]],
+    look: [
+      'Arms wide open',
+      'Do not press until Malik lets go of the microphone and opens both arms.',
+      ['Both arms open', x => x.c.pose === 2]
+    ],
     warm: ['By candlelight', 'Give the stage the warm light of candles.']
   },
   falls: {
