@@ -147,7 +147,7 @@ export const DAILY_PLAN = {
   stars: 'points-wide trails-man points-kit points-man trails-night',
   campblue: 'dark-hand deep-clean third-man',
   atelier: 'look-hand melt-hand airy-hand close-man warm-man third-hand',
-  singer: 'look-night third-hand close-man melt-clean warm-hand'
+  singer: 'look-night third-hand close-man look-hand warm-hand'
 };
 /* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.
    That is why a new scene gets its first day here, a little after the day it goes online. Every day before that keeps the photo it always had. */

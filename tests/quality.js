@@ -262,7 +262,7 @@ async function goals(p) {
         }
       }
       if (d.includes('EC')) {
-        c.ec = R(-6, 6);
+        c.ec = R(-9, 9);
       }
       if (d.includes('F') || g) {
         if (Sim.realLenses[c.lens]) {
