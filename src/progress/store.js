@@ -59,9 +59,9 @@ export const whenSaved = f => {
 const forgetListeners = [];
 export const whenForgotten = f => {
   forgetListeners.push(f);
-}; // f() runs when the half-finished lesson, the plan of the day and the album are dropped
+}; // f() runs when the half-finished lesson, the plan of the day, the final job and the album are dropped
 export function forgetPlace() {
-  for (const k of ['.at', '.day', '.roll']) {
+  for (const k of ['.at', '.day', '.roll', '.job']) {
     disk.del(STORE_KEY + k);
   }
   forgetListeners.forEach(f => f());

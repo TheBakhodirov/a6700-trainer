@@ -6,6 +6,7 @@ import { dayKey } from '../lib/dates.js';
 import { daySeed } from '../lib/random.js';
 import { dueQuestions, lessonsDone, nextLesson } from './lessons.js';
 import { gainXp } from './points.js';
+import { nextRepair } from './repairs.js';
 import { STORE_KEY } from './storage.js';
 import { progress, saveProgress, whenForgotten } from './store.js';
 import { dailyPhoto } from '../studio/photo-of-the-day.js';
@@ -82,6 +83,7 @@ export function markDone(k) {
   saveProgress();
   dailyBonus(dailyPlan());
 }
+export const jobDone = () => progress.best.job >= 5; // all five photos of the final job are printed
 export const realMissionNow = D => (progress.set.own && REAL_MISSIONS.find(x => x.id === D.r)) || null;
 function nextStep() {
   // the first open part of today's set, then the next lesson
@@ -93,7 +95,7 @@ function nextStep() {
   if (n && !lessonsDone()) {
     return [n.t, 'lesson-' + n.id];
   }
-  if (!D.a && dueQuestions().length) {
+  if (!D.a && (dueQuestions().length || nextRepair())) {
     return ['Quick review', 'review'];
   }
   if (!D.bd && A) {
@@ -102,7 +104,7 @@ function nextStep() {
   if (!D.md) {
     return r ? ['Real camera: ' + r.t, 'real-' + r.id] : ['Phone mission: ' + m[2], 'mission-' + m[0]];
   }
-  return n ? [n.t, 'lesson-' + n.id] : ['Open the Studio', 'studio'];
+  return n ? [n.t, 'lesson-' + n.id] : jobDone() ? ['Open the Studio', 'studio'] : ['The final job', 'job'];
 }
 export const nextButton = c => {
   const [t, u] = nextStep();

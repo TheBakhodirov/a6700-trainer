@@ -3,7 +3,7 @@
 import { CHECKS, GOALS } from './goals.js';
 
 /* Is everything around a named thing in the photo? sides: how far it reaches to the left, up, right and down, as parts of the whole picture. */
-const allOf =
+export const allOf =
   (key, [left, up, right, down], edge = 0) =>
   x => {
     const zoom = x.c.f / x.s.f0;

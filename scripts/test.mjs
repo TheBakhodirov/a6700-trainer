@@ -63,6 +63,10 @@ flow misc
 orders
 hints
 hints phone
+repair
+repair phone
+job
+job phone
 own-photo 1280 900
 own-photo 390 844
 series 390 844
