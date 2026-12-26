@@ -58,6 +58,11 @@ Lessons live in `src/content/lessons/`, one file for each unit. Their order in t
 
 A check can ask for a metering mode: `['Spot metering', x => x.c.meter === 'spot']`. The modes are `multi`, `center`, `spot`, `average` and `highlight`. In a brief all five are there, under Exp. comp. Spot follows a tap, and it is in the middle until then.
 
+Two kinds of place let people change the light itself, under Light. In a lesson the camera needs `light: true` for that.
+
+- `breakfast` has a lamp: `c.lamp` is its place (0 in front, 2 right, 4 behind, 6 left, −1 off), `c.soft` a large lamp, `c.card` a white card opposite. Ask for the effect, not for the place, because several places can be right: `x.lamp.relief` says how clearly the crust shows, `x.lamp.glow` how bright the honey is beside the rest, `x.lamp.shade` how many stops lie between the light and the dark side of the bread. The numbers of every light are in `src/content/lamp-light.js`.
+- `camp`, `campnoon` and `campblue` are one place at three hours. A brief may begin in one and ask for another: `['Golden hour', x => x.c.scene === 'camp']`.
+
 The same goes for the drive mode: `['From a burst', x => x.c.drive === 'hi']`. The modes are `single`, `hi` (8 photos a second), `lo` (3), `bracket1`, `bracket2` and `bracket5`; in a brief they are under Shutter. A burst or a bracket is judged photo by photo, and the one the person keeps counts. A joined bracket (`x.c.joined`) counts as one photo: `x.light('view')` says how much too bright or dark a named thing is in it, and what lies between the darkest and the brightest photo is right. `GOALS.tracks` asks whether Tracking (`area: 'track'`, only with AF-C) follows the main subject at the moment of the photo.
 
 A new unit is a new file, added to `lessons/index.js`, and a picture in `UNIT_PICTURES` in `src/pages/learn.js`.
@@ -132,10 +137,12 @@ Add an entry to `src/content/lenses.js`; the comment at its top explains every v
 
 A scene is a stack of pictures with distances: `src/assets/scenes/<id>/scene.json` and its files. For each layer (`n`) there are poses, and for each pose tiles: a picture `c`, its distances `d`, where it sits (`k`: middle x, middle y, zoom), and what black and white in the distances mean (`lo`, `hi`, as nearest distance divided by distance).
 
-1. Make the pictures: `tools/render/README.md`. Read the licence on the page of every model and place first: it has to allow changes and sharing. A scene takes up to about 700 KB, and all of them together less than 10 MB, because every phone downloads them.
+1. Make the pictures: `tools/render/README.md`. Read the licence on the page of every model and place first: it has to allow changes and sharing. A scene takes up to about 700 KB, and all of them together less than 12 MB, because every phone downloads them.
 2. Describe the scene in `src/content/scenes.js`; the comment at its top explains the values. `bias` is for Multi only: Center, Spot, Entire Screen Avg. and Highlight measure the pictures and need nothing.
 3. Add a small picture `src/assets/pictures/thumbs/<id>.webp`, 480 × 320.
    A close-up has `macro`, the size on the sensor that the whole picture shows. The dial then changes the distance instead of the focal length, a brief sets it with `mag` (0.5 is 1:2), and `lens` names the lens the scene starts with.
+   A place at several hours is several scenes with the same `day`, and `hour` is the name of each. The Studio shows only the scene that `day` names, and the others under Light.
+   A lamp that people place needs `rig` and the pictures of every light alone (`lamps` in `scene.json`): see `pack_rig` in `tools/render/pack.py`.
 4. If something should move in the Studio, add it to `src/studio/living-scenes.js`. Write what one hears there in `src/content/sounds.js`: only what could really be near. It needs a theme of its own, too. Without an entry it gets a quiet room and plain music. `node tests/sound.js` checks that it is neither silent nor too loud.
 5. Say how it looks best on Today: `HERO_SETTINGS` in `src/pages/today.js`. Without an entry it shows in A mode at f/2.8.
 6. Write four things to try next: `NEXT_TRIES` in `src/studio/review-words.js`. Without them the comment on a good photo is only "Change one dial and take it again." Name only lengths that the prime lenses have: 16, 24, 30, 35, 50, 85, 105 and 135 mm.

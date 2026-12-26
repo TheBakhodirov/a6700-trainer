@@ -53,6 +53,10 @@ P = {
         far=56,
         close=74,
     ),
+    # one place at three hours. The things take the wb with the place, because the same light falls on both
+    'camp': dict(l=['bg', 'things'], mid=0.17, wide={'bg': 2160}, q=62, close=76, far=62),
+    'campnoon': dict(l=['bg', 'things'], mid=0.26, wb=(0.95, 1, 1.13), wide={'bg': 2160}, q=62, close=76, far=62),
+    'campblue': dict(l=['bg', 'things'], mid=0.105, wb=(0.80, 0.96, 1.3), wide={'bg': 2160}, q=62, close=76, far=62),
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {
@@ -422,5 +426,73 @@ def pack(name, only=()):
     print(name, 'zmin', zmin, 'gain', round(g, 3), 'total', tot * 4 // 3 // 1024, 'KB')
 
 
+# A scene with a lamp that people place themselves: one picture of every light alone, because light adds up.
+# mid: brightness of every mix, room: the light of the room beside the lamp in front, card: how much of the lamp comes back from a white card opposite
+RIG = {'breakfast': dict(mid=0.13, room=0.035, card=0.1, wb=(0.80, 1, 1.42), wide=1620, q=72)}
+SPOTS = {'bread': (0.14, 0.41, 0.56, 0.62), 'honey': (0.632, 0.42, 0.782, 0.68)}  # left, top, right, bottom in the picture
+
+
+def effect(c):
+    """what a light does to the things: relief of the crust, glow of the honey (light that came through it is orange: red against green), and light against shade on the bread"""
+    H, W = c.shape[:2]
+    cut = lambda k: c[int(SPOTS[k][1] * H) : int(SPOTS[k][3] * H), int(SPOTS[k][0] * W) : int(SPOTS[k][2] * W)]
+    bread = np.log2(np.clip(lum(cut('bread')), 1e-4, None))
+    h, w = bread.shape
+    y, x = np.mgrid[0:h, 0:w]
+    inside = ((x / w - 0.5) / 0.42) ** 2 + ((y / h - 0.52) / 0.36) ** 2 < 1
+    fine = g3(bread, W * 0.0012) - g3(bread, W * 0.012)
+    top, low = np.percentile(bread[inside], (92, 8))
+    honey = np.median(cut('honey').reshape(-1, 3), 0)
+    return round(float(fine[inside].std()), 3), round(float(honey[0] / honey[1]), 2), round(float(top - low), 2)
+
+
+def pack_rig(name):
+    """prints the table for src/content/lamp-light.js: for each light third-stops against the small lamp in front, how much of [room, lamp, card] to mix, and its effect"""
+    p = RIG[name]
+    read = lambda n: load(f'{RS}{name}/{n}_0.exr')
+    room, _, z = read('room')
+    room = room * np.array(p['wb'], 'f4')
+    lamps = [read(f'l{k}{s}')[0] for k in range(8) for s in (0, 1)]
+    mean = lambda c: float(np.exp(np.mean(np.log(np.clip(lum(c), 1e-4, None)))))
+    room = room * (p['room'] * mean(lamps[0]) / mean(room))
+    fit = lambda c: p['mid'] / mean(c)
+    own = [fit(c) for c in [room, *lamps]]  # each picture is stored as bright as it is alone, where 8 bits show it best
+    ref = fit(lamps[0] + room)
+    rows = []
+    view = []
+    small = lambda c: cv2.resize(c, (810, 540), interpolation=cv2.INTER_AREA)
+    tiny = [small(c) for c in [room, *lamps]]
+    for k in [None, *range(8)]:
+        for s in (0, 1) if k is not None else (0,):
+            for card in (0, 1) if k is not None else (0,):
+                lamp = 1 + k * 2 + s if k is not None else 0
+                back = 1 + (k + 4) % 8 * 2 + 1 if k is not None else 0
+                part = [1, int(k is not None), card * p['card']]
+                c = tiny[0] + part[1] * tiny[lamp] + part[2] * tiny[back]
+                stops = round(3 * np.log2(ref / fit(c)))
+                g = ref * 2 ** (-stops / 3)
+                rows.append([stops, *(round(float(q * g / own[i]), 4) for q, i in zip(part, (0, lamp, back))), *effect(c)])
+                view.append(cv2.resize(srgb(c * g), (405, 270), interpolation=cv2.INTER_AREA))
+    q = 1 / z
+    zmin = round(float(np.percentile(z, 0.1)) * 0.98, 3)
+    q = np.clip(zmin * q, 0, 1)
+    lo, hi = float(q.min()), float(q.max())
+    size = (p['wide'], p['wide'] * 2 // 3)
+    picture = lambda c, g: webp(Image.fromarray(np.clip(enc(c * g) * 255 + 0.5, 0, 255).astype('u1')).resize(size, Image.LANCZOS), p['q'])
+    d = webp(Image.fromarray(((q - lo) / (hi - lo) * 255 + 0.5).astype('u1')).convert('RGB').resize((size[0] // 2, size[1] // 2), Image.BILINEAR), 86)
+    files = [picture(c, g) for c, g in zip([room, *lamps], own)]
+    tile = {'c': uri(files[0]), 'd': uri(d), 'k': [0.5, 0.5, 1], 'lo': round(lo, 5), 'hi': round(hi, 5)}
+    o = {'zmin': zmin, 'layers': [{'n': 'bg', 'p': [[tile]]}], 'lamps': [uri(f) for f in files[1:]]}
+    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(S + '/th', exist_ok=True)
+    open(OUT + name + '.js', 'w').write('(window.SCN=window.SCN||{}).%s=%s;\n' % (name, json.dumps(o, separators=(',', ':'))))
+    im = lambda c: Image.fromarray((np.clip(c, 0, 1) * 255).astype('u1'))
+    im(np.vstack([np.hstack(view[1 + i * 4 : 5 + i * 4]) for i in range(8)])).save(f'{S}/v_{name}.png')
+    c = tiny[0] + tiny[1 + 5]
+    im(srgb(c * fit(c))).save(f'{S}/th/{name}.png')
+    print(name, 'zmin', zmin, 'files', [len(f) // 1024 for f in files], 'depth', len(d) // 1024, 'total', (sum(map(len, files)) + len(d)) // 1024, 'KB')
+    print(',\n'.join('  ' + json.dumps(r) for r in rows))
+
+
 if __name__ == '__main__':
-    [pack(n.split(':')[0], n.split(':')[1].split(',') if ':' in n else ()) for n in sys.argv[1:]]
+    [pack_rig(n) if n in RIG else pack(n.split(':')[0], n.split(':')[1].split(',') if ':' in n else ()) for n in sys.argv[1:]]

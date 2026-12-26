@@ -1,6 +1,7 @@
 /* What the trainer says about a photo. */
 
 import { focalsFor } from '../camera/focals.js';
+import { GOALS } from '../content/goals.js';
 import { Sim } from '../engine/index.js';
 import { lowerFirst } from '../lib/lower-first.js';
 import { frameAt, onThird } from './photo-of-the-day.js';
@@ -109,6 +110,31 @@ export const NEXT_TRIES = {
     'Go to 35 mm and 30 seconds. The stars become short lines.',
     'Under Lens, choose the f/2.8 zoom and go to 10 mm. More of the Milky Way fits.',
     'At 16 mm and f/2, find the focus that keeps both the tree and the stars sharp.'
+  ],
+  breakfast: [
+    'Under Light, put the lamp behind the table and look at the honey.',
+    'Move the lamp to one side, then to the front. Watch the crust of the croissant.',
+    'Make the lamp large and compare the edge of the shadows.',
+    'With the lamp at one side, add the white card and look into the shadows.',
+    'Tap the copper pot at f/2 and let the croissant go soft.'
+  ],
+  camp: [
+    'Under Light, go to midday and take the same photo again. Compare the shadows.',
+    'Under Light, wait for the blue hour. Then the lantern does the work.',
+    'Under Picture, try Shade: the evening gets warmer still.',
+    'Zoom to 50 mm, drag the frame to the lantern and open to f/1.4.'
+  ],
+  campnoon: [
+    'Under Light, go to the golden hour and take the same photo again. Compare the shadows.',
+    'Zoom to 50 mm and look for the shape of the hat. The high sun hides it.',
+    'Close to f/11: at noon there is light enough to keep everything sharp by hand.',
+    'Dial exposure compensation to −0.7 and see the colours get stronger.'
+  ],
+  campblue: [
+    'Tripod, f/8 and ISO 100: a long exposure, and no grain in the sky.',
+    'Dial exposure compensation to −1. The lantern keeps its flame and the hills turn into shapes.',
+    'Under Picture, try Tungsten: the evening turns a deeper blue.',
+    'Under Light, go back to midday. The same lantern now does nothing.'
   ]
 };
 const nextTryAt = {};
@@ -184,6 +210,16 @@ export function reviewWords(x, sh) {
   }
   if (z > 1.2 && c.cx != null && onThird(x) && sharp && !sub.points) {
     W.push(`${Sn} on a third, with room beside ${sub.pl ? 'them' : 'it'}: good framing.`);
+  }
+  if (sharp && !bad) {
+    // where people choose the light, they want to hear about the light
+    if (GOALS.glow(x) && sub === s.subs?.honey) {
+      W.push('The light comes through the honey, and it glows.');
+    } else if (GOALS.crust(x) && main) {
+      W.push('The light grazes the crust, so every layer shows.');
+    } else if (s.light) {
+      W.push(s.light);
+    }
   }
   if (sharp) {
     W.push(`${Sn} ${sub.pl ? 'are' : 'is'} sharp.`);

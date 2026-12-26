@@ -49,6 +49,15 @@ const cleanSettings = c => {
   if (c.joined && !(c.joined === true && Sim.isDrive(c.drive) && Sim.drives[c.drive].steps)) {
     o.joined = false; // only the photos of a bracket can be joined
   }
+  if (c.soft !== undefined && typeof c.soft !== 'boolean') {
+    o.soft = false;
+  }
+  if (c.card !== undefined && typeof c.card !== 'boolean') {
+    o.card = false;
+  }
+  if (c.lamp != null && !Sim.isLampPlace(c.lamp)) {
+    o.lamp = Sim.make({ scene: c.scene }).lamp;
+  }
   if (c.locked && !(Array.isArray(c.locked) && c.locked.length === 5 && c.locked.every(Number.isFinite))) {
     o.locked = null;
   }

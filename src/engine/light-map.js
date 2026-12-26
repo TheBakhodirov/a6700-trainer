@@ -2,6 +2,7 @@
    It is made once, from the pictures of the scene, and stays when the scene itself makes room for another. So measuring needs no graphics chip, and a new scene needs nothing extra. */
 
 import { moves } from './framing.js';
+import { lampMix } from './lamp.js';
 
 const WIDE = 90;
 const HIGH = 60;
@@ -30,7 +31,7 @@ export function lightCells(rgba) {
   }
   return { v, a };
 }
-/* layers: from back to front {n: name, p: poses of tiles {k: place, v, a}}, like the layers of a loaded scene */
+/* layers: from back to front {n: name, p: poses of tiles {k: place, v, a}}, like the layers of a loaded scene. lamps: the light of the lamp alone in every place, for the first layer of a scene that has one */
 export const keepLightMap = (id, layers) => (lightMaps[id] = layers);
 export const hasLightMap = id => !!lightMaps[id];
 
@@ -60,17 +61,20 @@ function findCell(layer, x, y) {
   }
   return foundTile;
 }
+const lit = ({ parts, lamp, card }, tile, cell) =>
+  parts[0] * LIGHT[tile.v[cell]] + parts[1] * LIGHT[tile.lamps[lamp][cell]] + parts[2] * LIGHT[tile.lamps[card][cell]];
 /* Returns a function (x, y) for the light at a place in the picture, with everything that stands there from front to back.
    A metering mode asks for hundreds of places, so what is the same for all of them is worked out once. */
 export function lightReader(c) {
   const layers = lightMaps[c.scene].map(l => layerNow(c, l));
+  const mix = lampMix(c);
   return (x, y) => {
     let light = 0;
     let open = 1; // how much of the things behind can still be seen
     for (let i = layers.length - 1; i >= 0 && open > 0.02; i--) {
       if (findCell(layers[i], x, y)) {
         const cover = i ? foundTile.a[foundCell] / 255 : 1;
-        light += open * cover * LIGHT[foundTile.v[foundCell]];
+        light += open * cover * (mix && foundTile.lamps ? lit(mix, foundTile, foundCell) : LIGHT[foundTile.v[foundCell]]);
         open *= 1 - cover;
       }
     }

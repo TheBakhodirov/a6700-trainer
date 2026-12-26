@@ -128,12 +128,16 @@ export const DAILY_PLAN = {
   lookout: 'dark-hand third-hand deep-clean warm-man',
   lounge: 'warm-night melt-hand third-hand deep-clean dark-man',
   bedroom: 'deep-clean dark-hand third-clean warm-man',
+  camp: 'deep-hand warm-man third-hand dark-clean',
   snow: 'third-hand look-man deep-clean warm-hand melt-clean',
   bike: 'pan-hand freeze-clean warm-fast pan-man freeze-kit',
+  breakfast: 'deep-clean dark-man warm-hand deep-man',
   harbour: 'glass-wide stars-clean dark-hand third-man close-clean',
   bloom: 'close-fast third-hand melt-kit deep-fast warm-man',
+  campnoon: 'deep-fast third-clean close-stop',
   falls: 'glass-wide deep-hand third-man dark-hand close-clean glass-man',
-  stars: 'points-wide trails-man points-kit points-man trails-night'
+  stars: 'points-wide trails-man points-kit points-man trails-night',
+  campblue: 'dark-hand deep-clean third-man'
 };
 /* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.
    That is why a new scene gets its first day here, a little after the day it goes online. Every day before that keeps the photo it always had. */
@@ -146,7 +150,11 @@ export const DAILY_FROM = {
   harbour: '2027-01-01',
   bloom: '2027-01-01',
   falls: '2027-01-01',
-  stars: '2027-01-01'
+  stars: '2027-01-01',
+  breakfast: '2027-01-15',
+  camp: '2027-01-15',
+  campnoon: '2027-01-15',
+  campblue: '2027-01-15'
 };
 export const dailyList = day => {
   const L = Object.entries(DAILY_PLAN)

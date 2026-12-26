@@ -72,6 +72,8 @@ A task may want what would be a fault in any other photo. It says so in its sett
 
 `x.c.meter` is the metering mode: `multi`, `center`, `spot`, `average` or `highlight`. Multi is the start and uses the `bias` of the scene, so nothing about it may change: lessons, briefs and saved photos rely on it. The others measure the scene's pictures inside the frame (`src/engine/metering.js`), as soon as the scene is loaded. `x.r.read` is what they read, in third-stops above middle grey, and null in Multi.
 
+`x.lamp` is what the lamp does in a scene with `rig`, and null in any other. Light adds up, so such a scene holds a picture of every light alone, and the shader mixes them (`src/engine/lamp.js`). The number of third-stops that a light costs is part of the exposure, so the meter follows it. Scenes with the same `day` are one place at different hours: `hoursOf()` lists them.
+
 ## Style
 
 - One statement per line, one variable per declaration, braces always. ESLint and Prettier decide the rest.

@@ -7,6 +7,7 @@ import { photosOf } from './drive.js';
 import { resolveExposure, sceneLift } from './exposure.js';
 import { cropOf, mainSubject, moves, tileFor } from './framing.js';
 import { keepLightMap, lightCells } from './light-map.js';
+import { lampMix } from './lamp.js';
 import { closeLoss } from './lenses.js';
 import { loadedScenes } from './loaded.js';
 import { clamp } from './scales.js';
@@ -157,6 +158,17 @@ const bind = (u, t, l) => {
   }
 };
 const loadingScenes = {};
+/* The lamp in 16 forms would fill the memory of a weak phone, so only the last few that were used are in the graphics chip. */
+const LAMPS_KEPT = 4;
+function lampTextureOf(L, n) {
+  const at = L.lampTextures.findIndex(l => l.n === n);
+  const l = at < 0 ? { n, t: makeTexture(L.lamps[n]) } : L.lampTextures.splice(at, 1)[0];
+  L.lampTextures.push(l);
+  if (L.lampTextures.length > LAMPS_KEPT) {
+    gl.deleteTexture(L.lampTextures.shift().t);
+  }
+  return l.t;
+}
 /* Two scenes stay in the graphics chip, so going back is quick. The oldest leaves before a new one comes, or three of them would need room for a moment, and a weak phone does not have it. */
 function makeRoom() {
   while (loadOrder.length > 1) {
@@ -176,6 +188,7 @@ function makeRoom() {
       if (G.tr) {
         gl.deleteTexture(G.tr.t);
       }
+      G.lampTextures.forEach(l => gl.deleteTexture(l.t));
       delete loadedScenes[o];
     }
   }
@@ -196,6 +209,7 @@ export async function loadScene(id) {
     const ims = await Promise.all(
       pictureList(d)
         .concat(d.mid ? [d.mid, d.long] : [])
+        .concat(d.lamps || [])
         .map(loadImage)
     );
     for (let n = 0; ; n++) {
@@ -227,12 +241,17 @@ const pictureList = d =>
       .flatMap(t => [t.c, t.d])
   );
 function uploadScene(d, ims, dark) {
-  const L = { layers: [], light: [], gw: 270, gh: 180 };
+  const L = { layers: [], light: [], lampTextures: [], gw: 270, gh: 180 };
   const g = document.createElement('canvas');
   g.width = L.gw;
   g.height = L.gh;
   const x = g.getContext('2d', { willReadFrequently: true });
   let n = 0;
+  const rd = m => {
+    x.clearRect(0, 0, L.gw, L.gh);
+    x.drawImage(m, 0, 0, L.gw, L.gh);
+    return x.getImageData(0, 0, L.gw, L.gh).data;
+  };
   d.layers.forEach((l, i) => {
     let lo = 1;
     let hi = 0;
@@ -243,11 +262,6 @@ function uploadScene(d, ims, dark) {
       return P.map(t => {
         const c = ims[n++];
         const z = ims[n++];
-        const rd = m => {
-          x.clearRect(0, 0, L.gw, L.gh);
-          x.drawImage(m, 0, 0, L.gw, L.gh);
-          return x.getImageData(0, 0, L.gw, L.gh).data;
-        };
         const a = rd(c);
         const q = rd(z);
         const A = new Uint8Array(L.gw * L.gh);
@@ -286,8 +300,12 @@ function uploadScene(d, ims, dark) {
     L.light.push({ n: l.n, p: cells });
   });
   if (d.mid) {
-    L.mid = makeTexture(ims[ims.length - 2]);
-    L.long = makeTexture(ims[ims.length - 1]);
+    L.mid = makeTexture(ims[n++]);
+    L.long = makeTexture(ims[n++]);
+  }
+  if (d.lamps) {
+    L.lamps = ims.slice(n);
+    L.light[0].p[0][0].lamps = L.lamps.map(m => lightCells(rd(m)).v);
   }
   L.lights = d.lights || (d.lights = dark ? [] : lampTexture(L));
   L.layers.forEach(l => l.p.flat().forEach(t => delete t.im));
@@ -599,8 +617,14 @@ function paint(c, o, w, h, into) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, M.f);
     const u = programs.L.u;
     bind(0, l.c, u.C);
-    bind(1, waves ? tileFor(L0, kk, 1).c : (!i && L.mid) || l.c, u.C2);
-    bind(2, waves ? tileFor(L0, kk, waves.w[2] ? 2 : 0).c : (!i && L.long) || l.c, u.C3);
+    const mix = !i && L.lamps ? lampMix(c) : null;
+    if (mix) {
+      bind(1, lampTextureOf(L, mix.lamp), u.C2);
+      bind(2, lampTextureOf(L, mix.card), u.C3);
+    } else {
+      bind(1, waves ? tileFor(L0, kk, 1).c : (!i && L.mid) || l.c, u.C2);
+      bind(2, waves ? tileFor(L0, kk, waves.w[2] ? 2 : 0).c : (!i && L.long) || l.c, u.C3);
+    }
     gl.uniform3fv(u.KT, l.k);
     let tg = 0;
     if (s.cars && i === 0) {
@@ -612,7 +636,10 @@ function paint(c, o, w, h, into) {
       (gl.uniform1i(u.TR, 3), bind(3, l.c));
     }
     gl.uniform1f(u.TG, tg);
-    gl.uniform3fv(u.W, waves ? waves.w : !i && sea ? [sea.w[0] * sea.left, sea.w[1] * sea.left, 1 - sea.left] : [1, 0, 0]);
+    gl.uniform3fv(
+      u.W,
+      mix ? mix.parts : waves ? waves.w : !i && sea ? [sea.w[0] * sea.left, sea.w[1] * sea.left, 1 - sea.left] : [1, 0, 0]
+    );
     gl.uniform1f(u.O, waves ? waves.left : 1);
     gl.uniform4f(u.K, K[0], K[1], K[2], 0);
     gl.uniform1f(u.A, i ? 1 : 0);

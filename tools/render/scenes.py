@@ -1489,6 +1489,124 @@ def bloom():
             out('bloom', n, 1, (0.473, 0.413, 7.5), fly)
 
 
+def honey(p, r=0.036, h=0.085):
+    """a jar of honey that light shines through. The glass is only its gloss, because small lamps through real glass would give nothing but noise"""
+    m = mat('honey', (0.88, 0.29, 0.02), 0.04)
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Subsurface Weight'].default_value = 1
+    b.inputs['Subsurface Radius'].default_value = (1, 0.55, 0.12)
+    b.inputs['Subsurface Scale'].default_value = 0.022
+    b.inputs['Coat Weight'].default_value = 1
+    b.inputs['Coat Roughness'].default_value = 0.02
+    N = 96
+    prof = [(0, 0), (0.86, 0), (0.95, 0.02), (1, 0.06), (1, 0.74), (0.97, 0.80), (0.88, 0.86), (0.80, 0.89), (0.80, 0.93), (0, 0.93)]
+    v = [(math.cos(a * 2 * math.pi / N) * q * r, math.sin(a * 2 * math.pi / N) * q * r, z * h) for q, z in prof for a in range(N)]
+    f = [(i * N + a, i * N + (a + 1) % N, (i + 1) * N + (a + 1) % N, (i + 1) * N + a) for i in range(len(prof) - 1) for a in range(N)]
+    jar = mesh('honey', v, f, m, True, tuple(p))
+    lid = cyl('lid', (p[0], p[1], p[2] + h * 0.99), r * 0.90, h * 0.15, mat('lid', (0.75, 0.52, 0.22), 0.32, 1), v=96)
+    e = lid.modifiers.new('b', 'BEVEL')
+    e.width = 0.002
+    e.segments = 3
+    return {jar, lid}
+
+
+def breakfast():
+    """breakfast under one lamp: eight positions around it, a small bare lamp and a large soft one, and the weak light of the room alone.
+    Light adds up, so the trainer mixes these pictures: room + lamp + a white card opposite the lamp"""
+    s = start('photo_studio_loft_hall', 0, -15.5, 50, st=1)
+    h = 0.27
+    top = slab(texmat('w', 'wood_table_worn', 1.6), h, 0.2, 1.75, 2.4)
+    F, R = yawdir()
+    wall = box('wall', tuple(F * 1.95 + np.array([0, 0, 0.3])), (5, 0.05, 3), texmat('wl', 'painted_plaster_wall', 0.8), rot=(0, 0, math.atan2(-F[0], F[1])))
+    p = onplane(0.40, 0.80, h)
+    board = stand(ph3('wooden_cutting_board'), p, 0.022, rz=0.25)
+    a, b = bounds(board)
+    print('board', (b - a).round(3))
+    q = np.array(onplane(0.38, 0.79, h)) + [0, 0, float(b[2] + h) - 0.003]
+    bread = stand(ph3('croissant'), q, 0.055, rz=0.3)
+    a, b = bounds(bread)
+    print('bread', (b - a).round(3))
+    j = onplane(0.705, 0.84, h)
+    jar = honey(j)
+    v = onplane(0.60, 1.08, h)
+    pot = stand(ph3('brass_pot_01'), v, 0.112, rz=0.4)
+    sub('bread', q + [0, 0, 0.035])
+    sub('honey', np.array(j) + [0, 0, 0.045])
+    sub('pot', np.array(v) + [0, 0, 0.06])
+    things = {top, wall} | board | bread | jar | pot
+    g = np.array(onplane(0.52, 0.86, h)) + [0, 0, 0.03]
+    d = bpy.data.lights.new('K', 'AREA')
+    d.shape = 'DISK'
+    L = link(bpy.data.objects.new('K', d))
+    L.visible_camera = False
+    bg = bpy.context.scene.world.node_tree.nodes['Background'].inputs[1]
+    if want('room'):
+        d.energy = 0
+        out('breakfast', 'room', 0, (0.5, 0.5, 1), things)
+    bg.default_value = 0
+    d.energy = 10
+    for k in range(8):
+        a = k * math.pi / 4
+        for soft, z in ((0, 0.03), (1, 0.6)):
+            if want('l%d%d' % (k, soft)):
+                d.size = z
+                L.location = Vector(g + (-F * math.cos(a) + R * math.sin(a)) * 0.85 + np.array([0, 0, 0.5]))
+                L.rotation_euler = (Vector(g) - L.location).to_track_quat('-Z', 'Y').to_euler()
+                bpy.context.view_layer.update()
+                out('breakfast', 'l%d%d' % (k, soft), 0, (0.5, 0.5, 1), things)
+
+
+HOURS = {'camp': ('kiara_8_sunset', 0.0), 'campnoon': ('kiara_5_noon', -73.4), 'campblue': ('kiara_9_dusk', 0.4)}  # and how far each panorama is turned against the first
+
+GLOW = {'camp': 5, 'campnoon': 5, 'campblue': 90}  # the flame against the light of each panorama, which has its own scale
+
+
+def camp(name='camp'):
+    """one place at three times of the day, from the same tripod: a crate on the rock with a lantern, a suitcase and a hat"""
+    i, turn = HOURS[name]
+    start(i, -69 + turn, -7, 24)
+    h = 1.25
+    if want('bg'):
+        back(name, i, [(0.5, 0.5, 1)], h, (0.45, 0.8, 0.95, 0.99), 2430, 1620)
+    ground = lambda u, z: onplane(u, z, h)
+    p = ground(0.68, 3.3)
+    crate = stand(ph3('wooden_crate_01'), p, 0.36, rz=-0.55)
+    a, b = bounds(crate)
+    print('crate', (b - a).round(3))
+    top = float(b[2])
+    F, R = yawdir()
+    q = np.array([p[0], p[1], top]) - R * 0.16
+    lamp = stand(ph3('Lantern_01'), q, 0.36, rz=0.5)
+    glass = bpy.data.materials['Lantern_01_glass'].node_tree  # the scan's glass lets no light through
+    clear, shine, both = [glass.nodes.new('ShaderNode' + k) for k in ('BsdfTransparent', 'BsdfGlossy', 'MixShader')]
+    clear.inputs[0].default_value = (1, 0.96, 0.9, 1)
+    shine.inputs['Roughness'].default_value = 0.05
+    both.inputs[0].default_value = 0.07
+    glass.links.new(clear.outputs[0], both.inputs[1])
+    glass.links.new(shine.outputs[0], both.inputs[2])
+    glass.links.new(both.outputs[0], glass.nodes['Material Output'].inputs[0])
+    fire = flame((q[0], q[1], top + 0.085), 0.056, st=GLOW[name])
+    for l in bpy.data.lights:
+        l.energy = GLOW[name] * (0.9 if name == 'campblue' else 0.06)  # after sunset the flame lights the things around it
+    sub('lantern', q + [0, 0, 0.16])
+    hat = stand(ph3('fishermans_hat'), np.array([p[0], p[1], top]) + R * 0.2, 0.12, rz=0.6)
+    case = stand(pick(ph.model('vintage_suitcase'), 'case_02'), ground(0.875, 3.1), 0.42, rz=0.5)
+    sub('hat', np.array([p[0], p[1], top + 0.06]) + R * 0.2)
+    things = crate | lamp | {fire} | hat | case
+    c = catcher(-h, 9, (p[0], p[1]))
+    if want('things'):
+        out(name, 'things', 0, (0.5, 0.5, 1), things | {c})
+        out(name, 'things', 1, (0.74, 0.74, 2.0), things | {c})
+
+
+def campnoon():
+    camp('campnoon')
+
+
+def campblue():
+    camp('campblue')
+
+
 if __name__ == '__main__':
     globals()[sys.argv[1]]()
     print('ALL DONE')

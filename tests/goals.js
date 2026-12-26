@@ -6,7 +6,7 @@ go({ n: 'goals' }, async p => {
     const out = [];
     const run = async (id, scene, cam, checks, dials, o) => {
       try {
-        await Sim.load(scene);
+        await Promise.all([scene, ...hoursOf(scene).map(h => h[0])].map(id => Sim.load(id)));
       } catch (e) {}
       const X = c => Sim.look(c, true);
       const c0 = Sim.make(Object.assign({ scene }, cam));
@@ -19,6 +19,12 @@ go({ n: 'goals' }, async p => {
       /* It stops at the first one found. Some goals are met by one guess in ten thousand, so the end has to be far away. */
       for (; n < 400000 && !sol; n++) {
         const c = Object.assign({}, c0);
+        if (s.rig && (o.groups || o.light)) {
+          Object.assign(c, { lamp: R(-1, 7), soft: !!R(0, 1), card: !!R(0, 1) });
+        }
+        if (hoursOf(scene).length && (o.groups || o.light)) {
+          c.scene = hoursOf(scene)[R(0, 2)][0];
+        }
         if (dials.includes('A')) {
           c.N = R(3, 27);
         }
