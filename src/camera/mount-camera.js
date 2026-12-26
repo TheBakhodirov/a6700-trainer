@@ -23,7 +23,7 @@ export const WB_NAMES = [
 /* focals(c): the lengths this lens offers here. A length set by a brief or an old photo stays even if no such prime exists. */
 /* o.studio: the studio's own arrangement. The photo shows for a moment, then the camera is ready again. The frame can be moved and zoomed with the fingers.
    o.step makes the scene live, and its subject moves on during a burst. */
-/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, drives: the drive modes to choose from, groups:true for the full studio, goal:{title: only in the Studio, text, checks:[[label, x=>bool]], fail(x)}, onShot(x, ok), hud} */
+/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, drives: the drive modes to choose from, groups:true for the full studio, goal:{title: only in the Studio, text, checks:[[label, x=>bool]], fail(x)}, blind(): true while the goals are judged only on the finished photo, onShot(x, ok), hud} */
 /* The dial that is open first on a phone: one that can be turned in this mode. */
 const freeDial = mode => ({ S: 'T', P: 'EC' })[mode] || 'A';
 const BURST = [4, 8]; // photos: at least, and as long as the button is held at most. It is the memory of a phone that sets the limit
@@ -79,6 +79,18 @@ export function mountCamera(host, o) {
     return [o.goal.checks.map(q => !!q[1](x)), x];
   };
   const tick = ok => $$('.goal li:not(.tk)', gb).forEach((l, i) => l.classList.toggle('y', ok[i]));
+  const blind = () => !!(o.blind && o.blind());
+  /* While one turns the dials. When the goals are judged only on the photo, the marks of the last one stay, and the shutter button gives nothing away. */
+  const showMet = () => {
+    const ok = blind() ? null : met(c)[0];
+    if (ok) {
+      tick(ok);
+    }
+    const s = $('.shut', ctl);
+    if (s) {
+      s.classList.toggle('go', !!ok && ok.every(Boolean));
+    }
+  };
   // controls
   ctl.className = 'ctl dials';
   const has = k => (o.dials || ['A', 'T', 'S', 'EC']).includes(k);
@@ -640,7 +652,7 @@ export function mountCamera(host, o) {
     ['pointerdown', 'keydown'].forEach(k =>
       el.addEventListener(k, e => {
         const g = $('.goal', gb);
-        if (g && e.target.closest('.ctl,.vals,.note') && !e.target.closest('a') && e.key !== 'Tab') {
+        if (g && e.target.closest('.ctl,.vals,.note') && !e.target.closest('a,.hint') && e.key !== 'Tab') {
           g.classList.remove('task');
           el.classList.remove('says');
         }
@@ -842,12 +854,7 @@ export function mountCamera(host, o) {
       vals(r, a, t);
     }
     if (o.goal && o.goal.checks) {
-      const [ok] = met(c);
-      tick(ok);
-      const s = $('.shut', ctl);
-      if (s) {
-        s.classList.toggle('go', ok.every(Boolean));
-      }
+      showMet();
     }
     if (o.onChange) {
       o.onChange(x);
@@ -1112,12 +1119,7 @@ export function mountCamera(host, o) {
       D.T.set(r.T + 15, true, 'auto');
     }
     if (o.goal && o.goal.checks) {
-      const [ok] = met(c);
-      tick(ok);
-      const s = $('.shut', ctl);
-      if (s) {
-        s.classList.toggle('go', ok.every(Boolean));
-      }
+      showMet();
     }
   }
   const taps = full || o.focusUI || o.tap;
@@ -1306,6 +1308,9 @@ export function mountCamera(host, o) {
   /* The photo in the viewfinder counts: it is judged, saved and shown. */
   function keepPhoto(cfg, x, ok, g) {
     frozen = cfg;
+    if (g && blind()) {
+      tick(o.goal.checks.map(k => !!k[1](g)));
+    }
     countUp('shot');
     if (x.rev.stars === 3) {
       countUp('three');
@@ -1429,10 +1434,11 @@ export function mountCamera(host, o) {
     $$('.goal', gb).forEach(g => g.classList.remove('task'));
     el.classList.remove('says');
     picking = chooser(frames, {
+      blind: blind(),
       show(i) {
         frozen = frames[i].cfg;
         last = develop(frozen, off);
-        if (frames[i].ticks) {
+        if (frames[i].ticks && !blind()) {
           tick(frames[i].ticks);
         }
       },

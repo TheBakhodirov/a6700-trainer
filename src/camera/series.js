@@ -77,14 +77,15 @@ const verdict = f => {
   return l ? l.m : `${part(f.x, 'Focus').m} The brightness is right.`;
 };
 /* frames: as above, with pic: a small canvas. show(i) puts one of them into the viewfinder, keep(i) saves it, drop() saves none.
+   blind: say nothing about which one is best, because the person wants to find out alone.
    join() adds the joined photo to the frames of a bracket and says whether that worked.
    Returns the element. Arrow keys walk through the photos. */
-export function chooser(frames, { show, keep, drop, join }) {
-  let at = bestOf(frames);
+export function chooser(frames, { show, keep, drop, join, blind }) {
+  let at = blind ? 0 : bestOf(frames);
   const bracket = isBracket(frames);
   const name = i => (frames[i].joined ? 'Joined' : bracket ? stepText(frames[i].step) : String(i + 1));
   const el = fromHtml(
-    `<div class="pick" role="group" aria-label="Choose one of ${frames.length} photos"><p>${adviceFor(frames)}</p><div class="few" style="--n:${bracket ? frames.length : Math.min(4, frames.length)}"></div><p class="one" role="status"></p><div class="row"><button class="btn s" type="button">Keep this photo</button>${bracket ? '<button class="btn q s join" type="button">Join the photos</button>' : ''}<button class="btn q s none" type="button">Keep none</button></div></div>`
+    `<div class="pick" role="group" aria-label="Choose one of ${frames.length} photos"><p>${blind ? 'Look at each of them. Which one does what was asked?' : adviceFor(frames)}</p><div class="few" style="--n:${bracket ? frames.length : Math.min(4, frames.length)}"></div><p class="one" role="status"></p><div class="row"><button class="btn s" type="button">Keep this photo</button>${bracket ? '<button class="btn q s join" type="button">Join the photos</button>' : ''}<button class="btn q s none" type="button">Keep none</button></div></div>`
   );
   const list = $('.few', el);
   const yes = $('.row button', el);
@@ -93,7 +94,7 @@ export function chooser(frames, { show, keep, drop, join }) {
   const go = i => {
     at = i;
     $$('button', list).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-    $('.one', el).textContent = `${bracket ? name(i) : 'Number ' + name(i)}: ${verdict(frames[i])}`;
+    $('.one', el).textContent = `${bracket ? name(i) : 'Number ' + name(i)}${blind ? '' : ': ' + verdict(frames[i])}`;
     show(i);
   };
   const add = (f, i) => {

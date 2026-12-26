@@ -12,7 +12,9 @@ const allOf =
     return u - left * zoom > edge && u + right * zoom < 1 - edge && v - up * zoom > edge && v + down * zoom < 1 - edge;
   };
 
-/* b30, b31, b42, b43 and b45 are gone with their scenes. People have stars saved under these ids, so never use them again. */
+/* t title, s scene, d what somebody wants, cam the settings it starts with, k the checks.
+   There are two hints, and one asks for them: i says what to think about, without a setting, and h says which settings solve it.
+   b30, b31, b42, b43 and b45 are gone with their scenes. People have stars saved under these ids, so never use them again. */
 export const BRIEFS = [
   {
     id: 'b1',
@@ -21,6 +23,7 @@ export const BRIEFS = [
     d: 'A magazine wants Ella bright against a melting background.',
     cam: { subj: 'ella', mode: 'A', N: 18 },
     k: [['Bright Ella', x => Math.abs(x.r.off) <= 1], ['f/2 or wider', x => x.r.N <= 6], ['Eye sharp', GOALS.at('eye')], CHECKS.steady],
+    i: 'The meter sees a bright park, not Ella. What do you tell it? And what makes a background melt?',
     h: 'The bright park fools the meter, so Ella comes out dark. Open the aperture and dial exposure compensation to about +0.7.'
   },
   {
@@ -30,6 +33,7 @@ export const BRIEFS = [
     d: 'Every feather of the flying gull must be crisp.',
     cam: { mode: 'P', af: 'S', f: 105 },
     k: [['Movement frozen', GOALS.frozen], ['Eye sharp', GOALS.sharp], CHECKS.steady, CHECKS.bright],
+    i: 'The gull moves across the photo and also changes its distance. One setting stops the first, another follows the second.',
     h: 'Two things: AF-C, because the gull keeps moving, and S mode at 1/1000 or faster.'
   },
   {
@@ -39,6 +43,7 @@ export const BRIEFS = [
     d: 'The café wants a cosy handheld shot for its menu. No visible grain.',
     cam: { mode: 'A', N: 15 },
     k: [CHECKS.hand, CHECKS.focus, CHECKS.steady, ['ISO 1000 or lower', x => x.r.S <= 10], CHECKS.bright],
+    i: 'Grain comes from a high ISO. Nothing moves here, so where else can the light come from?',
     h: 'Nothing here moves and SteadyShot helps you, so ISO can stay low. Start by opening the aperture.'
   },
   {
@@ -48,6 +53,7 @@ export const BRIEFS = [
     d: 'A gallery print: water like frosted glass, posts like needles.',
     cam: { subj: 'posts', mode: 'A', N: 9 },
     k: [['8 seconds or longer', x => x.r.Tv >= 7.9], ['Posts sharp', GOALS.at('posts')], CHECKS.steady, CHECKS.bright],
+    i: 'Waves turn to glass only with time. So the camera has to stand still, and most of the light has to go.',
     h: 'Under Lens, add the tripod and the 6-stop ND filter. Then use S mode at 8 seconds or longer.'
   },
   {
@@ -57,6 +63,7 @@ export const BRIEFS = [
     d: 'Unbroken trails of light down the street.',
     cam: { mode: 'A', N: 6 },
     k: [['10 seconds or longer', x => x.r.Tv >= 9.9], ['Street sharp', GOALS.sharp], CHECKS.steady, CHECKS.bright],
+    i: 'A trail is as long as the time a car drives while the shutter is open. What holds the camera that long?',
     h: 'Tripod first. Then S mode at 10 seconds or longer: the camera closes the aperture to balance the time.'
   },
   {
@@ -72,6 +79,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'If the camera follows the gull, the gull stays sharp and everything else moves. How long should that take?',
     h: 'Under Lens, pan with the gull. Then slow the shutter to between 1/40 and 1/20.'
   },
   {
@@ -81,6 +89,7 @@ export const BRIEFS = [
     d: 'The potter only cares about the cup. Everything else can go.',
     cam: { subj: 'cup', mode: 'A', N: 12, area: 'wide' },
     k: [['Cup sharp', GOALS.at('cup')], ['f/2 or wider', x => x.r.N <= 6], CHECKS.steady, CHECKS.bright],
+    i: 'Focus decides what the photo is about, and the camera chose something else. What makes the rest go soft?',
     h: 'The camera likes the old camera better. Tap the cup in the picture to put the focus point there, then open the aperture.'
   },
   {
@@ -97,6 +106,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Three distances have to be sharp. Which one do you focus on, and what makes the sharp zone deeper? It will cost light.',
     h: 'Focus on the middle one, the old camera, and stay at 24 mm. Use A mode at f/16 and ISO 100. That takes seconds, so use the tripod.'
   },
   {
@@ -112,6 +122,7 @@ export const BRIEFS = [
       ['Dark but readable', x => x.r.off <= 0 && x.r.off >= -2],
       ['ISO 6400 or lower', x => x.r.S <= 18]
     ],
+    i: 'The meter does not know that it is night. How do you tell it?',
     h: 'The meter wants to turn night into day. Dial exposure compensation to about −1.'
   },
   {
@@ -128,6 +139,7 @@ export const BRIEFS = [
       ['Warm white balance', x => x.c.wb >= 2],
       ['Sky kept', x => x.r.off <= 1 && x.r.off >= -2]
     ],
+    i: 'Near and far have to be sharp, and the sky has to look like evening. One is a matter of aperture, the other of colour.',
     h: 'A mode at f/8 and ISO 100, zoomed out to 24 mm. Cloudy or Shade warms the picture. Use the tripod if the shutter gets slow.'
   },
   {
@@ -143,6 +155,7 @@ export const BRIEFS = [
       CHECKS.steady,
       ['Bright Ella', x => Math.abs(x.r.off) <= 1]
     ],
+    i: 'A long lens enlarges Ella, and the trembling of your hands as well. What calms it?',
     h: 'A long lens magnifies your shake as well. Turn SteadyShot on, and lift the brightness with a little compensation.'
   },
   {
@@ -159,6 +172,7 @@ export const BRIEFS = [
       ['ISO 1600 or lower', x => x.r.S <= 12],
       CHECKS.bright
     ],
+    i: 'A kit zoom lets in most light at one end of its range. Nothing moves, so how slow may the shutter be?',
     h: 'Stay at 24 mm, where this lens opens widest. Nothing moves, so use S mode at 1/15 and let SteadyShot hold the camera still.'
   },
   {
@@ -174,6 +188,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'The camera shows you what is sharp by drawing its edges. Watch where they are while you turn the ring.',
     h: 'Focus tab: turn the focus ring until the red outlines sit on the old camera, just under 0.9 m.'
   },
   {
@@ -186,6 +201,7 @@ export const BRIEFS = [
       ['Mode M, fixed ISO', x => x.c.mode === 'M' && !x.c.auto],
       ['Three stars', x => x.rev.stars === 3]
     ],
+    i: 'What must be right first when something flies? Begin there, and let brightness come last.',
     h: 'AF-C first. Then the shutter, 1/1000 or faster. Then the aperture. Use ISO last, to bring the meter to zero.'
   },
   {
@@ -202,6 +218,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Rays grow when light passes a small opening. That costs a lot of light, and grain is not allowed. What is left?',
     h: 'A small aperture draws the stars: tripod, A mode at f/16, ISO 100. Count the stops, it needs several more seconds.'
   },
   {
@@ -211,6 +228,7 @@ export const BRIEFS = [
     d: 'Moving water that still has shape: not frozen, not fog.',
     cam: { subj: 'posts', mode: 'S', T: 21 },
     k: [['1/4 to 1 second', x => x.r.Tv >= 0.24 && x.r.Tv <= 1.01], ['Posts sharp', GOALS.at('posts')], CHECKS.steady, CHECKS.bright],
+    i: 'Too fast and the water freezes, too slow and it turns to fog. Look for a time in between, and think of your hands.',
     h: 'S mode at about half a second, on the tripod. If it gets too bright, add the 3-stop ND filter.'
   },
   {
@@ -228,6 +246,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'The camera takes what is nearest. How can it know who the guest is? Then set the speed and let the rest follow.',
     h: 'The camera grabs the candles, because they are nearer. Turn on subject recognition. S mode at 1/125 opens the aperture, and Auto ISO does the rest.'
   },
   {
@@ -243,6 +262,7 @@ export const BRIEFS = [
       CHECKS.steady,
       ['ISO 400 or lower', x => x.r.S <= 6]
     ],
+    i: 'The bright window fools the meter. Tell the camera that the plant matters more.',
     h: 'The bright window fools the meter, so the plant comes out far too dark. Dial exposure compensation to about +1.7.'
   },
   {
@@ -259,6 +279,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'The dog moves, and his distance changes too. Use only as much speed as a fidget needs, or the grain grows.',
     h: 'S mode at 1/250, and AF-C because the dog keeps shifting. A fidget needs less speed than a run, so ISO can stay lower.'
   },
   {
@@ -275,6 +296,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Candlelight is orange, and the camera can cancel that. A cake keeps still, so time costs you nothing.',
     h: 'Set white balance to Tungsten and tap the cake. f/5.6 keeps everything sharp through to the candles. A cake keeps still, so use the tripod and set ISO to 200 yourself.'
   },
   {
@@ -290,6 +312,7 @@ export const BRIEFS = [
       ['ISO 400 or lower', x => x.r.S <= 6],
       CHECKS.steady
     ],
+    i: 'This time the bright garden decides how light the photo is. Two distances have to be sharp.',
     h: 'This time expose for the garden: exposure compensation of about −0.7. Two distances have to be sharp, so use f/16.'
   },
   {
@@ -306,6 +329,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'More speed would only add grain. Is there another way to keep a moving dog sharp?',
     h: 'At 1/250 this lens needs ISO 6400. Follow the dog’s head with the camera instead: pan, and 1/60 is enough. With a real dog the paws still blur a little, and that looks right.'
   },
   {
@@ -321,6 +345,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'The place is the subject here. What does a shorter length do to the size of the owl, and to the depth?',
     h: 'Zoom out until the owl is only a small part of the photo. A shorter length also keeps more of the valley sharp, and f/8 does the rest.'
   },
   {
@@ -338,6 +363,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Size comes first, then speed: the owl may turn its head at any moment. After that, you need patience.',
     h: 'The real 70-350 is on the camera, so zoom in all the way. Its stabilizer calms your hands, not the owl: set 1/500. Then wait until it glances your way.'
   },
   {
@@ -354,6 +380,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Fit in the room first. Then depth, then a clean file. The room keeps still, so time costs you nothing.',
     h: 'Zoom out to 10 mm. There f/8 keeps everything sharp, from the armchair to the far wall. Set ISO to 100. The photo then takes about two seconds, so use the tripod.'
   },
   {
@@ -370,6 +397,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'One setting takes the warmth out of this room. And how does a lamp go soft while it stays in the photo?',
     h: 'White balance is still set to Tungsten, which takes the warmth away: go back to Auto. Zooming in would lose the lamp, so open the aperture instead.'
   },
   {
@@ -385,6 +413,7 @@ export const BRIEFS = [
       ['Plant sharp', GOALS.at('plant')],
       CHECKS.steady
     ],
+    i: 'The camera measures the window as well. Can it measure only a small part of the photo?',
     h: 'Under Exp. comp., set metering to Spot and tap the pot. The circle leaves out the window. It also helps with a singer on a black stage.'
   },
   {
@@ -400,6 +429,7 @@ export const BRIEFS = [
       CHECKS.hand,
       CHECKS.steady
     ],
+    i: 'A meter turns everything into middle grey, also snow. In which direction do you correct it?',
     h: 'The meter turns snow grey. Dial exposure compensation to about +1.7. Under Picture, Zebra marks what turns pure white.'
   },
   {
@@ -415,6 +445,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Three things to solve: the blue of the shade, the meter that turns snow grey, and a forest that is too clear.',
     h: 'Shade is blue: set white balance to Cloudy. Then zoom to 85 mm at f/2, and dial +1.7 for the snow.'
   },
   {
@@ -432,6 +463,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Move with the bike, and the street draws the lines. The longer it takes, the longer they get.',
     h: 'Under Lens, pan with the cyclist. A short lens draws short lines, so 1/30 is not slow enough here. Go to 1/15. The spokes disappear, and that looks right.'
   },
   {
@@ -449,6 +481,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Show more street, and the cyclist gets small. How much speed does something small need? Then wait for the right place.',
     h: 'Zoom out to 18 mm. The cyclist is small there and crosses little of the photo, so 1/250 freezes the movement and the ISO stays low. Press while the cyclist is on the left.'
   },
   {
@@ -465,6 +498,7 @@ export const BRIEFS = [
       CHECKS.steady,
       ['Evening, not day', x => x.r.off <= 0 && x.r.off >= -2]
     ],
+    i: 'Make the tower fit first. It is far away, so you do not need the smallest opening. What gives the cleanest file?',
     h: 'Zoom out until the tower fits. It is far away, so f/8 is enough, and sharper than f/16. Tripod, ISO 100, compensation about −0.7. On your a6700, add the 2 s self-timer.'
   },
   {
@@ -481,6 +515,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Ripples even out with time. At this hour there is little light, and that helps you.',
     h: 'Zoom out to 16 mm. So little light is left that you need no filter: on the tripod, ISO 100 and f/11 take about six seconds. In that time every ripple evens out.'
   },
   {
@@ -497,6 +532,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'As near as the lens can go. There, even a small sway is a large movement, and it changes the distance too.',
     h: 'Turn the Distance dial to the end. The flower sways a millimetre or two, and that is enough to lose the eye: use AF-C. S mode at 1/500 freezes the sway and your own trembling.'
   },
   {
@@ -514,6 +550,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'The nearer you are, the thinner the sharp zone. You may step back a little.',
     h: 'At 1:1 even f/16 is not enough. Step back to 1:3 and close to f/11: the smaller the butterfly in the photo, the deeper the sharp zone.'
   },
   {
@@ -529,6 +566,7 @@ export const BRIEFS = [
       CHECKS.steady,
       ['White with detail', x => x.r.off <= 1 && x.r.off >= -2]
     ],
+    i: 'Silk needs time, and at noon there is too much light for it. What can take the light away?',
     h: 'No aperture is small enough for one second by day. Under Lens, add the tripod and the 6-stop ND filter, then use S mode. Dark rocks fool the meter, so set compensation to −1.'
   },
   {
@@ -545,6 +583,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Your hands can go slower with one kind of lens than with another. Which one hides the trembling?',
     h: 'SteadyShot gives your hands about three stops. At 50 mm that is not enough for 1/8, at 16 mm it is. Zoom out and use S mode at 1/8. Dark rocks fool the meter, so set compensation to −1.'
   },
   {
@@ -561,6 +600,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Stars need a lot of light, but they move. Autofocus finds nothing in the dark, and the camera should not guess the brightness.',
     h: 'Use a tripod and M mode with a fixed ISO. Zoom out to 16 mm, open to f/1.4, and focus by hand at ∞. 15 seconds and ISO 3200 are enough.'
   },
   {
@@ -577,6 +617,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'Focus on the stars and the tree is soft. Focus on the tree and the stars are. What lies between, and what makes the zone deeper?',
     h: 'Close the aperture to f/2 and focus by hand between the two, at about 5 m. 20 seconds win back some of the light, and at 16 mm the stars are still points.'
   },
   {
@@ -593,6 +634,7 @@ export const BRIEFS = [
       CHECKS.steady,
       CHECKS.bright
     ],
+    i: 'The wings are at the top for only a moment. Take many photos, freeze each of them, and keep the focus on the gull.',
     h: 'S mode at 1/2000 and AF-C. Under Shutter, set the drive mode to Continuous Shooting Hi. Hold the button while the wings beat, then keep the photo with the wings up.'
   },
   {
@@ -609,6 +651,7 @@ export const BRIEFS = [
       ['ISO 100', x => x.r.S === 0],
       CHECKS.steady
     ],
+    i: 'No single photo holds both the bed and the sea. Take several, from dark to bright, without moving the camera.',
     h: 'Tripod, 10 mm, f/8 and ISO 100. Under Shutter, set the drive mode to Bracketing 2 EV, 5 photos. After the press, choose Join the photos.'
   },
   {
@@ -624,6 +667,7 @@ export const BRIEFS = [
       ['Bed and sea view sharp', x => x.at('main') < 1.5 && x.at('view') < 1.5],
       CHECKS.steady
     ],
+    i: 'The middle photo of three decides where the row begins and ends. Which of them would be too bright to be of use?',
     h: 'The bright photo of a normal bracket is wasted here. Set compensation to −2, so that Bracketing 2 EV reaches from the bright view to the room. Then join the photos.'
   }
 ];

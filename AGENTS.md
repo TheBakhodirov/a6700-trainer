@@ -38,16 +38,16 @@ tools/render/           how the scenes were made in Blender
 
 Which check covers what:
 
-| Changed                       | Run                               |
-| ----------------------------- | --------------------------------- |
-| lessons, briefs, quizzes      | `goals quality flow`              |
-| the simulator, scenes, lenses | `engine goals quality daily lab`  |
-| saving, backup, sync          | `state mock keep visit`           |
-| layout or styles              | `pages fit side small contrast`   |
-| games, exercises              | `flow widgets camera`             |
-| the camera on the screen      | `flow series orders tap side fit` |
-| music, sounds of the place    | `sound state`                     |
-| build, offline use            | `install off keep artifact`       |
+| Changed                       | Run                                     |
+| ----------------------------- | --------------------------------------- |
+| lessons, briefs, quizzes      | `goals quality flow`                    |
+| the simulator, scenes, lenses | `engine goals quality daily lab`        |
+| saving, backup, sync          | `state mock keep visit`                 |
+| layout or styles              | `pages fit side small contrast`         |
+| games, exercises              | `flow widgets camera`                   |
+| the camera on the screen      | `flow series orders hints tap side fit` |
+| music, sounds of the place    | `sound state`                           |
+| build, offline use            | `install off keep artifact`             |
 
 ## Rules that protect people's progress
 

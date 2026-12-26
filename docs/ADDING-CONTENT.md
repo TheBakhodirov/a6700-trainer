@@ -74,11 +74,12 @@ Add to the end of `src/content/briefs.js`:
   d: 'The café wants a cosy handheld shot for its menu. No visible grain.',
   cam: { mode: 'A', N: 15 },                         // where it starts. It must not pass already
   k: [CHECKS.hand, CHECKS.focus, ['ISO 1000 or lower', x => x.r.S <= 10], CHECKS.bright],
-  h: 'The hint: what to think about, not the numbers alone.'
+  i: 'What to think about, without any setting.',    // the first hint
+  h: 'The settings that solve it, and why.'          // the second one, for whoever asks again
 }
 ```
 
-Add the settings that your hint leads to in `HINT` in `tests/quality.js`. The check then proves that the hint works, that a passed brief never gets a critical comment, and that a photo without the subject does not pass. Keep the hint under about 170 characters: it has to fit above the dial of a small phone, and `fit briefs` checks that.
+Add the settings that your hint leads to in `HINT` in `tests/quality.js`. The check then proves that the hint works, that a passed brief never gets a critical comment, and that a photo without the subject does not pass. Keep `h` under about 170 characters and `i` under 130: each has to fit above the dial of a small phone, and `fit briefs` checks that.
 
 ## A photo of the day
 

@@ -56,6 +56,36 @@
   line-height: 1.42;
   max-width: none;
 }
+.stu .hint {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stu .hint:after {
+  content: '';
+  position: absolute;
+  inset: -18px -10px -6px; /* a finger needs more than one line of text. Less below, where the dials begin */
+}
+/* Under the picture, beside the words. On a phone it stands next to “Shoot freely”. */
+.stu .cam > .al.chip {
+  --wide: calc((var(--vh) - 236px) * 1.5); /* the picture */
+  grid-area: n;
+  align-self: start;
+  justify-self: end;
+  margin: 10px max(20px, (100% - var(--wide)) / 2 + 20px) 0 0;
+}
+.stu .cam:has(> .al) > .note {
+  padding-right: 156px;
+}
+.briefs .e small {
+  display: block;
+}
 .stu .note .g1 {
   color: var(--go);
 }
@@ -265,7 +295,7 @@
 .stu .picking .side .goalbox > p {
   display: none;
 }
-.stu .picking > .note {
+.stu .picking > :is(.note, .al) {
   visibility: hidden;
 }
 .fsb,
@@ -416,6 +446,14 @@
     margin: 0;
     padding-block: 7px 8px;
   }
+  .stu .cam > .al.chip {
+    grid-area: f;
+    align-self: center;
+    margin: 0 16px 0 0;
+  }
+  .stu .cam:has(> .al) > .note {
+    padding-right: 16px;
+  }
   .vals {
     grid-area: d;
     display: grid;
@@ -490,7 +528,7 @@
     padding: 10px 16px 18px;
     justify-content: flex-start;
   }
-  .stu .picking > .note {
+  .stu .cam.picking > :is(.note, .al.chip) {
     display: none;
   }
 }
@@ -596,6 +634,9 @@ html.shoot .stu.cs {
 }
 html.shoot .stu .cam {
   min-height: var(--vh);
+}
+html.shoot .stu .cam > .al.chip {
+  --wide: calc((var(--vh) - 46px - 76px) * 1.5);
 }
 html.shoot .stu .scs {
   display: none;

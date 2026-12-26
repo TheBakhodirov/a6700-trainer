@@ -180,7 +180,10 @@ async function words(p) {
       }
     }
     for (const b of BRIEFS) {
-      lengths(b.id, Sim.make({ scene: b.s, ...b.cam }), b.h);
+      if (!b.i || b.i === b.h) {
+        out.push(`NOT OK ${b.id}: no first hint`);
+      }
+      lengths(b.id, Sim.make({ scene: b.s, ...b.cam }), `${b.i} ${b.h}`);
     }
     for (const l of LESSONS) {
       for (const { w, text = '', o } of l.cards) {
