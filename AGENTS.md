@@ -41,7 +41,8 @@ Which check covers what:
 | Changed                       | Run                                     |
 | ----------------------------- | --------------------------------------- |
 | lessons, briefs, quizzes      | `goals quality flow`                    |
-| the simulator, scenes, lenses | `engine goals quality daily lab`        |
+| photos to repair, the review  | `repair flow state`                     |
+| the simulator, scenes, lenses | `engine goals quality daily lab repair` |
 | saving, backup, sync          | `state mock keep visit`                 |
 | layout or styles              | `pages fit side small contrast`         |
 | games, exercises              | `flow widgets camera`                   |

@@ -30,6 +30,7 @@ const JOINERS = {
   }),
   real: (a, b) => JOINERS.mis(a, b),
   box: (a, b) => largest(a, b, x => x.t),
+  rep: (a, b) => largest(a, b, x => x.t),
   chk: (a, b, i) =>
     i === 'day'
       ? joinDay(a, b)

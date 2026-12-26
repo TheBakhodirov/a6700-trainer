@@ -62,6 +62,8 @@ flow misc
 orders
 hints
 hints phone
+repair
+repair phone
 series 390 844
 series 844 390
 series 1280 850

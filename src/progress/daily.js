@@ -6,6 +6,7 @@ import { dayKey } from '../lib/dates.js';
 import { daySeed } from '../lib/random.js';
 import { dueQuestions, lessonsDone, nextLesson } from './lessons.js';
 import { gainXp } from './points.js';
+import { nextRepair } from './repairs.js';
 import { STORE_KEY } from './storage.js';
 import { progress, saveProgress, whenForgotten } from './store.js';
 import { dailyPhoto } from '../studio/photo-of-the-day.js';
@@ -93,7 +94,7 @@ function nextStep() {
   if (n && !lessonsDone()) {
     return [n.t, 'lesson-' + n.id];
   }
-  if (!D.a && dueQuestions().length) {
+  if (!D.a && (dueQuestions().length || nextRepair())) {
     return ['Quick review', 'review'];
   }
   if (!D.bd && A) {

@@ -77,6 +77,16 @@
   align-items: center;
   margin-bottom: 26px;
 }
+/* the settings of the photo to repair, and what stands under its camera */
+.rep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  font-size: 21px;
+}
+.rep-foot {
+  margin-top: 18px;
+}
 .les .bar {
   flex: 1;
 }

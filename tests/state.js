@@ -94,6 +94,7 @@ const ok = (n, v, x) => {
         );
       }
       s.box.q = { b: R(3), d: T, t: R(3) };
+      s.rep.focus = { b: R(5), p: pick(['f1', 'f2']), d: addDays(T, -R(2)), t: R(3) };
       s.xp = { ['d' + R(2)]: 1 + R(9) };
       return s;
     };
@@ -142,6 +143,7 @@ const ok = (n, v, x) => {
       mis: { m1: 'yes', m2: { d: 5, n: 7, c: '0', t: 'z' }, m3: null },
       real: { r1: { d: 'soon' } },
       box: { 'tri:0': { b: 99, d: 0 }, 'tri:1': 4 },
+      rep: { focus: { b: 99, p: 7, d: 'soon', t: 'z' }, move: 3 },
       chk: { day: { d: T, v: 1, m: 'gone', b: 'gone', bd: 1 }, set1: 3, set2: { v: '1', t: {} } },
       set: { snd: 0 },
       bdg: 7,

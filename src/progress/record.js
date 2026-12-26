@@ -1,6 +1,7 @@
 /* What is remembered about you, and how a stored record is cleaned before it is used.
    les: finished lessons, box: quiz questions with their next date, xp and act: points and activity per day, mis: phone missions, real: real camera,
-   brief: stars per brief, best: game records, chk: ticks and the plan of the day, bdg: badges, cnt: counters, set: settings, ep: how often you started over. */
+   brief: stars per brief, best: game records, chk: ticks and the plan of the day, bdg: badges, cnt: counters, set: settings, ep: how often you started over,
+   rep: how well each fault in a photo is known (b: 0 to 4, p: the photo that came last, d: its day). */
 
 import { BRIEFS } from '../content/briefs.js';
 import { PHONE_MISSIONS } from '../content/missions.js';
@@ -20,6 +21,7 @@ export const blankProgress = () => ({
   bdg: {},
   cnt: {},
   real: {},
+  rep: {},
   set: { snd: 1 }
 });
 const cleanNumber = x => (typeof x !== 'object' && +x > 0 && +x < 1e15 ? +x : 0);
@@ -34,6 +36,12 @@ const CLEANERS = {
   }),
   real: (o, i) => CLEANERS.mis(o, i, ''),
   box: o => ({ b: Math.min(4, Math.floor(cleanNumber(o.b))), d: isDayKey(o.d) ? o.d : '2000-01-01', t: cleanNumber(o.t) }),
+  rep: o => ({
+    b: Math.min(4, Math.floor(cleanNumber(o.b))),
+    p: typeof o.p === 'string' ? o.p.slice(0, 20) : '',
+    d: isDayKey(o.d) ? o.d : '2000-01-01',
+    t: cleanNumber(o.t)
+  }),
   chk(o, i) {
     const r = {};
     for (const k in o) {

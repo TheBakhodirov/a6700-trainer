@@ -23,7 +23,7 @@ export const WB_NAMES = [
 /* focals(c): the lengths this lens offers here. A length set by a brief or an old photo stays even if no such prime exists. */
 /* o.studio: the studio's own arrangement. The photo shows for a moment, then the camera is ready again. The frame can be moved and zoomed with the fingers.
    o.step makes the scene live, and its subject moves on during a burst. */
-/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, drives: the drive modes to choose from, groups:true for the full studio, goal:{title: only in the Studio, text, checks:[[label, x=>bool]], fail(x)}, blind(): true while the goals are judged only on the finished photo, onShot(x, ok), hud} */
+/* o: {scene, cam, dials:['A','T','S','EC','F','WB','MF'], modes, meters: the metering modes to choose from, drives: the drive modes to choose from, groups:true for the full studio, goal:{title: only in the Studio, text, checks:[[label, x=>bool]], fail(x), met: the words when all are met}, blind(): true while the goals are judged only on the finished photo, onShot(x, ok), hud} */
 /* The dial that is open first on a phone: one that can be turned in this mode. */
 const freeDial = mode => ({ S: 'T', P: 'EC' })[mode] || 'A';
 const BURST = [4, 8]; // photos: at least, and as long as the button is held at most. It is the memory of a phone that sets the limit
@@ -1515,11 +1515,12 @@ export function mountCamera(host, o) {
   const exif = x => `${x.r.fN}, ${lightText(x)}, ${x.c.f} mm${reachKey(x.c) === 'mag' ? ', ' + sizeText(x.c.mag) : ''}`;
   function result(sh, ok, g) {
     const L = sh.x.rev.list;
+    const met = (o.goal && o.goal.met) || 'Brief met.';
     rb.textContent = '';
     const a0 = document.activeElement;
     const mine = !a0 || a0 === document.body || el.contains(a0);
     const d = fromHtml(
-      `<div class="res" role="group" tabindex="-1" aria-label="Your photo: ${sh.stars} of 3 stars. ${ok ? 'Brief met. ' : ok === false ? 'Not all goals met. ' : ''}${escapeHtml(exif(sh.x))}"><div class="row sp"><b>${exif(sh.x)}</b>${stars(sh.stars)}</div>${ok === false && o.goal.fail ? `<p style="margin:8px 0">${o.goal.fail(g) || 'Not quite the brief yet. Look at the unticked goals.'}</p>` : ok ? '<p style="margin:8px 0"><b>Brief met.</b></p>' : ''}<ul>${L.map(l => `<li class="${l.v === 1 ? '' : l.v ? 'h' : 'n'}"><b>${l.k}</b><span>${l.m}${l.fix ? `<em>${l.fix}</em>` : ''}</span></li>`).join('')}</ul><div class="row"><button class="btn s" type="button">Shoot again</button><button class="btn q s" type="button">Zoom in</button></div></div>`
+      `<div class="res" role="group" tabindex="-1" aria-label="Your photo: ${sh.stars} of 3 stars. ${ok ? met + ' ' : ok === false ? 'Not all goals met. ' : ''}${escapeHtml(exif(sh.x))}"><div class="row sp"><b>${exif(sh.x)}</b>${stars(sh.stars)}</div>${ok === false && o.goal.fail ? `<p style="margin:8px 0">${o.goal.fail(g) || 'Not quite the brief yet. Look at the unticked goals.'}</p>` : ok ? `<p style="margin:8px 0"><b>${met}</b></p>` : ''}<ul>${L.map(l => `<li class="${l.v === 1 ? '' : l.v ? 'h' : 'n'}"><b>${l.k}</b><span>${l.m}${l.fix ? `<em>${l.fix}</em>` : ''}</span></li>`).join('')}</ul><div class="row"><button class="btn s" type="button">Shoot again</button><button class="btn q s" type="button">Zoom in</button></div></div>`
     );
     const [a, z] = $$('button', d);
     a.onclick = resume;
