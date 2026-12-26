@@ -1,0 +1,65 @@
+{
+  "zmin": 1.268,
+  "layers": [
+    { "n": "bg", "p": [[{ "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.32007, "hi": 0.76898 }]] },
+    {
+      "n": "vera",
+      "p": [
+        [
+          {
+            "c": "vera-pose1.webp",
+            "d": "vera-pose1-depth.webp",
+            "k": [0.42849, 0.57151, 1.1669],
+            "lo": 0.70244,
+            "hi": 0.9855,
+            "free": [1, 1, 1, 0]
+          },
+          {
+            "c": "vera-pose1-close1.webp",
+            "d": "vera-pose1-close1-depth.webp",
+            "k": [0.36766, 0.32196, 2.81438],
+            "lo": 0.6827,
+            "hi": 0.96651,
+            "free": [1, 1, 1, 0]
+          }
+        ],
+        [
+          {
+            "c": "vera-pose2.webp",
+            "d": "vera-pose2-depth.webp",
+            "k": [0.43309, 0.56701, 1.15449],
+            "lo": 0.70244,
+            "hi": 1,
+            "free": [1, 1, 1, 0]
+          },
+          {
+            "c": "vera-pose2-close1.webp",
+            "d": "vera-pose2-close1-depth.webp",
+            "k": [0.37217, 0.31745, 2.74474],
+            "lo": 0.73169,
+            "hi": 0.9456,
+            "free": [1, 1, 1, 0]
+          }
+        ],
+        [
+          {
+            "c": "vera-pose3.webp",
+            "d": "vera-pose3-depth.webp",
+            "k": [0.4375, 0.5625, 1.14286],
+            "lo": 0.70244,
+            "hi": 0.99739,
+            "free": [1, 1, 1, 0]
+          },
+          {
+            "c": "vera-pose3-close1.webp",
+            "d": "vera-pose3-close1-depth.webp",
+            "k": [0.37692, 0.31275, 2.67488],
+            "lo": 0.68476,
+            "hi": 0.92968,
+            "free": [1, 1, 1, 0]
+          }
+        ]
+      ]
+    }
+  ]
+}

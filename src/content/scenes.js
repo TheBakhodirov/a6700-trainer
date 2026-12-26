@@ -318,6 +318,55 @@ export const SCENES = {
     },
     sky: { n: 'bg', pole: [0.77473, -0.23302, -0.58779] }
   },
+  /* Vera stands between the window on the left and the paintings. In the third pose she looks at us. */
+  atelier: {
+    name: 'Painter in the studio',
+    lamps: 0,
+    tag: 'People and window light',
+    ev: 7,
+    f0: 24,
+    fmax: 105,
+    zmin: 1.268,
+    k: 4000,
+    bias: 0,
+    subj: { n: 'Vera’s eye', of: 'eye', short: 'Vera', x: 0.3966, y: 0.302, z: 1.49 },
+    poses: [{}, { x: 0.385, y: 0.242, z: 1.5 }, { x: 0.3615, y: 0.256, z: 1.51 }],
+    trap: { x: 0.56, y: 0.68, z: 1.9 },
+    subs: {
+      hands: { n: 'the hands with the brush', pl: 1, x: 0.415, y: 0.643, z: 1.3, r: 0.05 },
+      painting: { n: 'the painting on the wall', x: 0.76, y: 0.18, z: 3.65, r: 0.09 }
+    },
+    move: 0.06,
+    mover: 'vera',
+    who: 'Vera',
+    own: 'her',
+    moment: [2, 'You pressed just as Vera looked at you.']
+  },
+  /* One lamp on Malik and a dark hall around him, so Multi metering makes the face far too bright. In the third pose he opens both arms. */
+  singer: {
+    name: 'Singer on a stage',
+    lamps: 0,
+    tag: 'Dark hall, bright face',
+    ev: 7,
+    f0: 35,
+    fmax: 135,
+    zmin: 2.016,
+    k: 4300,
+    bias: -8,
+    wbm: { '-6': -1, '-4': 1.5, '-1': 5, 0: 0, 2: 7, 4: 9 },
+    subj: { n: 'Malik’s eye', of: 'eye', short: 'Malik', x: 0.5909, y: 0.3659, z: 7.95 },
+    poses: [{}, { x: 0.5887, y: 0.3612 }, { x: 0.5911, y: 0.3612 }],
+    trap: { x: 0.179, y: 0.93, z: 2.2 },
+    subs: {
+      curtain: { n: 'the curtain', x: 0.3, y: 0.6, z: 9, r: 0.09 },
+      row: { n: 'the person in front', x: 0.179, y: 0.93, z: 2.2, r: 0.07 }
+    },
+    move: 1,
+    mover: 'malik',
+    who: 'Malik',
+    own: 'his',
+    moment: [2, 'You pressed just as Malik opened both arms.']
+  },
   /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by how near one is (c.mag, the size on the sensor), not by the focal length. The number is the size that the whole picture shows: 0.1 is a tenth of life size. */
   lookout: {
     name: 'Owl lookout',

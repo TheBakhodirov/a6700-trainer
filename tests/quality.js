@@ -53,6 +53,11 @@ const HINT = {
   b84: { scene: 'camp', N: 18 },
   b85: { scene: 'campblue', tripod: true, auto: false, S: 0, ec: -2 },
   b86: { scene: 'campnoon', f: 50, N: 9, area: 'spot', fx: 0.7462, fy: 0.708 },
+  b90: { f: 24, N: 18 },
+  b91: { mode: 'A', f: 85, N: 6, pose: 2 },
+  b92: { meter: 'spot', area: 'spot', fx: 0.583, fy: 0.37, f: 135 },
+  b93: { N: 9, T: 23, f: 50 },
+  b94: { area: 'track', track: 'main', af: 'C', f: 85, mode: 'S', T: 33 },
   breakfast: { mode: 'A', N: 6, area: 'spot', fx: 0.781, fy: 0.212 },
   ride: { mode: 'S', T: 15, pan: true, af: 'C', f: 35 },
   snow: { mode: 'A', N: 6, f: 85, wb: 2, ec: 5 },
@@ -257,7 +262,7 @@ async function goals(p) {
         }
       }
       if (d.includes('EC')) {
-        c.ec = R(-6, 6);
+        c.ec = R(-9, 9);
       }
       if (d.includes('F') || g) {
         if (Sim.realLenses[c.lens]) {

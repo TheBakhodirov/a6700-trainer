@@ -453,6 +453,59 @@ export const SOUNDSCAPES = {
       level: 0.45
     }
   },
+  /* A quiet room with a window: a single piano over soft strings. */
+  atelier: {
+    place: [
+      ['room', 0.35],
+      ['birds', 0.12]
+    ],
+    music: {
+      root: 51,
+      beat: 1.05,
+      beats: 8,
+      chords: [
+        [0, 7, 11, 16],
+        [-5, 7, 14, 16],
+        [-3, 7, 12, 19],
+        [-7, 5, 12, 16]
+      ],
+      pad: 0.7,
+      sound: 'strings',
+      bright: 1000,
+      bass: 0.25,
+      tune: { with: 'keys', level: 0.46 },
+      theme: ['2 19 4', '1 23 2, 4 19 3', '2 24 4', '1 21 2, 4 16 3.5', '2 26 4', '1 23 5', '0 19 2, 3 16 4', '1 17 2, 4 12 3.5'],
+      echo: 0.7,
+      level: 0.38
+    }
+  },
+  /* A hall that listens: an electric piano, low and slow. */
+  singer: {
+    place: [
+      ['room', 0.4],
+      ['murmur', 0.06]
+    ],
+    music: {
+      root: 49,
+      beat: 1.15,
+      beats: 8,
+      chords: [
+        [0, 10, 15, 19],
+        [5, 8, 15, 19],
+        [-4, 7, 12, 15],
+        [-2, 8, 12, 17]
+      ],
+      pad: 0.6,
+      sound: 'soft',
+      bright: 750,
+      bass: 0.45,
+      roll: { with: 'tine', level: 0.28, spread: 0.5 },
+      tune: { with: 'keys', level: 0.42 },
+      theme: ['2 22 4', '1 24 2, 4 20 3', '2 19 4', '1 20 5', '2 27 3, 5 24 2.5', '1 22 5', '2 19 2, 5 15 2.5', '1 17 5'],
+      echo: 0.85,
+      level: 0.38
+    }
+  },
   /* The one that set the tone for all others: long chords, much air, few notes. */
   stars: {
     place: [

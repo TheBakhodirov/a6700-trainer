@@ -34,12 +34,16 @@ export const CREDITS = [
     '<a href="https://sketchfab.com/3d-models/6d523d60eaf14b4097bcc953db69f8d2">Sitting Teddy Bear</a> by Mathias, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lettering on the scarf removed'
   ],
   [
+    'Vera, the painter, and Malik, the singer',
+    'Drawn for this trainer with the image model FLUX.2 [klein] 4B by Black Forest Labs, Apache License 2.0, and cut out with BiRefNet, MIT licence. They are not real people'
+  ],
+  [
     'The flowers',
     '<a href="https://sketchfab.com/3d-models/dce5bb1f7abf4ed3b8d5ca2610d63023">Flower bouquet</a> by Overhead4D, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'
   ],
   [
     'Places',
-    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road, Golden Bay, Blue Grotto, Meadow 2, Rogland Clear Night, Relax Inn Seaview Suite, Photo Studio Loft Hall and Kiara 5 Noon, 8 Sunset and 9 Dusk, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Jenelle van Heerden, Sergej Majboroda, Oliksiy Yakovlyev and Dario Barresi'
+    '<a href="https://polyhaven.com/hdris">Poly Haven</a>, CC0: Warm Restaurant Night, Cloudy Vondelpark, Simon’s Town Harbour, Lake Pier, Cobblestone Street Night, Christmas Photo Studio 01, Lythwood Room, Lythwood Lounge, Cayley Lookout, Snowy Forest Path 01, Vatican Road, Golden Bay, Blue Grotto, Artist Workshop, Theater 01, Meadow 2, Rogland Clear Night, Relax Inn Seaview Suite, Photo Studio Loft Hall and Kiara 5 Noon, 8 Sunset and 9 Dusk, by Greg Zaal, Jarod Guest, Rico Cilliers, Alexander Scholten, Jenelle van Heerden, Sergej Majboroda, Oliksiy Yakovlyev and Dario Barresi'
   ],
   [
     'Things on tables',
