@@ -146,7 +146,7 @@ export const DAILY_PLAN = {
   falls: 'glass-wide deep-hand third-man dark-hand close-clean glass-man',
   stars: 'points-wide trails-man points-kit points-man trails-night',
   campblue: 'dark-hand deep-clean third-man',
-  atelier: 'look-hand melt-hand deep-clean close-man warm-man third-hand',
+  atelier: 'look-hand melt-hand airy-hand close-man warm-man third-hand',
   singer: 'look-night third-hand close-man melt-clean warm-hand'
 };
 /* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.

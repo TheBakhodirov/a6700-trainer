@@ -1,0 +1,88 @@
+{
+  "zmin": 2.016,
+  "layers": [
+    {
+      "n": "bg",
+      "p": [
+        [
+          { "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.21912, "hi": 0.2739 },
+          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.6, 0.5, 1.7], "lo": 0.22079, "hi": 0.26785 }
+        ]
+      ]
+    },
+    {
+      "n": "malik",
+      "p": [
+        [
+          {
+            "c": "malik-pose1.webp",
+            "d": "malik-pose1-depth.webp",
+            "k": [0.61514, 0.56163, 2.23356],
+            "lo": 0.22241,
+            "hi": 0.2708,
+            "whole": 1
+          },
+          {
+            "c": "malik-pose1-close1.webp",
+            "d": "malik-pose1-close1-depth.webp",
+            "k": [0.6012, 0.46258, 4.01668],
+            "lo": 0.22258,
+            "hi": 0.26165,
+            "free": [1, 1, 1, 0]
+          }
+        ],
+        [
+          {
+            "c": "malik-pose2.webp",
+            "d": "malik-pose2-depth.webp",
+            "k": [0.61334, 0.56073, 2.21571],
+            "lo": 0.22241,
+            "hi": 0.2708,
+            "whole": 1
+          },
+          {
+            "c": "malik-pose2-close1.webp",
+            "d": "malik-pose2-close1-depth.webp",
+            "k": [0.60128, 0.46116, 3.96978],
+            "lo": 0.22258,
+            "hi": 0.26069,
+            "free": [1, 1, 1, 0]
+          }
+        ],
+        [
+          {
+            "c": "malik-pose3.webp",
+            "d": "malik-pose3-depth.webp",
+            "k": [0.61334, 0.56103, 2.21571],
+            "lo": 0.22196,
+            "hi": 0.2708,
+            "whole": 1
+          },
+          {
+            "c": "malik-pose3-close1.webp",
+            "d": "malik-pose3-close1-depth.webp",
+            "k": [0.58909, 0.45038, 3.66054],
+            "lo": 0.22259,
+            "hi": 0.262,
+            "free": [1, 1, 1, 0]
+          }
+        ]
+      ]
+    },
+    {
+      "n": "crowd",
+      "p": [
+        [
+          {
+            "c": "crowd.webp",
+            "d": "crowd-depth.webp",
+            "k": [0.54475, 0.54444, 1.09831],
+            "lo": 0.8447,
+            "hi": 0.98337,
+            "free": [1, 1, 0, 0]
+          }
+        ]
+      ]
+    }
+  ]
+}

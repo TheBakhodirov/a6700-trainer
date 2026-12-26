@@ -775,6 +775,7 @@ export const BRIEFS = [
       ['The studio around her: 28 mm or shorter', x => x.c.f <= 28],
       ['Eye sharp', GOALS.at('main')],
       ['Painting on the wall sharp', x => x.seen('painting') && x.at('painting') < 2.5],
+      ['Movement frozen', GOALS.frozen],
       CHECKS.hand,
       CHECKS.steady,
       CHECKS.bright
@@ -787,12 +788,13 @@ export const BRIEFS = [
     t: 'Eye to eye',
     s: 'atelier',
     d: 'Now the page about the painter: only the face, looking straight at the reader. Nothing behind it may distract.',
-    cam: { mode: 'P', f: 24 },
+    cam: { mode: 'P', f: 24, pose: 2 },
     k: [
       ['70 mm or longer', x => x.c.f >= 70],
       ['Vera looks at you', x => x.c.pose === 2],
       ['Eye sharp', GOALS.at('main')],
       ['Soft background', x => x.b.bg * 1080 > 20],
+      ['Movement frozen', GOALS.frozen],
       CHECKS.steady,
       CHECKS.bright
     ],
@@ -821,10 +823,10 @@ export const BRIEFS = [
     t: 'Open arms',
     s: 'singer',
     d: 'The band wants the moment in which Malik opens both arms. You sit in the second row, without a tripod and without a flash.',
-    cam: { mode: 'M', N: 18, T: 18, f: 135, af: 'C', ec: -7, pose: 2 },
+    cam: { mode: 'M', N: 18, T: 18, f: 135, af: 'C', ec: -8, pose: 2 },
     k: [
       ['Both arms open', x => x.c.pose === 2],
-      ['Room around both hands', allOf('main', [0.13, 0.05, 0.16, 0.1], 0.03)],
+      ['Room around both hands', allOf('main', [0.145, 0.04, 0.142, 0.12], 0.02)],
       ['Hands frozen', GOALS.frozen],
       ['ISO 1600 or lower', x => x.r.S <= 12],
       CHECKS.hand,

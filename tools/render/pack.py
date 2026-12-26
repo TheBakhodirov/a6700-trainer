@@ -58,9 +58,9 @@ P = {
     'campnoon': dict(l=['bg', 'things'], mid=0.26, wb=(0.95, 1, 1.13), wide={'bg': 2160}, q=62, close=76, far=62),
     'campblue': dict(l=['bg', 'things'], mid=0.105, wb=(0.80, 0.96, 1.3), wide={'bg': 2160}, q=62, close=76, far=62),
     # the people are drawn pictures of 1248 pixels, and 1536 for the close ones (people.py). More would only make files larger
-    'atelier': dict(l=['bg', ['vera', 'verab', 'verac']], mid=0.17, wide={'bg': 2160}, q=82, far=80, close=84),
-    # the face is as bright as a face should be, not the hall. A meter that counts the hall is wrong by the bias in scenes.js
-    'singer': dict(l=['bg', ['malik', 'malikb', 'malikc'], 'crowd'], mid=('malik', 0.3), q=74, detail=74, far=70, close=76),
+    'atelier': dict(l=['bg', ['vera', 'verab', 'verac']], mid=0.17, wide={'bg': 2160, 'vera': 2100, 'verab': 2100, 'verac': 2100}, q=82, far=76, close=82),
+    # mid is the black of the trousers, which puts the face where a face should be. A meter that counts the hall is wrong by the bias in scenes.js
+    'singer': dict(l=['bg', ['malik', 'malikb', 'malikc'], 'crowd'], mid=('malik', 0.0135), clear=0.06, wide={'malik': 1300, 'malikb': 1300, 'malikc': 1500, 'malik1': 1500, 'malikb1': 1500, 'malikc1': 1500}, q=84, detail=84, far=78, close=80),
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {

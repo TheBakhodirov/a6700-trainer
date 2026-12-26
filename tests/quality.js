@@ -55,7 +55,7 @@ const HINT = {
   b86: { scene: 'campnoon', f: 50, N: 9, area: 'spot', fx: 0.7462, fy: 0.708 },
   b90: { f: 24, N: 18 },
   b91: { mode: 'A', f: 85, N: 6, pose: 2 },
-  b92: { meter: 'spot', area: 'spot', fx: 0.58, fy: 0.35, f: 135 },
+  b92: { meter: 'spot', area: 'spot', fx: 0.583, fy: 0.37, f: 135 },
   b93: { N: 9, T: 23, f: 50 },
   b94: { area: 'track', track: 'main', af: 'C', f: 85, mode: 'S', T: 33 },
   breakfast: { mode: 'A', N: 6, area: 'spot', fx: 0.781, fy: 0.212 },
