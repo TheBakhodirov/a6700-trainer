@@ -62,7 +62,7 @@ function pullCompare(B, p, q) {
   })();
 }
 export function viewPhoto(p, o) {
-  // o: {list: photos to walk through, use(p): take the settings into the camera, done(): the album changed}
+  // o: {list: photos to walk through, compare: begin with this photo beside the newest other one of the same scene, use(p): take the settings into the camera, done(): the album changed}
   let L = o.list && o.list.length ? o.list : [p];
   let i = Math.max(0, L.indexOf(p));
   let run = 0;
@@ -227,6 +227,9 @@ export function viewPhoto(p, o) {
     }
   });
   show();
+  if (o.compare) {
+    $('.roll button', inf)?.click();
+  }
   if (D.showModal) {
     D.showModal();
   } else {

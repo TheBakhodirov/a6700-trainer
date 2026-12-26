@@ -1,5 +1,7 @@
 /* The places you can photograph. */
 
+import { LAMP_LIGHT } from './lamp-light.js';
+
 /* The places you can photograph. Pictures: src/assets/scenes/<id>/.
    ev: how bright the light is. f0, fmax: shortest and longest focal length that the picture allows, in mm. zmin: distance of the nearest thing, in m.
    k: sharpness of the picture itself (pixels across). bias: how far Multi metering is fooled, in third-stops. The other metering modes read the pictures themselves. subj: the main subject; x and y are places in the full picture, z is the distance in m. subs: other things to focus on.
@@ -12,11 +14,27 @@
    lens: the lens a scene starts with. goes: this thing moves along with the subject, and poses may name another place for it in subs.
    who: what a comment calls the subject. own: "their", "her" or "his" for a person, otherwise it says "its".
    For someone who rides or walks past: passes: they enter and leave the picture, and the frame goes along when you pan. drift: how much their distance changes while the focus is locked, in m.
+   rig: a lamp that people place themselves, see src/engine/lamp.js. day: scenes with the same day are one place at different hours, and hour is the name of this one. The Studio shows such a place once, under the scene that day names.
+   light: what a comment says about the light of this place.
    sky: the layer n that turns while the shutter is open, and the way to the pole of the sky from the camera: right, up, ahead. points in subj: a star is a point, so less blur is allowed.
    place: the place itself is the subject, and subj only says where it is judged. So a photo of it counts without that thing.
    whole: the middle of the whole subject, and the zoom up to which all of it fits. wheels: the layer n with wheels of the radius r in m; at holds for each its middle and the way from there to the tyre, forward and up. */
 /* wbm (optional): how each white balance setting looks under this scene's light, {setting: strength}. In lamp light Daylight looks warm and Tungsten neutral. */
 /* The ids market and stage are gone. Old albums and backups may still name them, so never use them again. */
+const CAMP = {
+  day: 'camp',
+  lamps: 0,
+  f0: 24,
+  fmax: 60,
+  k: 4200,
+  bias: 0,
+  subj: { n: 'the lantern', x: 0.6326, y: 0.6614, z: 3.21 },
+  trap: { x: 0.4, y: 0.4, z: 9 },
+  subs: {
+    hat: { n: 'the hat', x: 0.7462, y: 0.708, z: 3.18, r: 0.05 },
+    bush: { n: 'the bush', x: 0.36, y: 0.33, z: 6.4, r: 0.12 }
+  }
+};
 export const SCENES = {
   cafe: {
     name: 'Café table',
@@ -381,9 +399,9 @@ export const SCENES = {
     k: 3000,
     bias: 0,
     wbm: { '-6': -5, '-4': -2.5, '-1': 4, 0: 0, 2: 6, 4: 8 },
-    subj: { n: 'Ella’s eye', of: 'eye', short: 'Ella', x: 0.5003, y: 0.6982, z: 1.992 },
+    subj: { n: 'Ella’s eye', of: 'eye', short: 'Ella', x: 0.498, y: 0.6873, z: 2.454 },
     trap: { x: 0.41, y: 0.63, z: 2.7 },
-    poses: [{}, { x: 0.4575, y: 0.6946, z: 2.019 }],
+    poses: [{}, { x: 0.459, y: 0.671, z: 2.613 }],
     subs: {
       chair: { n: 'the armchair', x: 0.15, y: 0.77, z: 1.48, r: 0.07 },
       lamp: { n: 'the floor lamp', x: 0.722, y: 0.405, z: 7.01, r: 0.03 },
@@ -412,6 +430,54 @@ export const SCENES = {
       lantern: { n: 'the ceiling lamp', x: 0.496, y: 0.21, z: 1.49, r: 0.07 },
       paintings: { n: 'the pictures on the wall', pl: 1, x: 0.79, y: 0.465, z: 2.7, r: 0.06 }
     }
+  },
+  /* The numbers of the lamp are in lamp-light.js. The brightness is that of the small lamp in front. */
+  breakfast: {
+    name: 'Breakfast table',
+    tag: 'Place a lamp yourself',
+    lamps: 0,
+    ev: 7,
+    f0: 50,
+    fmax: 70,
+    zmin: 0.635,
+    k: 3300,
+    bias: 0,
+    rig: LAMP_LIGHT,
+    subj: { n: 'the croissant', x: 0.378, y: 0.538, z: 0.755 },
+    trap: { x: 0.602, y: 0.267, z: 1.01 },
+    subs: {
+      honey: { n: 'the honey', x: 0.708, y: 0.515, z: 0.792, r: 0.08 },
+      pot: { n: 'the copper pot', x: 0.602, y: 0.267, z: 1.01, r: 0.09 }
+    }
+  },
+  /* One tripod, three hours. */
+  camp: {
+    ...CAMP,
+    name: 'Mountain camp',
+    hour: 'Golden hour',
+    tag: 'Time of day',
+    ev: 11,
+    zmin: 2.74,
+    light: 'The low sun comes from the side, so every stone has a shadow.'
+  },
+  campnoon: {
+    ...CAMP,
+    name: 'Mountain camp at midday',
+    hour: 'Midday',
+    tag: 'Time of day',
+    ev: 14,
+    zmin: 2.712,
+    subs: { ...CAMP.subs, bush: { ...CAMP.subs.bush, z: 7 } }, // distances are estimated for each hour alone
+    light: 'The high sun shows everything and gives little shape.'
+  },
+  campblue: {
+    ...CAMP,
+    name: 'Mountain camp at the blue hour',
+    hour: 'Blue hour',
+    tag: 'Time of day',
+    ev: 4,
+    zmin: 2.7,
+    light: 'The lantern is now about as bright as the evening around it.'
   },
   close: {
     name: 'Close-up table',
@@ -448,3 +514,11 @@ WALK.forEach(
     })
 );
 export const inStudio = s => !s.lab || !!s.studio;
+/* The hours of the place that this scene shows, in the order of the day: [[scene, name of the hour], …]. Empty when it has only one. */
+export const hoursOf = id =>
+  SCENES[id].day
+    ? Object.keys(SCENES)
+        .filter(k => SCENES[k].day === SCENES[id].day)
+        .sort((a, b) => SCENES[b].ev - SCENES[a].ev)
+        .map(k => [k, SCENES[k].hour])
+    : [];

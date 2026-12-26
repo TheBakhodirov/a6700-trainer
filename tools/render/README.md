@@ -72,6 +72,8 @@ python tools/render/to_assets.py pet
 
 `Q=.4` gives a small preview, `THREADS=2` leaves room for other work. Naming a layer renders only that one. A full scene takes 5 to 15 minutes on a normal computer without a graphics card.
 
+The breakfast table is made differently, because people move its lamp: `scenes.py breakfast` renders every light alone, and `pack.py breakfast` prints the table for `src/content/lamp-light.js`: how bright every mix is, how much of each picture it takes, and what it does to crust, honey and bread. Sixteen pictures at `SPP=40` take about 15 minutes.
+
 The size printed at the end is that of the text pack. The files in `src/assets/scenes/` are a quarter smaller, and they should stay below 700 KB. When there is room, raise `q` (the place) and `close` (the close tiles in front) in `P` (`pack.py`): snow and sky lose their fine structure first.
 
 What cost time to find out:
@@ -79,7 +81,8 @@ What cost time to find out:
 - A scan is a smooth skin with a picture of fur on it. `furry()` in `scenes.py` grows 2 million real strands on it, for each pose anew. Mark the eyes by a point of the mesh (`eyes`), or hair grows over them.
 - `pack.py pet:dog` renews one layer and leaves all other files as they are. The layer keeps the brightness it had, so the meter, briefs and saved photos stay right.
 - Create the shadow catcher after importing models, and give each moving thing its own shadow in its own layer. Otherwise the shadow stays behind when the thing moves.
-- Many scans are "unlit": light passes through them and they throw no shadow. `husky.py` shows the cure.
+- Many scans are "unlit": light passes through them and they throw no shadow. `solid()` in `kit.py` is the cure.
+- An animal without a shadow under its paws floats. Ella's scan leans by 25 degrees, so `level()` sets her upright first. Then the lowest points of the mesh go on the ground, not the corners of the box around it: after a turn those lie deeper.
 - `husky.py` leaves the scan's own light on the side that the camera sees. That is right in a room, and wrong outdoors: `lit=True` gives him real fur that takes the light of the place.
 - Estimated distances are only relative. `back()` in `scenes.py` sets them to metres with the height of the camera above the ground. When the ground is level up to the horizon, name a strip of it as `lane`: then the far distances are right too, not only the near ones.
 - A long street needs more than that: with `rows`, every row of the picture gets the distance of the ground in it, and houses at its far end stay 80 m away.
@@ -88,6 +91,9 @@ What cost time to find out:
 - A subject that crosses the picture needs level ground, a road that runs straight across, and a `shadow` layer that rides along.
 - A panorama taken at night is a long exposure itself: its water is already smooth, and its lamps have rays. `harbour.py` therefore keeps the smooth water as the place and computes the short exposure as a layer above it. The scene names that layer as `water`, with a sharp instant as pose 0 and about 1/3 s as pose 1.
 - Straight walls need a level camera. `pano.view` then shows more sky by moving the crop up, not by tilting (`rise` in `scenes.py`).
+- One tripod at several hours needs panoramas that were taken from one point. Those of a series are turned against each other: `HOURS` in `scenes.py` holds the angles, found by comparing the hills.
+- Each panorama has a brightness scale of its own, so a flame that shall look the same needs another strength in each (`GLOW`).
+- Some scans have glass that lets no light through. `camp()` gives the lantern new glass.
 - An even sky shows the steps of 8 bits as lines. `grain` in `P` hides them.
 - A panorama in 24k needs about 8 GB of free memory to read. It is sharp up to about 85 mm.
 - The waterfall works the same way in daylight. Its panorama was exposed for about a second, so it is the silk. `falls.py` computes one instant, 1/60 s and 1/8 s. Each keeps the average brightness of the silk, or the water would change its brightness with the time.

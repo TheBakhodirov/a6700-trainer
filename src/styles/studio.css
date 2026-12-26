@@ -56,7 +56,7 @@
   line-height: 1.42;
   max-width: none;
 }
-.stu .hint {
+.stu :is(.hint, .cmpb) {
   position: relative;
   border: 0;
   padding: 0;
@@ -67,7 +67,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.stu .hint:after {
+.stu :is(.hint, .cmpb):after {
   content: '';
   position: absolute;
   inset: -18px -10px -6px; /* a finger needs more than one line of text. Less below, where the dials begin */
@@ -554,6 +554,20 @@
 /* A low screen has one place for words. The task, its checks and the comment on the photo take turns there, and it is as high as the highest of them, so nothing below it moves.
    First stands the task. The first touch of a control brings the checks, a photo brings the comment (.says). */
 @media (max-width: 900px) and (max-height: 759px), (max-height: 540px) {
+  /* as small as a finger allows, so that nearly all of the plan is on the screen */
+  .stu .lamps {
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: start;
+  }
+  .stu .lamps > div:last-child {
+    gap: 4px;
+  }
+  .stu .lamps .opts {
+    gap: 4px;
+  }
+  .stu .lamps .chip {
+    padding-inline: 10px;
+  }
   .stu .goal {
     grid-area: w;
     display: grid;

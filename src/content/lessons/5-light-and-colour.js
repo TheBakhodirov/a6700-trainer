@@ -1,6 +1,6 @@
 /* Unit 5: Light and colour. How to write a lesson: docs/ADDING-CONTENT.md */
 
-import { GOALS } from '../goals.js';
+import { CHECKS, GOALS } from '../goals.js';
 import { tip } from '../tip.js';
 
 export default {
@@ -14,7 +14,30 @@ export default {
       cards: [
         `<p>Before settings, look at <b>where the light comes from</b>. It changes a photo more than any lens.</p>`,
         { w: 'light', text: '<p>Move the lamp around the subject.</p>' },
-        `<ul><li><b>Front light</b> is even and flat. Safe, a little dull.</li><li><b>Side light</b> shows texture and shape. Dramatic.</li><li><b>Back light</b> draws a glowing outline. Lovely, but the meter gets fooled, so use plus compensation.</li><li><b>45 degrees from the front</b>, slightly above, is the classic portrait light.</li></ul>`
+        `<ul><li><b>Front light</b> is even and flat. Safe, a little dull.</li><li><b>Side light</b> shows texture and shape. Dramatic.</li><li><b>Back light</b> draws a glowing outline. Lovely, but the meter gets fooled, so use plus compensation.</li><li><b>45 degrees from the front</b>, slightly above, is the classic portrait light.</li></ul>`,
+        {
+          w: 'cam',
+          text: '<p>Now with a real breakfast. Tap a place around the table, seen here from above, and the lamp stands there. Look at two things: the crust of the croissant, and the honey.</p>',
+          o: {
+            scene: 'breakfast',
+            light: true,
+            modes: false,
+            dials: [],
+            cam: { mode: 'A', N: 15, lamp: 0 },
+            goal: {
+              text: 'Find a place for the lamp where every layer of the crust shows.',
+              checks: [CHECKS.crust],
+              fail: x =>
+                x.c.lamp < 0
+                  ? 'Only the weak light of the room is left. Turn the lamp on.'
+                  : x.c.lamp === 0
+                    ? 'From the front the light fills every little shadow. Move the lamp round to a side.'
+                    : [3, 4, 5].includes(x.c.lamp)
+                      ? 'Look at that honey. But the side of the croissant that you see lies in the dark. Come a little further to the front.'
+                      : 'Closer, but the ridges need longer shadows. Go on to the side, with the small lamp.'
+            }
+          }
+        }
       ],
       quiz: [
         [
@@ -40,7 +63,26 @@ export default {
       cards: [
         `<p>Softness depends on <b>how big the light looks from the subject</b>. The sun is huge but far away, so it is a tiny point in the sky: hard shadows. A cloud turns the whole sky into the light: soft shadows.</p>`,
         { w: 'light', soft: true, text: '<p>Switch between a small lamp and a big soft one. Compare the edges of the shadows.</p>' },
-        `<p>To soften light for free: use a <b>window without direct sun</b>, step into <b>open shade</b>, wait for a cloud, or move the subject <b>closer</b> to the window. To find drama, do the reverse.</p>`
+        `<p>To soften light for free: use a <b>window without direct sun</b>, step into <b>open shade</b>, wait for a cloud, or move the subject <b>closer</b> to the window. To find drama, do the reverse.</p>`,
+        {
+          w: 'cam',
+          text: '<p>One more helper costs almost nothing: a <b>white card</b>. Opposite the lamp it sends a little light back into the shadows.</p>',
+          o: {
+            scene: 'breakfast',
+            light: true,
+            modes: false,
+            dials: [],
+            cam: { mode: 'A', N: 15, lamp: 6 },
+            goal: {
+              text: 'Keep the light at the side, but bring detail back into the dark side of the croissant.',
+              checks: [['Light from the side', x => [2, 6].includes(x.c.lamp)], CHECKS.gentle],
+              fail: x =>
+                ![2, 6].includes(x.c.lamp)
+                  ? 'Leave the lamp at the side. The shape comes from there.'
+                  : 'The far side is still very dark. Add the white card.'
+            }
+          }
+        }
       ],
       quiz: [
         [
@@ -66,6 +108,25 @@ export default {
       cards: [
         { w: 'time', text: '<p>The same bay from midday to dusk. Drag through the day.</p>' },
         `<ul><li><b>Midday</b>: high, hard, neutral. Good for strong shapes and shade portraits.</li><li><b>Golden hour</b>: roughly the hour after sunrise and before sunset. Low, warm and directional.</li><li><b>Blue hour</b>: 20 to 40 minutes after sunset. The sky and city lights balance, so bring a tripod.</li></ul>${tip('Plan it', 'Search “golden hour” and your town for today’s times. Near the equator it is short, and in northern summers it can last for hours.')}`,
+        {
+          w: 'cam',
+          text: '<p>A camp in the mountains, one tripod, three hours. Go through the day and watch the shadows on the ground, the colour of the grass and the lantern.</p>',
+          o: {
+            scene: 'campnoon',
+            light: true,
+            modes: false,
+            dials: [],
+            cam: { mode: 'A', N: 18 },
+            goal: {
+              text: 'Take the photo when the light is low and warm.',
+              checks: [['Golden hour', x => x.c.scene === 'camp']],
+              fail: x =>
+                x.c.scene === 'campnoon'
+                  ? 'The sun is high: short shadows, neutral colour. Wait a few hours.'
+                  : 'The sun is already gone, and the light is blue. Come a little earlier.'
+            }
+          }
+        },
         {
           w: 'cam',
           text: '<p>Blue hour. The sky is now about as bright as the houses in the lamplight. Take one photo by hand, then one from the tripod, and compare the water.</p>',

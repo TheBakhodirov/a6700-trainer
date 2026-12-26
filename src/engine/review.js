@@ -6,6 +6,7 @@ import { photosOf } from './drive.js';
 import { resolveExposure } from './exposure.js';
 import { isTracking, nearLimit, subjectOf } from './focus.js';
 import { inPhoto, isGone, mainSubject, pictureToView, thingsOf } from './framing.js';
+import { lampEffect } from './lamp.js';
 import { isCloseUp, lensOf } from './lenses.js';
 import { thingInSpot } from './metering.js';
 import { lampRays } from './renderer.js';
@@ -276,6 +277,7 @@ export function reviewPhoto(c) {
    here: what the photo is judged on is in it.
    light(key): how much too bright (+) or too dark (−) a named thing is, in third-stops.
    seen(key): the middle of a named thing is inside the photo, not at its very edge. across(key) and down(key): where it stands in the photo, from 0 at the left or the top to 1 at the right or the bottom.
+   lamp: what the lamp does to the things on the table, see lampEffect() in src/engine/lamp.js. null where there is none.
    goal: a brief or lesson is about the main subject unless it names another in cam.subj, wherever the focus point is. */
 export function lookAt(c, goal) {
   if (goal && !c.subj) {
@@ -298,6 +300,7 @@ export function lookAt(c, goal) {
     rev: reviewPhoto(c),
     sub,
     here,
+    lamp: lampEffect(c),
     at: k => (missing(k) ? 1 : Math.abs(s.zmin / named(k).z - b.fo.q) * b.k) * 1080,
     light: k => lightOn(c, named(k)),
     across: k => pictureToView(c, named(k).x, named(k).y)[0],

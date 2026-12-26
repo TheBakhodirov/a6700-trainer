@@ -136,12 +136,16 @@ export const DAILY_PLAN = {
   lookout: 'dark-hand third-hand deep-clean warm-man',
   lounge: 'warm-night melt-hand third-hand deep-clean dark-man',
   bedroom: 'deep-clean dark-hand third-clean warm-man',
+  camp: 'deep-hand warm-man third-hand dark-clean',
   snow: 'third-hand look-man deep-clean warm-hand melt-clean',
   bike: 'pan-hand freeze-clean warm-fast pan-man freeze-kit',
+  breakfast: 'deep-clean dark-man warm-hand deep-man',
   harbour: 'glass-wide stars-clean dark-hand third-man close-clean',
   bloom: 'close-fast third-hand melt-kit deep-fast warm-man',
+  campnoon: 'deep-fast third-clean close-stop',
   falls: 'glass-wide deep-hand third-man dark-hand close-clean glass-man',
   stars: 'points-wide trails-man points-kit points-man trails-night',
+  campblue: 'dark-hand deep-clean third-man',
   atelier: 'look-hand melt-hand deep-clean close-man warm-man third-hand',
   singer: 'look-night third-hand close-man melt-clean warm-hand'
 };
@@ -157,8 +161,12 @@ export const DAILY_FROM = {
   bloom: '2027-01-01',
   falls: '2027-01-01',
   stars: '2027-01-01',
-  atelier: '2027-01-15',
-  singer: '2027-01-15'
+  breakfast: '2027-01-15',
+  camp: '2027-01-15',
+  campnoon: '2027-01-15',
+  campblue: '2027-01-15',
+  atelier: '2027-01-22',
+  singer: '2027-01-22'
 };
 export const dailyList = day => {
   const L = Object.entries(DAILY_PLAN)

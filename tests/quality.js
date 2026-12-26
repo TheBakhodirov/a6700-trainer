@@ -46,6 +46,13 @@ const HINT = {
   b44: { drive: 'hi', mode: 'S', T: 33, af: 'C' },
   b46: { f: 10, N: 18, auto: false, S: 0, tripod: true, drive: 'bracket5', joined: true },
   b47: { ec: -6, drive: 'bracket2', joined: true },
+  b80: { lamp: 2 },
+  b81: { lamp: 4, area: 'spot', fx: 0.708, fy: 0.515 },
+  b82: { card: true },
+  b83: { lamp: 6, soft: false, card: false, ec: -4 },
+  b84: { scene: 'camp', N: 18 },
+  b85: { scene: 'campblue', tripod: true, auto: false, S: 0, ec: -2 },
+  b86: { scene: 'campnoon', f: 50, N: 9, area: 'spot', fx: 0.7462, fy: 0.708 },
   b90: { f: 24, N: 18 },
   b91: { mode: 'A', f: 85, N: 6, pose: 2 },
   b92: { meter: 'spot', area: 'spot', fx: 0.58, fy: 0.35, f: 135 },
@@ -108,8 +115,9 @@ async function empty(p) {
     /* A place is there in every frame. Only a brief that names a thing asks for that thing. */
     const about = (scene, subj) => !Sim.scenes[scene].place || (subj && subj !== 'main');
     for (const b of [...BRIEFS, ...JOB_PHOTOS].filter(b => about(b.s, b.cam.subj))) {
-      await Sim.load(b.s);
-      check(b.id, Sim.make({ scene: b.s, ...b.cam, ...HINT[b.id] }), b.k, [{}]);
+      const settings = { scene: b.s, ...b.cam, ...HINT[b.id] };
+      await Sim.load(settings.scene);
+      check(b.id, Sim.make(settings), b.k, [{}]);
     }
     const DAY = '2099-01-01'; // late enough for every scene
     const plan = { ...DAILY_PLAN };
@@ -124,7 +132,7 @@ async function empty(p) {
       const lens = limit === 'kit' ? 'kit' : scene === 'bloom' ? 's105' : idea === 'close' ? 'zoom28' : 'prime';
       const start = Sim.make({ scene, ...photo.cam, lens });
       const settings = [];
-      for (const [T, N] of [-9, -8, 9, 15, 18, 24, 27, 30, 33].flatMap(T => [3, 9, 18, 21, 24].map(N => [T, N]))) {
+      for (const [T, N] of [-9, -8, 0, 9, 15, 18, 24, 27, 30, 33].flatMap(T => [3, 9, 18, 21, 24].map(N => [T, N]))) {
         for (const ec of [0, -4, 3, 8, -7]) {
           settings.push({
             mode: 'M',
@@ -221,11 +229,23 @@ async function goals(p) {
     const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
     const P = a => a[R(0, a.length - 1)];
     const KEYS = ['Brightness', 'Focus', 'Motion', 'Steadiness', 'Stars'];
+    /* Any light that people can choose here. */
+    const light = c => {
+      if (Sim.scenes[c.scene].rig) {
+        Object.assign(c, { lamp: R(-1, 7), soft: !!R(0, 1), card: !!R(0, 1) });
+      }
+      if (hoursOf(c.scene).length) {
+        c.scene = P(hoursOf(c.scene))[0];
+      }
+    };
     const rnd = (c0, s, d, o) => {
       const c = Object.assign({}, c0);
       const g = o.groups;
       const tg = o.toggles || [];
       const has = k => g || tg.includes(k);
+      if (g || o.light) {
+        light(c);
+      }
       if (o.modes !== false || g) {
         c.mode = P(o.modes || ['P', 'A', 'S', 'M']);
       }
@@ -401,7 +421,7 @@ async function goals(p) {
     const mine = todo.slice(from(part - 1), from(part));
     const rare = [];
     for (const t of mine) {
-      await Sim.load(t[1]);
+      await Promise.all([t[1], ...hoursOf(t[1]).map(h => h[0])].map(id => Sim.load(id)));
       const n = run(...t);
       if (n < 100) {
         rare.push(t[0] + ' ' + n);

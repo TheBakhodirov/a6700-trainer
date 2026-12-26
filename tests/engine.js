@@ -905,6 +905,73 @@ const P = {
     );
     ok('no other scene has any of this', !r.others.length, r.others);
   },
+  /* The lamp that people place, and the hours of a day. */
+  async light(p) {
+    const r = await p.evaluate(async () => {
+      const o = {};
+      const cv = document.createElement('canvas');
+      cv.width = 300;
+      cv.height = 200;
+      const make = m => Sim.make({ scene: 'breakfast', mode: 'M', auto: false, N: 12, T: 18, S: 6, tripod: true, ...m });
+      const mean = c => {
+        Sim.draw(cv, c, { w: 300, shot: true });
+        const d = cv.getContext('2d').getImageData(0, 0, 300, 200).data;
+        let sum = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          sum += d[i] + d[i + 1] + d[i + 2];
+        }
+        return sum / (d.length / 4) / 3;
+      };
+      await Sim.load('breakfast');
+      const all = [];
+      for (let lamp = 0; lamp < 8; lamp++) {
+        for (const soft of [false, true]) {
+          for (const card of [false, true]) {
+            all.push({ lamp, soft, card });
+          }
+        }
+      }
+      const effect = m => Sim.look(make(m)).lamp;
+      const best = k => all.reduce((a, b) => (effect(b)[k] > effect(a)[k] ? b : a)).lamp;
+      o.best = { relief: best('relief'), glow: best('glow') };
+      o.card = all.filter(m => !m.card && effect({ ...m, card: true }).shade > effect(m).shade).length;
+      const auto = all.concat({ lamp: -1 }).map(m => mean(make({ ...m, mode: 'A', auto: true })));
+      o.auto = [Math.min(...auto), Math.max(...auto)].map(Math.round);
+      o.byHand = [mean(make({ lamp: 0 })), mean(make({ lamp: -1 }))].map(Math.round);
+      o.off = [Sim.look(make({ lamp: 0 })).r.off, Sim.look(make({ lamp: -1 })).r.off];
+      const spot = lamp => Sim.look(make({ lamp, mode: 'A', auto: true, meter: 'spot', area: 'spot', fx: 0.708, fy: 0.515 })).r.off;
+      o.spot = [spot(0), spot(4)];
+      const lampIn = c => {
+        const { lamp, soft, card } = Sim.make(cleanPhoto({ c, d: 1, s: 1 }).c);
+        return [lamp, soft, card];
+      };
+      o.saved = [
+        { scene: 'breakfast', lamp: 3, soft: true, card: true },
+        { scene: 'breakfast', lamp: 99, soft: 'yes', card: {} },
+        { scene: 'cafe', lamp: 3 }
+      ].map(lampIn);
+      o.elsewhere = Sim.look(Sim.make({ scene: 'cafe' })).lamp;
+      o.hours = ['camp', 'campblue', 'cafe'].map(id => hoursOf(id).map(h => h[0]));
+      return o;
+    });
+    ok('side light shows the crust', [1, 2, 3, 5, 6, 7].includes(r.best.relief), r.best);
+    ok('light from behind makes the honey glow', [3, 4, 5].includes(r.best.glow), r.best);
+    ok('a white card never makes the shadows darker', r.card === 0, r.card);
+    ok('the camera follows the lamp', r.auto[1] - r.auto[0] < 45, r.auto);
+    ok('with settings by hand the photo goes dark without it', r.byHand[1] < r.byHand[0] / 2 && r.off[1] < r.off[0] - 6, r);
+    ok('Spot on the honey reads the light that falls on it', r.spot[0] < r.spot[1] - 2, r.spot);
+    ok(
+      'photos keep their lamp, and only one that exists',
+      JSON.stringify(r.saved) === '[[3,true,true],[0,false,false],[null,false,false]]',
+      r.saved
+    );
+    ok('no lamp in other places', r.elsewhere === null, r.elsewhere);
+    ok(
+      'the hours of a day are in order, from each of them',
+      JSON.stringify(r.hours) === '[["campnoon","camp","campblue"],["campnoon","camp","campblue"],[]]',
+      r.hours
+    );
+  },
   async ui(p) {
     await studio(p, 'cafe');
     const dial = n => p.locator(`.wh[aria-label="${n}"]`);

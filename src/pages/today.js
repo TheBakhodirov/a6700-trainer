@@ -32,6 +32,10 @@ const HERO_SETTINGS = {
   harbour: { mode: 'A', N: 24, auto: false, ec: -2, tripod: true },
   bloom: { mode: 'A', N: 12, mag: 0.4, af: 'C' },
   falls: { mode: 'S', T: 0, auto: false, ec: -3, tripod: true, nd: 6 },
+  breakfast: { mode: 'A', N: 12, auto: false, tripod: true, lamp: 5, soft: true, card: true },
+  camp: { mode: 'A', N: 15 },
+  campnoon: { mode: 'A', N: 15 },
+  campblue: { mode: 'A', N: 12, auto: false, ec: -1, tripod: true },
   stars: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
   atelier: { mode: 'A', N: 6, f: 50, pose: 2 },
   singer: { mode: 'M', N: 9, T: 23, f: 70, af: 'C', ec: -7 }

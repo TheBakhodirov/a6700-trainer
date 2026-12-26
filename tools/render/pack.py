@@ -31,7 +31,9 @@ P = {
     'fox': dict(l=['bg', ['gull', 'gullb', 'gullc'], 'near'], mid=0.22),
     'sea': dict(l=['bg'], mid=0.14),
     'lookout': dict(l=['bg', 'raven', ['owl', 'owla']], mid=0.20),
-    'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16, wide={'dog': 1200, 'doga': 1200, 'dog1': 1800, 'doga1': 1800}, far=56, close=58),
+    # fur: the most green and blue for each part of red in pale fur. The legs of the scan are blue from the sky it was made under
+    # look: how bright a layer is in the end. The scan brings its own daylight along, too much of it for this room
+    'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16, shade=2.5, look={'dog': 0.36}, fur={'dog': (0.84, 0.6), 'doga': (0.84, 0.6)}, wide={'dog': 1200, 'doga': 1200, 'dog1': 1800, 'doga1': 1800}, far=56, close=58),
     'close': dict(l=['table', 'watch'], mid=0.17),
     'bedroom': dict(l=['bg'], mid=0.24, wide={'bg': 2430, 'bg1': 2160, 'bg2': 2160}, q=88, detail=86),
     # snow is about three times as bright as what a meter makes of it (0.20), which is the bias in scenes.js. wb: the blue of the shade, taken back by about two thirds
@@ -51,6 +53,10 @@ P = {
         far=56,
         close=74,
     ),
+    # one place at three hours. The things take the wb with the place, because the same light falls on both
+    'camp': dict(l=['bg', 'things'], mid=0.17, wide={'bg': 2160}, q=62, close=76, far=62),
+    'campnoon': dict(l=['bg', 'things'], mid=0.26, wb=(0.95, 1, 1.13), wide={'bg': 2160}, q=62, close=76, far=62),
+    'campblue': dict(l=['bg', 'things'], mid=0.105, wb=(0.80, 0.96, 1.3), wide={'bg': 2160}, q=62, close=76, far=62),
     # the people are drawn pictures of 1248 pixels, and 1536 for the close ones (people.py). More would only make files larger
     'atelier': dict(l=['bg', ['vera', 'verab', 'verac']], mid=0.17, wide={'bg': 2160}, q=82, far=80, close=84),
     # the face is as bright as a face should be, not the hall. A meter that counts the hall is wrong by the bias in scenes.js
@@ -58,6 +64,7 @@ P = {
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {
+    'lounge': {n: (1.1, 1, (1.1, 0.98, 0.74)) for n in ('dog', 'doga')},
     'pet': {'dog': (1.12, 0.8, (1, 1, 1))},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
     'stars': {'bg': (1.7, 1.2, (0.95, 1, 1.07)), 'tree': (1, 1, (1.05, 1, 0.92))},
@@ -175,7 +182,8 @@ def pack(name, only=()):
                 far = cv2.distanceTransform(1 - body, cv2.DIST_L2, 5) / a.shape[1] / t[2]
                 s_ = np.clip(cv2.GaussianBlur(a, (0, 0), 1.2) - 0.01, 0, 1) * np.clip(1.4 - far / 0.07, 0, 1)
                 rim = ~pure & (a < 0.98) & (cv2.GaussianBlur(a * pure, (0, 0), 2) > 0.02)  # half fur, half shadow
-                a = np.where(pure, s_ + (p['shade'] - 1) * s_ * (1 - s_), np.where(rim, a + (p['shade'] - 1) * a * (1 - a), a)).astype('f4')
+                a = np.where(pure, s_ + (p['shade'] - 1) * s_ * (1 - s_), np.where(rim, a + (p['shade'] - 1) * a * (1 - a), a))
+                a = np.clip(a, 0, 1).astype('f4')
             if p.get('clear') and l != ground:
                 a_ = np.clip((a - p['clear']) / (1 - p['clear']), 0, 1).astype('f4')
                 a_ *= cv2.dilate(cv2.erode((a_ > 0).astype('u1'), np.ones((3, 3))), np.ones((5, 5)))  # single pixels would keep the tile from being cut small
@@ -233,9 +241,18 @@ def pack(name, only=()):
                 0,
             )
             T[l][k] = (np.maximum(g_, 0).astype('f4') * al[..., None], al, z, t, b_)
+    for l, (green, blue) in p.get('fur', {}).items():
+        for k, (c, al, z, t, b_) in enumerate(T.get(l, [])):
+            L = lum(c)
+            pale = np.clip((c[..., 1] / np.maximum(c[..., 0], 1e-5) - 0.62) / 0.12, 0, 1)[..., None]  # not the tongue
+            r_ = np.maximum(c[..., 0], 1e-5)
+            d = np.stack([r_, np.minimum(c[..., 1], green * r_), np.minimum(c[..., 2], blue * r_)], -1)
+            d = d * (L / np.maximum(lum(d), 1e-6))[..., None]
+            T[l][k] = ((c + (d - c) * pale).astype('f4'), al, z, t, b_)
     if only:
         bright = lambda c, a: float(np.median(lum(c)[a > 0.95] / a[a > 0.95]))
         gains = {l: bright(*stored(name, l)[1][0][:2]) / bright(*T[l][0][:2]) for l in first}
+        gains.update({l: v / bright(*T[l][0][:2]) for l, v in p.get('look', {}).items() if l in gains})
         print('  gain', gains)
     if name == 'lookout':  # the posts stand in the grass of the slope: the ground hides their feet, with a ragged edge
         rng = np.random.default_rng(4)
@@ -413,5 +430,73 @@ def pack(name, only=()):
     print(name, 'zmin', zmin, 'gain', round(g, 3), 'total', tot * 4 // 3 // 1024, 'KB')
 
 
+# A scene with a lamp that people place themselves: one picture of every light alone, because light adds up.
+# mid: brightness of every mix, room: the light of the room beside the lamp in front, card: how much of the lamp comes back from a white card opposite
+RIG = {'breakfast': dict(mid=0.13, room=0.035, card=0.1, wb=(0.80, 1, 1.42), wide=1620, q=72)}
+SPOTS = {'bread': (0.14, 0.41, 0.56, 0.62), 'honey': (0.632, 0.42, 0.782, 0.68)}  # left, top, right, bottom in the picture
+
+
+def effect(c):
+    """what a light does to the things: relief of the crust, glow of the honey (light that came through it is orange: red against green), and light against shade on the bread"""
+    H, W = c.shape[:2]
+    cut = lambda k: c[int(SPOTS[k][1] * H) : int(SPOTS[k][3] * H), int(SPOTS[k][0] * W) : int(SPOTS[k][2] * W)]
+    bread = np.log2(np.clip(lum(cut('bread')), 1e-4, None))
+    h, w = bread.shape
+    y, x = np.mgrid[0:h, 0:w]
+    inside = ((x / w - 0.5) / 0.42) ** 2 + ((y / h - 0.52) / 0.36) ** 2 < 1
+    fine = g3(bread, W * 0.0012) - g3(bread, W * 0.012)
+    top, low = np.percentile(bread[inside], (92, 8))
+    honey = np.median(cut('honey').reshape(-1, 3), 0)
+    return round(float(fine[inside].std()), 3), round(float(honey[0] / honey[1]), 2), round(float(top - low), 2)
+
+
+def pack_rig(name):
+    """prints the table for src/content/lamp-light.js: for each light third-stops against the small lamp in front, how much of [room, lamp, card] to mix, and its effect"""
+    p = RIG[name]
+    read = lambda n: load(f'{RS}{name}/{n}_0.exr')
+    room, _, z = read('room')
+    room = room * np.array(p['wb'], 'f4')
+    lamps = [read(f'l{k}{s}')[0] for k in range(8) for s in (0, 1)]
+    mean = lambda c: float(np.exp(np.mean(np.log(np.clip(lum(c), 1e-4, None)))))
+    room = room * (p['room'] * mean(lamps[0]) / mean(room))
+    fit = lambda c: p['mid'] / mean(c)
+    own = [fit(c) for c in [room, *lamps]]  # each picture is stored as bright as it is alone, where 8 bits show it best
+    ref = fit(lamps[0] + room)
+    rows = []
+    view = []
+    small = lambda c: cv2.resize(c, (810, 540), interpolation=cv2.INTER_AREA)
+    tiny = [small(c) for c in [room, *lamps]]
+    for k in [None, *range(8)]:
+        for s in (0, 1) if k is not None else (0,):
+            for card in (0, 1) if k is not None else (0,):
+                lamp = 1 + k * 2 + s if k is not None else 0
+                back = 1 + (k + 4) % 8 * 2 + 1 if k is not None else 0
+                part = [1, int(k is not None), card * p['card']]
+                c = tiny[0] + part[1] * tiny[lamp] + part[2] * tiny[back]
+                stops = round(3 * np.log2(ref / fit(c)))
+                g = ref * 2 ** (-stops / 3)
+                rows.append([stops, *(round(float(q * g / own[i]), 4) for q, i in zip(part, (0, lamp, back))), *effect(c)])
+                view.append(cv2.resize(srgb(c * g), (405, 270), interpolation=cv2.INTER_AREA))
+    q = 1 / z
+    zmin = round(float(np.percentile(z, 0.1)) * 0.98, 3)
+    q = np.clip(zmin * q, 0, 1)
+    lo, hi = float(q.min()), float(q.max())
+    size = (p['wide'], p['wide'] * 2 // 3)
+    picture = lambda c, g: webp(Image.fromarray(np.clip(enc(c * g) * 255 + 0.5, 0, 255).astype('u1')).resize(size, Image.LANCZOS), p['q'])
+    d = webp(Image.fromarray(((q - lo) / (hi - lo) * 255 + 0.5).astype('u1')).convert('RGB').resize((size[0] // 2, size[1] // 2), Image.BILINEAR), 86)
+    files = [picture(c, g) for c, g in zip([room, *lamps], own)]
+    tile = {'c': uri(files[0]), 'd': uri(d), 'k': [0.5, 0.5, 1], 'lo': round(lo, 5), 'hi': round(hi, 5)}
+    o = {'zmin': zmin, 'layers': [{'n': 'bg', 'p': [[tile]]}], 'lamps': [uri(f) for f in files[1:]]}
+    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(S + '/th', exist_ok=True)
+    open(OUT + name + '.js', 'w').write('(window.SCN=window.SCN||{}).%s=%s;\n' % (name, json.dumps(o, separators=(',', ':'))))
+    im = lambda c: Image.fromarray((np.clip(c, 0, 1) * 255).astype('u1'))
+    im(np.vstack([np.hstack(view[1 + i * 4 : 5 + i * 4]) for i in range(8)])).save(f'{S}/v_{name}.png')
+    c = tiny[0] + tiny[1 + 5]
+    im(srgb(c * fit(c))).save(f'{S}/th/{name}.png')
+    print(name, 'zmin', zmin, 'files', [len(f) // 1024 for f in files], 'depth', len(d) // 1024, 'total', (sum(map(len, files)) + len(d)) // 1024, 'KB')
+    print(',\n'.join('  ' + json.dumps(r) for r in rows))
+
+
 if __name__ == '__main__':
-    [pack(n.split(':')[0], n.split(':')[1].split(',') if ':' in n else ()) for n in sys.argv[1:]]
+    [pack_rig(n) if n in RIG else pack(n.split(':')[0], n.split(':')[1].split(',') if ':' in n else ()) for n in sys.argv[1:]]

@@ -2,7 +2,7 @@
 
 import { mountCamera } from '../camera/mount-camera.js';
 import { BRIEFS } from '../content/briefs.js';
-import { inStudio } from '../content/scenes.js';
+import { hoursOf, inStudio } from '../content/scenes.js';
 import { Sim } from '../engine/index.js';
 import { dayKey } from '../lib/dates.js';
 import { $, $$, fromHtml } from '../lib/dom.js';
@@ -69,6 +69,7 @@ export function studioPage(bid) {
     goal: goal(),
     blind: alone,
     onBuild: () => lastPic(),
+    onHour: () => playBackground(K.cam.scene),
     onShot(x, ok, sh) {
       shot(x, ok, sh);
     }
@@ -136,6 +137,10 @@ export function studioPage(bid) {
       say('', 'Press the round button to take a photo. Then turn one dial and press again.');
     } else if (Sim.isCloseUp(Sim.scenes[K.cam.scene])) {
       say('', 'The Distance dial takes you nearer, as far as the lens can focus. Under Lens, compare it with the kit zoom.');
+    } else if (Sim.scenes[K.cam.scene].rig) {
+      say('', 'Under Light, move the lamp around the table and watch the shadows.');
+    } else if (hoursOf(K.cam.scene).length) {
+      say('', 'Under Light, choose the time of day. The place stays, the photo changes.');
     } else if (K.cam.scene === 'lookout') {
       say('', 'An owl sits on one of these posts. Zoom in until you find it.');
     } else {
@@ -205,12 +210,13 @@ export function studioPage(bid) {
     }
     l.onclick = () => photoRoll[0] && look(photoRoll[0], l);
   };
-  const look = (p, back, list) => {
+  const look = (p, back, list, compare) => {
     K.cancelBack();
     leaveFull();
     viewPhoto(p, {
       list: list || photoRoll,
       back,
+      compare,
       use: q => {
         giveBack(K.cam);
         leave(
@@ -245,6 +251,8 @@ export function studioPage(bid) {
     first = false;
     let more;
     const [g, t] = reviewWords(x, sh);
+    const before = photoRoll.find(q => q !== p && q.c.scene === p.c.scene);
+    const compareButton = before ? ' <button class="cmpb" type="button">Compare with the last one</button>' : '';
     el.classList.add('says');
     fly(p);
     if (b) {
@@ -281,10 +289,14 @@ export function studioPage(bid) {
       say(old ? g : 'That is today’s photo. ' + g, old ? t : 'It is in your album. A new one comes tomorrow.');
     } else {
       gainXp(sh.stars === 3 ? 2 : 1, '', 1);
-      say(g, t);
+      say(g, t + compareButton);
       if (was) {
         note.append(fromHtml('<p class="sm" style="color:var(--soft)">Tap the small picture to see it again. The album is below.</p>'));
       }
+    }
+    const button = $('.cmpb', note);
+    if (button) {
+      button.onclick = () => look(p, button, [p, before], true);
     }
     album();
     lastPic();
@@ -334,10 +346,10 @@ export function studioPage(bid) {
   const strip = () => {
     const s = $('.scs', el);
     s.innerHTML = Object.entries(Sim.scenes)
-      .filter(([, v]) => !v.lab || v.studio)
+      .filter(([k, v]) => inStudio(v) && (!v.day || v.day === k)) // one place, however many hours it has
       .map(
         ([k, v]) =>
-          `<button type="button" class="sc" data-s="${k}" aria-pressed="${K.cam.scene === k}">${thumbnail(k).replace(/alt="[^"]*"/, 'alt=""')}${v.name}</button>`
+          `<button type="button" class="sc" data-s="${k}" aria-pressed="${K.cam.scene === k || hoursOf(k).some(([id]) => id === K.cam.scene)}">${thumbnail(k).replace(/alt="[^"]*"/, 'alt=""')}${v.name}</button>`
       )
       .join('');
     $$('.sc', s).forEach(

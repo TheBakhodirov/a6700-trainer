@@ -670,6 +670,101 @@ export const BRIEFS = [
     i: 'The middle photo of three decides where the row begins and ends. Which of them would be too bright to be of use?',
     h: 'The bright photo of a normal bracket is wasted here. Set compensation to −2, so that Bracketing 2 EV reaches from the bright view to the room. Then join the photos.'
   },
+  /* b80 to b83: the lamp around the breakfast table. b84 to b86: one camp at three hours. */
+  {
+    id: 'b80',
+    t: 'Every layer',
+    s: 'breakfast',
+    d: 'A baker is proud of the thin layers and wants to see each one of them. In this light the croissant looks flat.',
+    cam: { mode: 'A', N: 15, lamp: 0 },
+    k: [CHECKS.crust, CHECKS.focus, CHECKS.steady, CHECKS.bright],
+    i: 'A surface shows when each little ridge throws a shadow. From where does the light have to come for that?',
+    h: 'Under Light, put the small lamp at the right or the left, so that it grazes the crust. Light from the front fills every little shadow.'
+  },
+  {
+    id: 'b81',
+    t: 'Like liquid gold',
+    s: 'breakfast',
+    d: 'A beekeeper needs a label for the jar. The honey has to glow from within.',
+    cam: { mode: 'A', N: 12, lamp: 1, subj: 'honey' },
+    k: [CHECKS.glow, ['Honey sharp', GOALS.at('honey')], CHECKS.steady, CHECKS.bright],
+    i: 'Honey, tea and leaves let light through. Where must the lamp stand, so that its light reaches you through the honey?',
+    h: 'Under Light, put the lamp behind the table. Then tap the honey, so that the camera focuses on it.'
+  },
+  {
+    id: 'b82',
+    t: 'For the shop',
+    s: 'breakfast',
+    d: 'An online shop wants the crust to show, and nothing hidden in a dark shadow.',
+    cam: { mode: 'A', N: 15, lamp: 6 },
+    k: [CHECKS.crust, CHECKS.gentle, CHECKS.focus, CHECKS.steady, CHECKS.bright],
+    i: 'The side light may stay. What could send a little of it back into the dark side?',
+    h: 'Under Light, keep the lamp at the side and add the white card opposite. It lifts the shadows, and the crust keeps its shape.'
+  },
+  {
+    id: 'b83',
+    t: 'Before sunrise',
+    s: 'breakfast',
+    d: 'A novel opens in a bakery at four in the morning. The cover should be dark, and one side of the croissant lost in shadow.',
+    cam: { mode: 'A', N: 12, lamp: 0, soft: true, card: true, asks: { tone: [-6.5, -2.5] } },
+    k: [
+      ['One side lost in shadow', GOALS.drama],
+      ['One to two stops darker', x => x.r.off >= -6.5 && x.r.off <= -2.5],
+      CHECKS.focus,
+      CHECKS.steady
+    ],
+    i: 'Two things make a photo dark: how much light you let in, and how much of it reaches the shadows. Change both.',
+    h: 'Under Light, take a small lamp at the side and put the white card away. Then dial exposure compensation to about −1.3.'
+  },
+  {
+    id: 'b84',
+    t: 'The last warm hour',
+    s: 'campnoon',
+    d: 'An outdoor shop wants a warm evening with long shadows, sharp from the lantern to the hills. You are here at noon.',
+    cam: { mode: 'A', N: 6 },
+    k: [
+      ['Golden hour', x => x.c.scene === 'camp'],
+      ['Lantern sharp', GOALS.sharp],
+      ['Bush sharp', GOALS.at('bush')],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    i: 'No setting makes a shadow longer. Sometimes the best thing a photographer can do is wait.',
+    h: 'Under Light, choose Golden hour. Then close the aperture to f/8, so that lantern and hills are both sharp.'
+  },
+  {
+    id: 'b85',
+    t: 'Lantern hour',
+    s: 'campnoon',
+    d: 'A tent maker wants the lantern to shine and the hills still to be seen. No grain in the sky.',
+    cam: { mode: 'A', N: 12 },
+    k: [
+      ['Blue hour', x => x.c.scene === 'campblue'],
+      ['Lantern sharp', GOALS.sharp],
+      ['ISO 100', x => x.r.S === 0],
+      ['Not brighter than the evening', x => x.r.off >= -2 && x.r.off <= 0],
+      CHECKS.steady
+    ],
+    i: 'The lantern burns all day, but one sees it only when the light around it has become as weak. And weak light needs time.',
+    h: 'Under Light, choose Blue hour. Take the tripod, set ISO to 100 and dial exposure compensation to about −0.7, or the camera turns evening into day.'
+  },
+  {
+    id: 'b86',
+    t: 'Nothing but the hat',
+    s: 'camp',
+    d: 'A catalogue wants the hat in its true colour, without the orange of the evening, and the hills soft behind it.',
+    cam: { mode: 'A', N: 18, subj: 'hat' },
+    k: [
+      ['Midday light', x => x.c.scene === 'campnoon'],
+      ['Hat sharp', GOALS.at('hat')],
+      ['Zoomed in to 50 mm or more', x => x.c.f >= 50 && x.seen('hat')],
+      ['f/2.8 or wider', x => x.r.N <= 9],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    i: 'Evening light colours everything it touches. When is the light of the sun closest to white?',
+    h: 'Under Light, choose Midday. Zoom to 50 mm, pull the frame to the hat, tap it and open to f/2.8.'
+  },
   {
     id: 'b90',
     t: 'At work',

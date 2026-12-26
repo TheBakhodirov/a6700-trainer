@@ -22,7 +22,7 @@ vec2 sky(vec2 q,float t){vec2 p=KT.xy+(q-.5)/KT.z;vec3 d=vec3((p-.5)*fr,1.);floa
 vec4 s(vec2 u,float m){vec2 q=K.xy+(u-.5)/K.z;if(sk.w>0.)q=sky(q,m);vec4 t=texture(C,A>.5?q:vec2(1.)-abs(vec2(1.)-abs(q)));   // sampled before the edge test: next to a branch the chip would guess a much too coarse mip level
   if(A>.5&&(q.x<0.||q.x>1.||q.y<0.||q.y>1.))return vec4(0);
   q=A>.5?q:vec2(1.)-abs(vec2(1.)-abs(q));vec3 c=dec(t.rgb);
-  if(W.x<.999)c=c*W.x+dec(texture(C2,q).rgb)*W.y+dec(texture(C3,q).rgb)*W.z;
+  if(W.x<.999||W.y>0.||W.z>0.)c=c*W.x+dec(texture(C2,q).rgb)*W.y+dec(texture(C3,q).rgb)*W.z;
   if(TG>0.)c+=pow(texture(TR,KT.xy+(q-.5)/KT.z).rgb,vec3(2.2))*TG;float a=A>.5?t.a:1.;return vec4(c*a,a)*O;}
 void main(){if(n<2){o=wn>0?wheels(v,0.):s(v,0.);return;}vec4 r=vec4(0);float j=h21(gl_FragCoord.xy);for(int i=0;i<n;i++){float t=(float(i)+j)/float(n)-.5;r+=wn>0?wheels(v-V*t,t):s(v-V*t,t);}o=r/float(n);}`;
 export const DEPTH_SHADER =
