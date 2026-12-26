@@ -62,6 +62,8 @@ flow misc
 orders
 hints
 hints phone
+own-photo 1280 900
+own-photo 390 844
 series 390 844
 series 844 390
 series 1280 850
