@@ -116,7 +116,8 @@ async function briefs(p) {
         const goal = document.querySelector('.stu .goal');
         document.querySelector('.stu .note').innerHTML = comment;
         const out = goal ? ['Focus', 'Lens', 'Picture', 'Exposure'].map(tab => [tab, notWhole(tab)]) : [];
-        if (goal) {
+        const checks = goal && goal.querySelector('ul');
+        if (checks) {
           goal.classList.remove('task');
           out.push(['checks', notWhole('Exposure')]);
         }
@@ -147,8 +148,18 @@ async function briefs(p) {
       await see(id, comment);
     }
   }
+  /* The final job has a task without checks, and two buttons after each photo. */
+  for (const id of (await p.evaluate(() => JOB_PHOTOS.map(j => j.id))).filter(mine)) {
+    await p.evaluate(id => (location.hash = 'job-' + id), id);
+    await p.waitForFunction(id => document.querySelector('.stu .goal')?.textContent.includes(JOB_PHOTOS.find(j => j.id === id).d), id);
+    await see('job ' + id, await p.evaluate(() => document.querySelector('.stu .note').innerHTML));
+    await see(
+      'job ' + id,
+      '<p>Is this the one? Look closely, then decide.</p><p class="row"><button class="btn s" type="button">Choose this photo</button><button class="btn q s" type="button">Zoom in</button></p>'
+    );
+  }
   await p.evaluate(() => (location.hash = 'studio'));
-  await p.waitForFunction(() => !document.querySelector('.briefs [aria-current]'));
+  await p.waitForFunction(() => document.querySelector('.briefs') && !document.querySelector('.briefs [aria-current]'));
   for (const [praise, next] of comments) {
     await see('shoot freely', `<p class="wk1"><span class="g1">${praise}</span></p><p>${next}</p>`);
   }

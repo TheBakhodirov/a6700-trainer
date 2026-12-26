@@ -42,6 +42,7 @@ Which check covers what:
 | Changed                       | Run                                     |
 | ----------------------------- | --------------------------------------- |
 | lessons, briefs, quizzes      | `goals quality flow`                    |
+| the final job                 | `goals quality job fit`                 |
 | the simulator, scenes, lenses | `engine goals quality daily lab`        |
 | saving, backup, sync          | `state mock keep visit`                 |
 | layout or styles              | `pages fit side small contrast`         |

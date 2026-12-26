@@ -117,8 +117,9 @@ export function saveRoll() {
   }
   disk.set(STORE_KEY + '.keep', JSON.stringify(keepsakes));
 }
-export function addPhoto(sh) {
-  const p = { c: sh.cfg, i: sh.img, e: sh.exif, s: sh.stars, t: Date.now(), id: photoId(), f: 0, v: 3 };
+export const makePhoto = sh => ({ c: sh.cfg, i: sh.img, e: sh.exif, s: sh.stars, t: Date.now(), id: photoId(), f: 0, v: 3 });
+export const addPhoto = sh => keepPhoto(makePhoto(sh));
+export function keepPhoto(p) {
   const k = p.c.scene;
   photoRoll.unshift(p);
   if (!keepsakes.first[k]) {
