@@ -109,6 +109,18 @@ export const NEXT_TRIES = {
     'Go to 35 mm and 30 seconds. The stars become short lines.',
     'Under Lens, choose the f/2.8 zoom and go to 10 mm. More of the Milky Way fits.',
     'At 16 mm and f/2, find the focus that keeps both the tree and the stars sharp.'
+  ],
+  atelier: [
+    'Zoom to 85 mm at f/2 and wait until Vera looks at you.',
+    'Go back to 24 mm at f/8. Now the photo also tells what Vera does.',
+    'Tap the hands with the brush and make them the subject.',
+    'Dial compensation to −1. The dark side of the face gets more mood.'
+  ],
+  singer: [
+    'Under Exp. comp., set metering to Spot. Tap the face, then the curtain, and compare.',
+    'Zoom to 50 mm and wait until Malik opens both arms.',
+    'At 35 mm, let the heads in front stay in the photo. They show where you sit.',
+    'Slow the shutter to 1/30 and see what the arms do.'
   ]
 };
 const nextTryAt = {};

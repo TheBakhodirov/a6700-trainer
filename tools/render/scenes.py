@@ -1139,6 +1139,39 @@ def wet(o, dark, rough):
             b.inputs['Roughness'].default_value = rough
 
 
+def atelier():
+    """a painter's studio in the light of a window. Vera, who works there, is drawn, see people.py"""
+    import people
+
+    view = ('artist_workshop', 136, 0, 24)  # a level camera, so the frames on the wall stay upright
+    lower = 0.1  # the picture is a cut from lower down by this part of its height
+    W1, H1 = int(2160 * Q), int(1440 * Q)
+    CAM = Cam(*view[1:], -lower)
+    v = pano.view(pano.load(view[0]), CAM.B, CAM.f0, W1, H1, (0, lower, 1, 1 + lower), ss=1)
+    L = v @ np.array([0.2126, 0.7152, 0.0722], 'f4')
+    g = 0.17 / np.exp(np.mean(np.log(np.clip(L, 1e-4, None))))  # as bright as the view that the image model was given
+    d = depth.est(pano.tone(v, g), 770)
+    # nothing here shows level ground. These distances come from the sizes of things: the big frame, and the pictures on the wall
+    known = [(0.49, 0.62, 1.9), (0.76, 0.12, 3.6), (0.05, 0.4, 3.4)]
+    at = [(float(np.median(d[int(y * H1) - 4 : int(y * H1) + 5, int(x * W1) - 4 : int(x * W1) + 5])), 1 / z) for x, y, z in known]
+    A = np.polyfit(*zip(*at), 1)
+    print('distances', [(k[2], round(1 / float(np.polyval(A, a)), 2)) for k, (a, _) in zip(known, at)])
+    q = np.maximum(np.polyval(A, d), 0.2).astype('f4')
+    os.makedirs(RS + 'atelier', exist_ok=True)
+    np.savez(RS + 'atelier/bg_0.npz', c=(v * g).astype('f4'), q=q, t=np.array((0.5, 0.5, 1)))
+    if want('vera'):
+        eye = (0.413, 0.31)
+        for name, wide, close in (('vera', 'vera', 'vera-close'), ('verab', 'verab', 'verab-close'), ('verac', 'verac', 'verac-close')):
+            people.layer('atelier', name, [(wide, (0.5, 0.5, 1)), (close, (0.19 + 0.5 / 2.6, 0.115 + 0.5 / 2.6, 2.6))], (v * g, q), 1.5, eye)
+
+
+def singer():
+    """a singer on a stage, under a spotlight"""
+    from theater import singer
+
+    singer()
+
+
 def falls():
     """a waterfall in the shade, seen over a mossy stone with a fern"""
     folder = RS + 'falls/'

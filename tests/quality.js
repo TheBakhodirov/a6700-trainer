@@ -45,7 +45,12 @@ const HINT = {
   b41: { N: 6, T: -13, mf: 0.475 },
   b44: { drive: 'hi', mode: 'S', T: 33, af: 'C' },
   b46: { f: 10, N: 18, auto: false, S: 0, tripod: true, drive: 'bracket5', joined: true },
-  b47: { ec: -6, drive: 'bracket2', joined: true }
+  b47: { ec: -6, drive: 'bracket2', joined: true },
+  b90: { f: 24, N: 18 },
+  b91: { mode: 'A', f: 85, N: 6, pose: 2 },
+  b92: { meter: 'spot', area: 'spot', fx: 0.58, fy: 0.35, f: 135 },
+  b93: { N: 9, T: 23, f: 50 },
+  b94: { area: 'track', track: 'main', af: 'C', f: 85, mode: 'S', T: 33 }
 };
 /* Looks for settings that meet a goal with its subject in the photo. Then moves the frame until the subject is outside, and focuses in every way. */
 async function empty(p) {

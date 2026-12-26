@@ -669,5 +669,93 @@ export const BRIEFS = [
     ],
     i: 'The middle photo of three decides where the row begins and ends. Which of them would be too bright to be of use?',
     h: 'The bright photo of a normal bracket is wasted here. Set compensation to −2, so that Bracketing 2 EV reaches from the bright view to the room. Then join the photos.'
+  },
+  {
+    id: 'b90',
+    t: 'At work',
+    s: 'atelier',
+    d: 'A gallery wants a photo for the door: who Vera is, and what Vera does. The face and the paintings, all sharp, taken by hand.',
+    cam: { mode: 'A', N: 3, f: 70 },
+    k: [
+      ['The studio around her: 28 mm or shorter', x => x.c.f <= 28],
+      ['Eye sharp', GOALS.at('main')],
+      ['Painting on the wall sharp', x => x.seen('painting') && x.at('painting') < 2.5],
+      CHECKS.hand,
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    i: 'A portrait can also show a place. How much of the room has to be in it, and how deep does the sharp zone have to reach?',
+    h: 'Zoom out to 24 mm and close the aperture to f/8. Focus stays on the eye, and the paintings two metres behind it are sharp too.'
+  },
+  {
+    id: 'b91',
+    t: 'Eye to eye',
+    s: 'atelier',
+    d: 'Now the page about the painter: only the face, looking straight at the reader. Nothing behind it may distract.',
+    cam: { mode: 'P', f: 24 },
+    k: [
+      ['70 mm or longer', x => x.c.f >= 70],
+      ['Vera looks at you', x => x.c.pose === 2],
+      ['Eye sharp', GOALS.at('main')],
+      ['Soft background', x => x.b.bg * 1080 > 20],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    i: 'Three things make the wall disappear: the lens, the aperture, and how near you are. And the look lasts only a moment, so be ready first.',
+    h: 'Zoom to 85 mm, A mode, f/2. Keep the focus on the eye. Then wait with your finger on the button until Vera raises her head and looks at you.'
+  },
+  {
+    id: 'b92',
+    t: 'A circle on the face',
+    s: 'singer',
+    d: 'The poster for the next concert: Malik’s face with all its colour, in a dark hall. Let the camera measure the face itself, without compensation.',
+    cam: { mode: 'A', N: 9, f: 50, af: 'C' },
+    k: [
+      ['Spot metering', x => x.c.meter === 'spot'],
+      ['Compensation at zero', x => !x.c.ec],
+      ['Face right', GOALS.bright],
+      ['Eye sharp', GOALS.at('main')],
+      ['Movement frozen', GOALS.frozen],
+      CHECKS.steady
+    ],
+    i: 'Multi counts the dark hall as well. Which mode measures only a small circle, and what must not be inside that circle?',
+    h: 'Zoom to 135 mm, so that the face is larger than the circle. Choose Spot under Exp. comp. and tap the face between the eyes and the mouth.'
+  },
+  {
+    id: 'b93',
+    t: 'Open arms',
+    s: 'singer',
+    d: 'The band wants the moment in which Malik opens both arms. You sit in the second row, without a tripod and without a flash.',
+    cam: { mode: 'M', N: 18, T: 18, f: 135, af: 'C', ec: -7, pose: 2 },
+    k: [
+      ['Both arms open', x => x.c.pose === 2],
+      ['Room around both hands', allOf('main', [0.13, 0.05, 0.16, 0.1], 0.03)],
+      ['Hands frozen', GOALS.frozen],
+      ['ISO 1600 or lower', x => x.r.S <= 12],
+      CHECKS.hand,
+      CHECKS.focus,
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    i: 'Arms need more room than a face, and they move faster. Where does the light for a fast shutter come from, if the ISO may not rise?',
+    h: 'Open to f/2.8 first, then set 1/200. Zoom out to 50 mm, so that the hands have room. Now wait, and press when the arms go up.'
+  },
+  {
+    id: 'b94',
+    t: 'Stay on the gull',
+    s: 'fox',
+    d: 'A bird guide wants the gull large and sharp in flight. The gull never keeps still, so the focus has to go with it.',
+    cam: { mode: 'A', N: 18, af: 'S', eye: false, f: 50 },
+    k: [
+      ['Tracking follows the gull', GOALS.tracks],
+      ['85 mm or longer', x => x.c.f >= 85],
+      ['Gull in the photo', x => x.seen('main')],
+      ['Eye sharp', GOALS.sharp],
+      ['Movement frozen', GOALS.frozen],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    i: 'A focus that stays where you put it is too late for a bird. Which area moves by itself, and which focus mode does it need?',
+    h: 'Under Focus, choose AF-C and Tracking. Zoom to 85 mm and set S mode at 1/2000. Tap the gull, and press while the frame follows it.'
   }
 ];
