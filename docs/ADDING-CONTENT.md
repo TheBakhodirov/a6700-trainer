@@ -93,6 +93,8 @@ Add the settings that your hint leads to in `HINT` in `tests/quality.js`. The ch
 
 `src/content/missions.js`: `PHONE_MISSIONS` for a phone, `REAL_MISSIONS` for the camera. Three things to check in the photo, each a fact one can see.
 
+An assignment for the camera also needs an entry in `src/content/photo-proofs.js`: what the settings in the file prove, and what to change when one does not fit. Say only what the file can prove. Sharpness, shake and the moment stay with the person. `tick` names the line of the assignment that a setting proves completely, such as “ISO is 100”. `node tests/own-photo.js` checks that every assignment has an entry and that its own suggested settings pass.
+
 ## A game
 
 1. Write `src/games/your-game.js` with `export function yourGame(host, api)`. Draw into `host`, call `api.end(score, text)` at the end, return a function that stops timers. `playRounds`, `choices`, `countdown` and `pauseButton` in `kit.js` do most of the work.

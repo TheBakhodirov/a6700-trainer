@@ -215,6 +215,8 @@ Always explain, also after a right answer. Answers are about equally long, so th
 
 `<details class="mis">` for phone missions and assignments: a line to read, the work inside.
 
+An assignment for the real camera has a place for your own photo (`.mine`): the photo in its own shape, its settings as `val`, then `.facts`, a list of what the file proves. Each line says “Not yet” or “Not known” in words. It never claims to see sharpness, and it never decides that an assignment is done.
+
 ### Camera
 
 `mountCamera(host, options)` from `src/camera/mount-camera.js` gives a viewfinder, dials and a shutter button. Never draw a second one.

@@ -1,104 +1,16 @@
-/* Reads the settings out of your own photos. The file never leaves the device, unless you ask Claude about it. */
+/* Shows the settings and the light of your own photos. The file never leaves the device, unless you ask Claude about it. */
 
 import { Sim } from '../engine/index.js';
 import { dayKey } from '../lib/dates.js';
 import { $, $$, fromHtml } from '../lib/dom.js';
 import { claudeAnswers, inClaude } from '../lib/platform.js';
+import { measureLight } from '../photos/light.js';
+import { apertureText, readExif, shutterText } from '../photos/settings.js';
 import { PRACTICE_TABS } from './practice.js';
 import { gainXp } from '../progress/points.js';
 import { countUp, progress } from '../progress/store.js';
 import { section, subnav } from '../ui/section.js';
 
-export function readExif(buf) {
-  // works for JPEG and HEIC: finds the TIFF block after "Exif"
-  const u = new Uint8Array(buf);
-  const v = new DataView(buf);
-  const n = Math.min(u.length - 16, 4e6);
-  let o = -1;
-  for (let i = 0; i < n; i++) {
-    if (
-      u[i] === 69 &&
-      u[i + 1] === 120 &&
-      u[i + 2] === 105 &&
-      u[i + 3] === 102 &&
-      u[i + 4] === 0 &&
-      u[i + 5] === 0 &&
-      ((u[i + 6] === 73 && u[i + 7] === 73) || (u[i + 6] === 77 && u[i + 7] === 77))
-    ) {
-      o = i + 6;
-      break;
-    }
-  }
-  if (o < 0) {
-    return null;
-  }
-  const le = u[o] === 73;
-  const g2 = p => v.getUint16(p, le);
-  const g4 = p => v.getUint32(p, le);
-  const out = {};
-  const one = (e, deep) => {
-    const tag = g2(e);
-    const ty = g2(e + 2);
-    const ct = g4(e + 4);
-    const sz = ({ 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 }[ty] || 1) * ct;
-    const q = sz > 4 ? o + g4(e + 8) : e + 8;
-    if (tag === 0x8769) {
-      if (deep < 3) {
-        ifd(o + g4(e + 8), deep + 1);
-      }
-      return;
-    }
-    if (!ct || q + sz > u.length) {
-      return;
-    }
-    out[tag] =
-      ty === 3
-        ? g2(q)
-        : ty === 4
-          ? g4(q)
-          : ty === 5
-            ? g4(q) / g4(q + 4)
-            : ty === 10
-              ? v.getInt32(q, le) / v.getInt32(q + 4, le)
-              : ty === 2
-                ? String.fromCharCode(...u.subarray(q, q + Math.min(ct, 60)))
-                    .replace(/\0.*$/s, '')
-                    .trim()
-                : null;
-  };
-  const ifd = (p, deep) => {
-    if (p < o || p + 2 > u.length) {
-      return;
-    }
-    const c = Math.min(g2(p), 200);
-    for (let i = 0; i < c; i++) {
-      const e = p + 2 + i * 12;
-      if (e + 12 > u.length) {
-        return;
-      }
-      try {
-        one(e, deep);
-      } catch (x) {}
-    }
-  };
-  try {
-    ifd(o + g4(o + 4), 0);
-  } catch (e) {
-    return null;
-  }
-  const num = (t, lo, hi) => (typeof out[t] === 'number' && out[t] >= lo && out[t] <= hi ? out[t] : undefined);
-  const str = t => (typeof out[t] === 'string' && out[t] ? out[t] : undefined); // anything outside a believable range counts as missing
-  return {
-    make: str(0x10f),
-    model: str(0x110),
-    t: num(0x829a, 1e-6, 86400),
-    n: num(0x829d, 0.5, 128),
-    iso: num(0x8827, 1, 4e6),
-    f: num(0x920a, 0.5, 5000),
-    f35: num(0xa405, 1, 5000),
-    ec: num(0x9204, -20, 20)
-  };
-}
 export function photoReaderPage() {
   const s = section(
     'pg',
@@ -143,25 +55,7 @@ export function photoReaderPage() {
     const base = () => x.drawImage(im, 0, 0, W, H);
     base();
     const d = x.getImageData(0, 0, W, H).data;
-    const Hh = new Float32Array(64);
-    let hi = 0;
-    let lo = 0;
-    let sum = 0;
-    const N = d.length / 4;
-    for (let i = 0; i < d.length; i += 4) {
-      const y = d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722;
-      Hh[y >> 2]++;
-      sum += y;
-      if (y > 252) {
-        hi++;
-      }
-      if (y < 3) {
-        lo++;
-      }
-    }
-    hi /= N;
-    lo /= N;
-    const me = sum / N;
+    const { bins: Hh, white: hi, black: lo, mean: me } = measureLight(d);
     const pa = () => {
       base();
       if (cl) {
@@ -204,7 +98,7 @@ export function photoReaderPage() {
       bc.setAttribute('aria-pressed', cl);
       pa();
     };
-    const tx = E.t ? (E.t >= 0.4 ? E.t.toFixed(1) + ' s' : '1/' + Math.round(1 / E.t) + ' s') : null;
+    const tx = E.t ? shutterText(E.t).replace(/ s$/, '') + ' s' : null;
     const rows = [];
     const tips = [];
     if (E.model) {
@@ -214,7 +108,7 @@ export function photoReaderPage() {
       rows.push(['Shutter', tx]);
     }
     if (E.n) {
-      rows.push(['Aperture', 'f/' + (+E.n).toFixed(1).replace('.0', '')]);
+      rows.push(['Aperture', apertureText(E.n)]);
     }
     if (E.iso) {
       rows.push(['ISO', E.iso]);
