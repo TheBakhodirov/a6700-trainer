@@ -135,7 +135,9 @@ async function empty(p) {
       Object.assign(DAILY_PLAN, plan);
       await Sim.load(scene);
       const s = Sim.scenes[scene];
-      const lens = limit === 'kit' ? 'kit' : scene === 'bloom' ? 's105' : idea === 'close' ? 'zoom28' : 'prime';
+      // the prime lens is as wide as the picture of the product studio, so nobody can come nearer with it
+      const zoom = idea === 'close' || (idea === 'third' && Sim.isStudio({ scene }));
+      const lens = limit === 'kit' ? 'kit' : scene === 'bloom' ? 's105' : zoom ? 'zoom28' : 'prime';
       const start = Sim.make({ scene, ...photo.cam, lens });
       const settings = [];
       for (const [T, N] of [-9, -8, 0, 9, 15, 18, 24, 27, 30, 33].flatMap(T => [3, 9, 18, 21, 24].map(N => [T, N]))) {
