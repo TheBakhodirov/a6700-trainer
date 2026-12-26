@@ -3,7 +3,7 @@ import { OUT, go } from './lib.js';
 
 const w = +process.argv[2] || 1280;
 const all =
-  'today,learn,studio,brief-b4,a6700-body,a6700-first,a6700-menu,a6700-setup,a6700-recall,a6700-specs,a6700-lenses,lens-p200600,compare-s50120-s56,lab-bag,lab-first,lab-jobs,lab-jobs-3,lab-guess,games,game-detect,game-stops,game-frame,game-recipe,field,mission-m5,real,real-r2,reader,pocket,progress,review,lesson-tri';
+  'today,learn,job,job-ride,studio,brief-b4,a6700-body,a6700-first,a6700-menu,a6700-setup,a6700-recall,a6700-specs,a6700-lenses,lens-p200600,compare-s50120-s56,lab-bag,lab-first,lab-jobs,lab-jobs-3,lab-guess,games,game-detect,game-stops,game-frame,game-recipe,field,mission-m5,real,real-r2,reader,pocket,progress,review,lesson-tri';
 const a = process.argv[3] && process.argv[3] !== 'all' ? process.argv[3] : all;
 const look = () => {
   const T = e =>
@@ -62,7 +62,7 @@ go(
       await p.evaluate(r => {
         location.hash = r;
       }, r);
-      await p.waitForTimeout(r.match(/today|studio|lesson|brief|game/) ? 1200 : 350);
+      await p.waitForTimeout(r.match(/today|studio|lesson|brief|game|job-/) ? 1200 : 350);
       const o = await p.evaluate(look);
       if (bad(o)) {
         console.log('CHECK', r, JSON.stringify(o));

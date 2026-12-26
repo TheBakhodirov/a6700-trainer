@@ -100,6 +100,10 @@ The daily review ends with a photo that went wrong. One names the fault, then ta
 
 The photo must have this one fault and no other, large enough to see. Add the settings of your hint to `HINT` in `tests/repair.js`; `node scripts/test.mjs repair` proves both. The weakest fault comes first, but not the same one twice running (`src/progress/repairs.js`).
 
+## The final job
+
+`src/content/final-job.js` holds the five photos of the exam. A photo there is like a brief with one hint (`h`), which people read only after they have handed in. The checks are not shown while one works, so the text `d` has to name every one of them, with its number. There are always five, and `best.job` counts them.
+
 ## A photo of the day
 
 `src/studio/photo-of-the-day.js` joins an idea (`IDEAS`) and a limit (`DAILY_LIMITS`) in a scene. `DAILY_PLAN` lists the pairs that work. After a change run `node tests/daily.js list`: it prints every pair that can be reached.

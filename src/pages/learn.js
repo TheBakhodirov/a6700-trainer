@@ -3,6 +3,7 @@
 import { plainBody } from '../body/drawing.js';
 import { LESSONS, UNITS } from '../content/lessons/index.js';
 import { fromHtml } from '../lib/dom.js';
+import { jobDone } from '../progress/daily.js';
 import { lessonsDone, nextLesson } from '../progress/lessons.js';
 import { progress } from '../progress/store.js';
 import { thumbnail } from '../ui/pictures.js';
@@ -14,7 +15,7 @@ export function learnPage() {
   const d = lessonsDone();
   section(
     'pg',
-    `<h1>The course</h1><p>${LESSONS.length} short lessons. Go in order, or open what you need. Nothing is locked.</p><div class="row" style="gap:10px 20px;margin-top:20px">${n ? `<a class="btn" href="#lesson-${n.id}">${d ? 'Continue' : 'Start'}: ${n.t}</a>` : ''}<span class="soft">${d} of ${LESSONS.length} finished</span></div>`
+    `<h1>The course</h1><p>${LESSONS.length} short lessons. Go in order, or open what you need. Nothing is locked.</p><div class="row" style="gap:10px 20px;margin-top:20px">${n ? `<a class="btn" href="#lesson-${n.id}">${d ? 'Continue' : 'Start'}: ${n.t}</a>` : jobDone() ? '' : '<a class="btn" href="#job">Next: The final job</a>'}<span class="soft">${d} of ${LESSONS.length} finished</span></div>`
   );
   const s = section('', '<div></div>').firstElementChild;
   UNITS.forEach((u, i) => {
@@ -33,4 +34,10 @@ export function learnPage() {
     }
     s.append(e);
   });
+  const best = progress.best.job;
+  s.append(
+    fromHtml(
+      `<section class="unit"><div>${thumbnail('falls').replace(/alt="[^"]*"/, 'alt=""')}<h2>The final job</h2><p class="soft">What you can do now, without any help</p></div><div class="steps"><a class="step ${jobDone() ? 'd' : ''} ${n || jobDone() ? '' : 'n'}" href="#job"><i>${jobDone() ? '✓<span class="vh"> finished, </span>' : ''}</i><b>Five photos for a travel magazine</b><small>${jobDone() ? 'All printed' : best ? `${best} of 5 printed` : n ? '15 min' : 'Up next'}</small></a></div></section>`
+    )
+  );
 }

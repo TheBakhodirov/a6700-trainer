@@ -220,24 +220,7 @@ export default {
       cards: [
         `<p>One focus per week works better than trying everything.</p><table class="stack"><thead><tr><th>Week</th><th>Only this</th><th>Assignment</th></tr></thead><tbody><tr><td><b>1</b></td><td>A mode and Auto ISO</td><td>30 photos at f/2, then the same 30 at f/8</td></tr><tr><td><b>2</b></td><td>S mode and AF-C</td><td>One moving subject every day</td></tr><tr><td><b>3</b></td><td>Light</td><td>Same place at sunrise, noon, sunset and night</td></tr><tr><td><b>4</b></td><td>M mode and a story</td><td>Ten photos that belong together</td></tr></tbody></table>`,
         `<ul><li><b>Carry it.</b> A camera in a drawer teaches nothing.</li><li><b>Shoot less, look more.</b> Choose your best three each evening and write one line on why.</li><li><b>Back up.</b> Three copies, two kinds of storage, one somewhere else.</li><li><b>Expect a dip.</b> Your phone will look better for the first two weeks. Then it will not.</li></ul>`,
-        {
-          w: 'cam',
-          text: '<p>Final exam. Any scene skill, full control, your choice of settings.</p>',
-          o: {
-            scene: 'portrait',
-            groups: true,
-            dials: ['A', 'T', 'S', 'EC'],
-            cam: { mode: 'M', auto: false, N: 21, T: 12, S: 15, af: 'S', eye: false },
-            goal: {
-              text: 'Three stars in M with ISO set by hand.',
-              checks: [
-                ['Mode M, fixed ISO', x => x.c.mode === 'M' && !x.c.auto],
-                ['Three stars', x => x.rev.stars === 3]
-              ],
-              fail: x => (x.rev.list.find(l => l.fix) || {}).fix || 'Nearly there.'
-            }
-          }
-        }
+        `<p>One thing is left in this course: <b>the final job</b>. A travel magazine wants five photos from you, in five places.</p><p>Nobody gives you a hint there, and the answer comes only when you hand in all five. It opens after this lesson. You also find it at the end of the course, whenever you want to try.</p>`
       ],
       quiz: [
         [

@@ -245,6 +245,8 @@ mountCamera(host, {
 
 **A photo to repair** ends the daily review. First one names the fault, then the camera stands there with the settings that caused it. The goals are judged on the photo only, as in “Without help”.
 
+**The final job** (`src/studio/final-job.js`) shows only the wish, in words. Nothing says how good a photo is until all five are handed in: no checks, no stars, no comment. The photo stays in the viewfinder until a control is touched, so that people can judge it themselves.
+
 `Dial(name, items, on)` from `src/camera/dial.js` is the control for camera values. Use a plain slider (`slider()` in `src/ui/controls.js`) for everything that is not a dial on a camera.
 
 ### Lens Lab
