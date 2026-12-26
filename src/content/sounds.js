@@ -260,8 +260,8 @@ export const SOUNDSCAPES = {
       level: 0.48
     }
   },
-  /* A cosy home: a thumb piano, warm and round. */
-  pet: {
+  /* A bright living room: a thumb piano, warm and round. */
+  living: {
     place: [
       ['room', 0.35],
       ['clock', 0.18]

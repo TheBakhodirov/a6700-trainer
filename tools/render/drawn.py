@@ -1,5 +1,5 @@
-"""Tibu in his living room and the table in the night street. An image model draws them into a view of the real place, so that they stand in its light. This file cuts them out again, takes the tone curve back and gives every pixel its distance.
-What the model was asked is in drawn.json, and draw.py asks it. The place itself stays the panorama: only the animal or the thing is taken from the drawn picture."""
+"""The table in the night street. An image model draws it into a view of the real place, so that it stands in its light. This file cuts it out again, takes the tone curve back and gives every pixel its distance.
+What the model was asked is in drawn.json, and draw.py asks it. The place itself stays the panorama: only the thing is taken from the drawn picture."""
 
 import os
 
@@ -13,7 +13,6 @@ import pano
 
 S = os.environ.get('TRAINER_RENDER', os.path.abspath('render-work'))
 DRAWN = S + '/people/'
-ONLY = {'tibu-ball': (0.03, 0.6, 0.35, 0.98)}  # left, top, right, bottom: where to look for a small thing beside a large one
 _cutter = []
 
 
@@ -39,21 +38,20 @@ def cut(name):
         o.enable_cpu_mem_arena = o.enable_mem_pattern = False  # or it keeps 10 GB
         _cutter.append(ort.InferenceSession(f'{S}/biref-any/onnx/model.onnx', o))
     h, w = rgb.shape[:2]
-    l, t, r, b = [round(v * n) for v, n in zip(ONLY.get(name, (0, 0, 1, 1)), (w, h, w, h))]
-    x = cv2.resize(rgb[t:b, l:r], (1024, 1024), interpolation=cv2.INTER_AREA).astype('f4') / 255
+    x = cv2.resize(rgb, (1024, 1024), interpolation=cv2.INTER_AREA).astype('f4') / 255
     x = (x - np.array([0.485, 0.456, 0.406], 'f4')) / np.array([0.229, 0.224, 0.225], 'f4')
     a = _cutter[0].run(None, {_cutter[0].get_inputs()[0].name: x.transpose(2, 0, 1)[None]})[0].squeeze()
     if a.min() < 0 or a.max() > 1:
         a = 1 / (1 + np.exp(-a))
-    a = np.clip(cv2.resize(a, (r - l, b - t), interpolation=cv2.INTER_CUBIC), 0, 1)
-    a = np.pad(np.clip((a - 0.04) / 0.92, 0, 1), ((t, h - b), (l, w - r))).astype('f4')
+    a = np.clip(cv2.resize(a, (w, h), interpolation=cv2.INTER_CUBIC), 0, 1)
+    a = np.clip((a - 0.04) / 0.92, 0, 1).astype('f4')
     os.makedirs(DRAWN + 'cut', exist_ok=True)
     np.save(kept, a)
     return a
 
 
 def pure(c, a, r):
-    """the colour of the animal alone where hair mixes with the wall behind: both sides are estimated from their neighbours"""
+    """the colour of the thing alone where its edge mixes with the wall behind: both sides are estimated from their neighbours"""
     b = lambda x: cv2.blur(x, (r, r))
     w = a[..., None]
     F = b(c * w) / (b(a)[..., None] + 1e-5)
@@ -83,7 +81,7 @@ def put(at, to, size):
 
 
 def shadow(name, place, whole, reach=0.12, most=0.75):
-    """the shadow that the model drew under an animal or a thing, as shade for layer(). It moves and shrinks with the thing. reach: how far from it, as a part of the picture's width. most: how dark it may be, and 0 leaves only the line where it touches the floor"""
+    """the shadow that the model drew under a thing, as shade for layer(). It moves and shrinks with the thing. reach: how far from it, as a part of the picture's width. most: how dark it may be, and 0 leaves only the line where it touches the floor"""
     l, a = lit(name, place)
     h, w = a.shape
     l = cv2.GaussianBlur(l.mean(-1), (0, 0), 3)
@@ -148,13 +146,14 @@ def finer(name, t, close):
     return np.clip(rgb + 0.5, 0, 255).astype('u1'), np.clip(np.maximum(a, body), 0, 1)  # close up, a part may count as something else
 
 
-def layer(folder, name, tiles, place, near, eye, body=0.16, shade=None, close=(), gain=None, shine=1, alike=0, grow=1):
+def layer(folder, name, tiles, place, near, eye, body=0.16, shade=None, close=(), gain=None, shine=1, alike=0, grow=1, dim=None):
     """write one pose as a layer. tiles: [(picture, (x, y, zoom))], the widest first. place: the view of the place without the drawn thing, in light, and 1 / its distance.
     near: distance of the face, eye: where it is in the whole picture. body: how far, in m, it reaches from front to back.
     shade: gives the shadow that this outline throws on the place, for the same tile. close: [(picture, tile)], which give the whole picture its fine structure. A tile that names the whole picture again is a part of it.
     gain: from the light in the drawn picture to that of the place. Without it, the place around it tells. shine: how many times as bright a flame is that is plain white in the drawn picture.
     alike: the model likes to give a close picture more contrast. With a number of pixels, light and colour of areas larger than that come from the whole picture.
-    grow: a close tile becomes larger by this factor, downwards and to both sides, and what is new in it comes from the whole picture. A long lens needs a tile that holds more than the face"""
+    grow: a close tile becomes larger by this factor, downwards and to both sides, and what is new in it comes from the whole picture. A long lens needs a tile that holds more than the face
+    dim: gives, for a tile, how many times as bright each of its pixels gets, for a shadow on the thing itself"""
     c0, q0 = place
     whole = None
     for k, (n, t) in enumerate(tiles):
@@ -215,6 +214,8 @@ def layer(folder, name, tiles, place, near, eye, body=0.16, shade=None, close=()
             w, h = W, H
         print(folder, name, k, 'gain', gain, 'z', [round(float(v), 3) for v in np.percentile(1 / q[a > 0.95], [2, 50, 98])])
         c = c * a[..., None]
+        if dim:
+            c = c * dim(t, w, h)[..., None]
         if shade:
             q = np.where(a > 0.3, q, part(q0, t, w, h))
             a = a + (1 - a) * shade(a, t)

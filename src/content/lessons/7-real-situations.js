@@ -347,26 +347,23 @@ export default {
         `<p><b>Recipe:</b> S mode at 1/1000 (or M with Auto ISO), AF-C, Wide or Tracking, recognition on, Continuous Shooting Hi.</p><ul><li>Get down to their eye level.</li><li>Pre-focus where they <em>will</em> be and let them run into the frame.</li><li>Hold the button for a short <b>burst</b>: three to five photos, no more.</li></ul><p><b>How long can a burst last?</b> Photos wait in the camera’s memory, the <b>buffer</b>, until the card has saved them. When it is full, the camera slows down. Sony’s figures at top speed: about 59 photos with compressed RAW, 44 with RAW & JPEG, and only 23 with lossless compressed RAW. JPEG alone runs to 1000 or more. So RAW & JPEG gives you about four seconds, which is another reason for short bursts.</p>`,
         {
           w: 'cam',
-          text: '<p>Tibu the husky never sits still. Use a faster shutter, and a focus that follows him.</p>',
+          text: '<p>Children and pets move like this gull: fast, and never where you expect. Use a faster shutter, and a focus that follows.</p>',
           o: {
-            scene: 'pet',
+            scene: 'fox',
             dials: ['T'],
             modes: false,
             toggles: ['afc'],
-            cam: { mode: 'S', T: 15, af: 'S', f: 85 },
+            cam: { mode: 'S', T: 18, af: 'S', f: 85 },
             goal: {
-              text: 'A sharp Tibu, with no more ISO than he needs.',
+              text: 'A sharp gull, down to the tips of its wings.',
               checks: [
                 ['Frozen', GOALS.frozen],
-                ['Sharp on the eye', GOALS.sharp],
-                ['ISO 1600 or lower', x => x.r.S <= 12]
+                ['Sharp on the eye', GOALS.sharp]
               ],
               fail: x =>
                 !GOALS.sharp(x)
-                  ? 'Tibu moved after the focus had locked. Switch on AF-C, so that it follows him.'
-                  : !GOALS.frozen(x)
-                    ? 'He is still smeared. Turn the shutter speed towards 1/500.'
-                    : 'Faster than he needs. A slower shutter lets in more light, and the ISO goes down.'
+                  ? 'The gull moved after the focus had locked. Switch on AF-C, so that it follows.'
+                  : 'It is still smeared. Turn the shutter speed to 1/1000 or faster.'
             }
           }
         },
@@ -397,29 +394,29 @@ export default {
         },
         {
           w: 'cam',
-          text: '<p>Now a burst: eight photos a second. Tibu comes nearer, and now and then he looks at you. Press once for four photos, or hold the button for up to eight. Then tap through them: with AF-S each one is softer than the one before.</p>',
+          text: '<p>Now a burst: eight photos a second. The gull comes nearer and goes away again, and its wings are at the top for only a moment. Press once for four photos, or hold the button for up to eight. Then tap through them: with AF-S each one is softer than the one before.</p>',
           o: {
-            scene: 'pet',
+            scene: 'fox',
             live: true,
             dials: [],
             modes: false,
             toggles: ['afc'],
             drives: ['single', 'hi'],
-            cam: { mode: 'A', N: 3, af: 'S', f: 70, minT: 27, pose: 2 },
+            cam: { mode: 'S', T: 33, af: 'S', f: 70, pose: 0 },
             goal: {
-              text: 'Keep the best photo of a burst: Tibu looks at you, the eye sharp.',
+              text: 'Keep the best photo of a burst: the wings at the very top, the eye sharp.',
               checks: [
                 ['Continuous Shooting Hi', x => x.c.drive === 'hi'],
                 ['Focus follows: AF-C', x => x.c.af === 'C'],
-                ['Tibu looks at you', x => x.c.pose === 2],
+                ['Wings at the top', x => x.c.pose === 0],
                 ['Sharp on the eye', GOALS.sharp]
               ],
               fail: x =>
                 x.c.drive !== 'hi'
                   ? 'Set the drive mode to Continuous Shooting Hi first.'
                   : x.c.af !== 'C'
-                    ? 'AF-S keeps the distance of the first photo, and Tibu moves on. Switch to AF-C and take another burst.'
-                    : 'Begin when Tibu starts to turn his head, and keep a photo in which he looks at you.'
+                    ? 'AF-S keeps the distance of the first photo, and the gull flies on. Switch to AF-C and take another burst.'
+                    : 'Press while the wings beat, and keep a photo in which they are at the very top.'
             }
           }
         }

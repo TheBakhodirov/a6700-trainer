@@ -34,7 +34,7 @@ export const CREDITS = [
     '<a href="https://sketchfab.com/3d-models/6d523d60eaf14b4097bcc953db69f8d2">Sitting Teddy Bear</a> by Mathias, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lettering on the scarf removed'
   ],
   [
-    'Tibu and his ball in the living room, and the table with the lantern in the night street',
+    'The table, the chair and the lantern in the night street',
     'Drawn for this trainer with the image model FLUX.2 [klein] 4B by Black Forest Labs, Apache License 2.0, and cut out with BiRefNet, MIT licence'
   ],
   [

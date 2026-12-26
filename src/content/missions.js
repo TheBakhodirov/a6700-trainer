@@ -267,7 +267,7 @@ export const REAL_MISSIONS = [
   {
     id: 'r12',
     t: 'Your pet on a walk',
-    b: 'b19',
+    b: 'b94',
     d: 'Follow a pet, your own or a friend’s, as it walks. Get down to its eye level.',
     set: 'S mode at 1/500, Auto ISO, AF-C, recognition on Animal, Continuous Shooting Hi. Use the long end of a kit zoom, so you can stay out of its way. With a prime, let the animal come to you.',
     ok: ['Enlarged, the nearest eye is sharp', 'The camera was as low as the animal', 'There is space in front of it, not behind']

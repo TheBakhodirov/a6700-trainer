@@ -1,0 +1,16 @@
+{
+  "zmin": 0.965,
+  "layers": [
+    {
+      "n": "bg",
+      "p": [
+        [
+          { "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0.01408, "hi": 1 },
+          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.286, 0.58, 1.75], "lo": 0.01408, "hi": 0.46515 },
+          { "c": "bg-close2.webp", "d": "bg-close2-depth.webp", "k": [0.5, 0.58, 1.75], "lo": 0.01408, "hi": 0.77138 },
+          { "c": "bg-close3.webp", "d": "bg-close3-depth.webp", "k": [0.714, 0.58, 1.75], "lo": 0.01408, "hi": 0.88627 }
+        ]
+      ]
+    }
+  ]
+}

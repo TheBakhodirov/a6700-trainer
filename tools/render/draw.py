@@ -1,4 +1,4 @@
-"""Draws the pictures of drawn.json with FLUX.2 [klein] 4B, on this computer. python draw.py tibu-close ...   Without a name: everything that is not there yet.
+"""Draws the pictures of drawn.json with FLUX.2 [klein] 4B, on this computer. python draw.py cafe-walk-close ...   Without a name: everything that is not there yet.
 Each picture starts from another one (from): a view of the empty place, or one drawn before. enlarge: only this part of it (left, top, zoom).
 Needs torch, diffusers, transformers and accelerate, 15 GB of memory, and 5 to 10 minutes for a picture without a graphics card."""
 

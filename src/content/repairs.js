@@ -16,7 +16,7 @@ export const REPAIR_CHECKS = [
   ['No camera shake', GOALS.steady],
   ['Correct brightness', GOALS.bright]
 ];
-/* id: saved, so never change it. f: the fault. after: the lesson that teaches the way out; before it the photo does not come. s: scene, d: what the photo was meant to be,
+/* id: saved, so never change it, and never use m2 again. f: the fault. after: the lesson that teaches the way out; before it the photo does not come. s: scene, d: what the photo was meant to be,
    cam: the settings that spoiled it, w: how one sees the fault, h: how it is repaired. */
 export const REPAIRS = [
   {
@@ -70,16 +70,6 @@ export const REPAIRS = [
     h: 'Use a faster shutter, 1/1000 or quicker for a bird in flight.'
   },
   {
-    id: 'm2',
-    f: 'move',
-    after: 'fast',
-    s: 'pet',
-    d: 'It was meant to show Tibu at home, with a sharp face.',
-    cam: { mode: 'S', T: 12, f: 35, af: 'C' },
-    w: 'The sofa is sharp and only Tibu is smeared. A dog that sits still is never quite still.',
-    h: 'Use a faster shutter, about 1/250. The ISO goes up, and that is fine.'
-  },
-  {
     id: 'm3',
     f: 'move',
     after: 'fast',
@@ -88,6 +78,16 @@ export const REPAIRS = [
     cam: { mode: 'S', T: 18, f: 35, af: 'C' },
     w: 'The parked car is sharp and only the cyclist is smeared. 1/60 is long for someone who rides past.',
     h: 'Use a faster shutter, 1/1000 or quicker at this distance.'
+  },
+  {
+    id: 'm4',
+    f: 'move',
+    after: 'fast',
+    s: 'bloom',
+    d: 'It was meant to show every hair on the butterfly.',
+    cam: { mode: 'S', T: 15, mag: 0.4, af: 'C', tripod: true },
+    w: 'The camera stood on a tripod, and still the butterfly is smeared. The wind moves the flower, and so near even a little counts.',
+    h: 'A tripod holds only the camera. Use a faster shutter, 1/500 or quicker.'
   },
   {
     id: 's1',

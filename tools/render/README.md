@@ -21,9 +21,9 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `falls.py` | makes the waterfall's water: strands and drops that move along a hand-drawn flow, and waves on the pool |
 | `butterfly.py` | takes the butterfly off its pin, folds its wings, and lights scans and grass so that the sun shines through them |
 | `theater.py` | puts the stage into the dark, lights it with a spot, and builds the chair, the ukulele and the microphone on it |
-| `draw.py`, `drawn.json` | an image model draws Tibu at home and the table in the night street into a view of the empty place, and what it was asked |
-| `belly.py` | mends the first picture of Tibu |
+| `draw.py`, `drawn.json` | an image model draws the table in the night street into a view of the empty place, and what it was asked |
 | `drawn.py` | cuts the drawn things out, takes the tone curve back and gives them distances |
+| `shadows.py` | rebuilds a drawn thing from rods and discs, and computes the shadows that it throws in the light of the place |
 | `skyline.py` | cuts the land off a night sky, and takes satellites and grain out between the stars |
 | `pictures.py` | reads renders, applies the tone curve, writes WebP |
 | `pack.py` | joins a scene's renders into one pack |
@@ -43,7 +43,7 @@ obj/g/<first 8 letters of the id>.glb models from Sketchfab, for example obj/g/d
 depth/model.onnx                      Depth Anything V2 Small
 bear.png                              the bear's texture without the lettering
 klein/                                FLUX.2 [klein] 4B, only for new drawn pictures
-biref-any/onnx/model.onnx             the general BiRefNet, which cuts animals and things out
+biref-any/onnx/model.onnx             the general BiRefNet, which cuts things out
 people/                               the drawn pictures
 rs/<scene>/                           what Blender rendered, with distances
 packs/, th/                           what pack.py makes of it
@@ -60,7 +60,7 @@ python tools/render/ph.py scan dddedb7d4fd7498fb5bd918ce911f478
 
 Leave out people close up: a scan of a person looks like wax. A sculpture has a face too, and it can be as sharp as the lens.
 
-Tibu at home and the lantern in the night street are drawn, because the scan looked like a painted figure in a room, and the old lantern gave no light. An image model with a free licence (FLUX.2 [klein] 4B, Apache 2.0) draws them into a picture of the empty place, and `drawn.py` cuts them out. The order is `scenes.py pet bg near`, `draw.py tibu tibu-ball`, `belly.py`, `draw.py`, `scenes.py pet ball dog`, and `scenes.py night bg`, `draw.py`, `scenes.py night lantern`. The models are `black-forest-labs/FLUX.2-klein-4B` and `onnx-community/BiRefNet-ONNX` on Hugging Face. The first needs `pip install torch diffusers transformers accelerate`.
+The table with the lantern in the night street is drawn. An image model with a free licence (FLUX.2 [klein] 4B, Apache 2.0) draws it into a picture of the empty place, and `drawn.py` cuts it out. The order is `scenes.py night bg`, `draw.py`, `scenes.py night lantern`. The models are `black-forest-labs/FLUX.2-klein-4B` and `onnx-community/BiRefNet-ONNX` on Hugging Face. The first needs `pip install torch diffusers transformers accelerate`. Draw only things this way, never people or animals.
 
 All names and links are in [CREDITS.md](../../CREDITS.md). Check the licence before you use another model: it must allow changes and sharing.
 
@@ -68,10 +68,10 @@ All names and links are in [CREDITS.md](../../CREDITS.md). Check the licence bef
 
 ```bash
 export TRAINER_RENDER=~/trainer-render
-Q=.4 python tools/render/scenes.py pet dog
-python tools/render/scenes.py pet
-python tools/render/pack.py pet        # or pet:dog, to renew only the layer dog
-python tools/render/to_assets.py pet
+Q=.4 python tools/render/scenes.py snow dog
+python tools/render/scenes.py snow
+python tools/render/pack.py snow       # or snow:dog, to renew only the layer dog
+python tools/render/to_assets.py snow
 ```
 
 `Q=.4` gives a small preview, `THREADS=2` leaves room for other work. Naming a layer renders only that one. A full scene takes 5 to 15 minutes on a normal computer without a graphics card.
@@ -89,7 +89,7 @@ The size printed at the end is that of the text pack. The files in `src/assets/s
 What cost time to find out:
 
 - A scan is a smooth skin with a picture of fur on it. `furry()` in `scenes.py` grows 2 million real strands on it, for each pose anew. Mark the eyes by a point of the mesh (`eyes`), or hair grows over them.
-- `pack.py pet:dog` renews one layer and leaves all other files as they are. The layer keeps the brightness it had, so the meter, briefs and saved photos stay right.
+- `pack.py snow:dog` renews one layer and leaves all other files as they are. The layer keeps the brightness it had, so the meter, briefs and saved photos stay right.
 - Create the shadow catcher after importing models, and give each moving thing its own shadow in its own layer. Otherwise the shadow stays behind when the thing moves.
 - Many scans are "unlit": light passes through them and they throw no shadow. `solid()` in `kit.py` is the cure.
 - An animal without a shadow under its paws floats. Ella's scan leans by 25 degrees, so `level()` sets her upright first. Then the lowest points of the mesh go on the ground, not the corners of the box around it: after a turn those lie deeper.
@@ -117,11 +117,8 @@ What cost time to find out:
 - The grass and flowers of Poly Haven arrive without their cut-out: `tuft()` puts the Alpha picture back. Without it every blade is a black strip.
 - A thing that reaches through the focus is a problem close up: where a near petal ends in front of a far one, the distances between them pass through the focus and draw a thin sharp line. So the thistle has two close layers, one behind the butterfly (`flower`) and one before it (`front`). A few such lines are left at 1:1 and f/2.8.
 - In the whole picture the butterfly is tiny, so the small picture of `bloom` is a photo from the Studio at about 1:4. Save it as `th/bloom.png` before `pack_sets.py thumbs`.
-- An image model keeps the light, the camera and even the paintings of the place that it is given. So start from a view of the real place, not from words alone, and take only the animal or the thing from the answer.
-- Draw an animal small first, as it stands in the place. Then enlarge the face and ask for the same picture, sharp. New looks come from the sharp face, so it stays one animal.
+- An image model keeps the light, the camera and even the paintings of the place that it is given. So start from a view of the real place, not from words alone, and take only the thing from the answer.
 - The model draws a thing as large as the picture lets it, and changes the ground around it. Both do no harm: `drawn.put()` makes the cut-out smaller and sets it on the real ground. Measure the size against the ground: a table is 70 cm high.
-- Take the light of a drawn lamp from its place, not from the drawn picture. `candle()` shines on the panorama with the distances of the picture, and the table top throws its shadow. So the wall keeps every brick.
-- Look at an animal between its hind legs before you go on.
-- Never draw a real person this way, and do not ask for anyone's likeness.
+- Take light and shadow from the place, not from the drawn picture. `candle()` shines on the panorama with the distances of the picture. `cafe_parts()` measures table, chair and lantern in the drawn picture, and their shadows fall on the pavement and the wall, in the candle light and in that of the street lamp. Without them the table floats.
 - A dark stage begins as an evenly lit panorama. `relight()` divides its own light out and puts the lamps of the show in, with the shadows of the things on the stage, although the things are a layer of their own.
 - Models from Poly Haven need their 4K textures (`ph3(name, '4k')`) when a long lens can fill the frame with them.

@@ -1,4 +1,4 @@
-"""Make scenes/<id>.js from the layers in rs/<id>. python pack.py <id> ...   python pack.py pet:dog makes only the layer dog new and keeps the other files.   Settings per scene are in P."""
+"""Make scenes/<id>.js from the layers in rs/<id>. python pack.py <id> ...   python pack.py snow:dog makes only the layer dog new and keeps the other files.   Settings per scene are in P."""
 
 import sys
 import json
@@ -27,7 +27,7 @@ P = {
     'night': dict(l=['bg', 'lantern'], mid=0.075, wide={'bg': 2160, 'lantern': 2100}, detail=74, far=76),
     'birthday': dict(l=['bg', 'guest', 'cake'], mid=0.10),
     'window': dict(l=['bg', 'table', 'plant', 'cup'], mid=('plant', 0.15)),
-    'pet': dict(l=['bg', 'ball', ['dog', 'dogb', 'dogc'], 'near'], mid=0.20, wide={'bg': 2160, 'ball': 900, 'dog1': 1700, 'dogb1': 1700, 'dogc1': 1700}, far=70, close=68),
+    'living': dict(l=['bg'], mid=0.24, wide={'bg': 2430, 'bg1': 2430, 'bg2': 2430, 'bg3': 2430}, q=80, detail=80),
     'fox': dict(l=['bg', ['gull', 'gullb', 'gullc'], 'near'], mid=0.22),
     'sea': dict(l=['bg'], mid=0.14),
     'lookout': dict(l=['bg', 'raven', ['owl', 'owla']], mid=0.20),

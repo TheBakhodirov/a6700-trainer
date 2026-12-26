@@ -1,6 +1,6 @@
 """Turns the packs written by pack.py and pack_sets.py into the files of the trainer.
 
-python to_assets.py pet            one scene
+python to_assets.py snow           one scene
 python to_assets.py series pano    sets of pictures
 """
 

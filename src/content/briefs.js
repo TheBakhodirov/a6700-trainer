@@ -14,7 +14,7 @@ export const allOf =
 
 /* t title, s scene, d what somebody wants, cam the settings it starts with, k the checks.
    There are two hints, and one asks for them: i says what to think about, without a setting, and h says which settings solve it.
-   b30, b31, b42, b43 and b45 are gone with their scenes. People have stars saved under these ids, so never use them again. */
+   b19, b30, b31, b42, b43 and b45 are gone with their scenes. People have stars saved under these ids, so never use them again. */
 export const BRIEFS = [
   {
     id: 'b1',
@@ -266,23 +266,6 @@ export const BRIEFS = [
     h: 'The bright window fools the meter, so the plant comes out far too dark. Dial exposure compensation to about +1.7.'
   },
   {
-    id: 'b19',
-    t: 'Walkies',
-    s: 'pet',
-    d: 'Tibu just heard the lead and cannot sit still. Take a sharp photo before you go. No smeared face, no heavy grain.',
-    cam: { subj: 'dog', mode: 'P', af: 'S' },
-    k: [
-      ['1/250 or faster', x => x.r.T >= 24],
-      ['Movement frozen', x => GOALS.frozen(x)],
-      ['Eye sharp', x => x.at('eye') < 3],
-      ['ISO 3200 or lower', x => x.r.S <= 15],
-      CHECKS.steady,
-      CHECKS.bright
-    ],
-    i: 'The dog moves, and his distance changes too. Use only as much speed as a fidget needs, or the grain grows.',
-    h: 'S mode at 1/250, and AF-C because the dog keeps shifting. A fidget needs less speed than a run, so ISO can stay lower.'
-  },
-  {
     id: 'b20',
     t: 'True colours',
     s: 'birthday',
@@ -318,19 +301,18 @@ export const BRIEFS = [
   {
     id: 'b22',
     t: 'Kit zoom indoors',
-    s: 'pet',
-    d: 'You only have the kit zoom, and the room is dim for it. Keep the dog sharp, without strong grain.',
-    cam: { subj: 'dog', mode: 'S', T: 24, lens: 'kit', af: 'C' },
+    s: 'living',
+    d: 'You only have the kit zoom, and the room is dim for it. Bring home a sharp photo without any grain.',
+    cam: { mode: 'S', T: 24, lens: 'kit' },
     k: [
       ['Kit zoom', x => x.c.lens === 'kit'],
-      ['Dog not smeared', x => GOALS.frozen(x)],
-      ['Eye sharp', x => x.at('eye') < 3],
-      ['ISO 3200 or lower', x => x.r.S <= 15],
+      ['Sofa sharp', x => x.at('main') < 1.5],
+      ['ISO 200 or lower', x => x.r.S <= 3],
       CHECKS.steady,
       CHECKS.bright
     ],
-    i: 'More speed would only add grain. Is there another way to keep a moving dog sharp?',
-    h: 'At 1/250 this lens needs ISO 6400. Follow the dog’s head with the camera instead: pan, and 1/60 is enough. With a real dog the paws still blur a little, and that looks right.'
+    i: 'This lens lets in little light, and grain comes from a high ISO. Does anything in this room move?',
+    h: 'At 1/250 this lens needs a high ISO. But a sofa keeps still, so time costs nothing: tripod, A mode and ISO 100 or 200. The shutter may stay open as long as it likes.'
   },
   {
     id: 'b23',
@@ -920,5 +902,38 @@ export const BRIEFS = [
     k: [CHECKS.brightLines, ['Name sharp', GOALS.sharp], CHECKS.steady, CHECKS.bright],
     i: 'Now everything is turned round. The background has to be dark, and the light has to come through the glass towards you.',
     h: 'Under Light, switch the backdrop off and put the main light behind the bottle, a little to one side.'
+  },
+  {
+    id: 'b106',
+    t: 'The tripod stayed at home',
+    s: 'living',
+    d: 'The agent needs the whole room, sharp from the grey couch to the garden. You have only your hands.',
+    cam: { mode: 'A', N: 3, f: 18 },
+    k: [
+      ['12 mm or wider', x => x.c.f <= 12],
+      ['Couch, sofa and garden sharp', x => ['couch', 'main', 'garden'].every(k => x.seen(k) && x.at(k) < 1.5)],
+      CHECKS.hand,
+      ['ISO 800 or lower', x => x.r.S <= 9],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    i: 'A very wide lens forgives a lot. It is sharp over a long distance without a tiny aperture, and your hands hardly shake its picture.',
+    h: 'Go to 10 mm and set f/5.6. That is enough from the couch to the garden, and it leaves light for a low ISO. Under Shutter, let the time be 1/30 or a little longer.'
+  },
+  {
+    id: 'b107',
+    t: 'One corner that sells',
+    s: 'living',
+    d: 'Every listing needs one small picture that makes people want to sit down. Show the cushions, with the rest of the room soft.',
+    cam: { subj: 'cushions', mode: 'A', N: 18, f: 24, lens: 'prime' },
+    k: [
+      ['30 mm or longer', x => x.c.f >= 30],
+      ['Cushions sharp', x => x.seen('cushions') && x.at('cushions') < 1.5],
+      ['Garden soft', x => x.b.bg * 1080 > 7],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    i: 'You want less of the room in the photo, and a garden that melts. Both ask for something else than a photo of the whole room.',
+    h: 'Go to 35 mm and move the frame to the sofa. Tap the cushions and open the aperture to f/1.4. The windows fool the meter a little, so add about +0.7.'
   }
 ];

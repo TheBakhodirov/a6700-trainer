@@ -2,13 +2,14 @@
 // “Fill the frame” needs the middle of its subject in the photo.
 // The comment never corrects what the photo of the day asks for, but the same photo without that task is still too dark.
 // And a day keeps its photo when scenes are added: these were the photos before the owl lookout, the evening room and the scenes after them joined on 1 January 2027.
+// Only the living room is newer: it took the days of a scene that is gone.
 import { go } from './lib.js';
 
 const KEPT = {
   '2026-12-01': 'fox-close-fast',
   '2026-12-23': 'cafe-third-hand',
   '2026-12-24': 'portrait-deep-hand',
-  '2026-12-30': 'pet-close-fast',
+  '2026-12-30': 'living-deep-man',
   '2026-12-31': 'cafe-melt-kit'
 };
 
@@ -43,14 +44,14 @@ go({ n: 'daily' }, async p => {
               ((i === 'points' || i === 'trails') && !S0.sky) ||
               (S0.sky && !/points|trails/.test(i)) ||
               (i === 'look' && !S0.moment) ||
-              (i === 'airy' && !/portrait|window|pet/.test(s)) ||
+              (i === 'airy' && !/portrait|window|living/.test(s)) ||
               (i === 'dark' &&
-                !/cafe|night|birthday|sea|window|lookout|lounge|bedroom|harbour|falls|breakfast|lion|blackcam|goldwatch|perfume|^camp$|campblue/.test(
+                !/cafe|night|birthday|sea|window|lookout|lounge|bedroom|living|harbour|falls|breakfast|lion|blackcam|goldwatch|perfume|^camp$|campblue/.test(
                   s
                 )) ||
               (i === 'third' && /night|sea/.test(s)) ||
               (i === 'melt' && /night|sea|fox|bike|harbour|falls|camp/.test(s)) ||
-              (i === 'deep' && /fox|pet|birthday/.test(s)) ||
+              (i === 'deep' && /fox|birthday/.test(s)) ||
               (i === 'close' && /night|sea/.test(s)) ||
               (l === 'kit' && !Object.keys(Sim.simpleLenses).includes('kit'))
             ) {
