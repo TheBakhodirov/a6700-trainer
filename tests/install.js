@@ -31,7 +31,7 @@ await page.goto(site.url + '#studio');
 await page.reload();
 await page.waitForSelector('.stu .shut');
 await page.waitForFunction(() => Sim.isLoaded(document.querySelector('.sc[aria-pressed=true]').dataset.s), null, { timeout: 15000 });
-for (const id of ['pet', 'lookout', 'walk3']) {
+for (const id of ['living', 'lookout', 'walk3']) {
   ok('without internet: ' + id, await page.evaluate(async id => !!(await Sim.load(id)), id));
 }
 ok('without internet: games', await page.evaluate(async () => !!(await Sim.image((await Sim.pictures('pano')).pano))));

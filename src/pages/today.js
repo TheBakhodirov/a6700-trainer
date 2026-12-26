@@ -23,7 +23,7 @@ const HERO_SETTINGS = {
   night: { mode: 'S', T: -9, tripod: true },
   birthday: { mode: 'A', N: 5, tripod: true, wb: -4 },
   window: { mode: 'A', N: 5, ec: 4 },
-  pet: { mode: 'S', T: 24, af: 'C', lens: 'zoom28', f: 70 },
+  living: { mode: 'A', N: 18, auto: false, f: 10, tripod: true, drive: 'bracket5', joined: true },
   lookout: { mode: 'A', N: 9, lens: 'zoom28', f: 200 },
   lounge: { mode: 'A', N: 15, auto: false, lens: 's1018', f: 10, tripod: true },
   bedroom: { mode: 'A', N: 18, auto: false, f: 10, tripod: true, drive: 'bracket5', joined: true },

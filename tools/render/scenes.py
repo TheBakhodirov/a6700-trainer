@@ -649,40 +649,138 @@ def portrait():
             out('portrait', nm, 1, (0.56, 0.42, 2.1), f, 2160, 1440)
 
 
+def shown(name, mid):
+    """what the image model starts from: the first tile of the empty place, with a tone curve. Returns how much brighter it was made for that"""
+    import drawn
+
+    d = np.load(f'{RS}{name}/bg_0.npz')
+    c = d['dark'] if 'dark' in d else d['c']
+    g = mid / np.exp(np.mean(np.log(np.clip(c @ np.array([0.2126, 0.7152, 0.0722], 'f4'), 1e-4, None))))
+    path = f'{drawn.DRAWN}{name}-place.png'
+    if not os.path.exists(path):  # the drawn pictures belong to this one
+        os.makedirs(drawn.DRAWN, exist_ok=True)
+        cv2.imwrite(path, cv2.resize(pano.tone(c, g), (1248, 832), interpolation=cv2.INTER_AREA)[..., ::-1])
+    return float(g)
+
+
+TABLE = (0.70, 0.33)  # its height and half its width, in m
+STREET = (0.62, -0.24, 11)  # the lamp above this part of the street, just outside the picture. Like those of the cars, the shadows come towards us and a little to the right: where it is, and its distance
+
+
+def cafe_parts(inside, stand, h):
+    """table, chair and lantern as rods and discs, measured in the drawn picture of 1248 x 832 pixels. Returns those of the table and the chair, their feet, and those of the lantern"""
+    x, y, z = stand
+    spot = lambda u, v: inside(u / 1248, v / 832)
+    foot = lambda u, v: np.array(CAM.ground(*spot(u, v), h))
+
+    def upright(a, b):
+        """a point of the picture on the wall that stands on the line from a to b"""
+        n = np.cross(b - a, (0, 0, 1))
+
+        def at(u, v):
+            d = np.array(CAM.at(*spot(u, v), 1))
+            return d * (a @ n) / (d @ n)
+
+        return at
+
+    stem = upright(np.array(stand), np.array(stand) + CAM.B[0])
+    legs = [('rod', foot(u, v), stem(836, 655), 0.014) for u, v in ((755, 729), (829, 773), (897, 743), (881, 719))]
+    table = [('disc', (x, y, z + TABLE[0]), TABLE[1]), ('rod', stem(837, 512), stem(836, 660), 0.028), ('rod', stem(800, 520), stem(828, 590), 0.01), ('rod', stem(872, 520), stem(844, 590), 0.01)]
+    sides, ends = [], []
+    for low, front, seat, up in (((962, 748), (1082, 722), (985, 605), (1085, 462)), ((895, 712), (1005, 698), (912, 590), (1002, 455))):
+        a, b = foot(*low), foot(*front)
+        at = upright(a, b)
+        sides += [('rod', a, at(*up), 0.02), ('rod', b, at(*seat), 0.018)]
+        ends.append(at)
+    one, two = ends
+    bars = [('rod', one(*a), two(*b), 0.017) for a, b in (((1080, 473), (1002, 463)), ((1075, 497), (995, 487)), ((1066, 526), (990, 515)))]
+    seat = [('rod', one(975 + 15 * k, 598), two(902 + 19 * k, 581), 0.026) for k in range(6)]
+    lamp = stem(843, 447)
+    wide = 0.082
+    post = lambda k: (lamp[0] + wide * math.cos(k), lamp[1] + wide * math.sin(k))
+    lantern = [('rod', (*post(k), z + TABLE[0] + 0.02), (*post(k), lamp[2] + 0.08), 0.005) for k in np.arange(6) * math.pi / 3 + 0.35]
+    lantern += [('disc', (lamp[0], lamp[1], lamp[2] + 0.085), 0.095), ('disc', (lamp[0], lamp[1], z + TABLE[0] + 0.03), 0.088)]
+    return table + legs + sides + bars + seat, legs + sides, lantern
+
+
+def candle(d, at, stand, parts, feet, lantern, colour=(1, 0.46, 0.13), power=8):
+    """how many times as bright every pixel of a tile of the place gets from a candle at the point at. The table, the chair and the frame of the lantern throw their shadows in its light, and in that of the street lamp"""
+    from shadows import near, reach
+
+    H_, W_ = d['q'].shape
+    h, w = H_ // 2, W_ // 2
+    ray = np.stack(pano.view(None, CAM.B, CAM.f0, w, h, rect(d['t']), rays=True), -1)
+    q = cv2.resize(d['q'], (w, h), interpolation=cv2.INTER_AREA)
+    flat = np.maximum(ray[..., 2] / stand[2], 1e-4)  # 1 / distance of the level ground: exact, where the estimate says that there is ground
+    q = np.where(np.abs(q / flat - 1) < 0.22, flat, q)
+    p = (ray / q[..., None]).reshape(-1, 3)
+    far = ((p - np.array(at, 'f4')) ** 2).sum(-1)
+    lit, street, dark = [np.full(len(p), v, 'f4') for v in (1, 1, 0)]
+    m = far < 14**2
+    lit[m] = reach(p[m], at, (0.008, 0.008, 0.018), parts + lantern)
+    lit = 0.05 + 0.95 * lit  # glass, table top and wall send a little of it round the corner
+    m = far < 5**2
+    street[m] = reach(p[m], CAM.at(*STREET), (0.12, 0.12, 0.12), parts + [('rod', (at[0], at[1], stand[2] + TABLE[0]), at + np.array([0, 0, 0.12]), 0.085)])
+    dark[m] = near(p[m], feet)
+    under = np.exp(-(((p[:, 2] - stand[2]) / 0.25) ** 2) - ((p[:, 0] - stand[0]) ** 2 + (p[:, 1] - stand[1]) ** 2) / 0.36**2)
+    dim = (0.28 + 0.72 * street) * (1 - 0.3 * under) * (1 - 0.6 * dark)
+    big = lambda v: cv2.resize(cv2.GaussianBlur(v.reshape(h, w), (0, 0), 0.7), (W_, H_), interpolation=cv2.INTER_LINEAR)
+    return (big(dim)[..., None] + big(power / (far + 0.5) * lit * (1 - 0.5 * dark))[..., None] * np.array(colour, 'f4')).astype('f4')
+
+
+def on_table(flame, stand, inside, lantern):
+    """the lantern's own shadows on the table top, as dim for drawn.layer(): the foot of it, its frame in the candle light, and all of it in the light of the street lamp"""
+    from shadows import reach
+
+    def dim(t, w, h):
+        ray = np.stack(pano.view(None, CAM.B, CAM.f0, w, h, rect(t), rays=True), -1)
+        top = stand[2] + TABLE[0]
+        k = top / np.minimum(ray[..., 2], -1e-4)
+        p = (ray * k[..., None]).astype('f4')
+        off = np.hypot(p[..., 0] - stand[0], p[..., 1] - stand[1])
+        U, V = np.meshgrid(t[0] + ((np.arange(w) + 0.5) / w - 0.5) / t[2], t[1] + ((np.arange(h) + 0.5) / h - 0.5) / t[2])
+        a, b = inside(808 / 1248, 0.5)[0], inside(878 / 1248, 0.5)[0]
+        x = (U - (a + b) / 2) / ((b - a) / 2)
+        foot = inside(0.5, 496 / 832)[1] + np.sqrt(np.clip(1 - x * x, 0, 1)) * (inside(0.5, 7 / 832)[1] - inside(0.5, 0)[1])
+        m = (off < TABLE[1] * 0.97) & ~((np.abs(x) < 1) & (V < foot)) & (ray[..., 2] < 0)
+        o = np.ones((h, w), 'f4')
+        q = p[m]
+        gap = np.hypot(q[:, 0] - flame[0], q[:, 1] - flame[1])
+        body = [('rod', (flame[0], flame[1], top + 0.02), np.array(flame) + [0, 0, 0.12], 0.085)]
+        o[m] = (0.45 + 0.55 * reach(q, flame, (0.008, 0.008, 0.018), lantern)) * (0.7 + 0.3 * reach(q, CAM.at(*STREET), (0.12, 0.12, 0.12), body)) * (1 - 0.55 * np.exp(-np.maximum(gap - 0.095, 0) / 0.02))
+        return cv2.GaussianBlur(o, (0, 0), w * t[2] / 5000)
+
+    return dim
+
+
 def night():
+    """a street after dark. The table with the lantern is drawn, see drawn.py, and made smaller here until it stands on the pavement. The street stays the panorama, and the candle shines on it"""
+    import drawn
+
     start('cobblestone_street_night', 78, -1, 24, st=1)
     h = 1.6
     if want('bg'):
-        back('night', 'cobblestone_street_night', [(0.5, 0.5, 1), (0.55, 0.48, 2.2)], h, (0.35, 0.75, 0.75, 0.99))
-    z = 4.6
-    u = 0.765
-    p = onplane(u, z, h)
-    bar = stand(ph3('wine_barrel_01'), p, 0.92, rz=0.4)
-    q = (p[0], p[1], p[2] + 0.92)
-    lan = stand(ph3('wooden_lantern_01'), q, 0.50, rz=0.5)
-    w = cyl('wax', (q[0], q[1], q[2] + 0.07), 0.03, 0.12, mat('wax', (0.93, 0.86, 0.72), 0.45))
-    fm = flame((q[0], q[1], q[2] + 0.135), 0.05, st=90)
-    for l in bpy.data.lights:
-        l.energy = 6
-    for m in bpy.data.materials:
-        if 'lantern_01_glass' in m.name:
-            n = m.node_tree
-            n.nodes.clear()
-            ou = n.nodes.new('ShaderNodeOutputMaterial')
-            tr = n.nodes.new('ShaderNodeBsdfTransparent')
-            gl = n.nodes.new('ShaderNodeEmission')
-            gl.inputs[0].default_value = (1, 0.42, 0.10, 1)
-            gl.inputs[1].default_value = 1.5
-            mx = n.nodes.new('ShaderNodeMixShader')
-            mx.inputs[0].default_value = 0.35
-            n.links.new(tr.outputs[0], mx.inputs[1])
-            n.links.new(gl.outputs[0], mx.inputs[2])
-            n.links.new(mx.outputs[0], ou.inputs[0])
-    c = catcher(-h, 6, p[:2])
-    sub('lantern', np.array(q) + [0, 0, 0.22])
+        back('night', 'cobblestone_street_night', [(0.5, 0.5, 1), (0.5, 0.5, 2.2), (0.7727, 0.62, 2.2)], h, (0.35, 0.75, 0.75, 0.99), w=2160, hh=1440, ss=1, big='24k')
+    g = shown('night', 0.075)
     if want('lantern'):
-        out('night', 'lantern', 0, (0.5, 0.5, 1), bar | lan | {w, fm, c})
-        out('night', 'lantern', 1, (0.74, 0.66, 2.2), bar | lan | {w, fm, c})
+        size, foot = 0.57, (0.85, 0.842)
+        t = drawn.put((0.66, 0.88), foot, size)
+        inside = lambda x, y: (t[0] + (x - 0.5) * size, t[1] + (y - 0.5) * size)
+        stand = np.array(CAM.ground(*foot, h))
+        lantern = inside(0.677, 0.56)
+        flame = np.array(CAM.at(*inside(845 / 1248, 447 / 832), CAM.uvz(stand)[2]))
+        sub('lantern', flame)
+        parts, feet, frame = cafe_parts(inside, stand, h)
+        for k in range(3):
+            d = dict(np.load(f'{RS}night/bg_{k}.npz'))
+            d.setdefault('dark', d['c'])  # without the candle, for the next time
+            d['c'] = (d['dark'] * candle(d, flame, stand, parts, feet, frame)).astype('f4')
+            np.savez(f'{RS}night/bg_{k}.npz', **d)
+            if k == 0:
+                place = d['dark'], d['q']
+        close = 'cafe-walk-close', (*inside(0.53 + 0.5 / 2.6, 0.35 + 0.5 / 2.6), 2.6 / size)
+        shade = drawn.shadow('cafe-walk', place[0] * g, t, most=0)
+        drawn.layer('night', 'lantern', [('cafe-walk', t), close], place, SUBS['lantern'][2], lantern, body=0.4, shade=shade, close=[close], gain=1 / g, shine=3, alike=40, grow=1.4, dim=on_table(flame, stand, inside, frame))
 
 
 def birthday():
@@ -751,30 +849,40 @@ def window():
         out('window', 'cup', 1, (0.27, 0.72, 2.2), cu)
 
 
-def pet():
-    """each layer holds only its own shadow, so the dog's shadow moves with the dog"""
-    from husky import husky
+def living():
+    """only the place, by day: the other half of the room in lounge(). A level camera keeps the walls upright"""
+    start('lythwood_lounge', 48, 0, 10)
+    # what one sees through the doors and through the window on the left: left, top, right, bottom
+    panes = ((0.4868, 0.438, 0.5645, 0.605), (0.5745, 0.434, 0.6012, 0.62), (0.6108, 0.438, 0.6688, 0.605), (0.0197, 0.323, 0.06, 0.637), (0.0097, 0.658, 0.06, 0.713))
+    whole = []
 
-    start('lythwood_lounge', 35, -16, 35, st=1)
-    h = 1.5
-    p = onplane(0.45, 3.4, h)
-    q = onplane(0.87, 3.2, h)
-    n = CAM.at(0.04, 0.95, 1.25)
-    if want('bg'):
-        back('pet', 'lythwood_lounge', [(0.5, 0.5, 1), (0.5, 0.45, 2.0)], h, (0.35, 0.6, 0.6, 0.99))
-    if want('near'):
-        out('pet', 'near', 0, (0.5, 0.5, 1), stand(ph3('potted_plant_02'), (n[0], n[1], n[2] - 0.35), 0.5))
-        start('lythwood_lounge', 35, -16, 35, st=1)
-    if want('ball'):
-        ball = stand(ph3('dirty_football'), q, 0.2)
-        c = catcher(-h, 4, p[:2])
-        out('pet', 'ball', 0, (0.5, 0.5, 1), ball | {c})
-        start('lythwood_lounge', 35, -16, 35, st=1)
-    if want('dog'):
-        m = furry(husky(p, math.atan2(-p[0], p[1]) + math.pi + 3.65, lit=True), **HUSKY)
-        c = catcher(-h, 4, p[:2])
-        for k, t in enumerate([(0.5, 0.5, 1), (0.58, 0.5, 2.0), (0.475, 0.50, 3.3)]):
-            out('pet', 'dog', k, t, m | {c})
+    def outside(k, t, q, v):
+        """the estimate takes the glass for a wall, so the garden gets its distance here"""
+        h, w = q.shape
+        if k == 0:
+            whole.append(q)
+        else:  # back() has fitted this tile to distances that were already corrected, so fit it again to the first estimate
+            x0, y0, x1, y1 = rect(t)
+            part = cv2.resize(whole[0][int(y0 * h) : int(y1 * h), int(x0 * w) : int(x1 * w)], (w, h))
+            x, y = q.ravel()[::37].astype('f8'), part.ravel()[::37].astype('f8')
+            for _ in range(6):
+                A = np.polyfit(x, y, 1)
+                e = np.abs(np.polyval(A, x) - y)
+                x, y = x[e <= np.percentile(e, 85)], y[e <= np.percentile(e, 85)]
+            q = np.polyval(A, q)
+        U, V = np.meshgrid(t[0] + ((np.arange(w) + 0.5) / w - 0.5) / t[2], t[1] + ((np.arange(h) + 0.5) / h - 0.5) / t[2])
+        glass = sum((U > a) & (U < c) & (V > b) & (V < d) for a, b, c, d in panes) > 0
+        curtain = (U > 0.0567 - 0.0197 * (V - 0.32)) & (U < 0.2)
+        chair = (U > 0.45) & (U < 0.53) & (V > 0.553) & ((q > 1 / 6.35) | (U < 0.525))
+        far = np.clip((V - 0.5) * 23.3 / 1.5 / CAM.f0 / 1.7, 1 / 60, 1)  # the lawn, a little lower than the floor
+        return np.where(glass & ~curtain & ~chair, far, q).astype('f4')
+
+    back('living', 'lythwood_lounge', [(0.5, 0.5, 1), (0.286, 0.58, 1.75), (0.5, 0.58, 1.75), (0.714, 0.58, 1.75)], 1.5, (0.36, 0.86, 0.66, 0.99), w=2430, hh=1620, fix=outside)
+    d = np.load(RS + 'living/bg_0.npz')
+    q, light = d['q'], d['c'] @ np.array([0.2126, 0.7152, 0.0722], 'f4')
+    for n, u, v in (('sofa', 0.262, 0.64), ('cushion', 0.33, 0.622), ('chairs', 0.88, 0.585), ('chess', 0.749, 0.612), ('garden', 0.64, 0.57), ('couch', 0.76, 0.75), ('lamp', 0.625, 0.375)):
+        j, i = int(v * q.shape[0]), int(u * q.shape[1])
+        print('SUB', n, u, v, 'z', round(1 / float(q[j, i]), 2), 'light', float(np.log2(light[j - 12 : j + 13, i - 12 : i + 13].mean())))
 
 
 def drift(p, size=5, amp=0.012, seed=3):

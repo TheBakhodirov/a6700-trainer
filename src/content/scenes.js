@@ -21,7 +21,7 @@ import { STUDIO_LIGHT } from './studio-light.js';
    place: the place itself is the subject, and subj only says where it is judged. So a photo of it counts without that thing.
    whole: the middle of the whole subject, and the zoom up to which all of it fits. wheels: the layer n with wheels of the radius r in m; at holds for each its middle and the way from there to the tyre, forward and up. */
 /* wbm (optional): how each white balance setting looks under this scene's light, {setting: strength}. In lamp light Daylight looks warm and Tungsten neutral. */
-/* The ids market, stage, atelier and singer are gone. Old albums and backups may still name them, so never use them again. */
+/* The ids market, stage, atelier, singer and pet are gone. Old albums and backups may still name them, so never use them again. */
 const CAMP = {
   day: 'camp',
   lamps: 0,
@@ -111,12 +111,12 @@ export const SCENES = {
     ev: 4,
     f0: 24,
     fmax: 85,
-    zmin: 3.306,
+    zmin: 3.297,
     k: 3600,
     bias: -2,
     place: 1,
-    subj: { n: 'the lantern', x: 0.7662, y: 0.6282, z: 4.58 },
-    trap: { x: 0.35, y: 0.55, z: 18 },
+    subj: { n: 'the lantern', x: 0.8597, y: 0.6596, z: 6.7 },
+    trap: { x: 0.35, y: 0.55, z: 26 },
     subs: { sign: { n: 'the street lamp', x: 0.17, y: 0.37, z: 21, r: 0.05 } },
     cars: 1
   },
@@ -154,22 +154,27 @@ export const SCENES = {
       garden: { n: 'the garden', x: 0.3, y: 0.45, z: 7, r: 0.1, ev: 7 }
     }
   },
-  pet: {
-    name: 'Dog at home',
+  living: {
+    name: 'Living room for sale',
+    tag: 'Rooms by daylight',
     lamps: 0,
-    tag: 'Moving indoors',
     ev: 7,
-    f0: 35,
-    fmax: 135,
-    zmin: 1.114,
-    k: 5200,
-    bias: 0,
-    subj: { n: 'Tibu’s eye', of: 'eye', short: 'Tibu', x: 0.4875, y: 0.486, z: 3.02 },
-    trap: { x: 0.1, y: 0.85, z: 1.35 },
-    subs: { ball: { n: 'the ball', x: 0.8732, y: 0.8883, z: 3.08, r: 0.05 }, sofa: { n: 'the sofa', x: 0.25, y: 0.42, z: 3.85, r: 0.08 } },
-    move: 1.4,
-    mover: 'dog',
-    who: 'Tibu'
+    f0: 10,
+    fmax: 35,
+    zmin: 0.965,
+    k: 4200,
+    bias: 2,
+    place: 1,
+    lens: 's1018',
+    subj: { n: 'the sofa', x: 0.262, y: 0.64, z: 3.3 },
+    trap: { x: 0.76, y: 0.75, z: 1.64 },
+    subs: {
+      garden: { n: 'the garden', x: 0.64, y: 0.57, z: 15.6, r: 0.04, ev: 12 },
+      cushions: { n: 'the cushions', x: 0.33, y: 0.622, z: 4.1, r: 0.03 },
+      chess: { n: 'the chess board', x: 0.749, y: 0.617, z: 5.09, r: 0.04 },
+      couch: { n: 'the grey couch', x: 0.76, y: 0.75, z: 1.64, r: 0.08 }
+    },
+    view: [12, ['couch', 'garden'], 'The whole room is in the photo, sharp from the grey couch to the garden.']
   },
   /* Snow is about three times as bright as the grey that a meter expects, so the photo comes out dark until one adds +1 to +2. */
   snow: {

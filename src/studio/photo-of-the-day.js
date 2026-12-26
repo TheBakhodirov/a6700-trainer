@@ -127,7 +127,7 @@ export const DAILY_PLAN = {
   night: 'river-wide stars-clean dark-hand warm-night river-man stars-man dark-man',
   birthday: 'melt-hand close-night dark-hand warm-hand third-night melt-man dark-man close-man',
   window: 'airy-hand airy-clean melt-hand deep-clean third-hand airy-man warm-hand close-clean',
-  pet: 'third-hand close-hand airy-hand melt-man warm-hand close-fast third-clean melt-hand',
+  living: 'deep-clean third-hand airy-hand dark-hand warm-hand deep-man third-clean dark-clean', // as many as the scene had that was here before, so every other day keeps its photo
   lookout: 'dark-hand third-hand deep-clean warm-man',
   lounge: 'warm-night melt-hand third-hand deep-clean dark-man',
   bedroom: 'deep-clean dark-hand third-clean warm-man',

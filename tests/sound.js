@@ -86,7 +86,7 @@ await go({ n: 'sound', w: 390, h: 844, hash: '#studio' }, async p => {
   /* After the last chord the first one comes again. There the music must not get quieter than between any two other chords, and nothing may click. */
   const seams = await p.evaluate(async () => {
     const bad = [];
-    for (const id of ['stars', 'birthday', 'pet']) {
+    for (const id of ['stars', 'birthday', 'living']) {
       const m = SOUNDSCAPES[id].music;
       const bars = m.theme ? m.theme.length * 3 : m.chords.length * 5;
       const seam = 1.2 + bars * m.beats * m.beat;

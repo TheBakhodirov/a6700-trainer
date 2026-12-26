@@ -73,10 +73,10 @@ const P = {
       o.petals = [hit, n];
       o.saucer = foc({ area: 'spot', fx: 0.79, fy: 0.93 });
       o.coarse = [];
-      for (const [scene, f, layer] of [
+      for (const [scene, f, layer, lens = 'prime'] of [
         ['snow', 105, 'dog'],
         ['lounge', 85, 'dog'],
-        ['pet', 135, 'dog'],
+        ['living', 35, 'bg', 'zoom28'],
         ['fox', 200, 'gull'],
         ['bike', 135, 'cyclist'],
         ['lion', 105, 'lion'],
@@ -84,7 +84,7 @@ const P = {
       ]) {
         const l = (await Sim.load(scene)).layers.find(l => l.n === layer);
         l.p.forEach((pose, i) => {
-          if (tileFor(l, Sim.crop(Sim.make({ scene, f })), i) === pose[0]) {
+          if (tileFor(l, Sim.crop(Sim.make({ scene, f, lens })), i) === pose[0]) {
             o.coarse.push([scene, f, i]);
           }
         });
@@ -170,10 +170,10 @@ const P = {
       o.ev.push(ex({ subj: 'lamp', ec: -8 }), ex({ subj: 'lamp' }), ex({ ec: -8 }));
       delete B.ev;
       o.nolamp = {};
-      for (const k of ['window', 'pet']) {
+      for (const k of ['window', 'living']) {
         await Sim.load(k);
       }
-      for (const k of ['window', 'pet']) {
+      for (const k of ['window', 'living']) {
         o.nolamp[k] = Sim.look(Sim.make({ scene: k, mode: 'A', N: 24, tripod: true })).rev.list.some(l => l.k === 'Star rays');
       }
       await Sim.load('night');
@@ -654,15 +654,15 @@ const P = {
       const most = (cam, value) => Math.max(...[...Array(24).keys()].map(i => value(burst(cam, i * 0.6))));
       const kinds = l => new Set(l.map(q => q[0])).size;
       o.moments = Object.fromEntries(
-        ['fox', 'pet', 'bike', 'portrait'].map(scene => [scene, most({ scene, mode: 'S', T: 30, af: 'C', f: 35 }, kinds)])
+        ['fox', 'snow', 'bike', 'portrait'].map(scene => [scene, most({ scene, mode: 'S', T: 30, af: 'C', f: 35 }, kinds)])
       );
-      const dog = { scene: 'pet', f: 50, mode: 'A', N: 3, area: 'wide', eye: true };
+      const gull = { scene: 'fox', f: 50, mode: 'A', N: 3, area: 'wide', eye: true };
       const bike = { scene: 'bike', f: 35, mode: 'A', N: 6, area: 'wide', eye: true };
       const grows = l => (l.some(q => q[1] > 90) ? 0 : l[7][1] - l[0][1]); // gone is not soft
       const softest = l => (l.some(q => q[1] > 90) ? 0 : Math.max(...l.map(q => q[1])));
       o.softer = {
-        S: most(Object.assign({ af: 'S' }, dog), grows),
-        C: most(Object.assign({ af: 'C' }, dog), softest),
+        S: most(Object.assign({ af: 'S' }, gull), grows),
+        C: most(Object.assign({ af: 'C' }, gull), softest),
         bikeS: most(Object.assign({ af: 'S' }, bike), grows),
         bikeC: most(Object.assign({ af: 'C' }, bike), softest)
       };

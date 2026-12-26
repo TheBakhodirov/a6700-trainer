@@ -1,12 +1,13 @@
 {
-  "zmin": 3.306,
+  "zmin": 3.297,
   "layers": [
     {
       "n": "bg",
       "p": [
         [
           { "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0, "hi": 1 },
-          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.55, 0.48, 2.2], "lo": 0.01135, "hi": 0.34873 }
+          { "c": "bg-close1.webp", "d": "bg-close1-depth.webp", "k": [0.5, 0.5, 2.2], "lo": 0.01971, "hi": 0.38084 },
+          { "c": "bg-close2.webp", "d": "bg-close2-depth.webp", "k": [0.7727, 0.62, 2.2], "lo": 0.19202, "hi": 0.56528 }
         ]
       ]
     },
@@ -14,8 +15,15 @@
       "n": "lantern",
       "p": [
         [
-          { "c": "lantern.webp", "d": "lantern-depth.webp", "k": [0.5, 0.5, 1.0], "lo": 0, "hi": 0.79027 },
-          { "c": "lantern-close1.webp", "d": "lantern-close1-depth.webp", "k": [0.74, 0.66, 2.2], "lo": 0, "hi": 0.79013 }
+          { "c": "lantern.webp", "d": "lantern-depth.webp", "k": [0.88897, 0.73844, 3.34782], "lo": 0.42709, "hi": 0.60387, "whole": 1 },
+          {
+            "c": "lantern-close1.webp",
+            "d": "lantern-close1-depth.webp",
+            "k": [0.88844, 0.71866, 3.8989],
+            "lo": 0.42556,
+            "hi": 0.56616,
+            "free": [1, 1, 1, 0]
+          }
         ]
       ]
     }

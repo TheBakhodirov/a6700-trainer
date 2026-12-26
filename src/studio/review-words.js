@@ -75,11 +75,11 @@ export const NEXT_TRIES = {
     'Pan once more at 1/15. The spokes disappear and the wheels look faster.',
     'Zoom to 85 mm and wait for the face. At this length you need 1/1000.'
   ],
-  pet: [
-    'Wait until Tibu looks straight at you.',
-    'Use AF-C and 1/250, because Tibu never sits still for long.',
-    'Zoom in until only the face is left.',
-    'Tap the ball and make it the main subject.'
+  living: [
+    'Tripod, f/8, Bracketing 2 EV, 5 photos: join them, and the garden comes back.',
+    'By hand at 10 mm and f/5.6: even 1/15 stays sharp.',
+    'Under Lens, choose the f/2.8 zoom, go to 35 mm and tap the cushions.',
+    'Tap the chess board and make it the main subject.'
   ],
   snow: [
     'Dial compensation back to 0. The snow turns grey.',

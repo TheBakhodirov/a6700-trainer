@@ -1,0 +1,25 @@
+{
+  "cafe-walk": {
+    "from": "night-place",
+    "size": [
+      1248,
+      832
+    ],
+    "seed": 2,
+    "ask": "Add a small round bistro table with a black iron base standing on the raised brick sidewalk on the right, close to the yellow brick wall, behind the kerb stones. The cobbled road stays completely empty. One folding wooden chair stands beside the table, also on the sidewalk. On the table stands a large black metal lantern with clear glass panes and a thick burning candle inside. The candle flame is bright, the lantern glows and throws warm light on the table top, the chair, the sidewalk and the wall behind. The lantern is at four fifths of the width and a little below the middle of the picture. The whole table is in the picture, its foot on the sidewalk. Night photograph from a tripod, everything sharp, real materials. Keep the street, the parked cars, the wall, the street lamps, the sky, the camera angle and the light exactly the same."
+  },
+  "cafe-walk-close": {
+    "from": "cafe-walk",
+    "enlarge": [
+      0.53,
+      0.35,
+      2.6
+    ],
+    "size": [
+      1536,
+      1024
+    ],
+    "seed": 3,
+    "ask": "Sharpen this photograph. Keep the exposure, the brightness, the colours and the bright golden street light on the brick wall exactly as they are: the wall, the table top, the chair and the pavement are brightly lit. Same lantern, same candle, same table, same chair, same framing. Only the fine detail becomes crisp: the edges of the black metal, the glass panes, the wood grain of the table top and the chair, the bricks."
+  }
+}
