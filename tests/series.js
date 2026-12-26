@@ -240,17 +240,30 @@ await go({ n: `series ${w}x${h}`, w, h, touch, hash: '#studio' }, async (p, errs
         s: document.querySelector('.stu .osd .s').textContent
       };
     });
+  /* Taps the cyclist, wherever they ride at that moment. The page does it, because a mouse from outside comes too late on a slow computer. */
+  await p.evaluate(
+    () =>
+      new Promise((done, fail) => {
+        const { draw } = Sim;
+        const late = setTimeout(() => fail(Error('the cyclist never came')), 15000);
+        Sim.draw = (cv, c, o) => {
+          const drawn = draw(cv, c, o);
+          const head = Sim.mainSubject(c);
+          const [x, y] = Sim.toView(c, head.x, head.y);
+          if (x > 0.15 && x < 0.4) {
+            Sim.draw = draw;
+            clearTimeout(late);
+            const b = document.querySelector('.stu .vf canvas.v').getBoundingClientRect();
+            const at = { bubbles: true, clientX: b.x + b.width * x, clientY: b.y + b.height * y };
+            document.querySelector('.stu .vf canvas.v').dispatchEvent(new MouseEvent('click', at));
+            done();
+          }
+          return drawn;
+        };
+      })
+  );
+  await wait(80);
   let s = await state();
-  for (let i = 0; i < 80 && !s.follows; i++) {
-    const v = await p.locator('.stu .vf canvas.v').boundingBox();
-    const x = 0.5 + ((i % 7) - 3) * 0.06;
-    await p.mouse.click(v.x + v.width * x, v.y + v.height * 0.5);
-    await wait(80);
-    s = await state();
-    if (s.follows && !/cyclist/.test(s.said)) {
-      s.follows = false; // the parked car
-    }
-  }
   ok('a tap on the cyclist starts it', s.follows && /Follows the cyclist/.test(s.said), s);
   const xs = [];
   for (let i = 0; i < 220 && s.follows; i++) {
