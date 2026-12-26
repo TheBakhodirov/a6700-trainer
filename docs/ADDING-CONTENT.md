@@ -81,6 +81,25 @@ Add to the end of `src/content/briefs.js`:
 
 Add the settings that your hint leads to in `HINT` in `tests/quality.js`. The check then proves that the hint works, that a passed brief never gets a critical comment, and that a photo without the subject does not pass. Keep `h` under about 170 characters and `i` under 130: each has to fit above the dial of a small phone, and `fit briefs` checks that.
 
+## A photo to repair
+
+The daily review ends with a photo that went wrong. One names the fault, then takes the photo again. Add to `src/content/repairs.js`:
+
+```js
+{
+  id: 'm4',                                          // saved, so never change it
+  f: 'move',                                         // the fault: focus, move, shake or light
+  after: 'fast',                                     // it comes once this lesson is finished
+  s: 'bike',
+  d: 'It was meant to stop the cyclist in the middle of the street.',
+  cam: { mode: 'S', T: 18, f: 35, af: 'C' },         // the settings that spoiled it
+  w: 'How one sees this fault in the photo.',
+  h: 'How it is repaired.'
+}
+```
+
+The photo must have this one fault and no other, large enough to see. Add the settings of your hint to `HINT` in `tests/repair.js`; `node scripts/test.mjs repair` proves both. The weakest fault comes first, but not the same one twice running (`src/progress/repairs.js`).
+
 ## The final job
 
 `src/content/final-job.js` holds the five photos of the exam. A photo there is like a brief with one hint (`h`), which people read only after they have handed in. The checks are not shown while one works, so the text `d` has to name every one of them, with its number. There are always five, and `best.job` counts them.

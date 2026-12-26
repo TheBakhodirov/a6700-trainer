@@ -3,6 +3,7 @@
 import { BRIEFS } from '../content/briefs.js';
 import { LESSONS } from '../content/lessons/index.js';
 import { PHONE_MISSIONS, REAL_MISSIONS } from '../content/missions.js';
+import { REPAIR_FAULTS } from '../content/repairs.js';
 import { $ } from '../lib/dom.js';
 import { saveFile } from '../lib/files.js';
 import { reducedMotion } from '../lib/motion.js';
@@ -12,8 +13,9 @@ import { playSound } from '../lib/sound.js';
 import { toast } from '../lib/toast.js';
 import { bindBackup, restoreBackup } from '../progress/backup.js';
 import { BADGES } from '../progress/badges.js';
-import { lessonsDone } from '../progress/lessons.js';
+import { lessonById, lessonsDone } from '../progress/lessons.js';
 import { level, streak } from '../progress/levels.js';
+import { repairState } from '../progress/repairs.js';
 import { progress, saveProgress, startOver } from '../progress/store.js';
 import { cloudState } from '../progress/sync.js';
 import { photoRoll } from '../studio/album.js';
@@ -61,6 +63,19 @@ export function progressPage(redraw) {
       .map(x => `<div><p class="big">${x[0]}</p><p class="soft">${x[1]}</p></div>`)
       .join('')}</div>`
   );
+  if (Object.keys(REPAIR_FAULTS).some(f => progress.rep[f])) {
+    section(
+      '',
+      `<h2>Photos you repaired</h2><p class="soft">Each daily review ends with a photo that went wrong. The fault you know least comes back first.</p><div class="rows" style="max-width:900px;margin-inline:0">${Object.entries(
+        REPAIR_FAULTS
+      )
+        .map(
+          ([f, x]) =>
+            `<a href="#lesson-${x.l}"><span><b>${x.t}</b><small>Lesson: ${lessonById(x.l).t}</small></span><span class="e">${repairState(f)}</span></a>`
+        )
+        .join('')}</div>`
+    );
+  }
   const got = BADGES.filter(b => progress.bdg[b[0]]).length;
   section(
     '',
@@ -75,7 +90,7 @@ export function progressPage(redraw) {
   const kp = section('', KEEP_NOTES[isOfflineCopy ? 'offline' : inClaude ? 'claude' : 'web']);
   const s = section(
     'wash bk',
-    `<h2>Backup and restore</h2><p>${cannotSave() ? 'This browser is not keeping your progress.' : `Your progress is saved in this browser.${inClaude ? ' <span class="cs"></span>' : ''}`} A backup holds your lessons, quiz timing, XP, streak, badges, briefs, missions and notes, game records, checklists and settings, but not the photos in your assignments. Restoring adds to what is here. It never deletes.</p><div class="row"><button class="btn sv" type="button">Save backup file</button><label class="btn q fl">Open backup file<input type="file" class="bf" accept=".txt,.json,text/plain,application/json"></label><button class="btn q cp" type="button">Copy backup code</button></div><label class="row ckl"><input type="checkbox" class="wr" checked> Put my album in the file too (${photoRoll.length || 'your'} Studio photos, small size)</label><p class="st" role="status"></p><details class="pst"><summary>Restore from a copied code</summary><label>Backup code<textarea class="ta" placeholder="Paste your code here"></textarea></label><button class="btn q s rs" type="button">Restore from this code</button><p class="sm">The code leaves out the album, which is too large to copy.</p></details>`
+    `<h2>Backup and restore</h2><p>${cannotSave() ? 'This browser is not keeping your progress.' : `Your progress is saved in this browser.${inClaude ? ' <span class="cs"></span>' : ''}`} A backup holds your lessons, quiz timing, XP, streak, badges, briefs, repairs, missions and notes, game records, checklists and settings, but not the photos in your assignments. Restoring adds to what is here. It never deletes.</p><div class="row"><button class="btn sv" type="button">Save backup file</button><label class="btn q fl">Open backup file<input type="file" class="bf" accept=".txt,.json,text/plain,application/json"></label><button class="btn q cp" type="button">Copy backup code</button></div><label class="row ckl"><input type="checkbox" class="wr" checked> Put my album in the file too (${photoRoll.length || 'your'} Studio photos, small size)</label><p class="st" role="status"></p><details class="pst"><summary>Restore from a copied code</summary><label>Backup code<textarea class="ta" placeholder="Paste your code here"></textarea></label><button class="btn q s rs" type="button">Restore from this code</button><p class="sm">The code leaves out the album, which is too large to copy.</p></details>`
   );
   const say = bindBackup(s);
   const ta = $('.ta', s);
