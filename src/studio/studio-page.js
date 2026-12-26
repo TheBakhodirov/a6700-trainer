@@ -205,12 +205,13 @@ export function studioPage(bid) {
     }
     l.onclick = () => photoRoll[0] && look(photoRoll[0], l);
   };
-  const look = (p, back, list) => {
+  const look = (p, back, list, compare) => {
     K.cancelBack();
     leaveFull();
     viewPhoto(p, {
       list: list || photoRoll,
       back,
+      compare,
       use: q => {
         giveBack(K.cam);
         leave(
@@ -245,6 +246,8 @@ export function studioPage(bid) {
     first = false;
     let more;
     const [g, t] = reviewWords(x, sh);
+    const before = photoRoll.find(q => q !== p && q.c.scene === p.c.scene);
+    const compareButton = before ? ' <button class="cmpb" type="button">Compare with the last one</button>' : '';
     el.classList.add('says');
     fly(p);
     if (b) {
@@ -281,10 +284,14 @@ export function studioPage(bid) {
       say(old ? g : 'That is today’s photo. ' + g, old ? t : 'It is in your album. A new one comes tomorrow.');
     } else {
       gainXp(sh.stars === 3 ? 2 : 1, '', 1);
-      say(g, t);
+      say(g, t + compareButton);
       if (was) {
         note.append(fromHtml('<p class="sm" style="color:var(--soft)">Tap the small picture to see it again. The album is below.</p>'));
       }
+    }
+    const button = $('.cmpb', note);
+    if (button) {
+      button.onclick = () => look(p, button, [p, before], true);
     }
     album();
     lastPic();

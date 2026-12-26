@@ -70,7 +70,8 @@ What cost time to find out:
 - A scan is a smooth skin with a picture of fur on it. `furry()` in `scenes.py` grows 2 million real strands on it, for each pose anew. Mark the eyes by a point of the mesh (`eyes`), or hair grows over them.
 - `pack.py pet:dog` renews one layer and leaves all other files as they are. The layer keeps the brightness it had, so the meter, briefs and saved photos stay right.
 - Create the shadow catcher after importing models, and give each moving thing its own shadow in its own layer. Otherwise the shadow stays behind when the thing moves.
-- Many scans are "unlit": light passes through them and they throw no shadow. `husky.py` shows the cure.
+- Many scans are "unlit": light passes through them and they throw no shadow. `solid()` in `kit.py` is the cure.
+- An animal without a shadow under its paws floats. Ella's scan leans by 25 degrees, so `level()` sets her upright first. Then the lowest points of the mesh go on the ground, not the corners of the box around it: after a turn those lie deeper.
 - `husky.py` leaves the scan's own light on the side that the camera sees. That is right in a room, and wrong outdoors: `lit=True` gives him real fur that takes the light of the place.
 - Estimated distances are only relative. `back()` in `scenes.py` sets them to metres with the height of the camera above the ground. When the ground is level up to the horizon, name a strip of it as `lane`: then the far distances are right too, not only the near ones.
 - A long street needs more than that: with `rows`, every row of the picture gets the distance of the ground in it, and houses at its far end stay 80 m away.

@@ -31,7 +31,9 @@ P = {
     'fox': dict(l=['bg', ['gull', 'gullb', 'gullc'], 'near'], mid=0.22),
     'sea': dict(l=['bg'], mid=0.14),
     'lookout': dict(l=['bg', 'raven', ['owl', 'owla']], mid=0.20),
-    'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16, wide={'dog': 1200, 'doga': 1200, 'dog1': 1800, 'doga1': 1800}, far=56, close=58),
+    # fur: the most green and blue for each part of red in pale fur. The legs of the scan are blue from the sky it was made under
+    # look: how bright a layer is in the end. The scan brings its own daylight along, too much of it for this room
+    'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16, shade=2.5, look={'dog': 0.36}, fur={'dog': (0.84, 0.6), 'doga': (0.84, 0.6)}, wide={'dog': 1200, 'doga': 1200, 'dog1': 1800, 'doga1': 1800}, far=56, close=58),
     'close': dict(l=['table', 'watch'], mid=0.17),
     'bedroom': dict(l=['bg'], mid=0.24, wide={'bg': 2430, 'bg1': 2160, 'bg2': 2160}, q=88, detail=86),
     # snow is about three times as bright as what a meter makes of it (0.20), which is the bias in scenes.js. wb: the blue of the shade, taken back by about two thirds
@@ -54,6 +56,7 @@ P = {
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {
+    'lounge': {n: (1.1, 1, (1.1, 0.98, 0.74)) for n in ('dog', 'doga')},
     'pet': {'dog': (1.12, 0.8, (1, 1, 1))},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
     'stars': {'bg': (1.7, 1.2, (0.95, 1, 1.07)), 'tree': (1, 1, (1.05, 1, 0.92))},
@@ -171,7 +174,8 @@ def pack(name, only=()):
                 far = cv2.distanceTransform(1 - body, cv2.DIST_L2, 5) / a.shape[1] / t[2]
                 s_ = np.clip(cv2.GaussianBlur(a, (0, 0), 1.2) - 0.01, 0, 1) * np.clip(1.4 - far / 0.07, 0, 1)
                 rim = ~pure & (a < 0.98) & (cv2.GaussianBlur(a * pure, (0, 0), 2) > 0.02)  # half fur, half shadow
-                a = np.where(pure, s_ + (p['shade'] - 1) * s_ * (1 - s_), np.where(rim, a + (p['shade'] - 1) * a * (1 - a), a)).astype('f4')
+                a = np.where(pure, s_ + (p['shade'] - 1) * s_ * (1 - s_), np.where(rim, a + (p['shade'] - 1) * a * (1 - a), a))
+                a = np.clip(a, 0, 1).astype('f4')
             if p.get('clear') and l != ground:
                 a_ = np.clip((a - p['clear']) / (1 - p['clear']), 0, 1).astype('f4')
                 a_ *= cv2.dilate(cv2.erode((a_ > 0).astype('u1'), np.ones((3, 3))), np.ones((5, 5)))  # single pixels would keep the tile from being cut small
@@ -229,9 +233,18 @@ def pack(name, only=()):
                 0,
             )
             T[l][k] = (np.maximum(g_, 0).astype('f4') * al[..., None], al, z, t, b_)
+    for l, (green, blue) in p.get('fur', {}).items():
+        for k, (c, al, z, t, b_) in enumerate(T.get(l, [])):
+            L = lum(c)
+            pale = np.clip((c[..., 1] / np.maximum(c[..., 0], 1e-5) - 0.62) / 0.12, 0, 1)[..., None]  # not the tongue
+            r_ = np.maximum(c[..., 0], 1e-5)
+            d = np.stack([r_, np.minimum(c[..., 1], green * r_), np.minimum(c[..., 2], blue * r_)], -1)
+            d = d * (L / np.maximum(lum(d), 1e-6))[..., None]
+            T[l][k] = ((c + (d - c) * pale).astype('f4'), al, z, t, b_)
     if only:
         bright = lambda c, a: float(np.median(lum(c)[a > 0.95] / a[a > 0.95]))
         gains = {l: bright(*stored(name, l)[1][0][:2]) / bright(*T[l][0][:2]) for l in first}
+        gains.update({l: v / bright(*T[l][0][:2]) for l, v in p.get('look', {}).items() if l in gains})
         print('  gain', gains)
     if name == 'lookout':  # the posts stand in the grass of the slope: the ground hides their feet, with a ragged edge
         rng = np.random.default_rng(4)

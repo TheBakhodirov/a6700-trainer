@@ -56,7 +56,7 @@
   line-height: 1.42;
   max-width: none;
 }
-.stu .hint {
+.stu :is(.hint, .cmpb) {
   position: relative;
   border: 0;
   padding: 0;
@@ -67,7 +67,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.stu .hint:after {
+.stu :is(.hint, .cmpb):after {
   content: '';
   position: absolute;
   inset: -18px -10px -6px; /* a finger needs more than one line of text. Less below, where the dials begin */

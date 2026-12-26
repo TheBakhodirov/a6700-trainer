@@ -7,11 +7,13 @@ import { fnPractice } from '../body/fn-practice.js';
 import { menuQuests, questsDone } from '../body/menu-quests.js';
 import { bodyTour } from '../body/tour.js';
 import { SPECS } from '../content/body.js';
+import { LENS_LIST } from '../content/lenses.js';
 import { MENU_QUESTS } from '../content/menus.js';
 import { SETUP_STEPS } from '../content/setup.js';
 import { lensPage } from '../lens-lab/try-a-lens.js';
 import { $, fromHtml } from '../lib/dom.js';
 import { ownCameraSwitch } from '../ui/controls.js';
+import { thumbnail } from '../ui/pictures.js';
 import { section } from '../ui/section.js';
 
 export function cameraPage(sub) {
@@ -28,6 +30,10 @@ export function cameraPage(sub) {
       '<div class="two"><div class="x"></div><div><h2>Tap to explore</h2><p>Every control is a button. Start with the thumb area, because you will use it most.</p><p>When you know the names, test yourself against the clock.</p><a class="btn" href="#game-buttons">Play Button hunt</a></div></div>'
     );
     bodyTour($('.x', b));
+    section(
+      '',
+      `<h2>And a lens on it</h2><div class="rows"><a class="pc" href="#a6700-lenses">${thumbnail('lookout').replace(/alt="[^"]*"/, 'alt=""')}<span><b>Lens Lab</b><small>Look through ${LENS_LIST.length} real lenses, compare two of them, and find out which one to buy first.</small></span></a></div>`
+    );
   }
   if (sub === 'first') {
     const b = section('quest', '<h2>First hour</h2><div class="x"></div>');

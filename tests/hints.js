@@ -1,4 +1,4 @@
-/* Help in the Studio: hints in two steps, briefs without help, and a comment that one sees after a photo on a phone. node hints.js, node hints.js phone */
+/* Help in the Studio: hints in two steps, briefs without help, comparing the last two photos, and a comment that one sees after a photo on a phone. node hints.js, node hints.js phone */
 import { OUT, go } from './lib.js';
 
 let bad = 0;
@@ -135,6 +135,26 @@ if (process.argv[2] === 'phone') {
       [...document.querySelectorAll('.pick .few button')].findIndex(b => b.getAttribute('aria-pressed') === 'true')
     ]);
     ok('one chooses alone', !/keep number|alike|sharp|brightness/i.test(pick[0]) && pick[1] === 0, pick);
+
+    // two photos of one place: the second one offers to compare them
+    await p.click('.pick .none');
+    await p.click('.stu .fr');
+    await p.click('.sc[data-s=sea]');
+    await p.waitForFunction(() => Sim.isLoaded('sea') && !document.querySelector('.stu .msg').textContent);
+    await p.selectOption('.stu [data-f=drive]', 'single');
+    await shoot();
+    ok('one photo has nothing to compare with', !(await p.$('.stu .cmpb')), await words(p));
+    await p.waitForTimeout(2200);
+    await turn(p, 'Aperture', 'ArrowRight', 6);
+    await shoot();
+    await p.click('.stu .cmpb');
+    await p.waitForSelector('dialog.view .cmp');
+    const both = await p.$$eval('dialog.view .cmp span', l => l.map(e => e.textContent));
+    const newest = await p.evaluate(() => photoRoll.slice(0, 2).map(q => q.e));
+    ok('the last two stand beside each other', both.join('|') === newest.join('|') && both[0] !== both[1], [both, newest]);
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('dialog.view', { state: 'detached' });
+    ok('and the keyboard comes back', await p.evaluate(() => document.activeElement.matches('.cmpb')));
     ok('no errors', !errs.length, errs);
   });
 }
