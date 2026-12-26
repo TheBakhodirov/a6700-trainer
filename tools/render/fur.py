@@ -40,10 +40,11 @@ def surface(o):
 unit = lambda d: d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
 
 
-def grow(ms, eye, neck, body=0.030, face=0.012, paw=0.007, legs=(0.12, 0.34), count=2200000, dark=0.10, bare=0.005, thick=0.00022, seed=1, eyes=(), lid=0.0102):
+def grow(ms, eye, neck, body=0.030, face=0.012, paw=0.007, legs=(0.12, 0.34), count=2200000, dark=0.10, bare=0.005, thick=0.00022, seed=1, eyes=(), lid=0.0102, up=(0, 0, 1)):
     """ms: the meshes of the animal. eye: where the camera stands. neck: heights between which the long fur of the body becomes the short fur of the face, in m above its feet.
     body, face, paw: lengths in m. legs: heights between which the short fur of the paws becomes that of the body. dark: what is darker than this on the head is an eye, the nose or a lip, and stays bare, with a rim of bare (m).
-    eyes: (mesh, vertex) in the middle of each eye. Nothing grows within lid (m) of it"""
+    eyes: (mesh, vertex) in the middle of each eye. Nothing grows within lid (m) of it.
+    up: the way in which neck is measured, for a scan that was turned after its numbers were found"""
     rng = np.random.default_rng(seed)
     F = [surface(o) for o in ms if o.type == 'MESH' and len(o.data.polygons)]
     z0 = min(f['v'][:, 2].min() for f in F)
@@ -65,7 +66,7 @@ def grow(ms, eye, neck, body=0.030, face=0.012, paw=0.007, legs=(0.12, 0.34), co
         NN.append((f['vn'][f['t'][i]] * w).sum(1))
         C.append(f['px'][np.minimum((u[:, 1] * h).astype(int), h - 1), np.minimum((u[:, 0] * b).astype(int), b - 1)])
     r, n, col = np.concatenate(R), unit(np.concatenate(NN)), np.concatenate(C)
-    z = r[:, 2] - z0
+    z = r @ np.array(up, 'f4') - min((f['v'] @ np.array(up, 'f4')).min() for f in F)
     head = np.clip((z - neck[0]) / (neck[1] - neck[0]), 0, 1)
     red = col[:, 0] > col[:, 1] * 1.45  # a tongue
     grey = col.mean(1)

@@ -652,7 +652,7 @@ export function mountCamera(host, o) {
     ['pointerdown', 'keydown'].forEach(k =>
       el.addEventListener(k, e => {
         const g = $('.goal', gb);
-        if (g && e.target.closest('.ctl,.vals,.note') && !e.target.closest('a,.hint') && e.key !== 'Tab') {
+        if (g && e.target.closest('.ctl,.vals,.note') && !e.target.closest('a,.hint,.cmpb') && e.key !== 'Tab') {
           g.classList.remove('task');
           el.classList.remove('says');
         }

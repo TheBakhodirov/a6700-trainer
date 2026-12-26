@@ -333,9 +333,9 @@ export const SCENES = {
     k: 3000,
     bias: 0,
     wbm: { '-6': -5, '-4': -2.5, '-1': 4, 0: 0, 2: 6, 4: 8 },
-    subj: { n: 'Ella’s eye', of: 'eye', short: 'Ella', x: 0.5003, y: 0.6982, z: 1.992 },
+    subj: { n: 'Ella’s eye', of: 'eye', short: 'Ella', x: 0.498, y: 0.6873, z: 2.454 },
     trap: { x: 0.41, y: 0.63, z: 2.7 },
-    poses: [{}, { x: 0.4575, y: 0.6946, z: 2.019 }],
+    poses: [{}, { x: 0.459, y: 0.671, z: 2.613 }],
     subs: {
       chair: { n: 'the armchair', x: 0.15, y: 0.77, z: 1.48, r: 0.07 },
       lamp: { n: 'the floor lamp', x: 0.722, y: 0.405, z: 7.01, r: 0.03 },

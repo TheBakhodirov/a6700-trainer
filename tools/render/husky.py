@@ -118,20 +118,12 @@ def husky(p, rz, height=0.78, lit=False):
             o.remove(x)
             bpy.data.objects.remove(x)
     bpy.context.view_layer.update()
-    # the scan is "unlit": Blender lets every ray except the camera's pass through it. For those it becomes plain fur, so that it throws a shadow
     for x in ms:
         for sl in x.material_slots:
             if lit:
                 fur(sl.material)
-                continue
-            n = sl.material.node_tree
-            for q in [q for q in n.nodes if q.type == 'BSDF_TRANSPARENT']:
-                f = n.nodes.new('ShaderNodeBsdfDiffuse')
-                f.inputs[0].default_value = (0.42, 0.41, 0.40, 1)
-                for l in list(q.outputs[0].links):
-                    s_ = l.to_socket
-                    n.links.new(f.outputs[0], s_)
-            print('nodes', [(q.type) for q in n.nodes])
+            else:
+                solid(sl.material, (0.42, 0.41, 0.40))
     e = place(o, (0, 0, 0), height, rz=rz)
     m = meshes([e])
     a, b_ = bounds(m)

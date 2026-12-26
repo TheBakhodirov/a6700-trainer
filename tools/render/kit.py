@@ -349,6 +349,16 @@ def imp(path):
     return [o for o in bpy.data.objects if o not in b]
 
 
+def solid(material, colour):
+    """an "unlit" scan lets every ray except the camera's pass through it. For those it becomes plain fur, so that it throws a shadow"""
+    n = material.node_tree
+    for q in [q for q in n.nodes if q.type == 'BSDF_TRANSPARENT']:
+        f = n.nodes.new('ShaderNodeBsdfDiffuse')
+        f.inputs[0].default_value = (*colour, 1)
+        for l in list(q.outputs[0].links):
+            n.links.new(f.outputs[0], l.to_socket)
+
+
 def place(objs, loc, h=None, rz=0, scale=None):
     """fit imported objects: height h, base at loc"""
     bpy.context.view_layer.update()

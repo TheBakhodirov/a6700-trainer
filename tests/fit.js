@@ -150,7 +150,10 @@ async function briefs(p) {
   await p.evaluate(() => (location.hash = 'studio'));
   await p.waitForFunction(() => !document.querySelector('.briefs [aria-current]'));
   for (const [praise, next] of comments) {
-    await see('shoot freely', `<p class="wk1"><span class="g1">${praise}</span></p><p>${next}</p>`);
+    await see(
+      'shoot freely',
+      `<p class="wk1"><span class="g1">${praise}</span></p><p>${next} <button class="cmpb" type="button">Compare with the last one</button></p>`
+    );
   }
   console.log(ids.length, 'briefs and', comments.length, 'comments seen');
   console.log(bad ? bad + ' FAILED' : 'all fine');

@@ -383,28 +383,47 @@ def lookout():
         out('lookout', 'raven', 1, (CAM.uvz(p2)[0], CAM.uvz(p2 + np.array([0, 0, 0.36]))[1], 42), g)
 
 
+# The scan of Ella leans by 25 degrees. This way is down for her: at right angles to the plane through her paws and her tail.
+ELLA_FLOOR = (-0.415, -0.013, -0.91)
+
+
+def level(objs, down):
+    """turns an imported scan until all its feet touch level ground"""
+    turn = Vector(down).rotation_difference(Vector((0, 0, -1))).to_matrix().to_4x4()
+    for o in objs:
+        if o.parent is None:
+            o.matrix_world = turn @ o.matrix_world
+    bpy.context.view_layer.update()
+    return objs
+
+
 def lounge():
     start('lythwood_lounge', -125, -6, 10)
     h = 1.5
     if want('bg'):
         back('lounge', 'lythwood_lounge', [(0.5, 0.5, 1), (0.5, 0.52, 2.6)], h, (0.36, 0.78, 0.62, 0.99))
     if want('dog'):
-        g = onplane(0.485, 2.25, h)
+        g = onplane(0.502, 2.79, h)
         c = catcher(-h, 5, g[:2])
         for i, turn in enumerate((2.2, 1.15)):
-            o = imp(G + '1100336a.glb')
-            e = place(o, (0, 0, 0), 0.74, rz=math.atan2(-g[1], -g[0]) + turn)
+            o = level(imp(G + '1100336a.glb'), ELLA_FLOOR)
+            e = place(o, (0, 0, 0), scale=0.74 / 3.76, rz=math.atan2(-g[1], -g[0]) + turn)
             m = meshes([e])
+            for material in {sl.material for x in m for sl in x.material_slots}:
+                solid(material, (0.5, 0.42, 0.3))
             a, b = bounds(m)
-            e.location = e.location + Vector(np.array(g) - [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]])
+            points = lambda: np.array([list(x.matrix_world @ v.co) for x in m for v in x.data.vertices])
+            sole = np.sort(points()[:, 2])[60]  # the paws themselves: the box around a turned scan reaches below them
+            e.location = e.location + Vector(np.array(g) - [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, sole])
             bpy.context.view_layer.update()
-            a, b = bounds(m)
+            V = points()
+            a, b = V.min(0), V.max(0)
             mid = (a + b) / 2
-            V = np.array([list(x.matrix_world @ v.co) for x in m for v in x.data.vertices])
             hd = V[V[:, 2] > b[2] - 0.10].mean(0)
             sub('dog', hd)
             n = 'dog' + ['', 'a'][i]
-            f = furry(m, **ELLA)
+            lean = Vector(ELLA_FLOOR).rotation_difference(Vector((0, 0, -1))) @ Vector((0, 0, 1))
+            f = furry(m, up=tuple(e.matrix_world.to_3x3().normalized() @ lean), **ELLA)
             x, y, _ = CAM.uvz(mid)
             out('lounge', n, 0, (x, y, 2.4), f | {c})
             x, y, _ = CAM.uvz(mid + [0, 0, 0.12])

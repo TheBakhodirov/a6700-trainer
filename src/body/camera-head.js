@@ -6,11 +6,11 @@ import { section, subnav } from '../ui/section.js';
 export const cameraTabs = () => {
   const T = [
     ['body', 'Body'],
+    ['lenses', 'Lens Lab'],
     ['menu', 'Menu quests'],
     ['setup', 'Setup day'],
     ['recall', 'Dial 1, 2, 3'],
-    ['specs', 'Specs in plain words'],
-    ['lenses', 'Lens Lab']
+    ['specs', 'Specs in plain words']
   ];
   T.splice(progress.set.own ? 0 : 1, 0, ['first', 'First hour']);
   return T;
