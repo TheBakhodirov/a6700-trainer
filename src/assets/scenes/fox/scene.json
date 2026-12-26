@@ -14,28 +14,56 @@
       "n": "gull",
       "p": [
         [
-          { "c": "gull-pose1.webp", "d": "gull-pose1-depth.webp", "k": [0.6649, 0.32407, 2.92268], "lo": 0, "hi": 0.23151, "whole": 1 },
-          { "c": "gull-pose1-close1.webp", "d": "gull-pose1-close1-depth.webp", "k": [0.65848, 0.34981, 3.65806], "lo": 0, "hi": 0.23154 }
+          {
+            "c": "gull-pose1.webp",
+            "d": "gull-pose1-depth.webp",
+            "k": [0.66512, 0.32361, 3.1094],
+            "lo": 0.19897,
+            "hi": 0.23161,
+            "whole": 1
+          },
+          {
+            "c": "gull-pose1-close1.webp",
+            "d": "gull-pose1-close1-depth.webp",
+            "k": [0.6584, 0.34641, 3.73879],
+            "lo": 0.19898,
+            "hi": 0.23164,
+            "free": [1, 0, 1, 1]
+          }
         ],
         [
-          { "c": "gull-pose2.webp", "d": "gull-pose2-depth.webp", "k": [0.64286, 0.47751, 4.536], "lo": 0, "hi": 0.23828, "whole": 1 },
+          {
+            "c": "gull-pose2.webp",
+            "d": "gull-pose2-depth.webp",
+            "k": [0.64352, 0.4787, 5.04673],
+            "lo": 0.1991,
+            "hi": 0.23835,
+            "whole": 1
+          },
           {
             "c": "gull-pose2-close1.webp",
             "d": "gull-pose2-close1-depth.webp",
-            "k": [0.64325, 0.47908, 4.96972],
-            "lo": 0,
-            "hi": 0.23832,
+            "k": [0.64336, 0.47898, 5.26829],
+            "lo": 0.19905,
+            "hi": 0.23838,
             "whole": 1
           }
         ],
         [
-          { "c": "gull-pose3.webp", "d": "gull-pose3-depth.webp", "k": [0.65608, 0.43386, 4.23134], "lo": 0, "hi": 0.24009, "whole": 1 },
+          {
+            "c": "gull-pose3.webp",
+            "d": "gull-pose3-depth.webp",
+            "k": [0.65648, 0.43333, 4.51253],
+            "lo": 0.19602,
+            "hi": 0.24033,
+            "whole": 1
+          },
           {
             "c": "gull-pose3-close1.webp",
             "d": "gull-pose3-close1-depth.webp",
-            "k": [0.65688, 0.43399, 4.47097],
-            "lo": 0,
-            "hi": 0.24032,
+            "k": [0.65641, 0.434, 4.62257],
+            "lo": 0.19596,
+            "hi": 0.24034,
             "whole": 1
           }
         ]

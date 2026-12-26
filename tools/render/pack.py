@@ -1,17 +1,20 @@
-"""Make scenes/<id>.js from the layers in rs/<id>. python pack2.py <id> ...   Settings per scene are in P."""
+"""Make scenes/<id>.js from the layers in rs/<id>. python pack.py <id> ...   python pack.py pet:dog makes only the layer dog new and keeps the other files.   Settings per scene are in P."""
 
 import sys
 import json
 import glob
+import io
+import base64
 import os
 import numpy as np
 import cv2
-from pictures import load, webp, uri, dilate, enc, srgb, lum, box3
+from pictures import load, webp, uri, dilate, enc, dec, srgb, lum, box3
 from PIL import Image
 
 S = os.environ.get('TRAINER_RENDER', os.path.abspath('render-work'))
 RS = S + '/rs/'
 OUT = S + '/packs/'
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/assets/scenes')
 # clear: what covers less than this is left out: shade too faint to see, and against a black hall the sparks at the outline of someone in the light
 # id: layers (a list inside = poses of one layer), mid: brightness of the scene (log average) or (layer, median)
 # grain: a little noise in smooth places, or an even sky shows the steps of 8 bits as lines
@@ -19,19 +22,20 @@ OUT = S + '/packs/'
 # q: quality of the place (76), detail: of its close tiles (as q), close: quality of the close tiles of the things in front (80), far: of their first view (80), one number or one for each layer
 P = {
     'cafe': dict(l=['bg', 'table', 'flowers', 'camera', 'cup'], mid=0.10),
-    'portrait': dict(l=['bg', 'table', ['dog', 'dogb', 'dogc']], mid=0.20),
+    'portrait': dict(l=['bg', 'table', ['dog', 'dogb', 'dogc']], mid=0.20, wide={'dog1': 1850, 'dogb1': 1850, 'dogc1': 1850}, close=74),
     'night': dict(l=['bg', 'lantern'], mid=0.075),
     'birthday': dict(l=['bg', 'guest', 'cake'], mid=0.10),
     'window': dict(l=['bg', 'table', 'plant', 'cup'], mid=('plant', 0.15)),
-    'pet': dict(l=['bg', 'ball', 'dog', 'near'], mid=0.20),
+    # light: the lamps of the room are deep orange, and white fur in them is yellow. A camera takes that back
+    'pet': dict(l=['bg', 'ball', 'dog', 'near'], mid=0.20, light={'dog': (0.54, 1, 4.98)}),
     'fox': dict(l=['bg', ['gull', 'gullb', 'gullc'], 'near'], mid=0.22),
     'sea': dict(l=['bg'], mid=0.14),
     'lookout': dict(l=['bg', 'raven', ['owl', 'owla']], mid=0.20),
-    'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16),
+    'lounge': dict(l=['bg', ['dog', 'doga']], mid=0.16, wide={'dog': 1200, 'doga': 1200, 'dog1': 1800, 'doga1': 1800}, far=56, close=58),
     'close': dict(l=['table', 'watch'], mid=0.17),
     'bedroom': dict(l=['bg'], mid=0.24, wide={'bg': 2430, 'bg1': 2160, 'bg2': 2160}, q=88, detail=86),
     # snow is about three times as bright as what a meter makes of it (0.20), which is the bias in scenes.js. wb: the blue of the shade, taken back by about two thirds
-    'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=90),
+    'snow': dict(l=['bg', ['dog', 'dogb', 'dogc'], 'near'], mid=0.60, wb=(1.24, 1, 0.76), shade=1.5, q=90, close=84, far=62),
     # dark: a layer that holds only a shadow, and how much stronger it gets
     'bike': dict(l=['bg', 'shadow', 'wheels', 'cyclist'], mid=0.20, wb=(1.02, 1.02, 0.95), dark={'shadow': 2.2}, q=86, close=88),
     # wide: the panorama has 24k, so one large picture serves for every place that no close tile covers. 2430 fill a window of 1080 pixels at 35 mm. 3240 looked the same and took 16 MB more of graphics memory
@@ -50,7 +54,7 @@ P = {
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {
-    'pet': {'dog': (1.18, 1.05, (1, 1, 1))},
+    'pet': {'dog': (1.12, 0.8, (1, 1, 1))},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
     'stars': {'bg': (1.7, 1.2, (0.95, 1, 1.07)), 'tree': (1, 1, (1.05, 1, 0.92))},
     'lookout': {
@@ -121,22 +125,54 @@ def water(c, q):
     return post, hz
 
 
-def pack(name):
+def stored(name, layer, pose=0):
+    """a layer as the trainer has it now, in the brightness of the pack. The same form as tiles()"""
+    folder = f'{ASSETS}/{name}/'
+    d = json.load(open(folder + 'scene.json'))
+    r = []
+    for t in next(l for l in d['layers'] if l['n'] == layer)['p'][pose]:
+        im = np.asarray(Image.open(folder + t['c']).convert('RGBA')).astype('f4') / 255
+        q = np.asarray(Image.open(folder + t['d']).convert('L').resize(im.shape[1::-1], Image.BILINEAR)).astype('f4') / 255
+        q = t['lo'] + q * (t['hi'] - t['lo'])
+        a = im[..., 3]
+        r.append((dec(im[..., :3]) * a[..., None], a, d['zmin'] / np.maximum(q, 1e-5), np.array(t['k']), 0))
+    return d, r
+
+
+def over_stored(name, o):
+    """the whole picture out of a finished pack"""
+    T = {}
+    for l in o['layers']:
+        t = l['p'][0][0]
+        im = np.asarray(Image.open(io.BytesIO(base64.b64decode(t['c'].split(',', 1)[1]))).convert('RGBA')).astype('f4') / 255
+        T[l['n']] = [(dec(im[..., :3]) * im[..., 3:], im[..., 3], None, t['k'], 0)]
+    return over(name, [l['n'] for l in o['layers']], T)
+
+
+def pack(name, only=()):
+    """only: make these layers new and leave every other file of the scene as it is. They keep their brightness, so meter, briefs and saved photos stay right"""
     p = P[name]
-    flat = [x for l in p['l'] for x in ([l] if isinstance(l, str) else l)]
+    group = lambda l: [l] if isinstance(l, str) else l
+    flat = [x for l in p['l'] if not only or group(l)[0] in only for x in group(l)]
     T = {l: tiles(name, l) for l in flat}
-    first = [l if isinstance(l, str) else l[0] for l in p['l']]
+    first = [group(l)[0] for l in p['l'] if group(l)[0] in flat]
+    ground = group(p['l'][0])[0]
+    if only:
+        whole_scene, T[ground] = stored(name, ground)
     for l in flat:
         for k, (c, a, z, t, b) in enumerate(T[l]):
-            c = c * np.array(p.get('wb', (1, 1, 1)), 'f4')
-            if p.get('shade') and l != flat[0]:  # shadows alone: a little stronger near the thing that throws them, gone further away
+            c = c * np.array(p.get('wb', (1, 1, 1)), 'f4') * np.array(p.get('light', {}).get(l, (1, 1, 1)), 'f4')
+            if l in p.get('light', {}):  # and the daylight from the window would now be blue
+                c[..., 0] = np.maximum(c[..., 0], 0.97 * c[..., 1])
+                c[..., 2] = np.minimum(c[..., 2], 0.96 * np.maximum(c[..., 0], c[..., 1]))
+            if p.get('shade') and l != ground:  # shadows alone: a little stronger near the thing that throws them, gone further away
                 pure = lum(c) < 0.01 * a
                 body = cv2.dilate(cv2.erode(((a > 0.98) & ~pure).astype('u1'), np.ones((3, 3))), np.ones((3, 3)))
                 far = cv2.distanceTransform(1 - body, cv2.DIST_L2, 5) / a.shape[1] / t[2]
                 s_ = np.clip(cv2.GaussianBlur(a, (0, 0), 1.2) - 0.01, 0, 1) * np.clip(1.4 - far / 0.07, 0, 1)
                 rim = ~pure & (a < 0.98) & (cv2.GaussianBlur(a * pure, (0, 0), 2) > 0.02)  # half fur, half shadow
                 a = np.where(pure, s_ + (p['shade'] - 1) * s_ * (1 - s_), np.where(rim, a + (p['shade'] - 1) * a * (1 - a), a)).astype('f4')
-            if p.get('clear') and l != flat[0]:
+            if p.get('clear') and l != ground:
                 a_ = np.clip((a - p['clear']) / (1 - p['clear']), 0, 1).astype('f4')
                 a_ *= cv2.dilate(cv2.erode((a_ > 0).astype('u1'), np.ones((3, 3))), np.ones((5, 5)))  # single pixels would keep the tile from being cut small
                 c, a = c * (a_ / np.maximum(a, 1e-4))[..., None], a_
@@ -146,16 +182,27 @@ def pack(name):
                 y = np.minimum(np.arange(H), np.arange(H)[::-1])[:, None] / H
                 a = np.clip(a - 0.02, 0, 1) * np.clip(np.minimum(x, y) / 0.08, 0, 1)
                 a = (1 - (1 - a) ** p['dark'][l]).astype('f4')
+            if k and not b:  # a faint shadow at the edge would say that the thing goes on there, and the trainer would take the coarse picture instead of this one
+                pure = lum(c) <= 0.01 * a
+                H, W = a.shape
+                body = (a > 0.02) & ~pure
+                x, y = np.arange(W)[None] / W, np.arange(H)[:, None] / H
+                fade = np.ones((H, W), 'f4')
+                for touches, d in ((body[:, 0].any(), x), (body[0].any(), y), (body[:, -1].any(), 1 - 1 / W - x), (body[-1].any(), 1 - 1 / H - y)):
+                    if not touches:
+                        fade = fade * np.clip((d - 0.008) / 0.08, 0, 1)
+                f = np.where(body, 1, fade).astype('f4')
+                c, a = c * f[..., None], np.where(a * f < 0.004, 0, a * f)
             T[l][k] = (c, a, z, t, b)
-    comp = over(name, first, T)
+    comp = None if only else over(name, first, T)
     mid = p['mid']
-    g = (
+    g = 1 if only else (
         (mid[1] / np.median(lum(T[mid[0]][0][0])[T[mid[0]][0][1] > 0.95]))
         if isinstance(mid, tuple)
         else mid / np.exp(np.mean(np.log(np.clip(lum(comp), 1e-4, None))))
     )
     g = float(g) * float(os.environ.get('GAIN', '1'))
-    if p.get('roof'):  # light above this comes down softly, as a camera does with its brightest parts
+    if p.get('roof') and not only:  # light above this comes down softly, as a camera does with its brightest parts
         for k, (c, a, z, t, b) in enumerate(T[flat[0]]):
             L = np.maximum(lum(c) * g / p['roof'], 1e-6)
             T[flat[0]][k] = (c * (np.where(L > 1, 1 + np.log(np.maximum(L, 1)) * 0.55, L) / L)[..., None].astype('f4'), a, z, t, b)
@@ -165,6 +212,8 @@ def pack(name):
         near.append(float(np.percentile(z[a > 0.5], 0.1)))
     # contrast around the layer's own middle, colour strength and tint: {layer: (contrast, saturation, (r,g,b))}
     for l, (co, sa, tn) in GRADE.get(name, {}).items():
+        if l not in T:
+            continue
         m = None
         for k, (c, al, z, t, b_) in enumerate(T[l]):
             un = c / np.maximum(al, 1e-4)[..., None]
@@ -180,9 +229,13 @@ def pack(name):
                 0,
             )
             T[l][k] = (np.maximum(g_, 0).astype('f4') * al[..., None], al, z, t, b_)
+    if only:
+        bright = lambda c, a: float(np.median(lum(c)[a > 0.95] / a[a > 0.95]))
+        gains = {l: bright(*stored(name, l)[1][0][:2]) / bright(*T[l][0][:2]) for l in first}
+        print('  gain', gains)
     if name == 'lookout':  # the posts stand in the grass of the slope: the ground hides their feet, with a ragged edge
         rng = np.random.default_rng(4)
-        for l in flat[1:]:
+        for l in [x for x in flat if x != ground]:
             for k, (c, al, z, t, b_) in enumerate(T[l]):
                 H, W = al.shape
                 zo = float(np.median(z[al > 0.9]))
@@ -220,12 +273,19 @@ def pack(name):
                 print('  ', l, k, 'z', round(zo, 1), 'post', round(w), 'px foot', foot, 'of', H)
                 c = c * np.where(old > 1e-4, al / np.maximum(old, 1e-4), 0)[..., None]
                 T[l][k] = (c, al, z, t, b_)
-    zmin = round(min(near) * 0.98, 3)
+    zmin = whole_scene['zmin'] if only else round(min(near) * 0.98, 3)
     tot = 0
     o = {'zmin': zmin, 'layers': []}
     for l in p['l']:
+        if only and group(l)[0] not in only:  # as it is
+            old = next(x for x in whole_scene['layers'] if x['n'] == group(l)[0])
+            read = lambda f: uri(open(f'{ASSETS}/{name}/{f}', 'rb').read())
+            o['layers'].append({'n': old['n'], 'p': [[{**t, 'c': read(t['c']), 'd': read(t['d'])} for t in v] for v in old['p']]})
+            continue
+        if only:
+            g = gains[group(l)[0]]
         poses = []
-        for n in ([l] if isinstance(l, str) else l):
+        for n in group(l):
             ts = []
             for k, (c, a, z, t, b) in enumerate(T[n]):
                 H, W = a.shape
@@ -247,6 +307,8 @@ def pack(name):
                     H, W = a.shape
                     q = dilate(np.repeat((q * ok)[..., None], 3, -1), ok.astype('f4'))[..., 0]
                     cc = dilate(c * g, a, t=0.02)
+                    top = np.percentile(cc[a > 0.95], 99.8, axis=0)  # a spark in a nearly empty pixel would grow into a coloured patch beside the thing
+                    cc = np.where(a[..., None] < 0.5, np.minimum(cc, top * np.minimum(1, lum(cc) / lum(top))[..., None]), cc)
                 else:
                     whole = 0
                     free = 0
@@ -299,7 +361,7 @@ def pack(name):
             {'x': round(x, 5), 'y': round(y, 5), 'q': round(min(1, zmin * q), 5), 'a': area, 'L': shine([v * g / area / 5400**2 for v in e])} for x, y, q, *e in L.tolist()
         ]
         print('  lights', [round(max(l['L'])) for l in o['lights']])
-    if name == 'sea':
+    if name == 'sea' and not only:
         c, _, z, _, _ = T['bg'][0]
         q = zmin / z
         post, hz = water(c, q)
@@ -336,6 +398,9 @@ def pack(name):
             o[key] = uri(b)
             tot += len(b)
             print('  ', key, len(b) // 1024, 'KB')
+    if only:
+        comp = over_stored(name, o)
+        g = 1
     th = Image.fromarray((srgb(np.maximum(comp, 0) * g) * 255).astype('u1'))
     os.makedirs(S + '/th', exist_ok=True)
     th.save(f'{S}/th/{name}.png')
@@ -345,4 +410,4 @@ def pack(name):
 
 
 if __name__ == '__main__':
-    [pack(n) for n in sys.argv[1:]]
+    [pack(n.split(':')[0], n.split(':')[1].split(',') if ':' in n else ()) for n in sys.argv[1:]]

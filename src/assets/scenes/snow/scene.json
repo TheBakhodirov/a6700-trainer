@@ -14,35 +14,35 @@
       "n": "dog",
       "p": [
         [
-          { "c": "dog-pose1.webp", "d": "dog-pose1-depth.webp", "k": [0.36944, 0.58056, 1.35338], "lo": 0.1767, "hi": 0.3206, "whole": 1 },
+          { "c": "dog-pose1.webp", "d": "dog-pose1-depth.webp", "k": [0.3784, 0.58009, 1.32137], "lo": 0.17713, "hi": 0.321, "whole": 1 },
           {
             "c": "dog-pose1-close1.webp",
             "d": "dog-pose1-close1-depth.webp",
-            "k": [0.31362, 0.39138, 2.84211],
-            "lo": 0.27986,
-            "hi": 0.31291,
+            "k": [0.31813, 0.38693, 2.77105],
+            "lo": 0.27721,
+            "hi": 0.3131,
             "free": [1, 1, 1, 0]
           }
         ],
         [
-          { "c": "dog-pose2.webp", "d": "dog-pose2-depth.webp", "k": [0.37006, 0.58009, 1.35113], "lo": 0.1767, "hi": 0.3206, "whole": 1 },
+          { "c": "dog-pose2.webp", "d": "dog-pose2-depth.webp", "k": [0.3784, 0.58009, 1.32137], "lo": 0.17655, "hi": 0.321, "whole": 1 },
           {
             "c": "dog-pose2-close1.webp",
             "d": "dog-pose2-close1-depth.webp",
-            "k": [0.31386, 0.3912, 2.83827],
-            "lo": 0.27986,
-            "hi": 0.31641,
+            "k": [0.31813, 0.38693, 2.77105],
+            "lo": 0.27817,
+            "hi": 0.31658,
             "free": [1, 1, 1, 0]
           }
         ],
         [
-          { "c": "dog-pose3.webp", "d": "dog-pose3-depth.webp", "k": [0.37037, 0.57963, 1.35], "lo": 0.1767, "hi": 0.3206, "whole": 1 },
+          { "c": "dog-pose3.webp", "d": "dog-pose3-depth.webp", "k": [0.3784, 0.57917, 1.32137], "lo": 0.17691, "hi": 0.321, "whole": 1 },
           {
             "c": "dog-pose3-close1.webp",
             "d": "dog-pose3-close1-depth.webp",
-            "k": [0.31421, 0.39085, 2.83255],
-            "lo": 0.27986,
-            "hi": 0.31845,
+            "k": [0.31884, 0.38622, 2.76016],
+            "lo": 0.27719,
+            "hi": 0.31871,
             "free": [1, 1, 1, 0]
           }
         ]

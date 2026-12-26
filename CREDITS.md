@@ -2,8 +2,8 @@
 
 The trainer shows this list at the end of the Pocket guide. Its source is `src/content/credits.js`; change both together.
 
-- **Ella, the golden retriever**: [Ella of Golden House](https://sketchfab.com/3d-models/1100336a3ab94d478e41e3136429cae4) by 3DFascination, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Head turned for the second and third pose.
-- **Tibu, the husky in the living room and in the snow**: [Tibu Ron Adrian 002](https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478) by my-take3D, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Head turned for the pictures in the snow.
+- **Ella, the golden retriever**: [Ella of Golden House](https://sketchfab.com/3d-models/1100336a3ab94d478e41e3136429cae4) by 3DFascination, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Head turned for the second and third pose, and strands of fur grown on the scan.
+- **Tibu, the husky in the living room and in the snow**: [Tibu Ron Adrian 002](https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478) by my-take3D, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Head turned for the pictures in the snow, and strands of fur grown on the scan.
 - **The gull**: [seagull v1](https://sketchfab.com/3d-models/f3fa166ff6bd4ffe8133f6f6eed74d64) by Julian Johnson-Mortimer, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Wings moved to make it fly.
 - **The cyclist**: [Ciclocurier](https://sketchfab.com/3d-models/d2aebe860d864f20861fa132119d8e99) by liviujurca, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Street underneath removed, wheels mended and made to turn.
 - **The owl and the raven**: [Barn owl](https://sketchfab.com/3d-models/0e65de5934db4f0eae02835ba7227dcc) and [Common raven](https://sketchfab.com/3d-models/ec9c0ac738fd4495af334ea2092e8d89) by Virtual Museums of Małopolska, CC0.

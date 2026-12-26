@@ -3,11 +3,11 @@
 export const CREDITS = [
   [
     'Ella, the golden retriever',
-    '<a href="https://sketchfab.com/3d-models/1100336a3ab94d478e41e3136429cae4">Ella of Golden House</a> by 3DFascination, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Head turned for the second and third pose'
+    '<a href="https://sketchfab.com/3d-models/1100336a3ab94d478e41e3136429cae4">Ella of Golden House</a> by 3DFascination, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Head turned for the second and third pose, and strands of fur grown on the scan'
   ],
   [
     'Tibu, the husky in the living room and in the snow',
-    '<a href="https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478">Tibu Ron Adrian 002</a> by my-take3D, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Head turned for the pictures in the snow'
+    '<a href="https://sketchfab.com/3d-models/dddedb7d4fd7498fb5bd918ce911f478">Tibu Ron Adrian 002</a> by my-take3D, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Head turned for the pictures in the snow, and strands of fur grown on the scan'
   ],
   [
     'The gull',

@@ -15,16 +15,58 @@
       "n": "dog",
       "p": [
         [
-          { "c": "dog-pose1.webp", "d": "dog-pose1-depth.webp", "k": [0.52377, 0.63009, 1.35113], "lo": 0, "hi": 0.98362 },
-          { "c": "dog-pose1-close1.webp", "d": "dog-pose1-close1-depth.webp", "k": [0.56, 0.46056, 2.53125], "lo": 0, "hi": 0.98364 }
+          {
+            "c": "dog-pose1.webp",
+            "d": "dog-pose1-depth.webp",
+            "k": [0.52716, 0.62778, 1.34328],
+            "lo": 0.79515,
+            "hi": 0.98362,
+            "free": [1, 1, 1, 0]
+          },
+          {
+            "c": "dog-pose1-close1.webp",
+            "d": "dog-pose1-close1-depth.webp",
+            "k": [0.56121, 0.45869, 2.50746],
+            "lo": 0.8378,
+            "hi": 0.98364,
+            "free": [1, 1, 1, 0]
+          }
         ],
         [
-          { "c": "dog-pose2.webp", "d": "dog-pose2-depth.webp", "k": [0.5213, 0.63611, 1.37405], "lo": 0, "hi": 1 },
-          { "c": "dog-pose2-close1.webp", "d": "dog-pose2-close1-depth.webp", "k": [0.55735, 0.46674, 2.6129], "lo": 0, "hi": 1 }
+          {
+            "c": "dog-pose2.webp",
+            "d": "dog-pose2-depth.webp",
+            "k": [0.525, 0.63056, 1.35338],
+            "lo": 0.7962,
+            "hi": 1,
+            "free": [1, 1, 1, 0]
+          },
+          {
+            "c": "dog-pose2-close1.webp",
+            "d": "dog-pose2-close1-depth.webp",
+            "k": [0.5589, 0.4615, 2.5426],
+            "lo": 0.83304,
+            "hi": 1,
+            "free": [1, 1, 1, 0]
+          }
         ],
         [
-          { "c": "dog-pose3.webp", "d": "dog-pose3-depth.webp", "k": [0.51914, 0.64213, 1.39655], "lo": 0, "hi": 1 },
-          { "c": "dog-pose3-close1.webp", "d": "dog-pose3-close1-depth.webp", "k": [0.54883, 0.47291, 2.7], "lo": 0, "hi": 1 }
+          {
+            "c": "dog-pose3.webp",
+            "d": "dog-pose3-depth.webp",
+            "k": [0.52253, 0.63611, 1.37405],
+            "lo": 0.79992,
+            "hi": 1,
+            "free": [1, 1, 1, 0]
+          },
+          {
+            "c": "dog-pose3-close1.webp",
+            "d": "dog-pose3-close1-depth.webp",
+            "k": [0.55074, 0.46696, 2.61592],
+            "lo": 0.84079,
+            "hi": 1,
+            "free": [1, 1, 1, 0]
+          }
         ]
       ]
     }

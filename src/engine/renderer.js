@@ -277,6 +277,7 @@ function uploadScene(d, ims, dark) {
           lo: l0,
           hi: h0,
           whole: i > 0 && t.whole,
+          free: i > 0 ? t.free : null,
           im: c
         };
       });

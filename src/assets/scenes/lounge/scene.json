@@ -14,12 +14,26 @@
       "n": "dog",
       "p": [
         [
-          { "c": "dog-pose1.webp", "d": "dog-pose1-depth.webp", "k": [0.4847, 0.7631, 2.4], "lo": 0.36039, "hi": 0.75423 },
-          { "c": "dog-pose1-close1.webp", "d": "dog-pose1-close1-depth.webp", "k": [0.4847, 0.7297, 6.0], "lo": 0.35967, "hi": 0.75424 }
+          { "c": "dog-pose1.webp", "d": "dog-pose1-depth.webp", "k": [0.4847, 0.7631, 2.4], "lo": 0.35531, "hi": 0.75423 },
+          {
+            "c": "dog-pose1-close1.webp",
+            "d": "dog-pose1-close1-depth.webp",
+            "k": [0.48474, 0.73074, 6.07595],
+            "lo": 0.35535,
+            "hi": 0.75425,
+            "free": [1, 1, 1, 0]
+          }
         ],
         [
-          { "c": "dog-pose2.webp", "d": "dog-pose2-depth.webp", "k": [0.4847, 0.7631, 2.4], "lo": 0.35474, "hi": 0.73215 },
-          { "c": "dog-pose2-close1.webp", "d": "dog-pose2-close1-depth.webp", "k": [0.4847, 0.7297, 6.0], "lo": 0.3547, "hi": 0.73218 }
+          { "c": "dog-pose2.webp", "d": "dog-pose2-depth.webp", "k": [0.4847, 0.7631, 2.4], "lo": 0.35361, "hi": 0.7389 },
+          {
+            "c": "dog-pose2-close1.webp",
+            "d": "dog-pose2-close1-depth.webp",
+            "k": [0.48428, 0.73068, 6.07026],
+            "lo": 0.35298,
+            "hi": 0.73917,
+            "free": [1, 1, 1, 0]
+          }
         ]
       ]
     }
