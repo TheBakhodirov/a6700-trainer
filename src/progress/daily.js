@@ -82,6 +82,7 @@ export function markDone(k) {
   saveProgress();
   dailyBonus(dailyPlan());
 }
+export const jobDone = () => progress.best.job >= 5; // all five photos of the final job are printed
 export const realMissionNow = D => (progress.set.own && REAL_MISSIONS.find(x => x.id === D.r)) || null;
 function nextStep() {
   // the first open part of today's set, then the next lesson
@@ -102,7 +103,7 @@ function nextStep() {
   if (!D.md) {
     return r ? ['Real camera: ' + r.t, 'real-' + r.id] : ['Phone mission: ' + m[2], 'mission-' + m[0]];
   }
-  return n ? [n.t, 'lesson-' + n.id] : ['Open the Studio', 'studio'];
+  return n ? [n.t, 'lesson-' + n.id] : jobDone() ? ['Open the Studio', 'studio'] : ['The final job', 'job'];
 }
 export const nextButton = c => {
   const [t, u] = nextStep();

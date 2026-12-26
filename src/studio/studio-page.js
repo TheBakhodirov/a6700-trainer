@@ -18,46 +18,13 @@ import { forgetSettings, giveBack, lend, newCamera, noteChanges, yourSettings } 
 import { dailyDone, dailyPhoto } from './photo-of-the-day.js';
 import { viewPhoto } from './photo-viewer.js';
 import { notYet, reviewWords } from './review-words.js';
+import { screenButtons, scrollToCamera, showNote, stayWhenTurned } from './viewfinder.js';
 import { chipButtons } from '../ui/controls.js';
-import { hearScene, isQuiet, leaveBackground, playBackground, setQuiet } from '../sound/background.js';
+import { hearScene, playBackground } from '../sound/background.js';
 import { ICONS, stars } from '../ui/icons.js';
 import { thumbnail } from '../ui/pictures.js';
 import { cleanups, section, setAddress } from '../ui/section.js';
 
-/* On an upright phone the top bar waits just above the screen, so the photo and the shutter button fit together. Pull down and it is there. */
-export const scrollToCamera = fast => {
-  const t = $('#top');
-  scrollTo({
-    top: innerWidth <= 900 && innerHeight > 540 && $('.stu') ? t.offsetHeight : 0,
-    behavior: fast || reducedMotion ? 'auto' : 'smooth'
-  });
-};
-/* Whoever turns the phone finds the picture where it was, at the top. The browser holds on to some other thing on the page, and with every turn the picture would be further away.
-   Only the last scrolling before the turn tells whether the picture was there. A browser bar that comes and goes changes the height alone, that is no turn. */
-function stayWhenTurned(vf) {
-  let [w, h] = [innerWidth, innerHeight];
-  let whole = true;
-  const scrolled = () => {
-    if (innerWidth === w) {
-      const v = vf.getBoundingClientRect();
-      whole = v.top > -9 && v.bottom < innerHeight + 9;
-    }
-  };
-  const resized = () => {
-    const turned = innerWidth !== w && innerWidth > innerHeight !== w > h;
-    [w, h] = [innerWidth, innerHeight];
-    if (turned && whole) {
-      scrollToCamera(1);
-      requestAnimationFrame(() => scrollToCamera(1)); // some browsers scroll after they have told about the new size
-    }
-  };
-  addEventListener('scroll', scrolled, { passive: true });
-  addEventListener('resize', resized);
-  return () => {
-    removeEventListener('scroll', scrolled);
-    removeEventListener('resize', resized);
-  };
-}
 export let freeShooting = 0; // 1: open for free shooting with the chosen real lens, not with the photo of the day
 export function setFreeShooting(value) {
   return (freeShooting = value);
@@ -117,77 +84,10 @@ export function studioPage(bid) {
   const note = $('.note', el);
   const hd = $('.hd', el);
   const vf = $('.vf', el);
-  cleanups.push(K.kill, () => leaveFull(), stayWhenTurned(vf));
+  cleanups.push(K.kill, stayWhenTurned(vf));
   K.el.closest('.band').style.padding = 0;
   K.el.style.maxWidth = 'none';
-  // full screen
-  const fsb = fromHtml('<button class="fsb" type="button"></button>');
-  const root = document.documentElement;
-  const isF = () => root.classList.contains('shoot');
-  const paintF = () => {
-    fsb.innerHTML = isF() ? ICONS.small : ICONS.full;
-    fsb.setAttribute('aria-label', isF() ? 'Leave the full screen' : 'Use the whole screen');
-    fsb.title = fsb.getAttribute('aria-label');
-  };
-  /* A setting that changes brings the camera back from the photo. The size of the screen must not, or a burst would be gone before one photo is chosen. */
-  const newSize = () => K.frozen || K.upd();
-  const leaveFull = () => {
-    if (!isF()) {
-      return;
-    }
-    root.classList.remove('shoot');
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    }
-    paintF();
-    newSize();
-  };
-  const enter = () => {
-    root.classList.add('shoot');
-    try {
-      const r = root.requestFullscreen && root.requestFullscreen(); // the whole page, or the short messages would stay behind
-      if (r) {
-        r.catch(() => {});
-      }
-    } catch (e) {}
-    paintF();
-    newSize();
-  };
-  fsb.onclick = () => (isF() ? leaveFull() : enter());
-  paintF();
-  vf.append(fsb);
-  // the sound of the place, and its music
-  const snb = fromHtml('<button class="snb" type="button"></button>');
-  const paintS = () => {
-    const quiet = isQuiet();
-    snb.innerHTML = quiet ? ICONS.silent : ICONS.sound;
-    snb.setAttribute('aria-label', quiet ? 'Turn on music and sounds of the place' : 'Turn off music and sounds of the place');
-    snb.title = snb.getAttribute('aria-label');
-  };
-  snb.onclick = () => {
-    setQuiet(!isQuiet());
-    paintS();
-    playBackground(K.cam.scene);
-  };
-  paintS();
-  fsb.before(snb);
-  cleanups.push(leaveBackground);
-  const onKey = e => {
-    if (e.key === 'Escape' && isF() && !document.fullscreenElement && !$('dialog[open]')) {
-      leaveFull();
-    }
-  };
-  const onFs = () => {
-    if (!document.fullscreenElement && isF()) {
-      leaveFull();
-    }
-  };
-  document.addEventListener('keydown', onKey);
-  document.addEventListener('fullscreenchange', onFs);
-  cleanups.push(() => {
-    document.removeEventListener('keydown', onKey);
-    document.removeEventListener('fullscreenchange', onFs);
-  });
+  const { leaveFull, isFull } = screenButtons(K);
   // words under the picture
   const say = (a, t, more) => {
     note.innerHTML = `${a ? `<p class="wk1"><span class="g1">${a}</span></p>` : ''}${t ? `<p>${t}</p>` : ''}`;
@@ -213,19 +113,6 @@ export function studioPage(bid) {
     note.tabIndex = -1;
     (more || note).focus({ preventScroll: true });
   });
-  /* On a phone the picture stays at the top and the words scroll away under it. Whoever has just taken a photo wants to read them. */
-  const showNote = () => {
-    const v = vf.getBoundingClientRect();
-    const n = note.getBoundingClientRect();
-    if (n.top > (n.left < v.right - 1 ? v.bottom : v.top) - 2) {
-      return;
-    }
-    if (isF()) {
-      el.closest('.stu').scrollTo({ top: 0 });
-    } else {
-      scrollToCamera();
-    }
-  };
   /* On a phone the task stands here, where the comment on the photo will follow; beside a large picture it has its own place. */
   const intro = () => {
     const g = goal();
@@ -401,7 +288,7 @@ export function studioPage(bid) {
     }
     album();
     lastPic();
-    showNote();
+    showNote(el, isFull());
   }
   function fly(p) {
     // the photo shrinks into the small picture next to the shutter button

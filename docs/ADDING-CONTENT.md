@@ -81,6 +81,10 @@ Add to the end of `src/content/briefs.js`:
 
 Add the settings that your hint leads to in `HINT` in `tests/quality.js`. The check then proves that the hint works, that a passed brief never gets a critical comment, and that a photo without the subject does not pass. Keep `h` under about 170 characters and `i` under 130: each has to fit above the dial of a small phone, and `fit briefs` checks that.
 
+## The final job
+
+`src/content/final-job.js` holds the five photos of the exam. A photo there is like a brief with one hint (`h`), which people read only after they have handed in. The checks are not shown while one works, so the text `d` has to name every one of them, with its number. There are always five, and `best.job` counts them.
+
 ## A photo of the day
 
 `src/studio/photo-of-the-day.js` joins an idea (`IDEAS`) and a limit (`DAILY_LIMITS`) in a scene. `DAILY_PLAN` lists the pairs that work. After a change run `node tests/daily.js list`: it prints every pair that can be reached.
