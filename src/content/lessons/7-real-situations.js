@@ -1,7 +1,7 @@
 /* Unit 7: Real situations. How to write a lesson: docs/ADDING-CONTENT.md */
 
 import { owlPercent } from '../../lens-lab/describe.js';
-import { GOALS } from '../goals.js';
+import { CHECKS, GOALS } from '../goals.js';
 import { tip } from '../tip.js';
 
 /* Is something at this distance, in m, truly sharp? */
@@ -689,6 +689,103 @@ export default {
         'MENU → Focus → Subject Recognition → Recognition Target: Insect. The camera then marks the head or the whole insect, not the eye, so enlarge the photo and check the eye. For focus by hand, switch on Peaking Display.',
       onPhone:
         'Go as near to a flower as your phone can focus. Tap its middle, then lean a little back and forth and watch the sharp zone move.'
+    },
+    {
+      id: 'product',
+      title: 'A small product studio',
+      minutes: 6,
+      cards: [
+        `<p>Something to sell, a gift, a thing you made: a table, a sheet of paper and two lamps are enough. Build the light <b>one lamp at a time</b>:</p><ol><li>The <b>main light</b> shows what the thing is.</li><li>A <b>second light</b> from behind lifts it off the background.</li><li>A light on the <b>backdrop</b> sets the mood.</li></ol><p>Look at the photo after each step. If a lamp improves nothing, switch it off.</p>`,
+        {
+          w: 'cam',
+          text: '<p>A black camera on dark paper is hard, because black sinks into black. Under <b>Which light</b> you choose the lamp that you want to change.</p>',
+          o: {
+            scene: 'blackcam',
+            light: true,
+            modes: false,
+            dials: [],
+            cam: { mode: 'A', N: 18, auto: false, S: 0, lamp: 7, soft: true, tripod: true },
+            goal: {
+              text: 'Use the second light, so that the outline stands out and the front can still be seen.',
+              checks: [CHECKS.apart, CHECKS.readable],
+              fail: x =>
+                !GOALS.readable(x)
+                  ? 'Now the outline is there, but the front is dark. Bring the main light to the front, or make the second one weaker.'
+                  : x.c.lamp2 < 0
+                    ? 'The top of the camera still sinks into the paper. Switch on the second light.'
+                    : 'Not enough yet. Put the second light behind the camera, a little to one side, and make it stronger.'
+            }
+          }
+        },
+        `<p><b>Shiny things are mirrors.</b> On polished metal and glass one sees the lamp itself. So ask two questions: what does it mirror towards the camera, and is that beautiful?</p><ul><li>A small lamp becomes a hard white dot.</li><li>A large lamp or a white card becomes a smooth band of light.</li><li>Is the reflection in the wrong place? Move the lamp, not the thing.</li></ul>`,
+        {
+          w: 'cam',
+          text: '<p>The lamp stands beside your camera and shines straight into the glass of this watch.</p>',
+          o: {
+            scene: 'goldwatch',
+            light: true,
+            modes: false,
+            dials: [],
+            cam: { mode: 'A', N: 18, auto: false, S: 0, lamp: 0, tripod: true },
+            goal: {
+              text: 'Get the white dot out of the dial.',
+              checks: [CHECKS.dial],
+              fail: x =>
+                x.c.lamp < 0
+                  ? 'Without the main light the dial stays dull. Switch it on again.'
+                  : x.lamp.glare > 0.35
+                    ? 'A lamp can still be seen in the glass. Move it on, or make it large.'
+                    : 'The dot is gone, but the dial is too dark now. Let the light come more from the front.'
+            }
+          }
+        },
+        `<p><b>Clear things show what is behind them.</b> A lamp from the front does little for glass. There are two classic ways, and both light it from behind:</p><ul><li><b>Bright background</b>: only the backdrop is lit. The edges of the glass turn dark, like a drawing.</li><li><b>Dark background</b>: a lamp behind the glass, outside the photo. The edges light up.</li></ul>`,
+        {
+          w: 'cam',
+          text: '<p>Here is a bottle of thick glass, lit from the front. Its edges hardly show.</p>',
+          o: {
+            scene: 'perfume',
+            light: true,
+            modes: false,
+            dials: [],
+            cam: { mode: 'A', N: 18, auto: false, S: 0, lamp: 0, soft: true, tripod: true },
+            goal: {
+              text: 'Draw the bottle with dark edges on a bright background.',
+              checks: [CHECKS.darkLines],
+              fail: x =>
+                x.c.back === 0
+                  ? 'The background has no light of its own yet. Choose Backdrop and make it bright.'
+                  : x.c.lamp >= 0
+                    ? 'The lamp still brightens the edges. Switch the main light off.'
+                    : 'Close. Make the backdrop brighter, and leave every other lamp off.'
+            }
+          }
+        }
+      ],
+      quiz: [
+        [
+          'A black product disappears in a black background. What helps first?',
+          ['A light from behind that parts the two', 'A stronger light from the front', 'A longer exposure of both'],
+          0,
+          'It brightens the paper around the thing, or draws a bright line along its edge. More light from the front makes both of them grey.'
+        ],
+        [
+          'There is a hard white dot on a polished spoon. It is…',
+          ['A scratch in the metal', 'Your small lamp in a mirror', 'Dust on the sensor'],
+          1,
+          'Shiny things show the lamp. A large lamp gives a smooth band instead.'
+        ],
+        [
+          'How do you get dark edges on a clear glass?',
+          ['Light the glass from the front', 'Light only the background', 'Turn off every single lamp'],
+          1,
+          'The thick edges bend the light, so there one does not see the bright background.'
+        ]
+      ],
+      onCamera:
+        'Tripod, A mode at f/8 to f/16, ISO 100. The time may be long, because nothing moves. Use the 2 second self-timer, and turn off other lamps in the room, because their colour mixes in.',
+      onPhone:
+        'Stand a glass of water in front of a bright window, then in front of a dark wall with a lamp behind it, outside the photo. Compare the edges.'
     },
     // Then the tripod and slow shutters: from much light to almost none.
     {

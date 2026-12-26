@@ -559,7 +559,8 @@
     grid-template-columns: 132px minmax(0, 1fr);
     align-items: start;
   }
-  .stu .lamps > div:last-child {
+  .stu .lamps > div:last-child,
+  .stu .lamps .one {
     gap: 4px;
   }
   .stu .lamps .opts {

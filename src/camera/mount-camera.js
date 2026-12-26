@@ -40,6 +40,7 @@ export function mountCamera(host, o) {
   let disp = o.disp || 0;
   const hasLight = () => !!Sim.scenes[c.scene].rig || hoursOf(c.scene).length > 0;
   let tab = o.goal && o.studio && hasLight() ? 'lig' : 'exp'; // a task in such a place is about its light
+  let light = 'lamp'; // in a product studio: the light whose controls are there
   let frozen = null;
   let cur = freeDial(c.mode);
   let backT = 0;
@@ -357,31 +358,76 @@ export function mountCamera(host, o) {
         build();
       }
     };
+    /* The size of a lamp. Choosing one switches the lamp on, at its first place. */
+    const sizeOpts = (title, lamp, soft, first) => {
+      const off = Sim.lampOff;
+      const size = large => () => Object.assign(c, { [soft]: large, [lamp]: c[lamp] === off ? first : c[lamp] });
+      return opts(title, [
+        ['Small', () => c[lamp] !== off && !c[soft], size(false)],
+        ['Large', () => c[lamp] !== off && c[soft], size(true)],
+        ['Off', () => c[lamp] === off, () => (c[lamp] = off)]
+      ]);
+    };
+    const cardOpts = () => opts('Opposite the lamp', [['White card', () => c.card, () => (c.card = !c.card)]]);
+    const choice = (title, key, names) =>
+      opts(
+        title,
+        names.map(([v, name]) => [name, () => c[key] === v, () => (c[key] = v)])
+      );
+    /* The three lights of a product studio. One is chosen, and only its controls are there: beside the plan what belongs to the lamp, below it the film. */
+    const studioLights = () => {
+      const films = [...Sim.films.entries()];
+      const powers = Object.entries(Sim.secondPowers)
+        .map(([v, name]) => [Number(v), name])
+        .sort((a, b) => a[0] - b[0]);
+      const names = { lamp: 'Main', lamp2: 'Second', back: 'Backdrop' };
+      const choose = opts(
+        'Which light',
+        Object.entries(names).map(([k, name]) => [name, () => light === k, () => (light = k)])
+      );
+      const only = (k, ...list) => {
+        const box = fromHtml('<div class="one"></div>');
+        box.append(...list);
+        box.sync = () => (box.hidden = light !== k);
+        chips.push(box);
+        return box;
+      };
+      return {
+        choose,
+        beside: [
+          only('lamp', sizeOpts('Size', 'lamp', 'soft', 0), cardOpts()),
+          only('lamp2', sizeOpts('Size', 'lamp2', 'soft2', 4), choice('Stops against the main light', 'pow2', powers)),
+          only('back', choice('Light on the backdrop', 'back', [...Sim.backdropPowers.entries()]))
+        ],
+        below: [only('lamp2', choice('Coloured film', 'film2', films)), only('back', choice('Coloured film', 'film', films))]
+      };
+    };
     /* The lamp that people place, and the hours of a place that has several. */
     const lightOpts = () => {
       if (s.rig) {
         const plan = lampPlan(
           () => c,
-          lamp => {
-            c.lamp = lamp;
+          place => {
+            c[light] = place;
             playSound('tick');
             upd();
-          }
+          },
+          () => light
         );
-        const off = Sim.lampOff;
-        const size = soft => () => Object.assign(c, { soft, lamp: c.lamp === off ? 0 : c.lamp });
         const kind = fromHtml('<div></div>');
-        kind.append(
-          opts('Lamp', [
-            ['Small', () => c.lamp !== off && !c.soft, size(false)],
-            ['Large', () => c.lamp !== off && c.soft, size(true)],
-            ['Off', () => c.lamp === off, () => (c.lamp = off)]
-          ]),
-          opts('Opposite the lamp', [['White card', () => c.card, () => (c.card = !c.card)]])
-        );
+        const studio = Sim.isStudio(c) && studioLights();
+        if (studio) {
+          ctl.append(studio.choose);
+          kind.append(...studio.beside);
+        } else {
+          kind.append(sizeOpts('Lamp', 'lamp', 'soft', 0), cardOpts());
+        }
         plan.append(kind);
         chips.push(plan);
         ctl.append(plan);
+        if (studio) {
+          ctl.append(...studio.below);
+        }
       }
       const hours = hoursOf(c.scene);
       if (hours.length) {

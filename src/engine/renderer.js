@@ -109,6 +109,7 @@ export function initWebgl() {
 }
 function makeTexture(im, mip) {
   const t = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE7); // no layer uses this place, so a picture that is made while others are chosen pushes none of them out
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -158,8 +159,8 @@ const bind = (u, t, l) => {
   }
 };
 const loadingScenes = {};
-/* The lamp in 16 forms would fill the memory of a weak phone, so only the last few that were used are in the graphics chip. */
-const LAMPS_KEPT = 4;
+/* A lamp in 16 forms would fill the memory of a weak phone, so only the last few that were used are in the graphics chip. */
+const LAMPS_KEPT = 5;
 function lampTextureOf(L, n) {
   const at = L.lampTextures.findIndex(l => l.n === n);
   const l = at < 0 ? { n, t: makeTexture(L.lamps[n]) } : L.lampTextures.splice(at, 1)[0];
@@ -625,6 +626,13 @@ function paint(c, o, w, h, into) {
       bind(1, waves ? tileFor(L0, kk, 1).c : (!i && L.mid) || l.c, u.C2);
       bind(2, waves ? tileFor(L0, kk, waves.w[2] ? 2 : 0).c : (!i && L.long) || l.c, u.C3);
     }
+    /* With both lamps, card and backdrop four of them are needed at once. */
+    [0, 1].forEach(j => {
+      const more = mix && mix.more[j];
+      const on = more && more.w[1] > 0;
+      bind(4 + j, on ? lampTextureOf(L, more.n) : l.c, u['C' + (4 + j)]);
+      gl.uniform3fv(u['W' + (4 + j)], on ? more.w : [0, 0, 0]);
+    });
     gl.uniform3fv(u.KT, l.k);
     let tg = 0;
     if (s.cars && i === 0) {

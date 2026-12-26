@@ -5,6 +5,12 @@ const CRUST = 0.6; // relief: from here one sees every layer
 const GLOW = 4.5; // the light comes through the honey, not off it
 const GENTLE = 4.1; // stops between the light and the dark side of the bread. A croissant has deep folds, so even light from the front leaves nearly four
 const DRAMA = 5.5;
+/* The product studio, in stops. What lampEffect() in src/engine/lamp.js measures. */
+const APART = 1.2; // the outline stands out from what is behind it, brighter or darker
+const READABLE = -1; // the front of the thing is not lost in the dark
+const CLEAN = 0.35; // a lamp that is reflected in the glass is far brighter than the dial
+const SHINE = 2;
+const LINE = 3;
 const LOST = 6; // from here the side that one sees is too dark to show anything
 
 export const GOALS = {
@@ -20,6 +26,12 @@ export const GOALS = {
   glow: x => !!x.lamp && x.lamp.glow >= GLOW,
   gentle: x => !!x.lamp && x.lamp.shade <= GENTLE,
   drama: x => !!x.lamp && x.lamp.shade >= DRAMA,
+  apart: x => !!x.lamp && Math.abs(x.lamp.edge) >= APART,
+  readable: x => !!x.lamp && x.lamp.face >= READABLE,
+  dial: x => !!x.lamp && x.lamp.glare <= CLEAN && x.lamp.face >= 0.5,
+  shine: x => !!x.lamp && x.lamp.edge >= SHINE,
+  darkLines: x => !!x.lamp && x.lamp.edge <= -LINE && x.lamp.behind > 0,
+  brightLines: x => !!x.lamp && x.lamp.edge >= 0.8 && x.lamp.behind <= -1.5,
   at: (k, px) => x => x.at(k) < (px || 3)
 }; // at: a named thing is sharp, see lookAt() in src/engine/review.js
 /* k: checks shown to the learner. When all pass, the review must have nothing to correct about brightness, focus, motion or shake (tests/quality.js proves it). */
@@ -30,5 +42,11 @@ export const CHECKS = {
   bright: ['Correct brightness', GOALS.bright],
   crust: ['Every layer of the crust shows', GOALS.crust],
   glow: ['The honey glows', GOALS.glow],
+  apart: ['The outline stands out', GOALS.apart],
+  readable: ['The front can still be seen', GOALS.readable],
+  dial: ['No lamp in the glass of the dial', GOALS.dial],
+  shine: ['The gold rim shines', GOALS.shine],
+  darkLines: ['Dark edges on a bright background', GOALS.darkLines],
+  brightLines: ['Bright edges on a dark background', GOALS.brightLines],
   gentle: ['Detail in the shadows of the bread', GOALS.gentle]
 };

@@ -9,7 +9,7 @@ import { DRIVES, bracketed, isDrive, photosOf } from './drive.js';
 import { makeSettings, resolveExposure } from './exposure.js';
 import { blurScale, focusOf, isTracking, nearLimit, startTracking, subjectOf, toMetres, watchTracking } from './focus.js';
 import { cropOf, depthAt, follow, isGone, mainSubject, pictureToView, viewToPicture } from './framing.js';
-import { LAMP_OFF, LAMP_PLACES, isLampPlace } from './lamp.js';
+import { BACKDROP_POWERS, FILMS, LAMP_OFF, LAMP_PLACES, SECOND_POWERS, isLampPlace, isStudio, lightsToMend } from './lamp.js';
 import { SIMPLE_LENSES, closestOf, distanceFor, fitsScene, isCloseUp, lensOf, sizeOf, starRaysOf } from './lenses.js';
 import { loadedScenes } from './loaded.js';
 import { METERS, SPOT_RADIUS, isMeter, spotPoint } from './metering.js';
@@ -52,6 +52,11 @@ export const Sim = {
   lampPlaces: LAMP_PLACES,
   lampOff: LAMP_OFF,
   isLampPlace,
+  isStudio,
+  lightsToMend,
+  secondPowers: SECOND_POWERS,
+  backdropPowers: BACKDROP_POWERS,
+  films: FILMS,
   isTracking,
   startTracking,
   watchTracking,

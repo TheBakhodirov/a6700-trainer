@@ -118,6 +118,27 @@ export const NEXT_TRIES = {
     'With the lamp at one side, add the white card and look into the shadows.',
     'Tap the copper pot at f/2 and let the croissant go soft.'
   ],
+  blackcam: [
+    'Under Light, put a second lamp behind the camera. Watch the paper around it.',
+    'Under Light, switch the main light off and see what the second one does alone.',
+    'Under Light, choose Backdrop and try the blue film. The camera keeps its own colour.',
+    'With the main light at one side, add the white card and look at the dark half.',
+    'Tap the strap at f/2.8. The camera behind it goes soft.'
+  ],
+  goldwatch: [
+    'Under Light, put a small lamp in front. The dot in the glass is the lamp.',
+    'Under Light, make the lamp large and move it round. Watch how the gold rim changes.',
+    'With the lamp at the left, add the white card. The rim mirrors that, too.',
+    'Under Light, choose Backdrop and try amber film with the bright light.',
+    'Tap the watch at f/2 and see how thin the sharp zone is so near.'
+  ],
+  perfume: [
+    'Under Light, switch the main light off and light only the backdrop. The edges turn dark.',
+    'Under Light, switch the backdrop off and put the lamp behind the bottle. The edges light up.',
+    'Under Light, move a small lamp round the bottle until the golden name shines.',
+    'Under Light, choose magenta film for the backdrop. The glass takes its colour.',
+    'Under Light, add a weak second light with amber film. The glass turns warm.'
+  ],
   camp: [
     'Under Light, go to midday and take the same photo again. Compare the shadows.',
     'Under Light, wait for the blue hour. Then the lantern does the work.',
