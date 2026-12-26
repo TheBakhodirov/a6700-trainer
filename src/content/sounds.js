@@ -673,6 +673,81 @@ export const SOUNDSCAPES = {
       level: 0.45
     }
   },
+  /* A dark studio at night: an electric piano, low and patient. */
+  blackcam: {
+    place: [['room', 0.3]],
+    music: {
+      root: 54,
+      beat: 1.05,
+      beats: 8,
+      chords: [
+        [0, 7, 10, 15],
+        [-4, 8, 12, 15],
+        [3, 7, 10, 15],
+        [-2, 5, 10, 14]
+      ],
+      pad: 0.55,
+      sound: 'soft',
+      bright: 760,
+      bass: 0.4,
+      roll: { with: 'tine', level: 0.28, spread: 0.5 },
+      tune: { with: 'tine', level: 0.46 },
+      theme: ['1 15 2, 4 19 3', '1 20 2, 4 15 3', '1 19 1.5, 3 22 4', '2 17 5', '1 22 2, 4 19 3', '1 15 2, 4 20 3', '1 19 5', '2 14 5'],
+      echo: 0.6,
+      level: 0.44
+    }
+  },
+  /* A watchmaker’s table: a music box, and the watch that ticks. */
+  goldwatch: {
+    place: [
+      ['room', 0.25],
+      ['clock', 0.25]
+    ],
+    music: {
+      root: 56,
+      beat: 1.0,
+      beats: 8,
+      chords: [
+        [0, 7, 12, 16],
+        [-3, 9, 12, 16],
+        [-7, 5, 9, 16],
+        [-5, 7, 11, 14]
+      ],
+      pad: 0.5,
+      sound: 'soft',
+      bright: 1000,
+      bass: 0.28,
+      roll: { with: 'harp', level: 0.28, spread: 0.6 },
+      tune: { with: 'bell', level: 0.4 },
+      theme: ['1 19 2, 4 16 3', '1 21 5', '1 16 2, 4 12 3', '2 14 5', '1 24 2, 4 19 3', '1 21 2, 4 16 3', '1 17 2, 4 21 3', '2 19 5'],
+      echo: 0.6,
+      level: 0.44
+    }
+  },
+  /* Glass and scent: strings, and a flute far away. */
+  perfume: {
+    place: [['room', 0.25]],
+    music: {
+      root: 49,
+      beat: 1.1,
+      beats: 8,
+      chords: [
+        [0, 7, 14, 19],
+        [-3, 9, 16, 19],
+        [-7, 5, 12, 16],
+        [-5, 7, 14, 17]
+      ],
+      pad: 0.6,
+      sound: 'strings',
+      bright: 900,
+      bass: 0.25,
+      roll: { with: 'harp', level: 0.3, spread: 0.7 },
+      tune: { with: 'flute', level: 0.42 },
+      theme: ['2 19 4', '1 16 2, 4 21 3', '1 24 5', '2 19 4', '1 23 2, 4 19 3', '1 21 5', '1 16 2, 4 17 3', '2 14 5'],
+      echo: 0.8,
+      level: 0.44
+    }
+  },
   /* One camp at three hours: the same four chords. At noon a flute high over them. */
   campnoon: {
     place: [

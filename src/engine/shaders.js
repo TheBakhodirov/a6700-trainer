@@ -9,7 +9,7 @@ float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return f
 export const LAYER_SHADER =
   SHADER_HEAD +
   `
-uniform sampler2D C,C2,C3,TR;uniform vec3 W,KT;uniform vec4 K;uniform vec2 V;uniform int n,wn;uniform float A,TG,O;
+uniform sampler2D C,C2,C3,C4,C5,TR;uniform vec3 W,W4,W5,KT;uniform vec4 K;uniform vec2 V;uniform int n,wn;uniform float A,TG,O;
 /* Two wheels that turn: wc their middles, wm the way from there to the tyre, forward and up, in the whole picture. wt: how far they have turned, and how far they turn during the photo. */
 uniform vec2 wc0,wc1,wt;uniform vec4 wm0,wm1;
 vec2 roll(vec2 p,vec2 c,vec4 m,float a){mat2 M=mat2(m.xy,m.zw);vec2 d=inverse(M)*(p-c);return dot(d,d)<1.08?c+M*(mat2(cos(a),sin(a),-sin(a),cos(a))*d):p;}
@@ -23,6 +23,7 @@ vec4 s(vec2 u,float m){vec2 q=K.xy+(u-.5)/K.z;if(sk.w>0.)q=sky(q,m);vec4 t=textu
   if(A>.5&&(q.x<0.||q.x>1.||q.y<0.||q.y>1.))return vec4(0);
   q=A>.5?q:vec2(1.)-abs(vec2(1.)-abs(q));vec3 c=dec(t.rgb);
   if(W.x<.999||W.y>0.||W.z>0.)c=c*W.x+dec(texture(C2,q).rgb)*W.y+dec(texture(C3,q).rgb)*W.z;
+  if(W4.g>0.)c+=dec(texture(C4,q).rgb)*W4;if(W5.g>0.)c+=dec(texture(C5,q).rgb)*W5;   // the second lamp and the backdrop of a product studio, each in its own colour
   if(TG>0.)c+=pow(texture(TR,KT.xy+(q-.5)/KT.z).rgb,vec3(2.2))*TG;float a=A>.5?t.a:1.;return vec4(c*a,a)*O;}
 void main(){if(n<2){o=wn>0?wheels(v,0.):s(v,0.);return;}vec4 r=vec4(0);float j=h21(gl_FragCoord.xy);for(int i=0;i<n;i++){float t=(float(i)+j)/float(n)-.5;r+=wn>0?wheels(v-V*t,t):s(v-V*t,t);}o=r/float(n);}`;
 export const DEPTH_SHADER =

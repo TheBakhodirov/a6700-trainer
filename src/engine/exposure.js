@@ -4,7 +4,7 @@
 import { REAL_LENSES } from '../content/lenses.js';
 import { SCENES } from '../content/scenes.js';
 import { DRIVES, isDrive } from './drive.js';
-import { isLampPlace, lampStops } from './lamp.js';
+import { MORE_LIGHTS, isLampPlace, lampStops, lightsToMend } from './lamp.js';
 import { SIMPLE_LENSES, closeLoss, closestOf, fitsScene, isCloseUp, lensOf, sizeOf } from './lenses.js';
 import { isMeter, readMeter } from './metering.js';
 import { beyondReach } from './night.js';
@@ -18,6 +18,7 @@ const START_SETTINGS = {
   lt: 0,
   ct: 0,
   lamp: null,
+  ...MORE_LIGHTS,
   soft: false,
   card: false,
   cx: null,
@@ -66,6 +67,7 @@ const START_SETTINGS = {
    What Tracking remembers: track (what it follows, see focus.js), tx, ty (the place on the subject where it began). locked: a later photo of a burst with AF-S keeps the focus of the first one: [mx, my, ms, pose, seconds since then].
    joined: the photos of a bracket in one picture. The settings are those of the middle photo, and drive says which bracket it was.
    lamp, soft, card: in a scene with a lamp the place where it stands (0 in front, then to the right around the table, −1 off), whether it is large, and a white card opposite. null in every other scene.
+   In a product studio also lamp2, soft2 and film2 for a second lamp, pow2 how many stops stronger or weaker it is than the first, back the light on the backdrop, 0 is off, and film its colour. See lamp.js.
    What a task brings along: subj (what the photo is judged on), asks (what it wants although it would be a fault in any other photo: tone, the brightness from and to, in third-stops, or trails, stars that are lines). */
 export const makeSettings = o => {
   const c = Object.assign({}, START_SETTINGS, o || {});
@@ -90,6 +92,7 @@ export const makeSettings = o => {
   } else if (!isLampPlace(c.lamp)) {
     c.lamp = 0;
   }
+  Object.assign(c, lightsToMend(c));
   if (REAL_LENSES[c.lens] && (!s.lab || s.studio) && !fitsScene(c.lens, c.scene)) {
     c.lens = START_SETTINGS.lens;
   }

@@ -852,5 +852,73 @@ export const BRIEFS = [
     ],
     i: 'The wood stands still, but hands will not. Where does the light for a fast shutter come from, if the ISO may not rise?',
     h: 'Open the aperture to f/2.8, then set 1/200. Turn compensation down to −3, because Multi counts the dark hall.'
+  },
+  /* b100 to b105: the product studio. A black, a shiny and a clear thing, each needs its own light. */
+  {
+    id: 'b100',
+    t: 'Black on black',
+    s: 'blackcam',
+    d: 'A shop for old cameras loves dark photos. But one has to see where the camera ends and the background begins.',
+    cam: { mode: 'A', N: 18, auto: false, S: 0, tripod: true, lamp: 0, soft: true },
+    k: [CHECKS.apart, CHECKS.readable, CHECKS.focus, CHECKS.steady, CHECKS.bright],
+    i: 'The main light shows the front. What if the paper around the camera were brighter than the camera itself?',
+    h: 'Under Light, choose Second and put a large lamp behind the camera, set to 0 stops, as strong as the main light. The paper gets brighter, the black body stands out.'
+  },
+  {
+    id: 'b101',
+    t: 'Blue behind',
+    s: 'blackcam',
+    d: 'A poster needs a blue background. The camera keeps its true colours, sharp from strap to body, at ISO 100.',
+    cam: { mode: 'A', N: 9, lamp: 1, soft: true, tripod: true },
+    k: [
+      ['Blue on the backdrop only, medium or bright', x => x.c.film === 2 && x.c.back >= 2 && (x.c.lamp2 === -1 || x.c.film2 === 0)],
+      CHECKS.readable,
+      ['Strap and camera sharp', x => GOALS.sharp(x) && x.at('strap') < 3],
+      ['ISO 100', x => x.r.S === 0],
+      CHECKS.steady,
+      CHECKS.bright
+    ],
+    i: 'Colour only one of the lights. And the strap lies nearer than the body, so how deep must the sharp zone be?',
+    h: 'Under Light, choose Backdrop: Bright, with blue film. Then f/16 and ISO 100. The tripod holds the long exposure still.'
+  },
+  {
+    id: 'b102',
+    t: 'Not in the glass',
+    s: 'goldwatch',
+    d: 'A watchmaker sends back every photo with a white spot on the dial. It is your lamp, mirrored in the glass.',
+    cam: { mode: 'A', N: 18, auto: false, S: 0, tripod: true, lamp: 0 },
+    k: [CHECKS.dial, CHECKS.focus, CHECKS.steady, CHECKS.bright],
+    i: 'Glass works like a mirror. From where you stand, which places of the lamp does it show you?',
+    h: 'Under Light, move the main light to the front right. The glass still mirrors it, but no longer towards the camera.'
+  },
+  {
+    id: 'b103',
+    t: 'Gold that shines',
+    s: 'goldwatch',
+    d: 'The rim is polished gold, and in this light it looks brown. Make it shine, and keep the dial clean.',
+    cam: { mode: 'A', N: 18, auto: false, S: 0, tripod: true, lamp: 1, soft: true },
+    k: [CHECKS.shine, CHECKS.dial, CHECKS.focus, CHECKS.steady, CHECKS.bright],
+    i: 'Polished metal has no brightness of its own. It shows what stands around it. What could it show here?',
+    h: 'Under Light, put the large lamp at the left and add the white card opposite. One half of the rim mirrors the lamp, the other the card.'
+  },
+  {
+    id: 'b104',
+    t: 'Drawn with ink',
+    s: 'perfume',
+    d: 'A calm, bright photo for a perfume shop. The bottle should look as if someone had drawn its edges with ink.',
+    cam: { mode: 'A', N: 18, auto: false, S: 0, tripod: true, lamp: 0, soft: true },
+    k: [CHECKS.darkLines, ['Name sharp', GOALS.sharp], CHECKS.steady, CHECKS.bright],
+    i: 'You do not light glass. You light what one sees through it. What is that here?',
+    h: 'Under Light, switch the main light off. Then choose Backdrop: Bright. The thick edges bend the light away and turn dark.'
+  },
+  {
+    id: 'b105',
+    t: 'Edges of light',
+    s: 'perfume',
+    d: 'The same bottle for the evening: a dark background, and light running along the glass.',
+    cam: { mode: 'A', N: 18, auto: false, S: 0, tripod: true, lamp: -1, back: 3 },
+    k: [CHECKS.brightLines, ['Name sharp', GOALS.sharp], CHECKS.steady, CHECKS.bright],
+    i: 'Now everything is turned round. The background has to be dark, and the light has to come through the glass towards you.',
+    h: 'Under Light, switch the backdrop off and put the main light behind the bottle, a little to one side.'
   }
 ];

@@ -1,6 +1,7 @@
 /* The places you can photograph. */
 
 import { LAMP_LIGHT } from './lamp-light.js';
+import { STUDIO_LIGHT } from './studio-light.js';
 
 /* The places you can photograph. Pictures: src/assets/scenes/<id>/.
    ev: how bright the light is. f0, fmax: shortest and longest focal length that the picture allows, in mm. zmin: distance of the nearest thing, in m.
@@ -14,7 +15,7 @@ import { LAMP_LIGHT } from './lamp-light.js';
    lens: the lens a scene starts with. goes: this thing moves along with the subject, and poses may name another place for it in subs.
    who: what a comment calls the subject. own: "their", "her" or "his" for a person, otherwise it says "its".
    For someone who rides or walks past: passes: they enter and leave the picture, and the frame goes along when you pan. drift: how much their distance changes while the focus is locked, in m.
-   rig: a lamp that people place themselves, see src/engine/lamp.js. day: scenes with the same day are one place at different hours, and hour is the name of this one. The Studio shows such a place once, under the scene that day names.
+   rig: a lamp that people place themselves, or the three lights of a product studio, see src/engine/lamp.js. day: scenes with the same day are one place at different hours, and hour is the name of this one. The Studio shows such a place once, under the scene that day names.
    light: what a comment says about the light of this place.
    sky: the layer n that turns while the shutter is open, and the way to the pole of the sky from the camera: right, up, ahead. points in subj: a star is a point, so less blur is allowed.
    place: the place itself is the subject, and subj only says where it is judged. So a photo of it counts without that thing.
@@ -438,6 +439,58 @@ export const SCENES = {
     subs: {
       honey: { n: 'the honey', x: 0.708, y: 0.515, z: 0.792, r: 0.08 },
       pot: { n: 'the copper pot', x: 0.602, y: 0.267, z: 1.01, r: 0.09 }
+    }
+  },
+  /* The product studio: something black, something shiny, something clear. Their numbers are in studio-light.js. */
+  blackcam: {
+    name: 'Black camera',
+    tag: 'Product studio',
+    lamps: 0,
+    ev: 7,
+    f0: 50,
+    fmax: 70,
+    zmin: 0.5,
+    k: 3300,
+    bias: 0,
+    rig: STUDIO_LIGHT.blackcam,
+    subj: { n: 'the camera', x: 0.62, y: 0.55, z: 0.667 },
+    trap: { x: 0.36, y: 0.9, z: 0.549 },
+    subs: {
+      strap: { n: 'the strap', x: 0.36, y: 0.9, z: 0.549, r: 0.05 }
+    }
+  },
+  goldwatch: {
+    name: 'Gold watch',
+    tag: 'Product studio',
+    lamps: 0,
+    ev: 7,
+    f0: 50,
+    fmax: 70,
+    zmin: 0.318,
+    k: 3300,
+    bias: 0,
+    rig: STUDIO_LIGHT.goldwatch,
+    subj: { n: 'the watch', x: 0.5, y: 0.56, z: 0.402 },
+    trap: { x: 0.74, y: 0.6, z: 0.426 },
+    subs: {
+      stone: { n: 'the stone', x: 0.74, y: 0.6, z: 0.426, r: 0.05 }
+    }
+  },
+  perfume: {
+    name: 'Perfume bottle',
+    tag: 'Product studio',
+    lamps: 0,
+    ev: 7,
+    f0: 50,
+    fmax: 70,
+    zmin: 0.404,
+    k: 3300,
+    bias: 0,
+    rig: STUDIO_LIGHT.perfume,
+    subj: { n: 'the name on the bottle', of: 'name', short: 'the bottle', x: 0.51, y: 0.55, z: 0.536 },
+    trap: { x: 0.5, y: 0.17, z: 0.531 },
+    subs: {
+      cap: { n: 'the cap', x: 0.5, y: 0.17, z: 0.531, r: 0.06 }
     }
   },
   /* One tripod, three hours. */

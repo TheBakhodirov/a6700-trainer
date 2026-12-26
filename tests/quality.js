@@ -58,6 +58,12 @@ const HINT = {
   b96: { f: 24, N: 18 },
   b97: { meter: 'spot', area: 'spot', fx: 0.6195, fy: 0.4846, f: 135 },
   b98: { N: 9, T: 23, ec: -9 },
+  b100: { lamp2: 3, soft2: true, pow2: 0 },
+  b101: { back: 3, film: 2, N: 24, auto: false, S: 0 },
+  b102: { lamp: 1 },
+  b103: { lamp: 6, card: true },
+  b104: { lamp: -1, back: 3 },
+  b105: { lamp: 3, back: 0 },
   breakfast: { mode: 'A', N: 6, area: 'spot', fx: 0.781, fy: 0.212 },
   ride: { mode: 'S', T: 15, pan: true, af: 'C', f: 35 },
   snow: { mode: 'A', N: 6, f: 85, wb: 2, ec: 5 },
@@ -129,7 +135,9 @@ async function empty(p) {
       Object.assign(DAILY_PLAN, plan);
       await Sim.load(scene);
       const s = Sim.scenes[scene];
-      const lens = limit === 'kit' ? 'kit' : scene === 'bloom' ? 's105' : idea === 'close' ? 'zoom28' : 'prime';
+      // the prime lens is as wide as the picture of the product studio, so nobody can come nearer with it
+      const zoom = idea === 'close' || (idea === 'third' && Sim.isStudio({ scene }));
+      const lens = limit === 'kit' ? 'kit' : scene === 'bloom' ? 's105' : zoom ? 'zoom28' : 'prime';
       const start = Sim.make({ scene, ...photo.cam, lens });
       const settings = [];
       for (const [T, N] of [-9, -8, 0, 9, 15, 18, 24, 27, 30, 33].flatMap(T => [3, 9, 18, 21, 24].map(N => [T, N]))) {
@@ -233,6 +241,9 @@ async function goals(p) {
     const light = c => {
       if (Sim.scenes[c.scene].rig) {
         Object.assign(c, { lamp: R(-1, 7), soft: !!R(0, 1), card: !!R(0, 1) });
+        if (Sim.isStudio(c)) {
+          Object.assign(c, { lamp2: R(-1, 7), soft2: !!R(0, 1), pow2: R(-3, 0), film2: R(0, 3), back: R(0, 3), film: R(0, 3) });
+        }
       }
       if (hoursOf(c.scene).length) {
         c.scene = P(hoursOf(c.scene))[0];

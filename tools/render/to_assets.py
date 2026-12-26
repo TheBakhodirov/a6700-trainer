@@ -44,8 +44,8 @@ def write_scene(name):
         if scene.get(key):
             scene[key] = save(folder / f'water-{key}.webp', scene[key])
     if scene.get('lamps'):  # each light of a lamp that people place, alone
-        names = [f'lamp-{place}-{size}.webp' for place in range(8) for size in ('small', 'large')]
-        scene['lamps'] = [save(folder / n, x) for n, x in zip(names, scene['lamps'], strict=True)]
+        names = [f'lamp-{place}-{size}.webp' for place in range(8) for size in ('small', 'large')] + ['backdrop.webp']
+        scene['lamps'] = [save(folder / n, x) for n, x in zip(names, scene['lamps'])]
     (folder / 'scene.json').write_text(json.dumps(scene) + '\n', encoding='utf8')
 
 

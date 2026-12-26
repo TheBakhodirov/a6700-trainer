@@ -135,6 +135,9 @@ export const DAILY_PLAN = {
   snow: 'third-hand look-man deep-clean warm-hand melt-clean',
   bike: 'pan-hand freeze-clean warm-fast pan-man freeze-kit',
   breakfast: 'deep-clean dark-man warm-hand deep-man',
+  blackcam: 'deep-clean dark-man third-hand melt-man',
+  goldwatch: 'dark-clean deep-man third-hand warm-man',
+  perfume: 'third-clean dark-hand warm-hand deep-man',
   harbour: 'glass-wide stars-clean dark-hand third-man close-clean',
   bloom: 'close-fast third-hand melt-kit deep-fast warm-man',
   campnoon: 'deep-fast third-clean close-stop',
@@ -161,7 +164,10 @@ export const DAILY_FROM = {
   campnoon: '2027-01-15',
   campblue: '2027-01-15',
   lion: '2027-01-22',
-  ukulele: '2027-01-22'
+  ukulele: '2027-01-22',
+  blackcam: '2027-01-29',
+  goldwatch: '2027-01-29',
+  perfume: '2027-01-29'
 };
 export const dailyList = day => {
   const L = Object.entries(DAILY_PLAN)

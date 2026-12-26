@@ -21,6 +21,9 @@ go({ n: 'goals' }, async p => {
         const c = Object.assign({}, c0);
         if (s.rig && (o.groups || o.light)) {
           Object.assign(c, { lamp: R(-1, 7), soft: !!R(0, 1), card: !!R(0, 1) });
+          if (Sim.isStudio(c)) {
+            Object.assign(c, { lamp2: R(-1, 7), soft2: !!R(0, 1), pow2: R(-3, 0), film2: R(0, 3), back: R(0, 3), film: R(0, 3) });
+          }
         }
         if (hoursOf(scene).length && (o.groups || o.light)) {
           c.scene = hoursOf(scene)[R(0, 2)][0];

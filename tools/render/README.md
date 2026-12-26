@@ -13,6 +13,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `pano.py` | an exact camera view out of a panorama |
 | `depth.py` | estimates distances in a panorama view |
 | `scenes.py` | one function for each scene: what stands where, and which tiles are rendered |
+| `tabletop.py` | the product studio: a black camera, a gold watch and a glass bottle, with every light alone |
 | `husky.py` | takes the husky off the disc he was scanned on |
 | `fur.py` | grows strands of fur on a scanned animal, in the colours of the scan, and leaves eyes, nose and tongue bare |
 | `cyclist.py` | takes the cyclist off his street, and his wheels out of the bike |
@@ -23,6 +24,7 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `skyline.py` | cuts the land off a night sky, and takes satellites and grain out between the stars |
 | `pictures.py` | reads renders, applies the tone curve, writes WebP |
 | `pack.py` | joins a scene's renders into one pack |
+| `pack_tabletop.py` | joins the pictures of the product studio, and measures what every light does there |
 | `pack_sets.py` | the small sets: portrait walk, lamp, times of day, gull, framing game |
 | `to_assets.py` | writes a pack into `src/assets/` |
 
@@ -67,6 +69,12 @@ python tools/render/to_assets.py pet
 `Q=.4` gives a small preview, `THREADS=2` leaves room for other work. Naming a layer renders only that one. A full scene takes 5 to 15 minutes on a normal computer without a graphics card.
 
 The breakfast table is made differently, because people move its lamp: `scenes.py breakfast` renders every light alone, and `pack.py breakfast` prints the table for `src/content/lamp-light.js`: how bright every mix is, how much of each picture it takes, and what it does to crust, honey and bread. Sixteen pictures at `SPP=40` take about 15 minutes.
+
+The product studio works the same way with 17 lights: `tabletop.py perfume`, then `pack_tabletop.py blackcam goldwatch perfume` and `to_assets.py`. A second lamp needs no pictures of its own, because it uses those of the first. So that every mix can be judged, `pack_tabletop.py` measures about 200 places in each picture, and the trainer adds them up. All three scenes take about an hour at `SPP=36`. What to know:
+
+- Lamps are hidden from the camera, but metal, glass and acrylic mirror them. Give the lamp a hood (`spread`), or one from behind also lights the backdrop.
+- Glass inside glass needs the ratio of the two: the liquid has 1.33 / 1.5, the air above it 1 / 1.5.
+- Light that glass bends and gathers is only noise in so few samples. `clear()` lets lamps shine through as through coloured film instead.
 
 The size printed at the end is that of the text pack. The files in `src/assets/scenes/` are a quarter smaller, and they should stay below 700 KB. When there is room, raise `q` (the place) and `close` (the close tiles in front) in `P` (`pack.py`): snow and sky lose their fine structure first.
 
