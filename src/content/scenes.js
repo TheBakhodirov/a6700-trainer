@@ -20,7 +20,7 @@ import { LAMP_LIGHT } from './lamp-light.js';
    place: the place itself is the subject, and subj only says where it is judged. So a photo of it counts without that thing.
    whole: the middle of the whole subject, and the zoom up to which all of it fits. wheels: the layer n with wheels of the radius r in m; at holds for each its middle and the way from there to the tyre, forward and up. */
 /* wbm (optional): how each white balance setting looks under this scene's light, {setting: strength}. In lamp light Daylight looks warm and Tungsten neutral. */
-/* The ids market and stage are gone. Old albums and backups may still name them, so never use them again. */
+/* The ids market, stage, atelier and singer are gone. Old albums and backups may still name them, so never use them again. */
 const CAMP = {
   day: 'camp',
   lamps: 0,
@@ -318,54 +318,43 @@ export const SCENES = {
     },
     sky: { n: 'bg', pole: [0.77473, -0.23302, -0.58779] }
   },
-  /* Vera stands between the window on the left and the paintings. In the third pose she looks at us. */
-  atelier: {
-    name: 'Painter in the studio',
+  /* Window light from the left on a lion of bronze. Its head is turned, so one eye is nearer than the other. */
+  lion: {
+    name: 'Bronze lion in the studio',
     lamps: 0,
-    tag: 'People and window light',
+    tag: 'Window light and depth',
     ev: 7,
     f0: 24,
     fmax: 105,
-    zmin: 1.268,
+    zmin: 1.01,
     k: 4000,
     bias: 0,
-    subj: { n: 'Vera’s eye', of: 'eye', short: 'Vera', x: 0.3966, y: 0.302, z: 1.49 },
-    poses: [{}, { x: 0.385, y: 0.242, z: 1.5 }, { x: 0.3615, y: 0.256, z: 1.51 }],
-    trap: { x: 0.56, y: 0.68, z: 1.9 },
+    subj: { n: 'the lion', x: 0.456, y: 0.5153, z: 1.342 },
+    trap: { x: 0.8, y: 0.63, z: 1.88 },
     subs: {
-      hands: { n: 'the hands with the brush', pl: 1, x: 0.415, y: 0.643, z: 1.3, r: 0.05 },
+      near: { n: 'the nearer eye', x: 0.456, y: 0.5153, z: 1.342, r: 0.02 },
+      horse: { n: 'the white horse', x: 0.8, y: 0.63, z: 1.88, r: 0.05 },
       painting: { n: 'the painting on the wall', x: 0.76, y: 0.18, z: 3.65, r: 0.09 }
-    },
-    move: 0.06,
-    mover: 'vera',
-    who: 'Vera',
-    own: 'her',
-    moment: [2, 'You pressed just as Vera looked at you.']
+    }
   },
-  /* One lamp on Malik and a dark hall around him, so Multi metering makes the face far too bright. In the third pose he opens both arms. */
-  singer: {
-    name: 'Singer on a stage',
+  /* One lamp on the chair and a dark hall around it, so Multi metering makes the wood far too bright. */
+  ukulele: {
+    name: 'Ukulele on a stage',
     lamps: 0,
-    tag: 'Dark hall, bright face',
+    tag: 'Dark hall, bright spot',
     ev: 7,
-    f0: 35,
+    f0: 50,
     fmax: 135,
-    zmin: 2.016,
+    zmin: 7.344,
     k: 4300,
-    bias: -8,
+    bias: -9,
     wbm: { '-6': -1, '-4': 1.5, '-1': 5, 0: 0, 2: 7, 4: 9 },
-    subj: { n: 'Malik’s eye', of: 'eye', short: 'Malik', x: 0.5909, y: 0.3659, z: 7.95 },
-    poses: [{}, { x: 0.5887, y: 0.3612 }, { x: 0.5911, y: 0.3612 }],
-    trap: { x: 0.179, y: 0.93, z: 2.2 },
+    subj: { n: 'the ukulele', x: 0.6195, y: 0.4846, z: 7.9 },
+    trap: { x: 0.3, y: 0.6, z: 9 },
     subs: {
-      curtain: { n: 'the curtain', x: 0.3, y: 0.6, z: 9, r: 0.09 },
-      row: { n: 'the person in front', x: 0.179, y: 0.93, z: 2.2, r: 0.07 }
-    },
-    move: 1,
-    mover: 'malik',
-    who: 'Malik',
-    own: 'his',
-    moment: [2, 'You pressed just as Malik opened both arms.']
+      mic: { n: 'the microphone', x: 0.7378, y: 0.2644, z: 7.827, r: 0.03 },
+      curtain: { n: 'the curtain', x: 0.3, y: 0.6, z: 9, r: 0.09 }
+    }
   },
   /* The places of the Lens Lab. lab: not offered in the Studio, in briefs or in the photo of the day, unless it also says studio. fix: the picture does not zoom, because the photographer walks instead. macro: the frame is set by how near one is (c.mag, the size on the sensor), not by the focal length. The number is the size that the whole picture shows: 0.1 is a tenth of life size. */
   lookout: {
