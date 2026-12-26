@@ -221,5 +221,5 @@ def singer():
         d = np.load(f'{RS}singer/bg_0.npz')
         whole, eye = (WHOLE[0] + 0.25, WHOLE[1] + 0.25, 2), (0.582, 0.35)
         for name in ('malik', 'malikb', 'malikc'):
-            tiles = [(name, whole), (name + '-close', (WHOLE[0] + 0.495 / 2, WHOLE[1] + 0.22 / 2, 5))]
-            people.layer('singer', name, tiles, (d['c'], d['q']), STAND, eye, shade=shadow(at))
+            close = [(name + '-close', (WHOLE[0] + 0.495 / 2, WHOLE[1] + 0.22 / 2, 5))]
+            people.layer('singer', name, [(name, whole), (name, (0.589, 0.44, 3.4))], (d['c'], d['q']), STAND, eye, shade=shadow(at), close=close)

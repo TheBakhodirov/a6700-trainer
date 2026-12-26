@@ -1161,8 +1161,10 @@ def atelier():
     np.savez(RS + 'atelier/bg_0.npz', c=(v * g).astype('f4'), q=q, t=np.array((0.5, 0.5, 1)))
     if want('vera'):
         eye = (0.413, 0.31)
-        for name, wide, close in (('vera', 'vera', 'vera-close'), ('verab', 'verab', 'verab-close'), ('verac', 'verac', 'verac-close')):
-            people.layer('atelier', name, [(wide, (0.5, 0.5, 1)), (close, (0.19 + 0.5 / 2.6, 0.115 + 0.5 / 2.6, 2.6))], (v * g, q), 1.5, eye)
+        face, hands = (0.19 + 0.5 / 2.6, 0.115 + 0.5 / 2.6, 2.6), (0.19 + 0.5 / 2.6, 0.49 + 0.5 / 2.6, 2.6)
+        for name in ('vera', 'verab', 'verac'):
+            close = name + '-close', face
+            people.layer('atelier', name, [(name, (0.5, 0.5, 1)), close], (v * g, q), 1.5, eye, close=[close, ('vera-hands', hands)])
 
 
 def singer():

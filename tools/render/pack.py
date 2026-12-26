@@ -52,7 +52,7 @@ P = {
         close=74,
     ),
     # the people are drawn pictures of 1248 pixels, and 1536 for the close ones (people.py). More would only make files larger
-    'atelier': dict(l=['bg', ['vera', 'verab', 'verac']], mid=0.17, wide={'bg': 2160}, q=66, far=66, close=76),
+    'atelier': dict(l=['bg', ['vera', 'verab', 'verac']], mid=0.17, wide={'bg': 2160}, q=82, far=80, close=84),
     # the face is as bright as a face should be, not the hall. A meter that counts the hall is wrong by the bias in scenes.js
     'singer': dict(l=['bg', ['malik', 'malikb', 'malikc'], 'crowd'], mid=('malik', 0.3), q=74, detail=74, far=70, close=76),
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),

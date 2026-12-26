@@ -13,6 +13,7 @@ import pano
 
 S = os.environ.get('TRAINER_RENDER', os.path.abspath('render-work'))
 DRAWN = S + '/people/'
+NOT_CUT = ('vera-hands',)  # without a head in the picture, BiRefNet does not know what to look for
 _cutter = None
 
 
@@ -77,24 +78,49 @@ def part(im, t, w, h):
     return cv2.warpAffine(im, M, (w, h), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
 
 
-def layer(folder, name, tiles, place, near, eye, body=0.16, shade=None):
+def finer(im, t, close):
+    """the picture of tile t twice as large, with the fine structure of closer pictures [(picture, its tile)] added where they are"""
+    h, w = im.shape[:2]
+    out = cv2.resize(im.astype('f4'), (2 * w, 2 * h), interpolation=cv2.INTER_CUBIC)
+    for c, (x, y, z) in close:
+        n, m = [2 * round(v * t[2] / z / 2) for v in (w, h)]
+        i, j = 2 * round(((x - 0.5 / z - t[0]) * t[2] + 0.5) * w), 2 * round(((y - 0.5 / z - t[1]) * t[2] + 0.5) * h)
+        c = cv2.resize(c.astype('f4'), (2 * n, 2 * m), interpolation=cv2.INTER_AREA)
+        fine = c - cv2.resize(cv2.resize(c, (n, m), interpolation=cv2.INTER_AREA), (2 * n, 2 * m), interpolation=cv2.INTER_CUBIC)
+        e = [np.clip(np.minimum(np.arange(v), np.arange(v)[::-1]) / 40, 0, 1) for v in (2 * n, 2 * m)]
+        soft = (e[1][:, None] * e[0][None]).astype('f4')
+        out[j : j + 2 * m, i : i + 2 * n] += fine * (soft[..., None] if c.ndim == 3 else soft)
+    return out
+
+
+def layer(folder, name, tiles, place, near, eye, body=0.16, shade=None, close=()):
     """write one pose as a layer. tiles: [(picture, (x, y, zoom))], the widest first. place: the view of the place without the person, in light, and 1 / its distance.
     near: distance of the face, eye: where it is in the whole picture. body: how far, in m, a person reaches from front to back.
-    shade: gives the shadow that this outline throws on the place, for the same tile"""
+    shade: gives the shadow that this outline throws on the place, for the same tile. close: [(picture, tile)], which give the whole picture its fine structure. A tile that names the whole picture again is a part of it"""
     c0, q0 = place
     whole = None
     for k, (n, t) in enumerate(tiles):
-        rgb = picture(n)
+        if k == 0:
+            t0 = t
+        u = ((t[0] - t0[0]) * t0[2] + 0.5, (t[1] - t0[1]) * t0[2] + 0.5, t[2] / t0[2])  # the tile as a part of the first one
+        if k == 0:
+            rgb = np.clip(finer(picture(n), t, [(picture(m), u) for m, u in close]) + 0.5, 0, 255).astype('u1')
+            a = np.clip(finer(cut(n), t, [(cut(m), u) for m, u in close if m not in NOT_CUT]), 0, 1)
+            full = rgb, a
+        elif n == tiles[0][0]:
+            w = 1700
+            rgb, a = [part(v, u, w, round(w / 1.5)) for v in full]
+        else:
+            rgb, a = picture(n), cut(n)
         h, w = rgb.shape[:2]
-        a = cut(n)
         c = light(rgb)
         there = part(c0, t, w, h)
-        out = cv2.erode((a < 0.01).astype('u1'), np.ones((25, 25))) > 0
+        out = cv2.erode((a < 0.01).astype('u1'), np.ones((51, 51))) > 0
         if whole is None:
             gain = float(np.median(there[out].mean(-1) / np.maximum(c[out].mean(-1), 1e-3)))
             whole = c * gain, None
         else:  # the close picture gets the brightness and colour that the person has in the whole one
-            wide = part(whole[0], t, w, h)
+            wide = part(whole[0], u, w, h)
             m = cv2.erode((a > 0.99).astype('u1'), np.ones((15, 15))) > 0
             gain = np.median(wide[m], 0) / np.maximum(np.median(c[m], 0), 1e-3)
         c = pure(c * gain, a, int(w / 40) | 1)
@@ -102,7 +128,7 @@ def layer(folder, name, tiles, place, near, eye, body=0.16, shade=None):
         if k == 0:
             q = np.polyval(fit(d[out][::29].astype('f8'), part(q0, t, w, h)[out][::29].astype('f8')), d)
         else:
-            q = np.polyval(fit(d[a > 0.95][::29].astype('f8'), part(whole[1], t, w, h)[a > 0.95][::29].astype('f8')), d)
+            q = np.polyval(fit(d[a > 0.95][::29].astype('f8'), part(whole[1], u, w, h)[a > 0.95][::29].astype('f8')), d)
         if k == 0:  # distances from one picture are only relative. The face gets its true one, and the body the thickness of a body
             x, y = int(((eye[0] - t[0]) * t[2] + 0.5) * w), int(((eye[1] - t[1]) * t[2] + 0.5) * h)
             z = 1 / np.maximum(q, 1e-3)
