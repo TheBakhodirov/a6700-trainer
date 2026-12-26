@@ -11,7 +11,7 @@ import { playSound } from '../lib/sound.js';
 import { toast } from '../lib/toast.js';
 import { markDone } from '../progress/daily.js';
 import { gainXp } from '../progress/points.js';
-import { countUp, progress } from '../progress/store.js';
+import { countUp, progress, saveProgress } from '../progress/store.js';
 import { ROLL_MAX, addPhoto, keepsakes, photoRoll, redevelop } from './album.js';
 import { liveStep } from './living-scenes.js';
 import { forgetSettings, giveBack, lend, newCamera, noteChanges, yourSettings } from './own-settings.js';
@@ -70,8 +70,10 @@ export function studioPage(bid) {
   const sec = section('stu cs', '');
   const RMV = reducedMotion;
   const open = () => BRIEFS.filter(x => !progress.brief[x.id] && x !== b);
-  const goal = () =>
-    b ? { title: b.t, text: b.d, checks: b.k, fail: () => b.h } : A ? { title: A.t, text: `${A.d} ${A.lim}`, checks: A.k } : null;
+  let hinted = 0; // how much of the hint was asked for: 1 what to think about, 2 the settings
+  /* Without help: no hints, and the goals are judged only on the photo. */
+  const alone = () => !!(progress.set.alone && (b || A));
+  const goal = () => (b ? { title: b.t, text: b.d, checks: b.k } : A ? { title: A.t, text: `${A.d} ${A.lim}`, checks: A.k } : null);
   const live = liveStep();
   const step = (c, t) => {
     const r = live(c, t);
@@ -98,6 +100,7 @@ export function studioPage(bid) {
     cam: b ? b.cam : A ? A.cam : own,
     onChange: x => noteChanges(x.c),
     goal: goal(),
+    blind: alone,
     onBuild: () => lastPic(),
     onShot(x, ok, sh) {
       shot(x, ok, sh);
@@ -193,6 +196,36 @@ export function studioPage(bid) {
       note.append(more);
     }
   };
+  /* A hint comes in two steps: what to think about, then the settings. So people work out as much as they can themselves. */
+  const hintButton = () =>
+    hinted < 2 ? `<button class="hint" type="button">${hinted ? 'Show the settings' : 'Show a hint'}</button>` : '';
+  const hintText = () => (hinted ? [b.i, b.h][hinted - 1] + ' ' : '') + hintButton();
+  note.addEventListener('click', e => {
+    if (!e.target.closest('.hint')) {
+      return;
+    }
+    hinted++;
+    const lacks = $('.lacks', note);
+    say('', (lacks ? lacks.outerHTML + ' ' : '') + hintText());
+    el.classList.add('says');
+    // the button that was pressed is gone, and the keyboard must not lose its place
+    const more = $('.hint', note);
+    note.tabIndex = -1;
+    (more || note).focus({ preventScroll: true });
+  });
+  /* On a phone the picture stays at the top and the words scroll away under it. Whoever has just taken a photo wants to read them. */
+  const showNote = () => {
+    const v = vf.getBoundingClientRect();
+    const n = note.getBoundingClientRect();
+    if (n.top > (n.left < v.right - 1 ? v.bottom : v.top) - 2) {
+      return;
+    }
+    if (isF()) {
+      el.closest('.stu').scrollTo({ top: 0 });
+    } else {
+      scrollToCamera();
+    }
+  };
   /* On a phone the task stands here, where the comment on the photo will follow; beside a large picture it has its own place. */
   const intro = () => {
     const g = goal();
@@ -200,19 +233,19 @@ export function studioPage(bid) {
     if (g) {
       say(
         '',
-        b
-          ? `Hint: ${b.h}`
-          : dailyDone()
-            ? 'You took today’s photo already. Take it again, or choose any scene below and just shoot.'
-            : 'Everything the camera decides for you now, you may take over with the P, A, S and M buttons.'
+        alone()
+          ? 'Without help: your goals are checked on the photo you take.'
+          : b
+            ? `Try it your way first. ${hintButton()}`
+            : dailyDone()
+              ? 'You took today’s photo already. Take it again, or choose any scene below and just shoot.'
+              : 'Everything the camera decides for you now, you may take over with the P, A, S and M buttons.'
       );
       $('p', note).classList.add('wide');
-      note.prepend(fromHtml(`<p class="slim"><b>${b ? b.t : A.t}.</b> ${g.text}</p>`));
+      note.prepend(fromHtml(`<p class="slim"><b>${b ? b.t : A.t}.</b> ${g.text}${b && !alone() ? ' ' + hintButton() : ''}</p>`));
       return;
     }
-    if (b) {
-      say('', `Hint: ${b.h}`);
-    } else if (first) {
+    if (first) {
       say('', 'Press the round button to take a photo. Then turn one dial and press again.');
     } else if (Sim.isCloseUp(Sim.scenes[K.cam.scene])) {
       say('', 'The Distance dial takes you nearer, as far as the lens can focus. Under Lens, compare it with the kit zoom.');
@@ -221,6 +254,26 @@ export function studioPage(bid) {
     } else {
       say('', 'Just shoot. Tap the picture to focus, spread two fingers to zoom, pull to move the frame.');
     }
+  };
+  const aloneButton = () => {
+    const old = $('.al', el);
+    if (old) {
+      old.remove();
+    }
+    if (!b && !A) {
+      return;
+    }
+    const button = fromHtml(`<button class="chip al" type="button" aria-pressed="${alone()}">Without help</button>`);
+    button.onclick = () => {
+      progress.set.alone = progress.set.alone ? 0 : 1;
+      saveProgress();
+      button.setAttribute('aria-pressed', alone());
+      $$('.goal li', el).forEach(l => l.classList.remove('y'));
+      K.upd();
+      intro();
+      toast(alone() ? 'Your goals are checked after the photo, and hints are off' : 'Hints are back, and the goals follow the dials');
+    };
+    note.after(button);
   };
   const head = () => {
     hd.innerHTML = `<h1>${b ? b.t : A ? A.t : 'Studio'}</h1>${b || A ? `<p class="hd2 sm" style="margin:4px 0 0;color:var(--soft)">${b ? 'Studio brief' : 'Photo of the day'}</p>` : ''}`;
@@ -233,6 +286,7 @@ export function studioPage(bid) {
         $('.shut', el).focus({ preventScroll: true });
       };
     }
+    aloneButton();
     if (!b && !A) {
       $('.goalbox', el).innerHTML = P0 ? `<p><button class="btn q s dy" type="button">Photo of the day: ${P0.t}</button></p>` : '';
     }
@@ -312,16 +366,20 @@ export function studioPage(bid) {
         const n = Math.max(1, sh.stars);
         const nx = open()[0];
         progress.brief[b.id] = Math.max(old, n);
+        const own = alone() && !hinted;
+        if (own) {
+          progress.chk['alone-' + b.id] = { v: 1, t: Date.now() };
+        }
         markDone('bd');
         gainXp(old ? 4 : 20, old ? 'brief again' : 'brief finished');
         K.cancelBack();
         more = fromHtml(
           `<p class="row" style="margin-top:8px">${stars(n)}${nx ? `<a class="btn s" href="#brief-${nx.id}">Next brief: ${nx.t}</a>` : ''}</p>`
         );
-        say('Brief met. ' + g, '', more);
+        say(`Brief met${own ? ' without help' : ''}. ${g}`, '', more);
         briefs();
       } else {
-        say('', notYet(b, Sim.look(sh.cfg, true)));
+        say('', `<span class="lacks">${notYet(b, Sim.look(sh.cfg, true))}</span>${alone() ? '' : ' ' + hintText()}`);
         gainXp(1, '', 1);
       }
     } else if (A && ok) {
@@ -343,6 +401,7 @@ export function studioPage(bid) {
     }
     album();
     lastPic();
+    showNote();
   }
   function fly(p) {
     // the photo shrinks into the small picture next to the shutter button
@@ -505,11 +564,14 @@ export function studioPage(bid) {
   });
   // briefs
   const bs = section('', '<h2>Briefs</h2><p class="soft bn"></p><div class="x"></div>');
+  const metAlone = x => !!(progress.brief[x.id] && progress.chk['alone-' + x.id]);
   function briefs() {
     const n = BRIEFS.filter(x => progress.brief[x.id]).length;
-    $('.bn', bs).textContent = `Someone wants a photo, and it has to be right. ${n} of ${BRIEFS.length} delivered.`;
+    const own = BRIEFS.filter(metAlone).length;
+    $('.bn', bs).textContent =
+      `Someone wants a photo, and it has to be right. ${n} of ${BRIEFS.length} delivered${own ? `, ${own} without help` : ''}.`;
     $('.x', bs).innerHTML =
-      `<div class="rows briefs">${BRIEFS.map(x => `<a class="pc" href="#brief-${x.id}"${x === b ? ' aria-current="true"' : ''}>${thumbnail(x.s).replace(/alt="[^"]*"/, 'alt=""')}<span><b>${x.t}</b><small>${x.d}</small></span><span class="e">${progress.brief[x.id] ? stars(progress.brief[x.id]) : ''}</span></a>`).join('')}</div>`;
+      `<div class="rows briefs">${BRIEFS.map(x => `<a class="pc" href="#brief-${x.id}"${x === b ? ' aria-current="true"' : ''}>${thumbnail(x.s).replace(/alt="[^"]*"/, 'alt=""')}<span><b>${x.t}</b><small>${x.d}</small></span><span class="e">${progress.brief[x.id] ? stars(progress.brief[x.id]) : ''}${metAlone(x) ? '<small>Without help</small>' : ''}</span></a>`).join('')}</div>`;
   }
   briefs();
   return b ? b.t : 'Studio';

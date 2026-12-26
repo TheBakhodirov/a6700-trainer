@@ -43,7 +43,9 @@ fit 1280 800
 fit 820 1180
 fit 390 844
 fit 390 664
-fit briefs
+fit briefs 1/3
+fit briefs 2/3
+fit briefs 3/3
 fit message
 contrast light
 contrast dark
@@ -58,6 +60,8 @@ flow studio
 flow games
 flow misc
 orders
+hints
+hints phone
 series 390 844
 series 844 390
 series 1280 850

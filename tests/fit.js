@@ -1,5 +1,5 @@
 // node fit.js <width> <height>: while any control is used, the whole picture must stay in view and nothing may cover the control. Studio, one lesson of every kind with a picture.
-// node fit.js briefs: in every brief the picture, one dial and the shutter button are on the screen of a phone together, also after the longest comment.
+// node fit.js briefs: in every brief the picture, one dial and the shutter button are on the screen of a phone together, also after the longest comment. node fit.js briefs 1/3: a third of them.
 // node fit.js message: a short message covers neither the picture nor the shutter button, in the Studio, in its whole screen and in a lesson, in all sizes.
 import { go, resize } from './lib.js';
 
@@ -77,9 +77,11 @@ function notWhole(tab) {
 async function briefs(p) {
   let bad = 0;
   await p.addStyleTag({ content: '#toast{display:none!important}' });
-  const ids = await p.evaluate(() => BRIEFS.map(b => b.id));
+  const [part, parts] = (process.argv[3] || '1/1').split('/').map(Number);
+  const mine = (_, i) => i % parts === part - 1;
+  const ids = (await p.evaluate(() => BRIEFS.map(b => b.id))).filter(mine);
   /* The longest comments of free shooting, one for each scene. */
-  const comments = await p.evaluate(() => {
+  const longest = await p.evaluate(() => {
     const longest = {};
     for (const scene in Sim.scenes) {
       if (!inStudio(Sim.scenes[scene])) {
@@ -103,6 +105,7 @@ async function briefs(p) {
     }
     return Object.values(longest);
   });
+  const comments = longest.filter(mine);
   await p.addScriptTag({ content: notWhole.toString() });
   /* The comment is there from the start, only not to be seen, because all words share one place and the longest decides how high it is. */
   const see = async (what, comment) => {
@@ -134,12 +137,15 @@ async function briefs(p) {
   for (const id of ids) {
     await p.evaluate(id => (location.hash = 'brief-' + id), id);
     await p.waitForFunction(id => document.querySelector(`.briefs [aria-current][href="#brief-${id}"]`), id);
-    // what is said about a photo with the settings it starts with
-    const comment = await p.evaluate(id => {
+    // what is said about a photo with the settings it starts with, after the first hint and after the second
+    const steps = await p.evaluate(id => {
       const b = BRIEFS.find(b => b.id === id);
-      return `<p>${notYet(b, Sim.look(Sim.make({ scene: b.s, ...b.cam }), true))}</p>`;
+      const lacks = notYet(b, Sim.look(Sim.make({ scene: b.s, ...b.cam }), true));
+      return [`<p>${lacks} ${b.i} <button class="hint" type="button">Show the settings</button></p>`, `<p>${lacks} ${b.h}</p>`];
     }, id);
-    await see(id, comment);
+    for (const comment of steps) {
+      await see(id, comment);
+    }
   }
   await p.evaluate(() => (location.hash = 'studio'));
   await p.waitForFunction(() => !document.querySelector('.briefs [aria-current]'));

@@ -412,7 +412,16 @@
   }
 }
 @media (max-height: 540px) and (min-width: 560px) and (max-width: 740px) {
-  /* a narrow column, but “Continuous Shooting Hi” and all four tabs are to be read */
+  /* a narrow column: “Without help” stands under “Shoot freely” */
+  .stu .side .goalbox > .frp {
+    padding-bottom: 60px;
+  }
+  .stu .cam > .al.chip {
+    align-self: end;
+    justify-self: start;
+    margin: 0 0 8px 12px;
+  }
+  /* “Continuous Shooting Hi” and all four tabs are to be read */
   .stu .ctl .tabs {
     gap: 10px;
   }
