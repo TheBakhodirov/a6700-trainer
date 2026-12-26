@@ -1,6 +1,7 @@
 /* The metering modes: which part of the frame the camera measures, and what it reads there. */
 
 import { clampToView, cropOf, mainSubject, thingsOf, viewToPicture } from './framing.js';
+import { lightKey } from './lamp.js';
 import { frontLayer, hasLightMap, lightReader } from './light-map.js';
 
 /* The names and the order of the a6700. */
@@ -86,21 +87,7 @@ export function readMeter(c, multi, lift) {
     return null;
   }
   const { z, cx, cy } = cropOf(c);
-  const key = [
-    c.scene,
-    c.meter,
-    z,
-    cx,
-    cy,
-    c.pose,
-    c.mx,
-    c.my,
-    c.ms,
-    c.lamp,
-    c.soft,
-    c.card,
-    ...(c.meter === 'spot' ? spotPoint(c) : [])
-  ].join();
+  const key = [c.scene, c.meter, z, cx, cy, c.pose, c.mx, c.my, c.ms, lightKey(c), ...(c.meter === 'spot' ? spotPoint(c) : [])].join();
   if (key !== lastKey) {
     lastKey = key;
     lastValue = measure(c);

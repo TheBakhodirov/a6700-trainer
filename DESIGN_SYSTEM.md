@@ -244,7 +244,7 @@ mountCamera(host, {
 
 **Help in a brief** comes only when asked for, in two steps: "Show a hint" says what to think about, "Show the settings" gives the way. With "Without help" there are no hints, no live marks at the goals and no green shutter button; the goals are judged on the finished photo (`blind` in `mountCamera`). After a photo the comment is always on the screen, also when the page was scrolled. In free shooting it ends with "Compare with the last one" when the album has an earlier photo of the same place.
 
-**Light**, the last tab of the camera, is there only where people can change the light. The lamp has a plan of the table from above with eight places around it (`lampPlan` in `src/camera/lamp-plan.js`): grey like the rest, the chosen place filled, and never green, because no place is the right one by itself. The hours of a day are chips. Both change only the light: frame, focus and task stay.
+**Light**, the last tab of the camera, is there only where people can change the light. The lamp has a plan of the table from above with eight places around it (`lampPlan` in `src/camera/lamp-plan.js`): grey like the rest, the chosen place filled, and never green, because no place is the right one by itself. The hours of a day are chips. In a product studio one first chooses which of the three lights to change. The plan shows both lamps at once: the chosen one filled, the other as a thick ring, and the backdrop as a line at the top. Both change only the light: frame, focus and task stay.
 
 **A photo to repair** ends the daily review. First one names the fault, then the camera stands there with the settings that caused it. The goals are judged on the photo only, as in “Without help”.
 

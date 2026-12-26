@@ -61,13 +61,18 @@ function findCell(layer, x, y) {
   }
   return foundTile;
 }
-const lit = ({ parts, lamp, card }, tile, cell) =>
-  parts[0] * LIGHT[tile.v[cell]] + parts[1] * LIGHT[tile.lamps[lamp][cell]] + parts[2] * LIGHT[tile.lamps[card][cell]];
+/* mix.more: the light of the other lamps, {n: picture, much} */
+const lit = ({ parts, lamp, card, more }, tile, cell) =>
+  more.reduce((sum, l) => sum + l.much * LIGHT[tile.lamps[l.n][cell]], 0) +
+  parts[0] * LIGHT[tile.v[cell]] +
+  parts[1] * LIGHT[tile.lamps[lamp][cell]] +
+  parts[2] * LIGHT[tile.lamps[card][cell]];
 /* Returns a function (x, y) for the light at a place in the picture, with everything that stands there from front to back.
    A metering mode asks for hundreds of places, so what is the same for all of them is worked out once. */
 export function lightReader(c) {
   const layers = lightMaps[c.scene].map(l => layerNow(c, l));
-  const mix = lampMix(c);
+  const found = lampMix(c);
+  const mix = found && { ...found, more: found.more.map(({ n, w }) => ({ n, much: w[0] * 0.2126 + w[1] * 0.7152 + w[2] * 0.0722 })) };
   return (x, y) => {
     let light = 0;
     let open = 1; // how much of the things behind can still be seen

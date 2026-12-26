@@ -44,7 +44,10 @@ go({ n: 'daily' }, async p => {
               (S0.sky && !/points|trails/.test(i)) ||
               (i === 'look' && !S0.moment) ||
               (i === 'airy' && !/portrait|window|pet|atelier/.test(s)) ||
-              (i === 'dark' && !/cafe|night|birthday|sea|window|lookout|lounge|bedroom|harbour|falls|breakfast|^camp$|campblue/.test(s)) ||
+              (i === 'dark' &&
+                !/cafe|night|birthday|sea|window|lookout|lounge|bedroom|harbour|falls|breakfast|blackcam|goldwatch|perfume|^camp$|campblue/.test(
+                  s
+                )) ||
               (i === 'third' && /night|sea/.test(s)) ||
               (i === 'melt' && /night|sea|fox|bike|harbour|falls|camp/.test(s)) ||
               (i === 'deep' && /fox|pet|birthday/.test(s)) ||

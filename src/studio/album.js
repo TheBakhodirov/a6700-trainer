@@ -55,6 +55,7 @@ const cleanSettings = c => {
   if (c.card !== undefined && typeof c.card !== 'boolean') {
     o.card = false;
   }
+  Object.assign(o, Sim.lightsToMend(c));
   if (c.lamp != null && !Sim.isLampPlace(c.lamp)) {
     o.lamp = Sim.make({ scene: c.scene }).lamp;
   }

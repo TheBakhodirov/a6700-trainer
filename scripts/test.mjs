@@ -24,6 +24,7 @@ engine macro
 engine drive
 engine stars
 engine light
+engine studio
 engine ui
 engine memory
 engine reset
@@ -56,7 +57,7 @@ tap
 off
 sound
 flow les0-26
-flow les26-57
+flow les26-58
 flow studio
 flow games
 flow misc

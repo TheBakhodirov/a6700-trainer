@@ -398,13 +398,16 @@ const P = {
       await Sim.load('cafe');
       const black = Sim.look(Sim.make({ scene: 'cafe', mode: 'A', N: 9, meter: 'spot', area: 'spot', fx: 0.4, fy: 0.605 }));
       o.black = [black.r.off, black.rev.list[0].m, black.rev.list[0].fix];
-      // no mode is far from Multi without a reason, and Highlight never makes a photo brighter
+      // no mode is far from Multi without a reason (in the product studio most of the frame is dark), and Highlight never makes a photo brighter
       o.wild = [];
       for (const id in Sim.scenes) {
         await Sim.load(id);
         for (const meter of ['center', 'average', 'highlight']) {
           const { read, multi } = Sim.resolve(Sim.make({ scene: id, meter }));
-          if (!Number.isInteger(read) || (meter === 'highlight' ? read < multi : Math.abs(read - multi) > 6)) {
+          if (
+            !Number.isInteger(read) ||
+            (meter === 'highlight' ? read < multi : Math.abs(read - multi) > (Sim.isStudio({ scene: id }) ? 9 : 6))
+          ) {
             o.wild.push([id, meter, read, multi]);
           }
         }
@@ -970,6 +973,79 @@ const P = {
       'the hours of a day are in order, from each of them',
       JSON.stringify(r.hours) === '[["campnoon","camp","campblue"],["campnoon","camp","campblue"],[]]',
       r.hours
+    );
+  },
+  /* The product studio: a main light, a second one and a backdrop, each with its strength and colour. */
+  async studio(p) {
+    const r = await p.evaluate(async () => {
+      const o = {};
+      const cv = document.createElement('canvas');
+      cv.width = 300;
+      cv.height = 200;
+      const make = m => Sim.make({ mode: 'M', auto: false, N: 18, T: 6, S: 6, tripod: true, lamp: 7, soft: true, ...m });
+      /* The mean red, green and blue of a part of the photo: left, top, right, bottom. */
+      const colour = (m, [x0, y0, x1, y1] = [0, 0, 1, 1]) => {
+        Sim.draw(cv, make(m), { w: 300, shot: true });
+        const d = cv.getContext('2d').getImageData(x0 * 300, y0 * 200, (x1 - x0) * 300, (y1 - y0) * 200).data;
+        const sum = [0, 0, 0];
+        for (let i = 0; i < d.length; i++) {
+          if (i % 4 < 3) {
+            sum[i % 4] += d[i] / (d.length / 4);
+          }
+        }
+        return sum;
+      };
+      const STUDIOS = ['blackcam', 'goldwatch', 'perfume'];
+      const TOP = [0.05, 0.02, 0.3, 0.2];
+      o.first = {};
+      o.film = {};
+      o.back = {};
+      for (const scene of STUDIOS) {
+        await Sim.load(scene);
+        // pictures come into the chip while others are chosen: the first photo of a light has to look like the second
+        const all = { scene, card: true, lamp2: 3, pow2: 0, back: 3 };
+        o.first[scene] = Math.max(...[1, 2].map(() => colour(all)).reduce((a, b) => a.map((v, i) => Math.abs(v - b[i]))));
+        const [red, , blue] = colour({ scene, back: 3, film: 2 }, TOP);
+        o.film[scene] = blue - red;
+        o.back[scene] = [0, 1, 2, 3].map(back => colour({ scene, back }, TOP)[1]);
+      }
+      const lamp = m => Sim.look(make(m)).lamp;
+      o.ink = lamp({ scene: 'perfume', lamp: -1, back: 3 }).edge;
+      o.glow = lamp({ scene: 'perfume', lamp: 3 }).edge;
+      o.dot = [lamp({ scene: 'goldwatch', lamp: 0, soft: false }).glare, lamp({ scene: 'goldwatch', lamp: 0 }).glare];
+      const lights = c => {
+        const s = Sim.make(cleanPhoto({ c, d: 1, s: 1 }).c);
+        return [s.lamp2, s.soft2, s.pow2, s.film2, s.back, s.film];
+      };
+      o.saved = [
+        { scene: 'perfume', lamp: 2, lamp2: 3, soft2: true, pow2: 0, film2: 1, back: 2, film: 3 },
+        { scene: 'perfume', lamp: 2, lamp2: 9, soft2: 'yes', pow2: 7, film2: 'length', back: {}, film: -1 },
+        { scene: 'breakfast', lamp: 2, lamp2: 3, soft2: true, pow2: 0, film2: 1, back: 2, film: 3 }
+      ].map(lights);
+      return o;
+    });
+    const every = (x, f) => Object.values(x).every(f);
+    ok(
+      'the first photo of a light is like the second',
+      every(r.first, v => v < 1),
+      r.first
+    );
+    ok(
+      'blue film makes the backdrop blue',
+      every(r.film, v => v > 15),
+      r.film
+    );
+    ok(
+      'the backdrop gets brighter from step to step',
+      every(r.back, l => l.every((v, i) => !i || v > l[i - 1])),
+      r.back
+    );
+    ok('glass has dark edges on a bright background and bright ones on a dark one', r.ink < -3 && r.glow > 1, [r.ink, r.glow]);
+    ok('a small lamp is a dot in the glass, a large one is not', r.dot[0] > 3 && r.dot[1] < 0.35, r.dot);
+    ok(
+      'photos keep their lights, and only those that exist',
+      JSON.stringify(r.saved) === '[[3,true,0,1,2,3],[-1,false,-1,0,0,0],[-1,false,-1,0,0,0]]',
+      r.saved
     );
   },
   async ui(p) {

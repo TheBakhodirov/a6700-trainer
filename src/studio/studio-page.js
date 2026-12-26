@@ -137,6 +137,8 @@ export function studioPage(bid) {
       say('', 'Press the round button to take a photo. Then turn one dial and press again.');
     } else if (Sim.isCloseUp(Sim.scenes[K.cam.scene])) {
       say('', 'The Distance dial takes you nearer, as far as the lens can focus. Under Lens, compare it with the kit zoom.');
+    } else if (Sim.isStudio(K.cam)) {
+      say('', 'Under Light there are three lamps: main, second and backdrop. Change one at a time and watch what it does.');
     } else if (Sim.scenes[K.cam.scene].rig) {
       say('', 'Under Light, move the lamp around the table and watch the shadows.');
     } else if (hoursOf(K.cam.scene).length) {

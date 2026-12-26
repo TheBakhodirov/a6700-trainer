@@ -355,7 +355,26 @@
   background: var(--ink);
   border-color: var(--ink);
 }
-.lamps.soft .plan button[aria-pressed='true'] i {
+.plan button.other i {
+  border: 5px solid var(--soft);
+}
+.plan button:disabled {
+  opacity: 1;
+}
+.plan .wall {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 3;
+}
+.plan.wallon .wall {
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+.lamps .one {
+  display: grid;
+  gap: 12px;
+}
+.plan button.large i {
   width: 32px;
   height: 32px;
 }
