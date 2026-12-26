@@ -13,8 +13,6 @@ const MOMENTS = {
   portrait: looks('Ella'),
   pet: looks('Tibu'),
   snow: looks('Tibu'),
-  atelier: looks('Vera'),
-  singer: [x => x.c.pose === 2, 'both arms are open', 'The arms did not go up this time. Press when Malik lets go of the microphone.'],
   fox: [x => x.c.pose === 0, 'the wings are at the very top', 'The wings did not come up this time. Press while they beat.'],
   bike: [x => x.across('main') > 0.12 && x.across('main') < 0.45, 'there is free road ahead of the cyclist']
 };

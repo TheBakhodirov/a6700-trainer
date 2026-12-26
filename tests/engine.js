@@ -79,8 +79,8 @@ const P = {
         ['pet', 135, 'dog'],
         ['fox', 200, 'gull'],
         ['bike', 135, 'cyclist'],
-        ['atelier', 105, 'vera'],
-        ['singer', 135, 'malik']
+        ['lion', 105, 'lion'],
+        ['ukulele', 135, 'set']
       ]) {
         const l = (await Sim.load(scene)).layers.find(l => l.n === layer);
         l.p.forEach((pose, i) => {

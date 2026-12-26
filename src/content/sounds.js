@@ -454,7 +454,7 @@ export const SOUNDSCAPES = {
     }
   },
   /* A quiet room with a window: a single piano over soft strings. */
-  atelier: {
+  lion: {
     place: [
       ['room', 0.35],
       ['birds', 0.12]
@@ -479,12 +479,9 @@ export const SOUNDSCAPES = {
       level: 0.38
     }
   },
-  /* A hall that listens: an electric piano, low and slow. */
-  singer: {
-    place: [
-      ['room', 0.4],
-      ['murmur', 0.06]
-    ],
+  /* An empty hall before the show: an electric piano, low and slow. */
+  ukulele: {
+    place: [['room', 0.4]],
     music: {
       root: 49,
       beat: 1.15,

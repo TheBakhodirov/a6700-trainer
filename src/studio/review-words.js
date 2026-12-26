@@ -157,17 +157,17 @@ export const NEXT_TRIES = {
     'Under Picture, try Tungsten: the evening turns a deeper blue.',
     'Under Light, go back to midday. The same lantern now does nothing.'
   ],
-  atelier: [
-    'Zoom to 85 mm at f/2 and wait until Vera looks at you.',
-    'Go back to 24 mm at f/8. Now the photo also tells what Vera does.',
-    'Tap the hands with the brush and make them the subject.',
-    'Dial compensation to −1. The dark side of the face gets more mood.'
+  lion: [
+    'Tap the eye that is nearer, then the other one, at 85 mm and f/2. Compare the two photos.',
+    'Go back to 24 mm at f/8. Now the photo also shows where the lion stands.',
+    'Tap the white horse and make it the subject.',
+    'Dial compensation to −1. The dark side of the bronze gets more mood.'
   ],
-  singer: [
-    'Under Exp. comp., set metering to Spot. Tap the face, then the curtain, and compare.',
-    'Zoom to 50 mm and wait until Malik opens both arms.',
-    'At 35 mm, let the heads in front stay in the photo. They show where you sit.',
-    'Slow the shutter to 1/30 and see what the arms do.'
+  ukulele: [
+    'Under Exp. comp., set metering to Spot. Tap the ukulele, then the curtain, and compare.',
+    'Zoom to 85 mm and tap the microphone.',
+    'At 50 mm, dial compensation to 0 and see what the dark hall does to the wood.',
+    'Zoom to 135 mm at f/2.8 and look how soft the curtain gets.'
   ]
 };
 const nextTryAt = {};

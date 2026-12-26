@@ -101,12 +101,7 @@ const OWN_WORDS = {
     ],
     melt: ['As near as it gets', 'Even the kit zoom makes the meadow melt away, if you go as near as it can focus.']
   },
-  singer: {
-    look: [
-      'Arms wide open',
-      'Do not press until Malik lets go of the microphone and opens both arms.',
-      ['Both arms open', x => x.c.pose === 2]
-    ],
+  ukulele: {
     warm: ['By candlelight', 'Give the stage the warm light of candles.']
   },
   falls: {
@@ -149,8 +144,8 @@ export const DAILY_PLAN = {
   falls: 'glass-wide deep-hand third-man dark-hand close-clean glass-man',
   stars: 'points-wide trails-man points-kit points-man trails-night',
   campblue: 'dark-hand deep-clean third-man',
-  atelier: 'look-hand melt-hand airy-hand close-man warm-man third-hand',
-  singer: 'look-night third-hand close-man look-hand warm-hand'
+  lion: 'melt-hand close-man deep-clean warm-man third-hand dark-hand',
+  ukulele: 'third-hand close-man warm-hand close-night'
 };
 /* A day finds its photo by counting through the whole plan, and only the day is saved. So a longer plan would give today another photo, even to someone who has taken it already.
    That is why a new scene gets its first day here, a little after the day it goes online. Every day before that keeps the photo it always had. */
@@ -168,8 +163,8 @@ export const DAILY_FROM = {
   camp: '2027-01-15',
   campnoon: '2027-01-15',
   campblue: '2027-01-15',
-  atelier: '2027-01-22',
-  singer: '2027-01-22',
+  lion: '2027-01-22',
+  ukulele: '2027-01-22',
   blackcam: '2027-01-29',
   goldwatch: '2027-01-29',
   perfume: '2027-01-29'

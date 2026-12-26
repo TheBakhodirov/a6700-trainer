@@ -40,8 +40,8 @@ const HERO_SETTINGS = {
   campnoon: { mode: 'A', N: 15 },
   campblue: { mode: 'A', N: 12, auto: false, ec: -1, tripod: true },
   stars: { mode: 'M', auto: false, N: 3, T: -12, S: 15, tripod: true, af: 'M', mf: 0, f: 16 },
-  atelier: { mode: 'A', N: 6, f: 50, pose: 2 },
-  singer: { mode: 'M', N: 9, T: 23, f: 70, af: 'C', ec: -8 }
+  lion: { mode: 'A', N: 6, f: 50 },
+  ukulele: { mode: 'A', N: 9, f: 85, ec: -9 }
 };
 export function todayPage() {
   const n = nextLesson();

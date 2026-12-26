@@ -1,1 +1,23 @@
-{"zmin": 0.5, "layers": [{"n": "bg", "p": [[{"c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1], "lo": 0.33454, "hi": 0.98042}]]}], "lamps": ["lamp-0-small.webp", "lamp-0-large.webp", "lamp-1-small.webp", "lamp-1-large.webp", "lamp-2-small.webp", "lamp-2-large.webp", "lamp-3-small.webp", "lamp-3-large.webp", "lamp-4-small.webp", "lamp-4-large.webp", "lamp-5-small.webp", "lamp-5-large.webp", "lamp-6-small.webp", "lamp-6-large.webp", "lamp-7-small.webp", "lamp-7-large.webp", "backdrop.webp"]}
+{
+  "zmin": 0.5,
+  "layers": [{ "n": "bg", "p": [[{ "c": "bg.webp", "d": "bg-depth.webp", "k": [0.5, 0.5, 1], "lo": 0.33454, "hi": 0.98042 }]] }],
+  "lamps": [
+    "lamp-0-small.webp",
+    "lamp-0-large.webp",
+    "lamp-1-small.webp",
+    "lamp-1-large.webp",
+    "lamp-2-small.webp",
+    "lamp-2-large.webp",
+    "lamp-3-small.webp",
+    "lamp-3-large.webp",
+    "lamp-4-small.webp",
+    "lamp-4-large.webp",
+    "lamp-5-small.webp",
+    "lamp-5-large.webp",
+    "lamp-6-small.webp",
+    "lamp-6-large.webp",
+    "lamp-7-small.webp",
+    "lamp-7-large.webp",
+    "backdrop.webp"
+  ]
+}
