@@ -651,14 +651,14 @@ def portrait():
 
 def shown(name, mid):
     """what the image model starts from: the first tile of the empty place, with a tone curve. Returns how much brighter it was made for that"""
-    import people
+    import drawn
 
     d = np.load(f'{RS}{name}/bg_0.npz')
     c = d['dark'] if 'dark' in d else d['c']
     g = mid / np.exp(np.mean(np.log(np.clip(c @ np.array([0.2126, 0.7152, 0.0722], 'f4'), 1e-4, None))))
-    path = f'{people.DRAWN}{name}-place.png'
+    path = f'{drawn.DRAWN}{name}-place.png'
     if not os.path.exists(path):  # the drawn pictures belong to this one
-        os.makedirs(people.DRAWN, exist_ok=True)
+        os.makedirs(drawn.DRAWN, exist_ok=True)
         cv2.imwrite(path, cv2.resize(pano.tone(c, g), (1248, 832), interpolation=cv2.INTER_AREA)[..., ::-1])
     return float(g)
 
@@ -684,8 +684,8 @@ TABLE = (0.70, 0.33)  # its height and half its width, in m
 
 
 def night():
-    """a street after dark. The table with the lantern is drawn, see people.py, and made smaller here until it stands on the pavement. The street stays the panorama, and the candle shines on it"""
-    import people
+    """a street after dark. The table with the lantern is drawn, see drawn.py, and made smaller here until it stands on the pavement. The street stays the panorama, and the candle shines on it"""
+    import drawn
 
     start('cobblestone_street_night', 78, -1, 24, st=1)
     h = 1.6
@@ -694,7 +694,7 @@ def night():
     g = shown('night', 0.075)
     if want('lantern'):
         size, foot = 0.57, (0.85, 0.842)
-        t = people.put((0.66, 0.88), foot, size)
+        t = drawn.put((0.66, 0.88), foot, size)
         inside = lambda x, y: (t[0] + (x - 0.5) * size, t[1] + (y - 0.5) * size)
         stand = np.array(CAM.ground(*foot, h))
         chair = np.array(CAM.ground(*inside(0.79, 0.85), h))
@@ -709,8 +709,8 @@ def night():
             if k == 0:
                 place = d['dark'], d['q']
         close = 'cafe-walk-close', (*inside(0.53 + 0.5 / 2.6, 0.35 + 0.5 / 2.6), 2.6 / size)
-        shade = people.shadow('cafe-walk', place[0] * g, t, most=0)
-        people.layer('night', 'lantern', [('cafe-walk', t), close], place, SUBS['lantern'][2], lantern, body=0.4, shade=shade, close=[close], gain=1 / g, shine=3, alike=40, grow=1.4)
+        shade = drawn.shadow('cafe-walk', place[0] * g, t, most=0)
+        drawn.layer('night', 'lantern', [('cafe-walk', t), close], place, SUBS['lantern'][2], lantern, body=0.4, shade=shade, close=[close], gain=1 / g, shine=3, alike=40, grow=1.4)
 
 
 def birthday():
@@ -784,8 +784,8 @@ TIBU = (('dog', 'tibub', (0.48, 0.2308)), ('dogb', 'tibu', (0.4968, 0.2476)), ('
 
 
 def pet():
-    """Tibu at home. He and his ball are drawn, see people.py: as large as the picture allows, and made smaller here, to the size of a real dog. Each layer holds only its own shadow, so the dog's shadow moves with the dog"""
-    import people
+    """Tibu at home. He and his ball are drawn, see drawn.py: as large as the picture allows, and made smaller here, to the size of a real dog. Each layer holds only its own shadow, so the dog's shadow moves with the dog"""
+    import drawn
 
     start('lythwood_lounge', 35, -16, 35, st=1)
     h = 1.5
@@ -799,20 +799,20 @@ def pet():
     place = d['c'], d['q']
     if want('ball'):
         middle = (0.27, 0.865)
-        t = people.put((0.187, 0.795), middle, 0.6)
+        t = drawn.put((0.187, 0.795), middle, 0.6)
         z = CAM.uvz(CAM.ground(middle[0], 0.93, h))[2]
-        people.layer('pet', 'ball', [('tibu-ball', t)], place, z, middle, body=0.09, shade=people.shadow('tibu-ball', d['c'] * g, t), gain=1 / g)
+        drawn.layer('pet', 'ball', [('tibu-ball', t)], place, z, middle, body=0.09, shade=drawn.shadow('tibu-ball', d['c'] * g, t), gain=1 / g)
         print('ball', middle, z)
     if want('dog'):
         size = 0.68  # drawn, he is as large as a pony
-        t = people.put(TIBU[0][2], (0.4875, 0.486), size)  # where the scan of him had the eye before, so briefs and saved photos stay right
+        t = drawn.put(TIBU[0][2], (0.4875, 0.486), size)  # where the scan of him had the eye before, so briefs and saved photos stay right
         inside = lambda x, y: (t[0] + (x - 0.5) * size, t[1] + (y - 0.5) * size)
         face = *inside(0.255 + 0.5 / 2.6, 0.045 + 0.5 / 2.6), 2.6 / size
         for k, name, eye in TIBU:
             eye = inside(*eye)
             print('eye', name, [round(v, 4) for v in eye])
             close = name + '-close', face
-            people.layer('pet', k, [(name, t), close], place, 3.02, eye, body=0.22, shade=people.shadow(name, d['c'] * g, t), close=[close], gain=1 / g, alike=24, grow=1.4)
+            drawn.layer('pet', k, [(name, t), close], place, 3.02, eye, body=0.22, shade=drawn.shadow(name, d['c'] * g, t), close=[close], gain=1 / g, alike=24, grow=1.4)
 
 
 def drift(p, size=5, amp=0.012, seed=3):
@@ -1196,41 +1196,56 @@ def wet(o, dark, rough):
             b.inputs['Roughness'].default_value = rough
 
 
-def atelier():
-    """a painter's studio in the light of a window. Vera, who works there, is drawn, see people.py"""
-    import people
-
-    view = ('artist_workshop', 136, 0, 24)  # a level camera, so the frames on the wall stay upright
-    lower = 0.1  # the picture is a cut from lower down by this part of its height
-    W1, H1 = int(2160 * Q), int(1440 * Q)
-    CAM = Cam(*view[1:], -lower)
-    v = pano.view(pano.load(view[0]), CAM.B, CAM.f0, W1, H1, (0, lower, 1, 1 + lower), ss=1)
+def studio(name):
+    """the painter's studio: a view of the panorama with distances taken from the sizes of things, because nothing in it shows level ground"""
+    lower = -CAM.rise
+    w, h = int(2160 * Q), int(1440 * Q)
+    v = pano.view(pano.load('artist_workshop'), CAM.B, CAM.f0, w, h, (0, lower, 1, 1 + lower), ss=1)
     L = v @ np.array([0.2126, 0.7152, 0.0722], 'f4')
-    g = 0.17 / np.exp(np.mean(np.log(np.clip(L, 1e-4, None))))  # as bright as the view that the image model was given
-    d = depth.est(pano.tone(v, g), 770)
-    # nothing here shows level ground. These distances come from the sizes of things: the big frame, and the pictures on the wall
-    known = [(0.49, 0.62, 1.9), (0.76, 0.12, 3.6), (0.05, 0.4, 3.4)]
-    at = [(float(np.median(d[int(y * H1) - 4 : int(y * H1) + 5, int(x * W1) - 4 : int(x * W1) + 5])), 1 / z) for x, y, z in known]
+    d = depth.est(pano.tone(v, 0.17 / np.exp(np.mean(np.log(np.clip(L, 1e-4, None))))), 770)
+    known = [(0.49, 0.62, 1.9), (0.76, 0.12, 3.6), (0.05, 0.4, 3.4)]  # the big frame, and two pictures on the wall
+    at = [(float(np.median(d[int(y * h) - 4 : int(y * h) + 5, int(x * w) - 4 : int(x * w) + 5])), 1 / z) for x, y, z in known]
     A = np.polyfit(*zip(*at), 1)
     print('distances', [(k[2], round(1 / float(np.polyval(A, a)), 2)) for k, (a, _) in zip(known, at)])
-    q = np.maximum(np.polyval(A, d), 0.2).astype('f4')
-    os.makedirs(RS + 'atelier', exist_ok=True)
-    os.makedirs(people.DRAWN, exist_ok=True)
-    cv2.imwrite(people.DRAWN + 'atelier-place.png', cv2.resize(pano.tone(v, g), (1248, 832), interpolation=cv2.INTER_AREA)[..., ::-1])
-    np.savez(RS + 'atelier/bg_0.npz', c=(v * g).astype('f4'), q=q, t=np.array((0.5, 0.5, 1)))
-    if want('vera'):
-        eye = (0.413, 0.31)
-        face, hands = (0.19 + 0.5 / 2.6, 0.115 + 0.5 / 2.6, 2.6), (0.19 + 0.5 / 2.6, 0.49 + 0.5 / 2.6, 2.6)
-        for name in ('vera', 'verab', 'verac'):
-            close = name + '-close', face
-            people.layer('atelier', name, [(name, (0.5, 0.5, 1)), close], (v * g, q), 1.5, eye, close=[close, ('vera-hands', hands)])
+    # the workbench hides everything nearer than its far end
+    q = np.clip(np.polyval(A, d), 0.2, 1 / 2.45).astype('f4')
+    os.makedirs(RS + name, exist_ok=True)
+    np.savez(f'{RS}{name}/bg_0.npz', c=v, q=q, t=np.array((0.5, 0.5, 1)))
 
 
-def singer():
-    """a singer on a stage, under a spotlight"""
-    from theater import singer
+def lion():
+    """a bronze lion's head on the workbench of a painter, in the light of a window on the left"""
+    start('artist_workshop', 136, 0, 24, rise=-0.1)  # a level camera, so the frames on the wall stay upright
+    if want('bg'):
+        studio('lion')
+    h = 0.4
+    top = slab(texmat('w', 'weathered_brown_planks', 1.2), h, 0.6, 2.4, 3.6)
+    p = onplane(0.45, 1.4, h)  # it looks to the left, so there is room on that side
+    head = stand(ph3('lion_head', '4k'), p, 0.436, rz=-0.68)
+    q = onplane(0.8, 1.9, h)
+    horse = stand(ph3('horse_statue_01', '4k'), q, 0.22, rz=0.3)
+    for n, o in (('lion', head), ('horse', horse)):
+        a, b = bounds(o)
+        sub(n, (a + b) / 2)
+    if want('bench'):
+        out('lion', 'bench', 0, (0.5, 0.5, 1), {top})
+        out('lion', 'bench', 1, (0.5, 0.8, 1.9), {top})
+    if want('horse'):
+        out('lion', 'horse', 0, (0.5, 0.5, 1), horse)
+        u, v, _ = SUBS['horse']
+        out('lion', 'horse', 1, (u, v, 3.8), horse)
+    if want('lion'):
+        out('lion', 'lion', 0, (0.5, 0.5, 1), head)
+        u, v, _ = SUBS['lion']
+        out('lion', 'lion', 1, (u, v, 1.75), head)
+        out('lion', 'lion', 2, (0.46, 0.53, 3.3), head, 1800, 1200)  # around the frame that a portrait lens begins with
 
-    singer()
+
+def ukulele():
+    """a ukulele on a stage, under a spotlight"""
+    from theater import ukulele
+
+    ukulele()
 
 
 def falls():

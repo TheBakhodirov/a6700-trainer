@@ -15,7 +15,7 @@ S = os.environ.get('TRAINER_RENDER', os.path.abspath('render-work'))
 RS = S + '/rs/'
 OUT = S + '/packs/'
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/assets/scenes')
-# clear: what covers less than this is left out: shade too faint to see, and against a black hall the sparks at the outline of someone in the light
+# clear: what covers less than this is left out: shade too faint to see, and against a black hall the sparks at the outline of something in the light
 # id: layers (a list inside = poses of one layer), mid: brightness of the scene (log average) or (layer, median)
 # grain: a little noise in smooth places, or an even sky shows the steps of 8 bits as lines
 # wide: how many pixels wide the first tile of a layer may be (1620). With a number behind the name: one of its close tiles
@@ -57,15 +57,15 @@ P = {
     'camp': dict(l=['bg', 'things'], mid=0.17, wide={'bg': 2160}, q=62, close=76, far=62),
     'campnoon': dict(l=['bg', 'things'], mid=0.26, wb=(0.95, 1, 1.13), wide={'bg': 2160}, q=62, close=76, far=62),
     'campblue': dict(l=['bg', 'things'], mid=0.105, wb=(0.80, 0.96, 1.3), wide={'bg': 2160}, q=62, close=76, far=62),
-    # the people are drawn pictures of 1248 pixels, and 1536 for the close ones (people.py). More would only make files larger
-    'atelier': dict(l=['bg', ['vera', 'verab', 'verac']], mid=0.17, wide={'bg': 2160, 'vera': 2100, 'verab': 2100, 'verac': 2100}, q=82, far=76, close=82),
-    # mid is the black of the trousers, which puts the face where a face should be. A meter that counts the hall is wrong by the bias in scenes.js
-    'singer': dict(l=['bg', ['malik', 'malikb', 'malikc'], 'crowd'], mid=('malik', 0.0135), clear=0.06, wide={'malik': 1300, 'malikb': 1300, 'malikc': 1500, 'malik1': 1500, 'malikb1': 1500, 'malikc1': 1500}, q=93, detail=92, grain=0.8, far=78, close=80),
+    'lion': dict(l=['bg', 'bench', 'horse', 'lion'], mid=0.17, wide={'bg': 2160, 'lion2': 1800}, q=82, close=82),
+    # mid is the middle of chair, ukulele and stand, which puts the wood where it should be. A meter that counts the hall is wrong by the bias in scenes.js
+    'ukulele': dict(l=['bg', 'set'], mid=('set', 0.054), clear=0.04, wide={'set1': 1950}, q=90, detail=90, grain=0.8, close=84),
     'stars': dict(l=['bg', 'land', 'tree'], mid=0.08, wb=(0.93, 1, 1.12), q=93, close=88, far=88),
 }
 GRADE = {
     'lounge': {n: (1.1, 1, (1.1, 0.98, 0.74)) for n in ('dog', 'doga')},
     'snow': {n: (1.12, 0.85, (1.03, 0.985, 1.03)) for n in ('dog', 'dogb', 'dogc')},
+    'ukulele': {'set': (1.05, 1.35, (1.04, 1, 0.9))},
     'stars': {'bg': (1.7, 1.2, (0.95, 1, 1.07)), 'tree': (1, 1, (1.05, 1, 0.92))},
     'lookout': {
         'bg': (1.42, 1.22, (1.03, 1, 0.93)),

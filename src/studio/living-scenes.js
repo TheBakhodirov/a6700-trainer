@@ -24,29 +24,7 @@ const glance = (hold, away) => {
     return 2;
   };
 };
-/* Malik sings: [pose, seconds]. In the third pose (2) both arms are open. */
-const SONG = [
-  [0, 2.2],
-  [1, 1.6],
-  [2, 1.5],
-  [1, 1.1]
-];
-const singing = () => {
-  let at = 0;
-  let i = -1;
-  return (c, t) => {
-    if (t < at) {
-      return 0;
-    }
-    i = (i + 1) % SONG.length;
-    c.pose = SONG[i][0];
-    at = t + SONG[i][1] * (0.8 + Math.random() * 0.5);
-    return 2;
-  };
-};
 const MOVES = {
-  atelier: () => glance(2.6, 5),
-  singer: singing,
   portrait: () => {
     const g = glance(2.2, 6.5);
     return (c, t) => {

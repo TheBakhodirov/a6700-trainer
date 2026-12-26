@@ -19,10 +19,10 @@ These are the working scripts of the original pictures, tidied so that they can 
 | `harbour.py` | makes the harbour's water: takes the lamps' streaks and rays out of the panorama, and tilts its mirror image with computed ripples |
 | `falls.py` | makes the waterfall's water: strands and drops that move along a hand-drawn flow, and waves on the pool |
 | `butterfly.py` | takes the butterfly off its pin, folds its wings, and lights scans and grass so that the sun shines through them |
-| `theater.py` | puts the stage into the dark, lights it with a spot, and makes the listeners in front and the singer's shadow |
-| `people-draw.py`, `people.json` | an image model draws people, Tibu at home and the table in the night street into a view of the empty place, and what it was asked |
-| `people-join.py` | gives Vera's three looks one body, and mends the first picture of Tibu |
-| `people.py` | cuts the drawn people out, takes the tone curve back and gives them distances |
+| `theater.py` | puts the stage into the dark, lights it with a spot, and builds the chair, the ukulele and the microphone on it |
+| `draw.py`, `drawn.json` | an image model draws Tibu at home and the table in the night street into a view of the empty place, and what it was asked |
+| `belly.py` | mends the first picture of Tibu |
+| `drawn.py` | cuts the drawn things out, takes the tone curve back and gives them distances |
 | `skyline.py` | cuts the land off a night sky, and takes satellites and grain out between the stars |
 | `pictures.py` | reads renders, applies the tone curve, writes WebP |
 | `pack.py` | joins a scene's renders into one pack |
@@ -40,9 +40,8 @@ ph/m/                                 models from polyhaven.com
 obj/g/<first 8 letters of the id>.glb models from Sketchfab, for example obj/g/dddedb7d.glb
 depth/model.onnx                      Depth Anything V2 Small
 bear.png                              the bear's texture without the lettering
-klein/                                FLUX.2 [klein] 4B, only for new people
-biref/onnx/model.onnx                 BiRefNet for portraits, which cuts people out
-biref-any/onnx/model.onnx             the general BiRefNet, for animals and things
+klein/                                FLUX.2 [klein] 4B, only for new drawn pictures
+biref-any/onnx/model.onnx             the general BiRefNet, which cuts animals and things out
 people/                               the drawn pictures
 rs/<scene>/                           what Blender rendered, with distances
 packs/, th/                           what pack.py makes of it
@@ -57,9 +56,9 @@ python tools/render/ph.py scan dddedb7d4fd7498fb5bd918ce911f478
 
 `ph.py scan` takes the copy of a model from Objaverse, and there every texture is shrunk to 1024 pixels. That is enough for a thing on a table. An animal or a person looks out of focus with it, however sharp the photo is: download the original from its Sketchfab page (GLB, 4K, needs a free account) and put it in `obj/g/` under the same name. The husky in the snow, Ella, gull, owl, raven and cyclist were made from the originals. 8K shows nothing more at the sizes used here.
 
-People are different. A scan of a person looks like wax up close, so Vera and Malik were never scanned: an image model with a free licence (FLUX.2 [klein] 4B, Apache 2.0) drew them into a picture of the empty place, and `people.py` cuts them out. They do not exist, and the credits say so. The order is: `scenes.py atelier bg` (it writes the picture of the place), `people-draw.py`, `people-join.py`, then `scenes.py atelier vera`. For the singer: `scenes.py singer bg crowd`, `people-draw.py`, `scenes.py singer malik`. The models are `black-forest-labs/FLUX.2-klein-4B`, `onnx-community/BiRefNet-portrait-ONNX` and `onnx-community/BiRefNet-ONNX` on Hugging Face. The first needs `pip install torch diffusers transformers accelerate`.
+Leave out people close up: a scan of a person looks like wax. A sculpture has a face too, and it can be as sharp as the lens.
 
-Tibu at home and the lantern in the night street are made the same way, because the scan looked like a painted figure in a room, and the old lantern gave no light. The order is `scenes.py pet bg near`, `people-draw.py tibu tibu-ball`, `people-join.py tibu`, `people-draw.py`, `scenes.py pet ball dog`, and `scenes.py night bg`, `people-draw.py`, `scenes.py night lantern`.
+Tibu at home and the lantern in the night street are drawn, because the scan looked like a painted figure in a room, and the old lantern gave no light. An image model with a free licence (FLUX.2 [klein] 4B, Apache 2.0) draws them into a picture of the empty place, and `drawn.py` cuts them out. The order is `scenes.py pet bg near`, `draw.py tibu tibu-ball`, `belly.py`, `draw.py`, `scenes.py pet ball dog`, and `scenes.py night bg`, `draw.py`, `scenes.py night lantern`. The models are `black-forest-labs/FLUX.2-klein-4B` and `onnx-community/BiRefNet-ONNX` on Hugging Face. The first needs `pip install torch diffusers transformers accelerate`.
 
 All names and links are in [CREDITS.md](../../CREDITS.md). Check the licence before you use another model: it must allow changes and sharing.
 
@@ -110,10 +109,11 @@ What cost time to find out:
 - The grass and flowers of Poly Haven arrive without their cut-out: `tuft()` puts the Alpha picture back. Without it every blade is a black strip.
 - A thing that reaches through the focus is a problem close up: where a near petal ends in front of a far one, the distances between them pass through the focus and draw a thin sharp line. So the thistle has two close layers, one behind the butterfly (`flower`) and one before it (`front`). A few such lines are left at 1:1 and f/2.8.
 - In the whole picture the butterfly is tiny, so the small picture of `bloom` is a photo from the Studio at about 1:4. Save it as `th/bloom.png` before `pack_sets.py thumbs`.
-- An image model keeps the light, the camera and even the paintings of the place that it is given. So start from a view of the real place, not from words alone, and take only the person from the answer.
-- Draw a person small first, as they stand in the place. Then enlarge the face and ask for the same picture, sharp. New looks come from the sharp face, so it stays one person.
-- The model draws a thing as large as the picture lets it, and changes the ground around it. Both do no harm: `people.put()` makes the cut-out smaller and sets it on the real ground. Measure the size against the ground: a table is 70 cm high.
+- An image model keeps the light, the camera and even the paintings of the place that it is given. So start from a view of the real place, not from words alone, and take only the animal or the thing from the answer.
+- Draw an animal small first, as it stands in the place. Then enlarge the face and ask for the same picture, sharp. New looks come from the sharp face, so it stays one animal.
+- The model draws a thing as large as the picture lets it, and changes the ground around it. Both do no harm: `drawn.put()` makes the cut-out smaller and sets it on the real ground. Measure the size against the ground: a table is 70 cm high.
 - Take the light of a drawn lamp from its place, not from the drawn picture. `candle()` shines on the panorama with the distances of the picture, and the table top throws its shadow. So the wall keeps every brick.
 - Look at an animal between its hind legs before you go on.
-- Count the arms. Vera had three in the first picture.
 - Never draw a real person this way, and do not ask for anyone's likeness.
+- A dark stage begins as an evenly lit panorama. `relight()` divides its own light out and puts the lamps of the show in, with the shadows of the things on the stage, although the things are a layer of their own.
+- Models from Poly Haven need their 4K textures (`ph3(name, '4k')`) when a long lens can fill the frame with them.
